@@ -1,8 +1,8 @@
 # T3 Code、Orca 与 Herdr TUI 的运行形态和本地化边界
 
-> Sources: T3 Code 官方仓库文档，2026-11-15 查阅；Orca 官方文档与 main 分支源码（vite.web.config.ts）、issue #10687，2026-11-15 查阅；Herdr TUI 官方文档，2026-11-15 查阅；用户本机进程表与 `omp --help` 输出，2026-11-15；三仓 Web 模式功能与安装配置核实，2026-11-24；Herdr 官方页面与 herdr-app README 复核、本机 ss/ps 复核快照，2026-11-28
-> Raw: [T3 运行形态与 ACP](../../raw/agent-development-environments/2026-11-15-t3code-surfaces-and-acp.md); [Orca 运行模式与远程服务](../../raw/agent-development-environments/2026-11-15-orca-run-modes-and-remote-servers.md); [Herdr TUI agent 与会话文档](../../raw/agent-development-environments/2026-11-15-herdr-tui-agent-and-session-docs.md); [ttyd + Herdr 本机浏览器观察](../../raw/agent-development-environments/2026-11-15-ttyd-herdr-local-browser-observation.md); [三仓 Web 模式功能与安装配置](../../raw/agent-development-environments/2026-11-24-t3-paseo-orca-web-mode-survey.md); [Herdr App 桌面平台范围与 web 客户端缺席官方摘录](../../raw/herdr-plannotator/2026-11-28-herdr-app-desktop-platforms-and-web-mode-absence.md); [ttyd 与 sip 监听与进程归属复核](../../raw/terminal-multiplexers/2026-11-28-ttyd-sip-listener-process-recheck.md)
-> Updated: 2026-11-28
+> Sources: T3 Code 官方仓库文档，2026-11-15 查阅；Orca 官方文档与 main 分支源码（vite.web.config.ts）、issue #10687，2026-11-15 查阅；Herdr TUI 官方文档，2026-11-15 查阅；用户本机进程表与 `omp --help` 输出，2026-11-15；三仓 Web 模式功能与安装配置核实，2026-11-24；Herdr 官方页面与 herdr-app README 复核、本机 ss/ps 复核快照，2026-11-28；Orca mobile/design-mode/annotate-ai-diff/native-chat/bots/automations 官方页与 Herdr llms/concepts/plugins/CLI reference/persistence-remote 复核，2026-11-28
+> Raw: [T3 运行形态与 ACP](../../raw/agent-development-environments/2026-11-15-t3code-surfaces-and-acp.md); [Orca 运行模式与远程服务](../../raw/agent-development-environments/2026-11-15-orca-run-modes-and-remote-servers.md); [Herdr TUI agent 与会话文档](../../raw/agent-development-environments/2026-11-15-herdr-tui-agent-and-session-docs.md); [ttyd + Herdr 本机浏览器观察](../../raw/agent-development-environments/2026-11-15-ttyd-herdr-local-browser-observation.md); [三仓 Web 模式功能与安装配置](../../raw/agent-development-environments/2026-11-24-t3-paseo-orca-web-mode-survey.md); [Herdr App 桌面平台范围与 web 客户端缺席官方摘录](../../raw/herdr-plannotator/2026-11-28-herdr-app-desktop-platforms-and-web-mode-absence.md); [ttyd 与 sip 监听与进程归属复核](../../raw/terminal-multiplexers/2026-11-28-ttyd-sip-listener-process-recheck.md); [Orca 与 Herdr TUI 表面能力对照](../../raw/agent-development-environments/2026-11-28-orca-vs-herdr-tui-surfaces.md)
+> Updated: 2026-11-29
 
 三个产品都是「控制 agent 的界面 + 保留 agent 执行的环境」，但四层职责的摆放不同：程序本体跑在哪、控制面（server/daemon）在哪、agent 进程在哪、状态存哪。本文只覆盖 T3 Code、Orca 与 Herdr TUI 三家；Herdr 的 app 产品线（herdr-core + 手机）见 [Herdr App、herdr-core 与手机](../herdr-plannotator/herdr-app-core-mobile.md)，图形客户端 Alma 见 [Alma 桌面应用与 Herdr 集成](../herdr-plannotator/alma-desktop-and-herdr-integration.md)。
 
@@ -34,6 +34,16 @@
 Orca 手机端官方定位是 remote control：启动/监控/停止会话、终端回放、Chat UI 权限、commit/push/PR、建 workspace，没有完整编辑器。Herdr 两条产品线（TUI 与 app）并存但会话互不相通。
 
 2026-11-28 官方核查把「无 web 客户端」确认到 App 产品线：首页、下载页、core 页、两份 README 与本机 `herdr 0.9.5 --help` 均无 web 入口，官方远程路径是桌面或手机 App 经 SSH 连 herdr-core；T3、Orca、Paseo 的 web 客户端由各自 server/runtime/daemon 提供，Herdr 没有对应层。见 [Herdr App、herdr-core 与手机](../herdr-plannotator/herdr-app-core-mobile.md)。
+
+### 2026-11-28 表面能力补充
+
+Herdr TUI 的界面全部是终端 pane。官方 CLI 参考的命令族是 sessions、workspaces、tabs、panes、notifications、agents、waits、integrations 与 status；远程访问走 SSH attach 或保存的 SSH 机器。插件可以带 manifest 动作、事件、终端 pane 与 link handler，但官方插件文档写明「Runtime action registration and native non-terminal plugin UI are not part of plugin v1」。Herdr 已有插件机制、worktree 命令、通知与持久会话，这些不构成 Orca 的增量。
+
+Orca 多出来的是图形表面：runtime 提供的 Web 客户端与手机 App；内置浏览器，agent 可开页、点击、截图，Design Mode 把元素的 DOM、计算样式、截图与源码行号送进 agent 对话；行级 diff 批注，攒成一批发回 agent；结构化 Chat UI；以及 Slack、Linear、GitHub 与定时任务触发的 bots。
+
+官方逐项描述的手机端能力包括 Agents 列表、跨主机 worktree、文件树、Chat UI 与终端、Quick Commands、源码管理的 diff 与 PR 评论、浏览器 Web/Mobile 视图、账号切换、建 workspace 与推送通知；手机端定位是 remote control，没有完整编辑器。Web 客户端与手机端是否逐项一致没有官方清单；Monaco 编辑器、GPU 终端分屏、内嵌 Chromium 面板、VM 生命周期管理仍只有桌面维度描述。
+
+内置浏览器与 Design Mode 依赖 Electron sidecar 与 X11。本机无 `DISPLAY` 时 sidecar 未就绪，设置 `DISPLAY=:0` 后相同参数可启动；细节与未决项见 [Orca 在 Linux/WSL 的安装、serve 与 Web 客户端](orca-linux-install-and-web-client.md)。
 
 ## 全本地与账号依赖
 
@@ -94,16 +104,17 @@ Orca：Web 客户端连 Remote Orca Server，服务器持有全部状态。官�
 | Paseo | `npm install -g @getpaseo/cli`（Node 24）；Docker `ghcr.io/getpaseo/paseo:latest` | npm 全局更新 | `features.webUi.enabled true`（默认关）；Tailscale 路线保持 `daemon.listen 127.0.0.1:6767`，`tailscale serve --bg http://127.0.0.1:6767`；绑 0.0.0.0 才需 `set-password` + `daemon.hostnames`；状态 `PASEO_HOME`（~/.paseo） |
 | Orca | AppImage 直链 `https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage` | AppImage 自更新；.deb/.rpm 用更新提示的 Copy Install Command | `orca-ide serve --pairing-address <tailscale-ip>` 打印配对 URL，浏览器/手机 Add Server；Linux 命令名 `orca-ide` |
 
-共同前提：agent CLI（omp 等）自装并登录，三者只做控制面。均未实机安装；Paseo LICENSE 条款全文未读。
+共同前提：agent CLI（omp 等）自装并登录，三者只做控制面。2026-11-24 复核时均未实机安装；Orca 于 2026-11-28 在本机实装，见 [Orca 在 Linux/WSL 的安装、serve 与 Web 客户端](orca-linux-install-and-web-client.md)。Paseo LICENSE 条款全文未读。
 
 Linux/WSL 的四种发行物、serve 默认值、配置路径与 deb/AppImage 取舍见 [Orca 在 Linux/WSL 的安装、serve 与 Web 客户端](orca-linux-install-and-web-client.md)；代码构成与发行物关系见 [Orca 的实现构成与发行物关系](orca-codebase-and-distribution.md)。
 
 ## 证据边界
 
 - 全部为厂商文档、源码与用户进程表；读取日期 2026-11-15，T3 取 main 分支，Orca/Herdr 取官方文档站当日版本；Orca web client 的判定补源码（`vite.web.config.ts`）与 issue #10687（同日读取）。
-- 未安装、未运行三个产品；App Store 页面返回 HTTP 429 未读取，手机端结论全部来自官方文档。
+- T3 与 Paseo 未安装、未运行；Orca 于 2026-11-28 在本机实装并运行 serve。App Store 页面返回 HTTP 429 未读取，手机端结论来自官方文档。
 - 推断项：T3 + `omp acp` 的兼容程度；ttyd 鼠标/粘贴行为随 xterm.js 版本变化；Orca 手机 LAN 直连的账号要求。
 - 星数不入库；ADE 候选清单以各自快照日为准。
+- 2026-11-28 重读 Orca mobile/design-mode/annotate-ai-diff/native-chat/bots/automations 与 Herdr llms 索引、concepts、plugins、CLI reference、persistence-remote，表面能力结论来自这些页面正文。
 
 ## See Also
 

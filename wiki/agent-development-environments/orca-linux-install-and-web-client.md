@@ -1,8 +1,8 @@
 # Orca 在 Linux/WSL 的安装、serve 与 Web 客户端
 
-> Sources: Orca 官方文档（install / remote-servers / CLI overview / settings），2026-11-28；GitHub Releases v1.4.281 资产与 deb control，2026-11-28；Orca main 分支源码，2026-11-28；本机 WSL 环境检查，2026-11-28
-> Raw: [Linux 发行物、serve 与 Web 客户端核实](../../raw/agent-development-environments/2026-11-28-orca-linux-distribution-and-serve.md); [源码构成、配置路径与 npm registry 核实](../../raw/agent-development-environments/2026-11-28-orca-codebase-config-and-npm.md)
-> Updated: 2026-11-28
+> Sources: Orca 官方文档（install / remote-servers / CLI overview / settings），2026-11-28；GitHub Releases v1.4.281 资产与 deb control，2026-11-28；Orca main 分支源码，2026-11-28；本机 WSL 环境检查，2026-11-28；本机 deb 实装与 serve/sidecar 实测，2026-11-28
+> Raw: [Linux 发行物、serve 与 Web 客户端核实](../../raw/agent-development-environments/2026-11-28-orca-linux-distribution-and-serve.md); [源码构成、配置路径与 npm registry 核实](../../raw/agent-development-environments/2026-11-28-orca-codebase-config-and-npm.md); [deb 实装、serve 与浏览器 sidecar 现场核对](../../raw/agent-development-environments/2026-11-28-orca-deb-runtime-and-browser-sidecar.md)
+> Updated: 2026-11-29
 
 ## Overview
 
@@ -38,23 +38,49 @@ Release 页面的资产区是懒加载的 `<include-fragment src="https://github
 
 Linux 命令名是 `orca-ide`。deb/rpm 安装时把它放到 `/usr/bin/orca-ide`；AppImage 由 `serve` 首次启动注册到 `~/.local/bin/orca-ide`，并在启动期间写一个裸 `orca` 到 `~/.local/bin`。
 
+## deb 实装与依赖（2026-11-28）
+
+本机以 `sudo apt-get install ./orca-ide_1.4.281_amd64.deb` 实装，apt 额外拉取的依赖只有 4 个：
+
+|包|版本|仓库|
+|---|---|---|
+|`gir1.2-atspi-2.0`|`2.60.4-0ubuntu0.1`|resolute-updates|
+|`libdbusmenu-glib4`|`18.10.20180917~bzr492+repack1-4build1`|resolute|
+|`libdbusmenu-gtk3-4`|`18.10.20180917~bzr492+repack1-4build1`|resolute|
+|`libappindicator3-1`|`12.10.1+20.10.20200706.1-0ubuntu7`|resolute/universe|
+
+`indicator-application` 只出现在 Suggested，未安装。安装日志写 `5 newly installed`、`117 kB/226 MB` 下载、`703 MB` 磁盘占用；deb 本身为 225,495,568 bytes。
+
+产物核对：`/opt/Orca/orca-ide` 大小 223.8M，`chrome-sandbox` 权限 4755；desktop 入口 `/usr/share/applications/orca-ide.desktop`，`Exec=/opt/Orca/orca-ide %U`；安装后没有 `/usr/bin/orca`。`/opt/Orca/resources/app.asar.unpacked/out/renderer/` 含 `web-index.html`（10.9K）、`.orca-web-client-files.json`（76.6K）与 `assets/`、`cmaps/`、`standard_fonts/`、`wasm/` 四个目录。
+
 ## serve 与浏览器
 
 ```bash
 orca-ide serve --port 6768
 ```
 
-默认端口是 6768；端口被占用时换一个。默认绑定 `127.0.0.1`，`--bind` 只接受字面 IP，`--pairing-address` 只改变对外通告的地址。
+默认端口是 6768；端口被占用时换一个。`--bind` 只接受字面 IP，`--pairing-address` 只改变对外通告的地址。
 
-带 web bundle 的包会打印：
+带 web bundle 的包会打印浏览器入口；配对文案里是 `Or open it in a browser:`，后接 `http://127.0.0.1:6768/web-index.html#pairing=...`。配对数据放在 URL hash 里，不进入代理日志与 Referer。
+
+> **Status: Disputed**（2026-11-28）
+> 源码 `resolveOrcadBindHost` 在未传 `--bind` 时返回 `127.0.0.1`，`orcad --help` 也写默认 loopback。本机打包应用以 `orca-ide serve --json` 启动时，orcad 进程收到显式 `--bind 0.0.0.0`，日志写 `orcad is bound to 0.0.0.0` 与 `reachable from the network`，`ss` 显示监听 `0.0.0.0:6768`。同一版本另一次显式 `--bind 127.0.0.1` 的实例只监听回环。打包应用启动器为何改写默认值尚未定位。
+
+浏览器页面是 runtime 里的静态 bundle，由同一个 runtime 提供；实测 `serve` 把 `--web-client-root /opt/Orca/resources/app.asar.unpacked/out/renderer` 传给 orcad。静态处理只放行 `/web-index.html` 与 `/assets/`、`/cmaps/`、`/standard_fonts/`、`/wasm/` 四个前缀。页面通过 WebSocket RPC 连回 runtime，没有单独的 web server 进程。
+
+> **Status: Disputed**（2026-11-28）
+> 源码 `ensure-virtual-display.ts` 写的是：serve 模式且未设置 `DISPLAY` 时从 `:99` 起启动 Xvfb，失败会打印 `[serve] Xvfb did not take ownership of :99; browser panes are unavailable.`。本机两次无 `DISPLAY` 的 serve 都出现浏览器 sidecar 未就绪（`no runtime metadata`），日志里没有 Xvfb 行；sidecar 自身的 stderr 被 provider 丢弃，无法判断 Xvfb 是否尝试启动。同一机器设置 `DISPLAY=:0` 后，以相同 sidecar 参数启动可到达 `orca_server_ready`。受控 A/B 未完成。
+
+## 浏览器 sidecar 与显示环境（2026-11-28 实测）
+
+Linux 无头 serve 通过 Electron sidecar 提供内置浏览器，启动参数固定带 `--ozone-platform=x11`；源码注释写明 headless serve 需要 X11 或 Xvfb。本机只有 WSLg 的 `WAYLAND_DISPLAY=wayland-0`、没有 `DISPLAY` 时，日志报：
 
 ```
-Web client URL: http://127.0.0.1:6768/web-index.html#pairing=...
+[orcad] Browser sidecar exited on its saved profile; using a temporary one: Error: Installed Electron browser provider did not become ready: no runtime metadata
+[orcad] Installed Electron browser provider unavailable: Error: Installed Electron browser provider did not become ready: no runtime metadata
 ```
 
-浏览器页面是 runtime 里的静态 bundle（`out/web/web-index.html` 与 `/assets/`），由同一个 runtime 提供；页面通过 WebSocket RPC 连回 runtime。没有单独的 web server 进程。
-
-没有 `DISPLAY` 时，serve 会在 `Xvfb :99` 上启动虚拟显示，给隐藏窗口和浏览器面板用；系统需要装 `xvfb`。有 `DISPLAY` 时直接复用现有显示。
+后果是内置浏览器标签页与 agent 的 `tab`、`goto`、`snapshot` 一类命令不可用；网页客户端、终端与 agent 会话不受影响。重启 serve 时带上 `DISPLAY=:0`，或改用 `xvfb-run`，是当前可用的规避方式。
 
 浏览器把配对信息存在 `orca.web.runtimeEnvironment.v1` 这个 localStorage 键里，按 origin 隔离；设置另有一份本地镜像，在线时以 runtime 的 `settings.get` 为准。`http://127.0.0.1:6768` 与 `http://127.0.0.1:7000` 是两个 origin，换端口、换主机名、换浏览器或清站点数据都要重新配对，所以示例固定 `--port 6768`。
 
@@ -100,7 +126,7 @@ server tar 停掉服务，替换 `/opt/orca-server`，再启动。
 
 ## WSL 取舍
 
-本机检查：Ubuntu 26.04.1 LTS、内核 6.18.58.1-microsoft-standard-WSL2、`networkingMode = mirrored`、`DISPLAY` 未设置、`xvfb` 已装、`libfuse2t64` 未装（候选 2.9.9-9build1）、`Linger=yes`、`~/.local/bin` 在 PATH。
+本机检查：Ubuntu 26.04.1 LTS、内核 6.18.58.1-microsoft-standard-WSL2、`networkingMode = mirrored`、`DISPLAY` 未设置、`xvfb` 已装、`libfuse2t64` 未装（候选 2.9.9-9build1）、`Linger=yes`、`~/.local/bin` 在 PATH。2026-11-28 已用 `.deb` 实装 v1.4.281 并跑过 serve，安装产物与依赖见上文。
 
 只跑 serve 且需要浏览器 UI 时，`.deb` 更省事：不需要 FUSE，CLI 固定在 `/usr/bin/orca-ide`，apt 会补齐 `xvfb` 等依赖。AppImage 适合不想给这台机器 root、或偶尔还要打开 GUI 的情况。server tar 只适合不需要浏览器、由 Windows 桌面客户端或手机连接的情况。
 
@@ -108,7 +134,8 @@ server tar 停掉服务，替换 `/opt/orca-server`，再启动。
 
 ## 证据边界
 
-- 未安装、未运行 Orca；serve 输出、Xvfb 启动、deb 安装后的行为都来自官方文档与 main 分支源码。
+- 2026-11-28 已在本机实装 v1.4.281 并运行 serve；安装、依赖、web bundle 与 sidecar 行为来自本机实测，其余 serve 参数来自官方文档与 main 分支源码。
+- 绑定地址与 Xvfb 回退各有一条 Disputed 记录，原因见对应段落。
 - 官方文档的 60 MB / 190 MB 是近似值；v1.4.281 的资产字节数来自 Releases API。
 - GitHub 标签页的资产区是懒加载；页面结构以后可能变化，固定 tag 的直链有效。
 - 本机环境是 2026-11-28 的快照。

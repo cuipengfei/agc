@@ -1,8 +1,8 @@
 # ttyd 与 sip 并存部署
 
-> Sources: 本机 systemd 配置与实测，2026-11-15；sip v0.10.0 官方源码与隔离浏览器实测，2026-11-15；本机 systemd cgroup 与重启实测，2026-11-20；本机 ss/ps 复核快照，2026-11-28
-> Raw: [sip WSL systemd 自启与 uv-bun 集成](../../raw/terminal-multiplexers/2026-11-15-sip-wsl-systemd-autostart-and-uv-bun-update.md); [sip 字体匹配与 Console 验证](../../raw/terminal-multiplexers/2026-11-15-sip-maple-font-resolution-and-console.md); [sip 服务重启的 cgroup 波及范围](../../raw/terminal-multiplexers/2026-11-20-sip-service-cgroup-restart-blast-radius.md); [sip 的 KillMode=process 与 ttyd 对齐](../../raw/terminal-multiplexers/2026-11-20-sip-killmode-process-and-ttyd-parity.md); [ttyd 与 sip 监听与进程归属复核](../../raw/terminal-multiplexers/2026-11-28-ttyd-sip-listener-process-recheck.md)
-> Updated: 2026-11-28
+> Sources: 本机 systemd 配置与实测，2026-11-15；sip v0.10.0 官方源码与隔离浏览器实测，2026-11-15；本机 systemd cgroup 与重启实测，2026-11-20；本机 ss/ps 复核快照，2026-11-28；本机 `/proc` fd 与 environ 复核，2026-11-28
+> Raw: [sip WSL systemd 自启与 uv-bun 集成](../../raw/terminal-multiplexers/2026-11-15-sip-wsl-systemd-autostart-and-uv-bun-update.md); [sip 字体匹配与 Console 验证](../../raw/terminal-multiplexers/2026-11-15-sip-maple-font-resolution-and-console.md); [sip 服务重启的 cgroup 波及范围](../../raw/terminal-multiplexers/2026-11-20-sip-service-cgroup-restart-blast-radius.md); [sip 的 KillMode=process 与 ttyd 对齐](../../raw/terminal-multiplexers/2026-11-20-sip-killmode-process-and-ttyd-parity.md); [ttyd 与 sip 监听与进程归属复核](../../raw/terminal-multiplexers/2026-11-28-ttyd-sip-listener-process-recheck.md); [Herdr 会话归属与 OMP 跨 pane 迁移](../../raw/terminal-multiplexers/2026-11-28-herdr-session-ownership-and-omp-migration.md)
+> Updated: 2026-11-29
 
 ## Overview
 
@@ -20,6 +20,12 @@
 ## 2026-11-28 复核
 
 `ss -tlnp` 与 `ps` 快照：两个端口仍在监听、均仅绑定 127.0.0.1；ttyd（pid 185）与 sip（pid 356）的启动时间为 2026-11-27 03:15，与 WSL 本次启动一致，印证两个服务随启动自动拉起。当前三个 `herdr --session` TUI 客户端（sec、main、mon）全部运行在 sip 派发的 `zsh -l` 里；快照时刻 ttyd 下没有任何会话进程。哪个入口当前承载 herdr 会话属时刻性事实，引用时以现场重查为准；同机另有三个 `herdr server` 与 `herdr-core serve`，父进程均为用户 systemd（pid 292）。
+
+### 进程与会话归属追加核对
+
+用 `/proc/<pid>/fd` 指向的日志与 `/proc/net/unix` 的 socket inode 把三个 `herdr server` 对到会话：2878 是 mon，4284 是 main，6612 是 sec；`herdr-core serve` 为 34966，全部直属用户 systemd。sip（356）下的三个 zsh 分别运行 sec、main、mon 的 TUI 客户端。
+
+Orca 的 serve 从 mon 会话的 pane `w2:p1`（zsh 2903）启动，链路为 2903 → orca-ide 575130 → orcad 575370 → orca-agents 575495 → zsh 672023 → omp 680613。随后同一个 OMP 会话 `01a2228d-00d5-766b-97ba-d1e41dc0b968` 以 `--resume` 在 sec 的 pane `w3:p1`（zsh 7065）重新出现，进程为 764447，原 680613 已退出；工具命令的环境随之变为 `HERDR_SESSION=sec`。这些 pid 与 pane 归属是快照事实，引用前重查。
 
 ## sip.service 关键配置
 

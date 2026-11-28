@@ -3001,3 +3001,9 @@
 - Raw: raw/agent-tooling/2026-11-28-full-suite-before-formal-commit.md
 - Updated: Copilot 遥测的两条通道与判定差异
 - 要点：正式提交规则五项有序检查；79fbe24254 定向 211 项未跑全量；用户点名 run full suite 后在 e7c29f803c 全量 5404 pass、267 文件、24080 断言；Issue #20904 两条模型视角评论；局部通过不冒充正式检查通过。
+
+## [2026-11-29] ingest | Orca 在 Linux/WSL 的安装、serve 与 Web 客户端
+- Disposition: Update; Disputed
+- Raw: raw/agent-development-environments/2026-11-28-orca-deb-runtime-and-browser-sidecar.md; raw/agent-development-environments/2026-11-28-orca-vs-herdr-tui-surfaces.md; raw/terminal-multiplexers/2026-11-28-herdr-session-ownership-and-omp-migration.md
+- Updated: T3 Code、Orca 与 Herdr TUI 的运行形态和本地化边界; ttyd 与 sip 并存部署
+- 要点：deb 实装只多拉 4 个依赖、703 MB；打包 serve 在 WSL 无 `--bind` 时实际监听 0.0.0.0，与源码默认回环冲突，记 Disputed；无 DISPLAY 时 Electron sidecar 报 no runtime metadata，DISPLAY=:0 对照可启动，Xvfb 回退记 Disputed；Herdr TUI 无官方 web 客户端、插件 v1 仅终端 UI，Orca 增量集中在 Web/手机客户端、内置浏览器与 Design Mode、行级 diff 批注、Chat UI、bots 与定时任务；三个 herdr server 经 `/proc` fd 对到 sec/main/mon，同一 OMP 会话从 mon 的 w2:p1 迁到 sec 的 w3:p1。
