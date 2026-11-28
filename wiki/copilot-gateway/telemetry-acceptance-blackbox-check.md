@@ -1,7 +1,7 @@
 # 遥测接受的黑盒验证
 
-> Sources: 本机五实例进程外只读观测与 tmux 日志观察，2026-11-27–28
-> Raw: [copilot-api 的两条遥测通道](../../raw/copilot-gateway/2026-11-27-copilot-telemetry-two-channels.md); [遥测增强与自然流量验收](../../raw/copilot-gateway/2026-11-28-telemetry-enhancement-and-live-verification.md)
+> Sources: 本机五实例进程外只读观测与 tmux 日志观察，2026-11-27–28；真实 HTTP 差分、4142/4145 重启后日志与 microsoft/vscode-copilot-chat main 源码，2026-11-28
+> Raw: [copilot-api 的两条遥测通道](../../raw/copilot-gateway/2026-11-27-copilot-telemetry-two-channels.md); [遥测增强与自然流量验收](../../raw/copilot-gateway/2026-11-28-telemetry-enhancement-and-live-verification.md); [官方字段与身份策略](../../raw/copilot-gateway/2026-11-28-telemetry-official-parity-and-identity.md); [inline.done 差分与日志价值](../../raw/copilot-gateway/2026-11-28-inline-done-differential-and-log-value.md)
 > Updated: 2026-11-28
 
 ## Overview
@@ -62,15 +62,33 @@ tmux session `copilot-20261123-194505-9028` 窗口 1 的五个 pane 对应 4142�
 
 计数为日志显示的下限（代码仅在第 1、10、20、30 次打印）。4146 的 `panel_request`、`panel.edit.feedback`、`edit.hunk.action`、`inlineConversation.message`、`inlineConversation.accept`、`ghostText.accepted` 均增长到 20，后置定时事件正常运行。4143 在 02:03:59 两次、02:04:21 一次发生遥测发送超时（5 秒 `AbortSignal.timeout`），之后接收计数继续增长。4145 重启后只有 3 次 `GET /usage`，无模型请求。
 
-15/16 种事件出现有效接收日志；`response.error` 未在自然窗口内触发（已有测试与手动 HTTP 验收覆盖）。
+早期窗口中 15/16 种事件出现有效接收日志；`response.error` 未在自然窗口内触发（已有测试与手动 HTTP 验收覆盖）。
 
-## 结论强度
+**Status: Outdated** (2026-11-28)：当前代码为 19 种事件，后续 18:58–19:37 的重启窗口中，4142 出现 16 种成功事件，4145 出现 17 种，`inline.done` 分别出现 14 和 22 条零接受 warning；`response.error` 未出现。`auth.new_token` 在 4145 启动监听前成功 1 次，使用独立 30% 采样。
 
-能证明：该实例向收集端发过请求，且收到了接受回执。
+## inline.done 的官方语义与接收差分
 
-不能证明：回执对应的是哪个事件——回执只有计数，没有事件名；也不能逐请求对齐，因为采样会让大部分事件根本未发送，内存回收又会让部分回执消失。因此「抓到一条」只说明链路通，不能当作发送量的度量。
+官方 [`userActions.ts`](https://github.com/microsoft/vscode-copilot-chat/blob/main/src/extension/conversation/vscode-node/userActions.ts#L476-L510) 仍同时调用 `sendMSFTTelemetryEvent('inline.done')` 与 `sendGHTelemetryEvent('inline.done')`，accepted 使用数值 0/1。[VS Code Issue #277422](https://github.com/microsoft/vscode/issues/277422) 于 2025-11-14 报告 v2 漏发，2025-11-18 标记 verified 并 CLOSED/COMPLETED。
 
-成功计数日志解决了「静默成功」的盲区，但计数是进程内存中的累计值，重启后归零；日志只含事件名和计数，不含载荷字段（响应头、`source`、`conversationId`、`timeSinceIssuedMs` 需靠测试与手动 HTTP 验收覆盖）。
+真实 HTTP 单变量对照：baseline-repeat 为 0/0；只将 baseline 名改为 accept，两次均为 1/1；只补七个字段为 0/0；control 改名为 done 为 0/0；原样 control 为 1/1。全部为 HTTP 200、`errors: []`。当前最符合观测的解释是接收端按事件名过滤；公开资料未给出具体筛选规则，业务发送调整未获批准。
+
+本轮零接收的 content-type 为 `application/json`，成功回执含 `charset=utf-8`；这是本次响应的相关特征。完整 headers 还有 `x-github-request-id`，可用于服务端定位；errors 为空时没有具体原因。七个字段为选择/范围行数、Notebook 和诊断数量，不含代码或诊断正文。
+
+## 传输失败与 response.error
+
+4145 一次 ECONNRESET、五次 EPROTO 均在上游响应返回前退出，未进入 `!response.ok` 分支，未产生 `response.error`；一次等待响应头超时为 504。成功日志只说明已出现事件的接收结果。
+
+## 失败日志的价值边界
+
+曾临时增加 HTTP 状态、received/accepted、服务端 request ID、脱敏 errors 与非 JSON 摘要；errors 为空的 `inline.done` 回执没有因此增加原因。用户确认价值不足后，四个文件中的修改已手动撤销，相关遥测测试 153 pass、0 fail，typecheck 和目标 ESLint 通过。成功计数日志保持原实现。
+
+## 适用范围
+
+内存扫描确认收到回执，但回执无事件名，采样及内存回收使条数不适合作发送量度量。
+
+成功计数日志提供事件名和进程内累计值的下限，重启后归零；载荷字段（响应头、`source`、`conversationId`、`timeSinceIssuedMs`）仍靠测试与手动 HTTP 验收。
+
+真实 HTTP 验收只在明确授权后手动执行，不进入自动单元测试；网关接收与后台聚合、HEET 展示分别验证。
 
 ## See Also
 

@@ -71,7 +71,7 @@ Agent 周边工具、安装配置与工作流 Skill。
 | [配置清单类 skill 的证据复用与确定性检查](agent-tooling/config-inventory-skill-maintenance.md) | 三层证据（运行时快照不进库、消费方证据进库、翻译层随描述符更新）；只查缺项的复用流程与委派时携带版本来源；五个 skill 的隔离测试规模与断言类型；skills.yml 与 tern-maintain 的触发路径差异；Bun 跳过点开头目录；OMO 的版本证据与未核实标记（安装 5.1.72、73 项中 2 项已核对、schemaMissing 16） | 2026-11-16 |
 | [Clojure CLI 与 uml-viewer 的运行环境](agent-tooling/clojure-cli-and-uml-viewer-runtime.md) | 官方 CLI 与 Ubuntu clojure 启动器差别（clj、-Sdeps 缺席）；rlwrap 只服务 clj；linux-install.sh 1.12.6.1673 的下载物与 SHA-256；headless Zulu 的 libawt_xawt 缺口与 zulu25-ca-jre 修复；全局入口与 get-uml-viewer 的副作用对照；uv 清单只覆盖 Python 工具；Xvfb 1500×920 窗口证据与未验证项 | 2026-11-17 |
 | [Alibaba Open Code Review（ocr）：六阶段审查管线、双模式边界与本机接入](agent-tooling/alibaba-open-code-review.md) | Go 原生 CLI 与六个运行入口（含本地临时目录脚本 `review_pr.py`）；六阶段审查管线中确定性代码与 LLM 的分界（7 步文件筛选、`<4` 文件分组阈值、`50`/`100` 行规划门禁、滑窗行号定位与跨文件转移、五大保护主题豁免的反思过滤）；本仓 3 个提交实测（`.mjs` 与 `test/smoke.js` 排除范围、`.md` 白名单限制、5 类行号纠偏）；Native 与 Delegate 模式差异；本机安装与 8787/4140 网关 `x-session-id={ocr_session_key}` 修复 `ocr llm test` 跨实例 401 | 2026-11-25 |
-| [配置类任务的范围控制与恢复基线](agent-tooling/scope-control-and-verification-discipline.md) | 边界写进子任务描述；仓库副本作恢复基线（5 个文件、48 处角色引用）；长等待设停止条件；统计库字段不等于事实分类；测性能固定真实链路 | 2026-11-28 |
+| [配置与代码任务的范围控制、恢复与验证](agent-tooling/scope-control-and-verification-discipline.md) | 边界写进子任务描述；仓库副本作恢复基线（5 个文件、48 处角色引用）；长等待设停止条件；统计字段不等于事实分类；正式提交/推送前按仓库清单全量验证，`e7c29f803c` 全量 5404 项通过；公开 Issue #20904 的窄检查冲突 | 2026-11-28 |
 
 ## ai-coding-agents
 
@@ -133,8 +133,8 @@ Better Harness 的工作流审计模型与适用边界。
 | [sticky-router 模型目录与重启状态](copilot-gateway/sticky-router-model-discovery-and-restart.md) | 模型目录的启动发现与过期、实例停用状态的重启影响、维护时的流量和状态检查 | 2026-11-14 |
 | [本机链路的超时预算：OMP、Headroom 与 copilot-api](copilot-gateway/local-hop-timeout-budget.md) | 当前 OMP 45/120 秒、Headroom 150 秒、copilot-api 50000/130000 毫秒；旧 420/330/300000 快照、保存与运行值、重启生效及首事件／首输出边界 | 2026-11-26 |
 | [copilot-api 客户端取消与上游请求生命周期](copilot-gateway/upstream-client-cancellation.md) | clientSignal 经项目生命周期传入 Bun fetch；响应头／响应体取消、原原因、清理、并发隔离、各接口行为、提交 6663ff5570 与全量验证 | 2026-11-26 |
-| [Copilot 遥测的两条通道与判定差异](copilot-gateway/telemetry-two-channel-gating.md) | 普通统计与增强遥测的判定条件、rt 与 telemetry 字段的区别、两组 iKey、企业遥测端点同时服务两种 reporter；聊天请求的 12 种事件、按请求成套采样、4 项增强（上游对账头、source:user 消息、conversationId/timeSinceIssuedMs/unique_id）、隐私最小化与停发 OneCollector | 2026-11-28 |
-| [遥测接受的黑盒验证](copilot-gateway/telemetry-acceptance-blackbox-check.md) | 进程外只读扫描驻留内存里的收集端回执；成功计数日志设计；tmux 自然流量观察（15/16 事件接收、超时恢复、4145 无流量）；结论强度与条数低估边界 | 2026-11-28 |
+| [Copilot 遥测的两条通道与判定差异](copilot-gateway/telemetry-two-channel-gating.md) | 普通与增强遥测判定、rt 与 telemetry、两组 iKey、企业端点；当前 19 种事件、14 条单请求候选、上游对账与消息关联、Auto 模型归因、codeSuggested/codeAccepted；机器/设备/会话身份复用 state、无 OS/内核/CPU；合成会话与自动采纳边界；response.error 传输缺口；停发 OneCollector | 2026-11-28 |
+| [遥测接受的黑盒验证](copilot-gateway/telemetry-acceptance-blackbox-check.md) | 进程外只读回执扫描、成功计数日志；官方 inline.done 双通道与本机零接受；五次单变量对照（改名 1/1、补七字段 0/0）；4142/4145 重启后 16/17 种成功事件、inline.done 14/22 条告警、response.error 未出现；失败日志增强撤销；真实 HTTP 手动验收边界 | 2026-11-28 |
 
 
 ## responses-api

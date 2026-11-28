@@ -2983,3 +2983,21 @@
 - Created: wiki/agent-development-environments/orca-linux-install-and-web-client.md; wiki/agent-development-environments/orca-codebase-and-distribution.md
 - Updated: T3 Code、Orca 与 Herdr TUI 的运行形态和本地化边界
 - 要点：四产物与 web client 归属；serve 默认 6768/回环、Web client URL、localStorage 按 origin；配置在 profile-state.db（SQLite）与 ~/.orca；npm 无官方包；v1.4.281 共 24 个资产，deb 直链 HEAD 200、225,495,568 bytes，Release 页 Assets 懒加载；WSL serve-only 选 deb 的理由与边界。
+
+## [2026-11-28] ingest | Copilot 遥测的两条通道与判定差异
+- Disposition: Update
+- Raw: raw/copilot-gateway/2026-11-28-telemetry-official-parity-and-identity.md
+- Updated: 遥测接受的黑盒验证; 配置与代码任务的范围控制、恢复与验证
+- 要点：当前 19 种事件；7 项关联、Auto 模型归因与 editTelemetry 对；4 tags/15 公共属性复用 state，无 OS/内核/CPU；合成会话进程内存映射；传输异常未进入 response.error。
+
+## [2026-11-28] ingest | 遥测接受的黑盒验证
+- Disposition: Update
+- Raw: raw/copilot-gateway/2026-11-28-inline-done-differential-and-log-value.md
+- Updated: Copilot 遥测的两条通道与判定差异
+- 要点：官方 inline.done 仍双通道发送，v2 漏发已 verified；原样与补七字段 0/0，仅改名 accept 两次 1/1，反向改 done 0/0；4142/4145 为 16/17 种成功、inline 14/22 告警、response.error 因传输失败未出现；增强日志无新增原因后手动撤销，153 项通过。
+
+## [2026-11-28] ingest | 配置与代码任务的范围控制、恢复与验证
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-11-28-full-suite-before-formal-commit.md
+- Updated: Copilot 遥测的两条通道与判定差异
+- 要点：正式提交规则五项有序检查；79fbe24254 定向 211 项未跑全量；用户点名 run full suite 后在 e7c29f803c 全量 5404 pass、267 文件、24080 断言；Issue #20904 两条模型视角评论；局部通过不冒充正式检查通过。

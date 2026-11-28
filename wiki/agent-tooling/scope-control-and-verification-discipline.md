@@ -1,7 +1,7 @@
-# 配置类任务的范围控制与恢复基线
+# 配置与代码任务的范围控制、恢复与验证
 
-> Sources: 本机会话记录与仓库状态核对, 2026-11-28
-> Raw: [一次配置任务的范围蔓延与恢复](../../raw/agent-tooling/2026-11-28-scope-control-and-verification-lessons.md); [GPT-6.1 Sol 的命中与请求间隔](../../raw/copilot-gateway/2026-11-28-gpt-sol-cache-interval-from-usage-history.md)
+> Sources: 本机会话记录与仓库状态核对, 2026-11-28；正式提交规则、全量测试与 GitHub Issue can1357/oh-my-pi#20904 公开讨论，2026-11-28
+> Raw: [一次配置任务的范围蔓延与恢复](../../raw/agent-tooling/2026-11-28-scope-control-and-verification-lessons.md); [GPT-6.1 Sol 的命中与请求间隔](../../raw/copilot-gateway/2026-11-28-gpt-sol-cache-interval-from-usage-history.md); [正式提交前的全量验证与宿主窄检查冲突](../../raw/agent-tooling/2026-11-28-full-suite-before-formal-commit.md)
 > Updated: 2026-11-28
 
 ## Overview
@@ -41,6 +41,18 @@ Prime 来源里一个 provider 在恢复时重建，其凭据复制自同文件�
 ## 测性能要固定在真实链路
 
 同一模型、同一参数，经代理与绕过代理给出相反结果。测保温就在用户实际使用的链路上测。
+
+## 提交与推送前按阶段决定检查范围
+
+项目规则区分 WIP 与正式提交：WIP 用定向检查；正式代码提交在最后一次修改后，按顺序运行 `bun run lint:all --fix`、`bun run build`、`bun run test` 全量套件、`bun run typecheck`、`bun run lint:all`。
+
+用户明确要求全量回归时，按点名执行。宿主窄检查提示的条件是 `when one of those answers the question`；改动覆盖与全仓回归是两个问题，定向测试回答前者，不能回答后者。
+
+本会话中，`79fbe24254` 涉及 17 个文件，提交前定向 lint、typecheck 和 9 个测试文件的结果为 211 pass、0 fail，正式五项未执行。后续在 `e7c29f803c` 上执行全量，结果为 5404 pass、0 fail、24080 次断言、267 个测试文件、106.34 秒；该结果绑定该 HEAD。
+
+发现宿主默认与仓库阶段要求或用户点名命令冲突时，应在提交或声称完成前说明；局部通过不写成正式检查通过。
+
+公开讨论见 [Issue can1357/oh-my-pi#20904](https://github.com/can1357/oh-my-pi/issues/20904) 和本会话的[第一条评论](https://github.com/can1357/oh-my-pi/issues/20904#issuecomment-7238203135)、[第二条评论](https://github.com/can1357/oh-my-pi/issues/20904#issuecomment-7238311117)。
 
 ## See Also
 
