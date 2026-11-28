@@ -57,6 +57,6 @@ tmux session `copilot-20261123-194505-9028`，窗口 1，五个 pane（`%0`=4142
 
 ## 剩余验证边界
 
-- **GitHub 后台离线聚合**：`itemsAccepted: 1` 只证明接入网关收下 HTTP 包；最终验证需要等 T+2 日后查 `users-28-day/latest` 报表中的 `client_telemetry_present`、`usage_metrics_requirements.met`、`loc_suggested_to_add_sum` / `loc_added_sum` / `used_agent`。当前 Token 无权限，需等 HEET 刷新或取得授权。
-- **HEET 二次过滤**：HEET 内部是否只认特定 `ide` 名或 `feature` 名未核实（无仓库访问权限）。
+- **GitHub 后台离线聚合**：`itemsAccepted: 1` 只证明接入网关收下 HTTP 包；最终验证需要等 T+2 日后查 `users-28-day/latest` 报表中的 `client_telemetry_present`、`usage_metrics_requirements.met`、`loc_suggested_to_add_sum` / `loc_added_sum` / `used_agent`。当前 Token 无权限，需等后台报表刷新或取得授权。
+- **报表侧二次过滤**：后台报表系统内部是否只认特定 `ide` 名或 `feature` 名未核实（无仓库访问权限）。
 - **真实 VS Code 抓包**：已有源码足以核对字段构造，未抓真实用户对话包。

@@ -94,7 +94,7 @@ Microsoft 侧的 OneCollector 独立于这两套判定，已在本次改动中�
 
 ## 后台聚合与报表验证边界
 
-`itemsAccepted: 1` 记录网关接收；后台离线 ETL 与 HEET 展示需要另行核对。最终验证需要等 T+2 日后查报表中的 `client_telemetry_present`、`usage_metrics_requirements.met`、`loc_suggested_to_add_sum` / `loc_added_sum` / `used_agent`。本机实例 Token 无企业报表读取权限（`403 Resource not accessible by integration`），需等 HEET 刷新或取得授权。HEET 内部是否有二次过滤逻辑未核实（无仓库访问权限）。
+`itemsAccepted: 1` 记录网关接收；后台离线 ETL 与报表展示需要另行核对。最终验证需要等 T+2 日后查报表中的 `client_telemetry_present`、`usage_metrics_requirements.met`、`loc_suggested_to_add_sum` / `loc_added_sum` / `used_agent`。本机实例 Token 无企业报表读取权限（`403 Resource not accessible by integration`），需等报表刷新或取得授权。后台报表系统内部是否有二次过滤逻辑未核实（无仓库访问权限）。
 
 ## See Also
 
