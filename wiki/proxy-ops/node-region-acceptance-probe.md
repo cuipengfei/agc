@@ -1,7 +1,7 @@
 # 按服务端地区判定探测节点：最小生成请求法
 
 > Sources: 本机 agy 1.5.19 服务端原始响应、本地 TLS 抓包与 Clash Verge Rev 运行时核对，2026-11-29
-> Raw: [2026-11-29 节点地区可用性探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md)
+> Raw: [2026-11-29 节点地区可用性探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [2026-11-29 交错稳定性探测与 5 秒 EOF 排查](../../raw/proxy-ops/2026-11-29-agy-interleaved-stability-and-eof-timeout.md)
 > Updated: 2026-11-29
 
 ## Overview
@@ -103,6 +103,8 @@ User-Agent: antigravity/cli/1.5.19 (aidev_client; os_type=linux; arch=amd64; cl=
 - 要判断长期可用，对候选重复采样，按通过率排序。
 - 被拒过多次的节点即使某次通过，也不放进主力组。
 
+后续对 20 节点 `agy` 组使用隔离的 `verge-mihomo.exe`（`v1.19.33`，端口 `17897`/`19097`，关闭 TUN）做了 3 轮交错稳定性探测，共 60 次请求：13 个节点以 HTTP `200` 通过 3/3，未出现 `400`/`403`；1 个节点通过 2/3，另一次在 `5002ms` 出现 `SSL: UNEXPECTED_EOF_WHILE_READING`；6 个节点（全部 4 个 `CF优选` 和 2 个 `直连`）均为 0/3，在 `5001–5003ms` 出现相同的 `SSL EOF`，Clash `url-test` 历史中也为 `delay=0`。结合此前中止的 `02:24` 一轮探测中 3 个新加坡节点超时（2 个在 `5002–5006ms` 出现 `SSL EOF`，1 个 TLS 握手超时为 `25` 秒），候选清单从 20 个收窄至 10 个零失败节点：新加坡 2、日本 4、美国 4。
+
 ## 落进 url-test 组
 
 把候选圈定成显式节点清单，写在扩展脚本的数组里，用脚本转义拼成 `^(节点名|节点名|...)$`，`filter` 引用这个正则：
@@ -119,6 +121,8 @@ User-Agent: antigravity/cli/1.5.19 (aidev_client; os_type=linux; arch=amd64; cl=
 | `max-failed-times` | `3` |
 | `lazy` | `false` |
 
+后续将 `agy` 组调为 `tolerance: 100`、`max-failed-times: 1`，`香港自动` 则保持 `0` 和 `3`。经 `PUT /configs` 返回 `204` 后，连续运行 5 次 `agy -p '/usage'` 验证，均为 `exit=0`、耗时 `7s–10s`，无 `EOF`。
+
 用显式清单而不是地区名正则，理由是候选集要按服务端接受度圈定。按地区名圈会把没有通过记录的节点带进来。
 
 `url-test` 的选点是延迟最低者，它不检查服务端地区判定。组里全是已通过节点时，选点只在通过过的节点之间移动，这正是想要的；组里混进未通过节点时，会周期性把流量送到被拒的出口。
@@ -132,6 +136,7 @@ User-Agent: antigravity/cli/1.5.19 (aidev_client; os_type=linux; arch=amd64; cl=
 - 切换 `url-test` 的固定成员会改变经过该组的所有流量，扫描期间同机的客户端会话会跟着换出口。
 - `url-test` 组被周期性重选覆盖，切换后 `now` 可能已漂移。
 - 地区判定的具体依据未公开；同一出口在不同封装下得到不同判定的原因未确定。
+- 交错探测只测试了 `streamGenerateContent`，没有逐节点测试 `loadCodeAssist` 或 `aicode.googleapis.com`；此前的 `IR` 拒绝具体由哪个节点产生仍不明。
 
 ## See Also
 

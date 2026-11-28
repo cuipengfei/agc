@@ -3013,3 +3013,9 @@
 - Raw: raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md
 - Updated: Antigravity CLI 用量查询与配额/许可证错误分层; 地区自动选线与测速判定：url-test 组的实测行为; 域名定向代理规则：把指定域名固定到代理组
 - 要点：裸 generateContent 403 license 由缺 model 与 project 造成，补齐后同端点 200、promptTokenCount 32；fetchLicenses 对随后 400 的节点仍返回 200，不能当探针；52 候选单次 46 个 200、1 个 400、5 个连接失败；两节点重复 8 次为 2/8 与 8/8，判定不稳定；组按显式节点清单收敛到 20 个（美国 6、新加坡 9、日本 5），PUT /configs 热加载 204 后比对成员集合与 /rules 前八条。
+
+## [2026-11-29] ingest | agy 候选池交错稳定性探测与 5 秒 EOF 排查
+- Disposition: Update
+- Raw: raw/proxy-ops/2026-11-29-agy-interleaved-stability-and-eof-timeout.md
+- Updated: 按服务端地区判定探测节点：最小生成请求法; 地区自动选线与测速判定：url-test 组的实测行为; Antigravity CLI 用量查询与配额/许可证错误分层
+- 要点：隔离 verge-mihomo.exe 对 20 节点做 3 轮横向交错探测得 13/1/6（4 个 CF优选与 2 个直连全在 5001–5003ms 报 SSL EOF），叠加上一轮 02:24 三次新加坡超时收敛至 10 节点；核对 mihomo v1.19.33 DefaultTCPTimeout 5 秒超时关闭 TUN 连接机制，与 02:17–02:22 agy 日志 +5.02s–+5.04s 并发 EOF 吻合，且 agy 对 EOF 不重试而对 connection reset 1 秒重试；agy 组调优为 tolerance 100 / max-failed-times 1 并热重载 204，改后连续 5 次 /usage 全部 exit=0（7–10s）。

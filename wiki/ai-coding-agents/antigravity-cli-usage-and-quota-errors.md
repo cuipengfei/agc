@@ -1,7 +1,7 @@
 # Antigravity CLI 用量查询与配额/许可证错误分层
 
 > Sources: 本机 Antigravity CLI 1.5.10 会话与日志，2026-11-17/18；Google Antigravity CLI `/usage`、`/credits` 文档；官方 plans 文档与支持论坛表述
-> Raw: [2026-11-18 实测摘录](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [2026-11-18 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 会话证据](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [2026-11-18 窗口锚点实测](../../raw/ai-coding-agents/2026-11-18-antigravity-quota-window-anchoring.md); [2026-11-29 节点地区探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md)
+> Raw: [2026-11-18 实测摘录](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [2026-11-18 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 会话证据](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [2026-11-18 窗口锚点实测](../../raw/ai-coding-agents/2026-11-18-antigravity-quota-window-anchoring.md); [2026-11-29 节点地区探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [2026-11-29 交错稳定性探测与 5 秒 EOF 排查](../../raw/proxy-ops/2026-11-29-agy-interleaved-stability-and-eof-timeout.md)
 > Updated: 2026-11-29
 
 ## Overview
@@ -60,6 +60,12 @@ Pro 档为双层结构：5 小时池按会话首个请求滚动（支持社区�
 
 生成接口 `daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent` 的地区拒绝表现为 HTTP `400`，`status` 为 `FAILED_PRECONDITION`，`message` 为 `User location is not supported for the API use.`。这与 `cloudaicompanion.googleapis.com` 上的 `403` / `1008` 是不同接口的不同形态，两处都可能出现，排查时按接口区分。
 
+### 传输层 EOF：不触发重试
+
+02:17–02:23 的 `agy -p '/usage'` 实测中，四次失败运行（`cli-20261129_021930.log`、`021945.log`、`022137.log`、`022154.log`）在 `applyAuthResult` 后 `+5.02s–+5.04s`，并发访问 `www.googleapis.com/oauth2/v2/userinfo`、`daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist` 和 `play.googleapis.com/log` 时遇到 `EOF`；随后 `doRefreshQuota` 又在 `+5.02s` 遇到 `EOF`。`server_oauth.go:112` 直接以 `Eligibility check failed: Post "https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist": EOF` 退出，没有重试。
+
+相比之下，`cli-20261129_022239.log` 在 `02:23:01.07` 遇到 `read tcp 198.18.0.1:43820->198.18.1.214:443: read: connection reset by peer`，`server_oauth.go:350` 在 1 秒后重试并成功。`+5.02s–+5.04s` 的时间与 mihomo `v1.19.33`（`DefaultTCPTimeout = 5 * time.Second`）上游拨号超过 5 秒关闭 TUN 入站连接的机制吻合，历史请求是否由此超时触发因缺少连接级拨号日志仍未确认，参见 [地区自动选线与测速判定：url-test 组的实测行为](../proxy-ops/regional-url-test-auto-fallback.md)。
+
 ## 出口路由
 
 规则命中与出口合规是两件事。Clash `/rules` 显示 daily 域名命中新加坡节点规则，`/connections` 显示链路为该节点；隔离测量确认该节点出口为新加坡，仍返回 1008。换成美国节点后 `/usage` 成功。节点名不反映真实出口地区，服务端判定以请求发出的网络位置为准。
@@ -80,6 +86,7 @@ Pro 档为双层结构：5 小时池按会话首个请求滚动（支持社区�
 - 窗口机制：逐笔滚出、分步恢复是标准读法；20:06 时 Gemini 组显示 100% 只说明当时服务端用量记录为空，清空原因（服务端批量重置、记录存活期或其他）查不到。
 - 新加坡节点出口已确认为新加坡，仍返回 1008；美国节点出口已确认为美国，`/usage` 成功。节点出口地区与 Google 资格判定分别记录。
 - 1001 的具体触发点没有日志证据；旧 TUI 与新进程对照确定瞬态性。
+- 02:18–02:22 的 `EOF`：mihomo 的 5 秒拨号超时与源码行为及日志中的 `+5.02s–+5.04s` 时间均吻合，但这些运行期间没有连接级拨号日志或 `/connections` 抓取，无法在连接日志层面将事件与具体节点或超时一一对应；`server_oauth.go` 的重试差异来自运行日志观察，未对二进制反汇编。
 - Antigravity 使用 Code Assist 后端由请求契约、错误域与社区协议确认；Google 未公开架构文档。
 - 窗口结论来自单个账号、单台机器、2026-11-17/18；不推广到其他套餐、地区或节点稳定性。
 

@@ -1,7 +1,7 @@
 # 地区自动选线与测速判定：url-test 组的实测行为
 
 > Sources: 本机实测与 mihomo v1.19.33 源码核对, 2026-11-19
-> Raw: [地区自动选线与测速判定实测](../../raw/proxy-ops/2026-11-19-regional-url-test-auto-fallback.md); [2026-11-29 节点地区可用性探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md)
+> Raw: [地区自动选线与测速判定实测](../../raw/proxy-ops/2026-11-19-regional-url-test-auto-fallback.md); [2026-11-29 节点地区可用性探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [2026-11-29 交错稳定性探测与 5 秒 EOF 排查](../../raw/proxy-ops/2026-11-29-agy-interleaved-stability-and-eof-timeout.md)
 > Updated: 2026-11-29
 
 ## Overview
@@ -37,6 +37,8 @@
 
 两条都只统计"建立连接"阶段。已建立的连接不迁移、不断开；换节点只影响之后的新连接。节点能连上但下载慢不会判失效，只会在下一轮因延迟数字落后不再被选；延迟与带宽无关。全部候选都失败时，URLTest 退回用组内第一个成员尝试，连接可能失败。
 
+mihomo v1.19.33（`MetaCubeX/mihomo` 的 `Meta` 分支）中，`component/dialer/dialer.go` 定义 `DefaultTCPTimeout = 5 * time.Second`，`constant/adapters.go` 将其作为 `C.DefaultTCPTimeout` 引用。`tunnel/tunnel.go` 的 `handleTCPConn()` 用该 5 秒超时包装 `proxy.DialContext`，同时持有 `defer conn.Close()`；上游拨号超过 5 秒时，mihomo 会关闭已接受的 TUN 入站连接；这与隔离探针不可达节点在 `5001–5003ms` 报 `SSL: UNEXPECTED_EOF_WHILE_READING` 及 `agy` 历史日志 `+5.02s–+5.04s` 报 `EOF` 的时间吻合，历史 `/usage` 请求是否由此超时触发因缺少连接级拨号日志仍未确认。
+
 手动在 GUI 点 URLTest 组内的具体节点会形成固定（fixed）：固定节点存活时优先用它，失效后自动回退到延迟最低的可用节点。点组内延迟测试按钮解除固定。
 
 ## 测速地址决定候选集
@@ -50,6 +52,8 @@
 具体数字见 raw。含义：测速地址是被敲的门，不是线路本身；换地址会改变候选集。失败原因（GitHub 拒绝该出口 IP、节点到 GitHub 的路由差、当时不稳定）无法从测速结果分辨。gstatic 也不对每个节点都更优（`香港02-海外中转` GitHub 192 毫秒、gstatic 507 毫秒）。选测速地址的依据应该是"这个地址能不能代表我实际要用的服务"：日常要用 GitHub，用 GitHub 测速使被其拒的节点出局就是对的。
 
 候选也可以按显式节点清单圈定，把节点名数组转义后拼成 `^(节点名|节点名|...)$` 交给 `filter`，这样订阅新增节点不会自动进组。按地区名圈定会带进没有服务端通过记录的节点。
+
+`agy` 经 3 轮交错隔离探测从 20 个节点缩到 10 个零失败节点，并与 `香港自动` 分别调参：`agy` 用 `tolerance: 100` 和 `max-failed-times: 1`，以更快离开故障节点并减少延迟抖动导致的切换；`香港自动` 保持 `tolerance: 0` 和 `max-failed-times: 3`。`PUT /configs`（`204`）热加载后，连续 5 次 `agy -p '/usage'` 均成功（`exit=0`，耗时依次为 `9s`/`8s`/`7s`/`10s`/`9s`）。
 
 `url-test` 的选点依据是延迟，它不检查目标服务的地区判定。组内混进被拒的节点时，选点会周期性把流量送到这些出口；组内只留通过过的节点，选点才只在极简探针通过集合内移动。该集合只说明极简请求通过，不代表客户端完整请求通过。判定方法见 [按服务端地区判定探测节点](node-region-acceptance-probe.md)。
 

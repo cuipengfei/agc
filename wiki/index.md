@@ -84,7 +84,7 @@ AI coding agent、IDE 与 harness 的横向比较。
 | [Google AI 套餐权益目录：Pro 相对免费与 Plus 解锁什么](ai-coding-agents/google-ai-pro-plan-benefits.md) | Free/Plus/Pro/Ultra 三档逐项对照（存储、模型开放度、Flow 与 Flow Music credits、Colab CCUs、Notebook sources、Photos、Workspace 集成、Chrome auto browse、Home 与 YouTube 档位）；区分「仅 Pro 及以上」与「Plus 也有、Pro 加量」两类；AI credits 加购（Plus 不可购买）与 Gemini/Antigravity 双档配额（Limit reached/Never/Always）；Tasks in Gemini 实际地区规则与套餐页表述差异 | 2026-11-28 |
 | [Antigravity 第三方客户端政策、执行范围与计费边界](ai-coding-agents/antigravity-third-party-policy.md) | 条款第 6 条与 FAQ 的禁止边界；ACP 允许与不允许的分界（2026-11-12 官方回复：交互式客户端可、注册成 OMP harness 模型来源不可）；执行范围与申诉路径；用户自述停号（官方未确认）；AI 套餐额度与 API credits 的分离；公开理由与商业动机推断的分界；网页池逆向代理项目同属条款边界（2026-11-28） | 2026-11-28 |
 | [Antigravity Orchestrator 机制](ai-coding-agents/antigravity-orchestrator-mechanism.md) | 单模型全程 vs 规划/执行分工（规划模型+Hydrogen）；同一次回复内自动交接与三条回控触发；固定配置不可调 thinking level、非模型路由；24% 省额度/19% 提速测试数据；Orchestrator (Neon) 首入 Pro 清单 | 2026-11-20 |
-| [Antigravity CLI 用量查询与配额/许可证错误分层](ai-coding-agents/antigravity-cli-usage-and-quota-errors.md) | 打印模式与 TUI /usage、/credits；1008 地区、1001 许可证、no credits、404 与生成接口 400 五类错误；周额度窗口两态锚点规律与滚动机制；规则命中与出口合规分开验证；极简请求通过不构成完整请求通过 | 2026-11-29 |
+| [Antigravity CLI 用量查询与配额/许可证错误分层](ai-coding-agents/antigravity-cli-usage-and-quota-errors.md) | 打印模式与 TUI /usage、/credits；1008 地区、1001 许可证、no credits、404 与生成接口 400 五类错误；周额度窗口两态锚点规律与滚动机制；规则命中与出口合规分开验证；极简请求通过不构成完整请求通过；补传输层 5 秒 EOF 不重试与 connection reset 1 秒重试对照 | 2026-11-29 |
 | [AI Coding Agent 对比：真正独特优势（19 家）](ai-coding-agents/4-agent-comparison.md) | 19 家 harness 的独有性裁定：真独有 4、可能独有 2；2026-09-27 直读 omo-ai 5.0.0 新增 OMO Kibitzer/Dream 两项单源候选（制品直读无运行时观测）；关键词与多 agent 编排行指向跨 harness 编排 | 2026-10-27 |
 | [跨 Harness 编排：workflowz 与 orchestrate 的对应物](ai-coding-agents/cross-harness-orchestration.md) | Claude Code subagents/agent teams、Codex subagents、OpenCode subagents、OMO `task`/`mass ulw` 与 OMP 两个关键词的映射；`mass ulw` 为独立版专属 | 2026-10-27 |
 | [Kiro 后端 API 给任意 agent 用](ai-coding-agents/kiro-backend-api-for-agents.md) | 保留 2026-10-22 第三方接入调查与认证边界；新增 OMP 18.22.2 内置 Kiro、ns-omp-provider-kiro 0.5.3 名称冲突与禁用后的启动验证 | 2026-11-18 |
@@ -549,11 +549,11 @@ Tern 终端、Web 客户端、插件架构、设置存储与维护工具。
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [专有代理客户端迁移到标准 Clash：通用取证方法](proxy-ops/proprietary-client-to-clash-migration.md) | 内核指纹识别、本地登录态、面板 flag 格式参数突破、HTTPS 边界；2026-11-26 补 UA 白名单三层分流实测与 flag 突破失效标注 | 2026-11-26 |
-| [按服务端地区判定探测节点：最小生成请求法](proxy-ops/node-region-acceptance-probe.md) | 裸调用 403 license 与 fetchLicenses 假阳性两个负结果、真机抓包得到的请求契约、32 输入 token 的最小探针配方、52 候选单次扫描与重复采样读法、按显式节点清单圈定 url-test 组并热加载核对 | 2026-11-29 |
+| [按服务端地区判定探测节点：最小生成请求法](proxy-ops/node-region-acceptance-probe.md) | 裸调用 403 license 与 fetchLicenses 假阳性两个负结果、真机抓包得到的请求契约、32 输入 token 的最小探针配方、52 候选单次扫描与重复采样读法、按显式节点清单圈定 url-test 组并热加载核对；补 20 节点 3 轮交错稳定性探测与 10 节点二次收敛 | 2026-11-29 |
 | [红魔系客户端 UA 白名单加密订阅的解密与维护](proxy-ops/hongmo-encrypted-subscription-decryption.md) | UA 三层分流判别、GoReSym 恢复函数表与 movabs 提取 AES 常量、Clash Verge 前置 YAML 校验、Windows Bun 解密中转服务与登录启动、Bun upgrade 的 PSModulePath 冲突修复、维护手册与敏感边界 | 2026-11-26 |
 | [代理出口 IP 指纹批量测量与形态分类](proxy-ops/exit-ip-fingerprint-measurement.md) | external-controller 切换测量与隔离内核定向测量、节点 DNS 取证、地区识别差异、BGP origin 与命名审计；2026-11-21 补多源交叉验证：ipconfig.io 把 AFRINIC 注册香港广播段标成 Seychelles/India 的实证、ip-api+ipinfo+cf colo 判定组合、URLTest 切换竞态与 fake-IP/tun 对照污染三坑、17 节点 8 出口与入口中继分离复测 | 2026-11-21 |
 | [域名定向代理规则：把指定域名固定到代理组](proxy-ops/domain-targeted-proxy-rules.md) | 前置域名规则、组名与节点名、controller 核对；Antigravity 后端和共享认证域名的分流范围；规则命中与出口合规分开验证；七域名规则从节点名迁移到 url-test 组名的实测案例；2026-11-29 该组更名 agy、filter 改为显式节点清单 | 2026-11-29 |
-| [地区自动选线与测速判定：url-test 组的实测行为](proxy-ops/regional-url-test-auto-fallback.md) | url-test 组配置面（include-all-proxies+filter、interval/tolerance/max-failed-times）、选点与双路径回退（定时测速判失效 + 建连 3 次失败补测）、切换只影响新连接；测速地址决定候选集，17 节点 GitHub/gstatic 双地址实测（9 双通、2 仅 gstatic、6 双失败）；Clash Verge Rev 脚本加组、规则改组名、controller 热加载与 GUI 15 秒刷新；2026-11-29 补显式节点清单圈定与「延迟不代表服务端接受」 | 2026-11-29 |
+| [地区自动选线与测速判定：url-test 组的实测行为](proxy-ops/regional-url-test-auto-fallback.md) | url-test 组配置面（include-all-proxies+filter、interval/tolerance/max-failed-times）、选点与双路径回退（定时测速判失效 + 建连 3 次失败补测）、切换只影响新连接；测速地址决定候选集，17 节点 GitHub/gstatic 双地址实测（9 双通、2 仅 gstatic、6 双失败）；Clash Verge Rev 脚本加组、规则改组名、controller 热加载与 GUI 15 秒刷新；2026-11-29 补显式节点清单圈定与「延迟不代表服务端接受」；补 mihomo 5 秒拨号超时关闭 TUN 机制与 agy 组 tolerance 100 / max-failed-times 1 调优 | 2026-11-29 |
 
 ## llm-proxy-sse
 
