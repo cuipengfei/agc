@@ -93,8 +93,8 @@ modelRoles:
   judge: c8787/microsoft-decision-1-1
   widget: sensenova/glm-5.3:max
   architect: c8787/gpt-6.1-sol:high
-  designer: sensenova/kimi-k3:max
-  balanced: kimi-code/kimi-for-coding:max
+  designer: opencode-go/glm-5.3:max
+  balanced: c8787/gpt-6.1-terra:high
 modelTags: {}
 modelProviderOrder: []
 cycleOrder:
@@ -224,7 +224,7 @@ retry:
   usageReservePolicy: confirm
   fallbackChains:
     advisor:
-      - kimi-claw/k3d1-agent
+      - c8787/gpt-6-luna
     web:
       - web/tavily
       - web/exa

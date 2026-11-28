@@ -25,7 +25,7 @@ def main() -> int:
     url = "http://localhost:6688/?" + urlencode({"folder": str(directory)}, safe="/")
 
     try:
-        return subprocess.run(["/usr/bin/wslview", "-s", url]).returncode
+        return subprocess.run(["/usr/bin/wslview", "-s", url], stdin=subprocess.DEVNULL).returncode
     except OSError as error:
         parser.exit(1, f"vsc: cannot start wslview: {error}\n")
 

@@ -13,7 +13,7 @@
     "@opencode/cli": "2.4.2",
     "@upstash/context7-mcp": "4.9.1",
     "acpx": "0.23.0",
-    "backpass": "0.1.45",
+    "backpass": "0.1.46",
     "bash-language-server": "^5.8.1",
     "ccstatusline": "2.2.34",
     "chrome-devtools-mcp": "1.14.0",
