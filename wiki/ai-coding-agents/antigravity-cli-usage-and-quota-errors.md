@@ -1,8 +1,8 @@
 # Antigravity CLI 用量查询与配额/许可证错误分层
 
 > Sources: 本机 Antigravity CLI 1.5.10 会话与日志，2026-11-17/18；Google Antigravity CLI `/usage`、`/credits` 文档；官方 plans 文档与支持论坛表述
-> Raw: [2026-11-18 实测摘录](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [2026-11-18 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 会话证据](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [2026-11-18 窗口锚点实测](../../raw/ai-coding-agents/2026-11-18-antigravity-quota-window-anchoring.md)
-> Updated: 2026-11-18
+> Raw: [2026-11-18 实测摘录](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [2026-11-18 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 会话证据](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [2026-11-18 窗口锚点实测](../../raw/ai-coding-agents/2026-11-18-antigravity-quota-window-anchoring.md); [2026-11-29 节点地区探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md)
+> Updated: 2026-11-29
 
 ## Overview
 
@@ -56,6 +56,10 @@ Pro 档为双层结构：5 小时池按会话首个请求滚动（支持社区�
 
 浏览器 GET `https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary` 返回 404。无认证 `curl -X POST` 返回 401。该地址是只接受 POST 的 gRPC 方法路径（`v1internal:<method>` 是 custom verb 写法），GET 没有注册路由。
 
+### 生成接口的 400：地区拒绝
+
+生成接口 `daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent` 的地区拒绝表现为 HTTP `400`，`status` 为 `FAILED_PRECONDITION`，`message` 为 `User location is not supported for the API use.`。这与 `cloudaicompanion.googleapis.com` 上的 `403` / `1008` 是不同接口的不同形态，两处都可能出现，排查时按接口区分。
+
 ## 出口路由
 
 规则命中与出口合规是两件事。Clash `/rules` 显示 daily 域名命中新加坡节点规则，`/connections` 显示链路为该节点；隔离测量确认该节点出口为新加坡，仍返回 1008。换成美国节点后 `/usage` 成功。节点名不反映真实出口地区，服务端判定以请求发出的网络位置为准。
@@ -68,6 +72,8 @@ Pro 档为双层结构：5 小时池按会话首个请求滚动（支持社区�
 - 遥测：`play.googleapis.com`
 
 `aicode` 的 `fetchConfig` 超时后回退到 CCPA `ListExperiments`，不影响配额与生成。
+
+同一出口在不同请求封装下可以得到不同判定。补齐请求身份的极简生成请求在 46 个节点返回 `200`，真实客户端完整请求在部分节点仍返回 `400`；极简请求通过不构成完整请求通过的证据，判定依据见 [按服务端地区判定探测节点](../proxy-ops/node-region-acceptance-probe.md)。
 
 ## 证据边界
 

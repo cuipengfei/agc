@@ -3007,3 +3007,9 @@
 - Raw: raw/agent-development-environments/2026-11-28-orca-deb-runtime-and-browser-sidecar.md; raw/agent-development-environments/2026-11-28-orca-vs-herdr-tui-surfaces.md; raw/terminal-multiplexers/2026-11-28-herdr-session-ownership-and-omp-migration.md
 - Updated: T3 Code、Orca 与 Herdr TUI 的运行形态和本地化边界; ttyd 与 sip 并存部署
 - 要点：deb 实装只多拉 4 个依赖、703 MB；打包 serve 在 WSL 无 `--bind` 时实际监听 0.0.0.0，与源码默认回环冲突，记 Disputed；无 DISPLAY 时 Electron sidecar 报 no runtime metadata，DISPLAY=:0 对照可启动，Xvfb 回退记 Disputed；Herdr TUI 无官方 web 客户端、插件 v1 仅终端 UI，Orca 增量集中在 Web/手机客户端、内置浏览器与 Design Mode、行级 diff 批注、Chat UI、bots 与定时任务；三个 herdr server 经 `/proc` fd 对到 sec/main/mon，同一 OMP 会话从 mon 的 w2:p1 迁到 sec 的 w3:p1。
+
+## [2026-11-29] ingest | 按服务端地区判定探测节点：最小生成请求法
+- Disposition: New; Update
+- Raw: raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md
+- Updated: Antigravity CLI 用量查询与配额/许可证错误分层; 地区自动选线与测速判定：url-test 组的实测行为; 域名定向代理规则：把指定域名固定到代理组
+- 要点：裸 generateContent 403 license 由缺 model 与 project 造成，补齐后同端点 200、promptTokenCount 32；fetchLicenses 对随后 400 的节点仍返回 200，不能当探针；52 候选单次 46 个 200、1 个 400、5 个连接失败；两节点重复 8 次为 2/8 与 8/8，判定不稳定；组按显式节点清单收敛到 20 个（美国 6、新加坡 9、日本 5），PUT /configs 热加载 204 后比对成员集合与 /rules 前八条。
