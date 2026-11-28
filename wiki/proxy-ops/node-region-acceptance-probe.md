@@ -34,13 +34,13 @@
 POST https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse
 Authorization: Bearer <ACCESS_TOKEN>
 Content-Type: application/json
-User-Agent: <客户端标识串>
+User-Agent: antigravity/cli/1.5.19 (aidev_client; os_type=linux; arch=amd64; cl=1031513713; auth_method=consumer)
 
 {
-  "model": "<抓包得到的模型名>",
-  "project": "<抓包得到的项目名>",
-  "requestType": "<抓包得到的值>",
-  "userAgent": "<抓包得到的值>",
+  "model": "gemini-4-hydrogen-medium",
+  "project": "aicode-consumers",
+  "requestType": "agent",
+  "userAgent": "antigravity",
   "requestId": "agent/<uuid>/<毫秒时间戳>/<uuid>/1",
   "request": {
     "contents": [{"role": "user", "parts": [{"text": "hi"}]}],
@@ -48,6 +48,8 @@ User-Agent: <客户端标识串>
   }
 }
 ```
+
+这四个值与该标识串是客户端契约常量，取自 agy 1.5.19；升级后可能变化，复跑前重新抓包。
 
 一次这样的请求的用量是 `promptTokenCount` 为 `32`、`candidatesTokenCount` 为 `1`，正文返回 `finishReason: MAX_TOKENS`。
 
@@ -67,8 +69,12 @@ User-Agent: <客户端标识串>
 
 1. 记录目标 `url-test` 组的 `now` 与 `fixed`。
 2. `PUT /proxies/<group>`，正文 `{"name": <节点名>}`，等 1 秒。
-3. 发一次上面的最小请求，按响应码归类。
-4. `DELETE /proxies/<group>` 清除固定，进入下一个候选。
+3. `GET /proxies/<group>`，核对 `now` 等于目标节点。
+4. 发一次上面的最小请求，按响应码归类。
+5. `GET /connections`，核对请求链路为「目标节点 → 组名」。
+6. `DELETE /proxies/<group>` 清除固定，进入下一个候选。
+
+两次核对任一不符，本轮结果记为归属未确认。
 
 **判定**
 
@@ -84,6 +90,8 @@ User-Agent: <客户端标识串>
 恢复 filter、重载配置、恢复 `now`，然后比对 `/proxies/<group>` 的成员集合与预期集合，并核对 `/rules` 里各条域名规则的目标。成员集合对不上说明配置没有恢复干净。
 
 ## 结果怎么读
+
+未做链路核对的结果不能计入通过集合，只能作候选范围参考。
 
 一次 52 个候选的全量扫描给出的是「单次快照」：46 个 `200`、1 个 `400`、5 个连接失败。
 

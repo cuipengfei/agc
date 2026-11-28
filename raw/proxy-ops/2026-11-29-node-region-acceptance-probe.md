@@ -40,7 +40,9 @@ agy 生成失败返回 `User location is not supported for the API use.`。同�
 | 端点 | `https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse` |
 | 顶部字段 | `model`、`project`、`requestType`、`userAgent`、`requestId` |
 | 生成参数位置 | `request.contents`、`request.generationConfig` |
-| User-Agent 头 | 客户端标识串，含客户端名、版本、`os_type`、`arch`、`auth_method` |
+| User-Agent 头 | `antigravity/cli/1.5.19 (aidev_client; os_type=linux; arch=amd64; cl=1031513713; auth_method=consumer)` |
+
+抓到的固定取值为 `model` 为 `gemini-4-hydrogen-medium`、`project` 为 `aicode-consumers`、`requestType` 为 `agent`、`userAgent` 为 `antigravity`。这些是客户端与服务端的契约常量，不是账号标识；客户端升级后可能变化，复跑前按版本重新抓包确认。
 
 补齐 `model` 与 `project` 后同一端点返回 `200`，`promptTokenCount` 为 `32`，`candidatesTokenCount` 为 `1`，`finishReason` 为 `MAX_TOKENS`。
 
@@ -58,10 +60,13 @@ agy 生成失败返回 `User location is not supported for the API use.`。同�
 **循环**
 
 1. 记录目标 url-test 组的 `now` 与 `fixed`。
-2. `PUT /proxies/<group>`，正文 `{"name": <节点名>}`，等 1 秒。
-3. 发一次最小生成请求。
-4. `DELETE /proxies/<group>` 清除固定，进入下一个候选。
-5. 结束后恢复 filter 并重载配置，恢复 `now`，核对组成员与规则。
+2. `PUT /proxies/<group>`，正文 `{"name": <节点名>}`，固定节点，等 1 秒。
+3. `GET /proxies/<group>` 核对 `now` 等于目标节点；不等则记为归属未确认，清除固定后继续下一个候选。
+4. 发一次最小生成请求。
+5. 请求后 `GET /connections`，确认该请求的链路末两个元素为「已固定节点 → 组名」；链路对不上则本轮结果记为归属未确认。
+6. `DELETE /proxies/<group>` 清除固定，进入下一个候选。
+
+结束后恢复 filter 并重载配置，恢复 `now`，核对组成员与规则。
 
 **最小请求**
 
@@ -69,13 +74,13 @@ agy 生成失败返回 `User location is not supported for the API use.`。同�
 POST https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse
 Authorization: Bearer <ACCESS_TOKEN>
 Content-Type: application/json
-User-Agent: <客户端标识串>
+User-Agent: antigravity/cli/1.5.19 (aidev_client; os_type=linux; arch=amd64; cl=1031513713; auth_method=consumer)
 
 {
-  "model": "<抓包得到的模型名>",
-  "project": "<抓包得到的项目名>",
-  "requestType": "<抓包得到的值>",
-  "userAgent": "<抓包得到的值>",
+  "model": "gemini-4-hydrogen-medium",
+  "project": "aicode-consumers",
+  "requestType": "agent",
+  "userAgent": "antigravity",
   "requestId": "agent/<uuid>/<毫秒时间戳>/<uuid>/1",
   "request": {
     "contents": [{"role": "user", "parts": [{"text": "hi"}]}],
@@ -93,7 +98,11 @@ User-Agent: <客户端标识串>
 | `403` 且正文含 `You do not have a valid license of this product.` | 缺 `model` 或 `project`，请求构造错 |
 | 连接异常或超时 | 节点不可达 |
 
+归属未确认的结果不计入通过集合。url-test 组会被周期性重选覆盖，切换后 `now` 可能已经漂移，单靠 `PUT` 成功不能证明请求走的是目标节点。
+
 ## 全量扫描结果
+
+本节 46 / 1 / 5 的分布来自一次未做逐请求链路核对的扫描，按上述标准应整体标为归属未确认，只作候选范围参考。
 
 52 个叶子候选，单次请求的分布：
 
