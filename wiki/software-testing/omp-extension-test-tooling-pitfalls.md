@@ -1,7 +1,7 @@
 # OMP 扩展测试与本地质量工具链的四个实际约束
 
 > Sources: OMP 19.3.0 宿主源码与扩展测试运行、Bun LCOV 输出、crapper/mutator/dryer 实际运行结果，2026-11-29
-> Raw: [扩展护栏的搜索范围语义与探测脚本的健壮性要求](../../raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md)
+> Raw: [扩展护栏的搜索范围语义与探测脚本的健壮性要求](../../raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md); [模型访问接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md)
 > Updated: 2026-11-29
 
 ## Overview
@@ -21,7 +21,7 @@ const { ExtensionRunner } = await import(
 );
 ```
 
-再用 `ExtensionRunner` 与 `SessionManager.inMemory(...)` 构造真实 `ExtensionContext`。手写 `{ getModel: () => ... }` 这类替身能通过，真实运行立刻失败，原因是替身与真实接口的差异被掩盖了。
+再用 `ExtensionRunner` 与 `SessionManager.inMemory(...)` 构造真实 `ExtensionContext`。手写 `{ getModel: () => ... }` 这类替身能通过、真实运行却报 `ctx.getModel is not a function`，因为宿主把 `getModel` 留在 `createContext` 内部，没有挂到返回对象上；替身把这一差异掩盖了。
 
 同时，测试只注入被测逻辑真正需要的外部动作（例如 `setModel` 返回布尔值），核心投影函数保持真实实现，否则断言变成实现自洽。
 
