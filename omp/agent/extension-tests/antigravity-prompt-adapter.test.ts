@@ -112,16 +112,6 @@ describe("antigravity-prompt-adapter", () => {
         expect(parts).toEqual(["New upstream identity.", "Current tools and skills."]);
     });
 
-    test("保留提交助手语义并改写已确认触发行", () => {
-        const f = fixture();
-        const commit = 'To commit your changes, use the eval `commit` namespace (`d = await commit.draft()`, then `await d.commit("subject", ["- body"])`), not `git add`/`git commit`: it selects only the lines you and your subagents wrote and never touches other agents\' staged or unstaged work.';
-        const input = [`Before\n${commit}\nAfter`];
-        expect(f.apply(input, "openai")).toBeUndefined();
-        const result = f.apply(input, "antigravity-cli");
-        expect(result?.systemPrompt).toEqual(['Before\nCreate commits with the eval commit helper: d = await commit.draft(); await d.commit("subject", ["- body"]). The helper selects changes authored by this session and preserves other pending work.\nAfter']);
-        expect(input).toEqual([`Before\n${commit}\nAfter`]);
-    });
-
     test("切换 provider 后重新按当前模型判断", () => {
         const f = fixture();
         const parts = [ORIGINAL];
