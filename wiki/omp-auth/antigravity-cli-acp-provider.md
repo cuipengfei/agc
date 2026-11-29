@@ -1,8 +1,8 @@
 # OMP `antigravity-cli`：把 Google Antigravity CLI 包装成 ACP provider
 
-> Sources: `can1357/oh-my-pi` v18.20.2 `docs/providers.md` 与 provider 源码、Google Antigravity CLI 官方文档，2026-11-15 查阅；OMP 18.22.2 源码、agy 1.5.10 至 1.5.11 日志与本机 TUI 输出，2026-11-17 至 2026-11-18
-> Raw: [OMP antigravity-cli provider 摘录](../../raw/omp-auth/2026-11-15-omp-antigravity-cli-acp-provider.md); [本机会话：接入与错误](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [单句 429 逐词对照实验](../../raw/omp-auth/2026-11-18-antigravity-system-prompt-429-word-probe.md); [扩展模型接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [提交说明 429 对照](../../raw/omp-auth/2026-11-18-antigravity-commit-line-429-probe.md); [可空枚举与工具声明投影](../../raw/omp-auth/2026-11-18-antigravity-nullable-enum-tool-400.md)
-> Updated: 2026-11-18
+> Sources: `can1357/oh-my-pi` v18.20.2 `docs/providers.md` 与 provider 源码、Google Antigravity CLI 官方文档，2026-11-15 查阅；OMP 18.22.2 源码、agy 1.5.10 至 1.5.11 日志与本机 TUI 输出，2026-11-17 至 2026-11-18；OMP 19.3.0 源码与直接 API 对照，2026-11-29
+> Raw: [OMP antigravity-cli provider 摘录](../../raw/omp-auth/2026-11-15-omp-antigravity-cli-acp-provider.md); [本机会话：接入与错误](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [单句 429 逐词对照实验](../../raw/omp-auth/2026-11-18-antigravity-system-prompt-429-word-probe.md); [扩展模型接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [提交说明 429 对照](../../raw/omp-auth/2026-11-18-antigravity-commit-line-429-probe.md); [可空枚举与工具声明投影](../../raw/omp-auth/2026-11-18-antigravity-nullable-enum-tool-400.md); [19.3.0 兼容扩展与直连对照](../../raw/omp-auth/2026-11-29-antigravity-compatibility-direct-probe.md)
+> Updated: 2026-11-29
 
 ## 它解决什么
 
@@ -104,9 +104,22 @@ You are omp's trusted coding assistant.
 
 同型现象在 2026-09-11 至 2026-11-15 期间被多个第三方客户端记录，触发文本随上游调整而更换：`<system-conventions>` 块、`RFC 2119 keywords: …` 行、`Read xd://<tool> for full docs + JSON schema before first use.`、工具描述块，以及本次的身份句。各例均表现为改写或删除命中文本后恢复 200，服务端返回体只给通用 `RESOURCE_EXHAUSTED`。
 
+### 2026-11-29 直接 API 复测
+
+使用当日 agy 1.5.19 抓包的客户端封装，直接 POST 到 `https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse`，在 `request.systemInstruction.parts[].text` 放候选句；中性对照为 `You are a helpful coding assistant.`，用户消息 `Say OK only.`，输出上限 `16`。
+
+| 实际模型 ID | 中性对照 | 原始身份句两次 |
+|---|---|---|
+| `gemini-4-hydrogen-medium` | `200` | `429 / 429` |
+| `gemini-3.8-flash-high` | `200` | `429 / 429` |
+
+相同账号、JP-03 节点与请求结构下，原始身份句仍稳定触发 429，身份句替换继续保留。该结果覆盖直接 API 的系统指令槽位，真实 ACP 的完整请求由 agy 生成。裸 flash ID 在本次门槛中未通过，实际使用带 `-high` 后缀的模型 ID。
+
 ### 提交说明整行
 
-同日另一组对照把 OMP 系统提示词里的提交说明整行单独放入同一槽位。该行 271 字符，发送两次均返回 `429`；重复轮 5.10 秒。改写为 194 字符的等义说明后返回 `OK`（4.39 秒）。身份句已替换的完整 system 在零工具条件下仍返回 `429`（6.20 秒），中性 system 对照返回 `OK`（10.07 秒）。该组没有逐词隔离，不能判定具体命中片段。该组 ACP 配置为 `model=gemini-3.8-flash`、`thought_level=medium`；`503` 文本里的 `gemini-3.8-flash-medium` 是服务端模型变体名，`-medium` 不是思考等级字段。一次整份改写无工具请求返回 `503` 容量错误（4.83 秒），未计入 `429` 对照。
+2026-11-18 的另一组对照把 OMP 系统提示词里的提交说明整行单独放入同一槽位。该行 271 字符，发送两次均返回 `429`；重复轮 5.10 秒。改写为 194 字符的等义说明后返回 `OK`（4.39 秒）。身份句已替换的完整 system 在零工具条件下仍返回 `429`（6.20 秒），中性 system 对照返回 `OK`（10.07 秒）。该组没有逐词隔离，不能判定具体命中片段。该组 ACP 配置为 `model=gemini-3.8-flash`、`thought_level=medium`；`503` 文本里的 `gemini-3.8-flash-medium` 是服务端模型变体名，`-medium` 不是思考等级字段。一次整份改写无工具请求返回 `503` 容量错误（4.83 秒），未计入 `429` 对照。
+
+OMP `19.3.0` 的提交指导已使用 `When committing, use the eval` 开头的当前文本。当前 prompt 扩展仅处理身份句；本次直连实验没有测试新版提交指导。
 
 ## 工具声明与可空枚举
 
@@ -116,21 +129,24 @@ You are omp's trusted coding assistant.
 
 上游的对应投影在 `src/providers/antigravity-cli/host.ts:854-858`：`toMcpTool` 调用 `normalizeSchemaForMCP(toolWireSchema(tool))`。provider 的 `runStep` 不调用 `onPayload`，`before_provider_request` 无法修改这份声明；可用的修改点是扩展的 `streamSimple` 代理。
 
+OMP `19.3.0` 的 `toMcpTool` 仍调用 `normalizeSchemaForMCP(toolWireSchema(tool))`。本次 `search-tavily` 结构检查中，这三个枚举字段仍显示 `enumIncludesNull: true`，因此继续保留 schema 投影。退场需确认上游 `toMcpTool` 自行移除 enum 中的 null；另一条验收路径是检查全部实际启用的内建、扩展和 MCP 工具声明，并通过真实 ACP 会话验证。单个服务的检查结果仅用于该服务的升级观察。
+
 ## 本机兼容扩展
 
-两类扩展与一处早期配置对应两类独立故障。
+提示词适配与工具声明投影处理两类独立故障，凭据护栏用于阻断配置误读。
 
-1. 系统提示词替换：`antigravity-prompt-adapter.ts` 在 `before_agent_start` 中按 `ctx.model?.provider` 限定 `antigravity-cli`，把身份句替换为 `You are a helpful coding assistant.`，并把提交说明原行替换为 194 字符的等义改写。两段目标文本都未命中时只警告一次。实现细节见 [扩展模型接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md)。
+1. 系统提示词替换：`antigravity-prompt-adapter.ts` 在 `before_agent_start` 中按 `ctx.model?.provider` 限定 `antigravity-cli`，遍历全部提示片段，将身份句替换为 `You are a helpful coding assistant.`，目标缺席时只警告一次。其余渲染内容原样保留。
 2. 工具声明投影：`antigravity-schema-adapter.ts` 通过 `registerProvider` 注册自定义 api `antigravity-schema-compat`，在 `before_agent_start` 中用 `pi.setModel` 做会话级切换，并在 `streamSimple` 代理官方 `streamAntigravityCli` 前移除工具声明枚举中的 `null`。OAuth、reasoning 与工具执行参数校验保持原样。`setModel` 的 `persist` 默认为 `false`。
 3. 早期的 `disabledServers` 抑制把 `search-tavily` 整体禁用，用来绕过该 `400`；当前 schema 扩展保留该服务器启用。真实 TUI 中一次仅带 query 的 `tavily_search` 返回 10 条结果并完成回答。
+4. 凭据误读护栏：`agy-sensitive-guard.ts` 在 `tool_call` 阶段阻断 `read`、`grep` 读取七个已知凭据文件及其父目录，支持路径选择器、多路径和 symlink；无关断链文件交由工具处理。grep 默认 cwd 与纯排除项按实际搜索目录判定。另阻断直接或通过 `env` 执行的 `agy mcp list/add`。OMP 内置 secrets 混淆不提供这些路径的读取前阻断。
 
-扩展放入 `~/.omp/agent/extensions/` 后由新进程自动发现；在 `config.yml` 中显式写路径不是必要条件。
+三个扩展放入 `~/.omp/agent/extensions/` 后由新进程自动发现；prompt 扩展没有显式配置条目。
 
-`agy` 自身的重试行为会把 `429` 加重：它按退避重试并经由 `agent_message_chunk` 输出 `⚠ API error (attempt N)` 横幅，OMP 侧会把该横幅当成助手正文，累积 8 个近似片段后报 `Thinking loop detected`，用户看到的因此是思考循环而不是配额错误。
+OMP `19.3.0` 的 host 识别 agy 的 quota 重试横幅，取消当前 turn 并生成 rate-limit error，再交由 OMP 处理凭据轮换或 fallback。
 
 ## 证据边界
 
-早期文档与源码观察见 2026-11-15 原始材料；2026-11-17 至 2026-11-18 的 CLI 输出、TUI 验收与源码行号见会话原始材料。`excludeDefaultComponents` 在 Google 侧对最终 prompt 的裁剪结果尚未验证。提交说明整行对照没有逐词隔离；工具声明结论只覆盖 `search-tavily`、一个模型与一组版本；OMP 升级后 `toolWireSchema`、`normalizeSchemaForMCP`、`streamAntigravityCli` 与 `setModel` 的接口需要重新核对。
+早期文档与源码观察见 2026-11-15 原始材料；2026-11-17 至 2026-11-18 的 CLI 输出、TUI 验收与源码行号见会话原始材料。`excludeDefaultComponents` 在 Google 侧对最终 prompt 的裁剪结果尚未验证。提交说明整行对照没有逐词隔离；工具声明结论只覆盖 `search-tavily`、一个模型与一组版本；OMP 升级后 `toolWireSchema`、`normalizeSchemaForMCP`、`streamAntigravityCli` 与 `setModel` 的接口需要重新核对。2026-11-29 的身份句结果来自直接 API 对照，未验证新版提交指导或可空枚举在当日服务端的接受情况。离线测试覆盖本地投影与模型切换判定，真实 ACP 会话需要单独验证。此次节点复测为 9/10 节点三轮通过，SG-02 两轮通过、一次 5002 ms EOF；按用户决定继续保留当前十个节点。token 用量未采集，原因未核实。
 
 ## See Also
 

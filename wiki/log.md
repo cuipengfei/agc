@@ -3024,3 +3024,14 @@
 - Disposition: Update
 - Raw: raw/agent-tooling/2026-11-29-headroom-off-decision-measurements.md
 - 要点：窗口 2026-11-21 00:02:09.860 至 2026-11-28 14:36:57.647（7.6075 天），10,267 笔同请求配对，压缩前 1,344,402,646 token、压缩后 1,299,418,220 token，减少 3.35%；逐模型压缩率 Sol 4.12% / Terra 5.56% / Argon 0.80% / Luna 2.67%，零压缩占比 6.3% / 63.8% / 51.9% / 11.7%；条件式节省 9.91–10.99 美元（日均 1.30–1.44），支出 260.66；272K 档位规避 4.45，Gemini 计 0；直连后稳态缓存命中 97.12→97.27、91.41→94.39、97.58→95.63、92.94→95.87；停用后时段均值与压缩后 prompt_tok 分桶均不能衡量压缩效果。
+
+## [2026-11-29] ingest | OMP LSP null 参数修复发布
+- Disposition: Update
+- Raw: raw/omp-tools/2026-11-29-omp-lsp-fix-release.md
+- Updated: OMP LSP 工具卡片的 null 参数崩溃与修复版本
+
+## [2026-11-29] ingest | OMP Antigravity 兼容扩展与身份句直连复测
+- Disposition: Update
+- Raw: raw/omp-auth/2026-11-29-antigravity-compatibility-direct-probe.md
+- Updated: OMP antigravity-cli：Antigravity CLI 的 ACP provider; OMP Hooks vs Extensions
+- 要点：身份句两模型共四次 429，当前 prompt 只保留身份句替换；schema 保留并补行为测试；凭据护栏覆盖父目录且放行无关断链；节点继续保留十个，token 未采集。

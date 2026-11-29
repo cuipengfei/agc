@@ -1,8 +1,8 @@
 # OMP Hooks vs Extensions
 
-> Sources: OMP 18.22.0 与 18.22.2 upstream source code
-> Raw: [OMP Hooks vs Extensions 源码取证](../../raw/omp-extensibility/2026-09-09-hooks-vs-extensions-source.md); [OMP Extension 与 Hook 关系修正](../../raw/omp-extensibility/2026-09-09-extension-hook-relationship.md); [模型访问接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [自定义 provider api 与会话级模型切换](../../raw/omp-extensibility/2026-11-18-registerprovider-session-model-switch.md)
-> Updated: 2026-11-18
+> Sources: OMP 18.22.0 与 18.22.2 upstream source code；OMP 19.3.0 本机扩展源码，2026-11-29
+> Raw: [OMP Hooks vs Extensions 源码取证](../../raw/omp-extensibility/2026-09-09-hooks-vs-extensions-source.md); [OMP Extension 与 Hook 关系修正](../../raw/omp-extensibility/2026-09-09-extension-hook-relationship.md); [模型访问接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [自定义 provider api 与会话级模型切换](../../raw/omp-extensibility/2026-11-18-registerprovider-session-model-switch.md); [当前 Antigravity 兼容扩展](../../raw/omp-auth/2026-11-29-antigravity-compatibility-direct-probe.md)
+> Updated: 2026-11-29
 
 ## 结论
 
@@ -47,7 +47,7 @@ if (ctx.model?.provider !== "antigravity-cli") return;
 
 ## 提示词改写的实现与测试
 
-本机 `antigravity-prompt-adapter.ts` 在 `before_agent_start` 中遍历 `event.systemPrompt` 的全部元素，用 `replaceAll` 处理身份句与提交说明两段目标文本；两段都未命中时只 `logger.warn` 一次并返回 `undefined`，保持提示词原样。
+本机 `antigravity-prompt-adapter.ts` 在 `before_agent_start` 中遍历 `event.systemPrompt` 的全部元素，用 `replaceAll` 改写身份句；目标未命中时只 `logger.warn` 一次并返回 `undefined`。其他 provider 与其余提示内容原样保留。
 
 这类处理器的测试要避开手写上下文替身。第一版测试用自造的 `{ getModel: () => ... }` 通过，真实运行立刻失败，因为替身掩盖了接口差异。可行做法是从当前安装版本解析并导入真实的 `ExtensionRunner` 与 `SessionManager`，用 `SessionManager.inMemory(...)` 构造会话，再经 `runner.createContext(model)` 取真实 `ExtensionContext`；这样 provider 分支与字段名都按宿主实现校验。
 

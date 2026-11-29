@@ -1,14 +1,14 @@
-# OMP LSP 工具卡片的 null 参数崩溃与 `lsp.enabled` 规避边界
+# OMP LSP 工具卡片的 null 参数崩溃与修复版本
 
-> Sources: 本机日志、打包文件偏移与随包源码取证，2026-11-27; `can1357/oh-my-pi#20663`、`#20664`, 2026-11-26
-> Raw: [OMP LSP 工具卡片的 null 参数崩溃](../../raw/omp-tools/2026-11-27-omp-lsp-renderer-null-new-name-crash.md)
-> Updated: 2026-11-27
+> Sources: 本机日志、打包文件偏移与随包源码取证，2026-11-27; `can1357/oh-my-pi#20663`、`#20664`, 2026-11-26; GitHub 发布元数据与 OMP 19.3.0 随包源码，2026-11-29
+> Raw: [OMP LSP 工具卡片的 null 参数崩溃](../../raw/omp-tools/2026-11-27-omp-lsp-renderer-null-new-name-crash.md); [LSP 修复的发布包含关系](../../raw/omp-tools/2026-11-29-omp-lsp-fix-release.md)
+> Updated: 2026-11-29
 
 ## Overview
 
-OMP `19.2.1` 在绘制 `lsp` 工具卡片时，参数里 `new_name` 为 `null` 就会抛 `TypeError: null is not an object (evaluating 'e.includes')`，未捕获异常直接结束进程，日志记为 `kind: fatal`。`lspSchema` 把 `new_name` 声明为可选字符串，模型对未使用的可选参数发 `null` 又是常态，两者之间只隔一层 `!== undefined` 判断，null 穿过去落到 `replaceTabs`。上游 `#20663` 记录了同一崩溃，修复 PR `#20664` 尚未合入；当前版本把 `lsp.enabled` 设为 `false` 可让 `lsp` 工具整体不注册。
+OMP `19.3.0` 已包含修复 PR `#20664`，presenter 用 `args?.new_name ?? undefined` 处理模型发出的可选空参数，可启用 `lsp.enabled: true`。旧版 `19.2.1` 会把 `new_name: null` 交给字符串绘制函数，抛出 `TypeError: null is not an object (evaluating 'e.includes')` 并以 `kind: fatal` 结束进程。
 
-## 崩溃链
+## OMP 19.2.1 的崩溃链
 
 四个环节，全部一手可查：
 
@@ -32,25 +32,19 @@ OMP `19.2.1` 在绘制 `lsp` 工具卡片时，参数里 `new_name` 为 `null` �
 3. 到随包 `src/` 读同名函数，确认类型签名与判空写法。
 4. 回到崩溃会话 JSONL 找那次工具调用的实际参数，确认 null 从哪来。
 
-## 规避与生效范围
+## 版本选择与工具启用
 
-在 `~/.omp/agent/config.yml` 把 `lsp.enabled` 设为 `false`，用 `omp config get lsp.enabled` 回读得到 `false`。
+OMP `19.3.0` 的 presenter 将 `new_name: null` 转成 `undefined`，本机 `lsp.enabled` 已恢复为 `true`，配置回读与仓库同步已完成。
 
-关闭后的路径：`src/tools/index.ts` 第 811 行 `if (name === "lsp") return enableLsp && cfgLspEnabled.get(session.settings)` 让工具不进候选集，`LspTool.createIf` 在 `enableLsp === false` 时返回 `null`，`hasBuiltInTool("lsp")` 随之为 false。
+仍使用 `19.2.1` 时，`lsp.enabled: false` 会使 LSP 工具不注册，代价是该次运行没有 LSP 诊断、符号查询与跳转。升级到包含修复的版本后可重新启用。
 
-推断：恢复历史会话时，同一张 `lsp` 卡片会落到通用 presenter，不再经过崩溃的绘制函数。依据是 `transcript.tsx` 的 `#presentCard` 在 `!builtIn && registered` 分支使用 `defaultPresenter`。本轮未实际 resume 复现。
+## 修复与发布包含关系
 
-代价是本次运行内没有 LSP 诊断、符号查询与跳转。
-
-## 上游状态
-
-`#20663` 于 `2026-11-26T14:21:32Z` 建立，标签含 `prio:p1`，状态 OPEN。`#20664` 于 `2026-11-26T14:28:06Z` 建立，把 `new_name` 与 `line` 放宽为可为 null 并在 presenter 归一化，在 `packages/coding-agent/test/ui/tools/lsp.test.ts` 加了「null 与省略绘制一致」的回归测试，正文写 `Fixes #20663`，当前 merge state 为 `DIRTY`。
-
-本机已在该 issue 与 PR 各评论一条，附版本与崩溃栈归属。
+[PR #20664](https://github.com/can1357/oh-my-pi/pull/20664) 于 `2026-11-26T18:01:07Z` 合并，合并提交为 `9fff679aa6f4d995e5744673d2b2a732b070a899`。[v19.3.0](https://github.com/can1357/oh-my-pi/releases/tag/v19.3.0) 于 `2026-11-29T00:31:19Z` 发布。GitHub compare 返回 `behind_by: 0`，merge base 正是该合并提交，确认发布 tag 包含修复。修复同时将 `new_name` 与 `line` 声明为可空，并加入 null 与省略参数绘制一致的回归测试。
 
 ## 证据边界
 
-日志、打包片段、随包源码、会话记录、配置回读、上游文本均为一手直读。恢复会话不复发的结论来自源码推断，未做运行验证。`lsp.enabled: false` 的实际效果只验证到配置回读，没有在新进程里确认工具缺席。
+旧版崩溃来自日志、打包片段、随包源码与调用参数记录；发布包含关系来自 GitHub PR、release 与 compare 元数据。当前启用状态来自配置回读。此次维护没有重放旧版崩溃会话。
 
 ## See Also
 

@@ -227,7 +227,7 @@ OMP 认证、MCP OAuth、凭据管理，以及 Auth Broker/Gateway 的代理访�
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [OMP Antigravity 认证与社区 API](omp-auth/google-antigravity-auth-and-api.md) | Google 第三方客户端政策（含 2026-11-12 官方回复的 OMP ACP provider 边界）；OMP 版本与认证提示、社区接口地址差异；本机 agy 对 daily-cloudcode 与 AICode 的请求观察；Antigravity 与 Code Assist 后端关系；系统指令文本触发的假 429（身份句 15 条单句对照、提交说明整行对照、跨客户端指纹演进、零宽混淆失效） | 2026-11-28 |
-| [OMP `antigravity-cli`：Antigravity CLI 的 ACP provider](omp-auth/antigravity-cli-acp-provider.md) | 本地 agy ACP 子进程、OMP 工具与 OAuth 刷新归属、下载与 PI_AGY_PATH、本机接入及地区拒绝、限流、license 与 MCP schema 错误观察；身份句与提交说明整行 429 的对照；可空枚举工具声明 400、schema 兼容扩展与真实 Tavily 搜索验收 | 2026-11-18 |
+| [OMP `antigravity-cli`：Antigravity CLI 的 ACP provider](omp-auth/antigravity-cli-acp-provider.md) | 本地 agy ACP 子进程、OMP 工具与 OAuth 刷新归属、下载与 PI_AGY_PATH、本机接入及地区拒绝、限流、license 与 MCP schema 错误观察；身份句与提交说明整行 429 的对照；可空枚举工具声明 400、schema 兼容扩展与真实 Tavily 搜索验收；19.3.0 身份句直连复测仍为 429、当前单句适配与读取前护栏 | 2026-11-29 |
 | [OMP Auth Broker 与 Gateway](omp-auth/auth-broker-gateway.md) | 凭据集中、access token 服务端解析；标准路由与 pi-native；scoped clients 的模型/账号权限和内网共享边界 | 2026-11-23 |
 | [SOFA 官方 MCP：OMP 接入、维护与验证](omp-auth/sofa-mcp-maintenance.md) | 连接配置与凭据归属、Clash 规则查找、回调机制、工具验证及私有草稿发布边界 | 2026-10-17 |
 
@@ -293,7 +293,7 @@ OMP 内建工具全集、会话暴露边界、审批类别与内部地址空间�
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [OMP 内建工具全集、会话暴露边界与内部地址空间](omp-tools/builtin-tools-and-internal-urls.md) | 30+3 核心常量 vs 文档 6 能力型 vs 会话 27 暴露；分组作用对象/可用性/审批类别表；github gh 登录态、security_scan 受限子代理、report_issue 本地+qa.omp.sh 三机制核验；内部地址 scheme 动作矩阵（2026-11-15 补齐 `xd://<tool>/<topic>`、`xd://propose`、`xd://<tool>` 三类入口）；Unix/一切皆文件设计观察；browser 与 computer 的运行时交叉引用；ast-grep 引擎随 `pi-natives` 发布（`ast-grep-core 0.39.9`）；19.1.0 起 xd:// 工具设备由 tool commands 取代 | 2026-11-23 |
-| [OMP LSP 工具卡片的 null 参数崩溃与 `lsp.enabled` 规避边界](omp-tools/lsp-renderer-null-new-name-crash.md) | 模型对可选参数发 `null` 时 `new_name !== undefined` 挡不住，绘制层把 null 交给 `replaceTabs` 抛 TypeError 并以 `kind: fatal` 结束进程；偏移 `290:34096`/`21924:818` 分别对应 `replaceTabs` 与卡片 head；`lsp.enabled: false` 让工具不注册；上游 #20663 open、修复 PR #20664 未合入 | 2026-11-27 |
+| [OMP LSP 工具卡片的 null 参数崩溃与修复版本](omp-tools/lsp-renderer-null-new-name-crash.md) | 旧版 19.2.1 的 new_name null 卡片崩溃；修复 PR #20664 已随 v19.3.0 发布，compare 确认包含合并提交；presenter 使用空值归一化，本机 lsp.enabled 已恢复为 true | 2026-11-29 |
 | [OMP browser prelude 与 relay 架构](omp-tools/browser-prelude-and-relay-architecture.md) | prelude 定位与启用条件；四后端八顺位路由表；relay 端点鉴权矩阵（token 只管 /ext，/cdp 无校验）与 loopback 边界；扩展来源与 Chrome 136 限制；标签页借用与冻结范围；跨系统上传回退与下载 perTab 分支；Kerberos 落在浏览器进程；WSL 双向回环实测与扩展握手待验证；API/CLI 与界面选型顺位；2026-11-12 补 ABKit/WebKit 后端（18.19.0 记录）；2026-11-20 补 19.0.1 路由与下载顺序（系统 Chromium 或缓存就绪则不预装引擎）、`PI_BROWSER_WEBKIT` 硬关闭、`/browser` 只切无头/可见、本机零下载实测 | 2026-11-20 |
 | [OMP 自有浏览器后端：WebKit 与 Chromium 对照](omp-tools/own-browser-backends-webkit-vs-chromium.md) | 两个内建后端的取舍：引擎协议提供的默认读取/输入与无自动化标记、空闲不绘制、Safari 身份；Chromium 的 WebMCP、trace/profile、设备模拟、PDF 布局与可见窗口；两侧共同的指纹注入限制；Linux 软件绘制与未实测项 | 2026-11-20 |
 | [OMP computer prelude 与桌面自动化](omp-tools/computer-prelude-desktop-automation.md) | AX 与像素双路径、坐标系禁止混用；DesktopSession 四层结构；本机 WSL 能力矩阵（capture false、ax true、0 显示器 0 窗口）；快照上限 800/24 与 find 5000/24、默认 100 条；审批分类与接管语义；2026-11-09 补档位解析：是否询问取决于 `tools.approvalMode`，默认 `yolo`，前台控制另走确认；Windows UIA 框架覆盖表（Win32 逐类、WPF、WinForms 两档、Java、自绘）；Electron 与 VS Code 的激活与连接条件；2026-11-20 补与 browser 的分工与选路（原生外壳、系统开关面板、无调试端口 Electron、非网页桌面程序）、跨进程输入锁与 `InputBusy`、物理 Esc 急停的会话级拒绝、`UserIntervened` 空闲门、`control.acquire` 与字面批准键、菜单与 wait、休眠断言与锁屏状态表；19.1.1 computer.takeover 四档与旧值迁移 | 2026-11-23 |
@@ -308,7 +308,7 @@ OMP Extension 与 Hook 的职责边界。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
-| [OMP Hooks vs Extensions](omp-extensibility/hooks-vs-extensions.md) | Extension 覆盖 HookAPI 全部用例并增加 tool/provider，Hook 是 legacy 兼容层；`ExtensionContext` 的 `model` getter、自定义 provider api 与会话级 `setModel`、工具声明投影，以及用真实 `ExtensionRunner.createContext` 测试提示词改写扩展 | 2026-11-18 |
+| [OMP Hooks vs Extensions](omp-extensibility/hooks-vs-extensions.md) | Extension 覆盖 HookAPI 全部用例并增加 tool/provider，Hook 是 legacy 兼容层；`ExtensionContext` 的 `model` getter、自定义 provider api 与会话级 `setModel`、工具声明投影，以及用真实 `ExtensionRunner.createContext` 测试提示词改写扩展 | 2026-11-29 |
 | [OMP tool_call 范围防护扩展：执行前阻断危险 Grep](omp-extensibility/tool-call-range-guard-extension.md) | `tool_call` 阶段返回 `block`/`reason` 的范围拦截；受保护集合、父目录候选枚举、排除项与 symlink 归一、未注册 URI 拒绝、失败关闭；23 项边界回归、6 项真实执行验收与 strace 证据；只覆盖 Grep | 2026-11-02 |
 | [OMP hook-status footer：主题着色与变化提示](omp-extensibility/hook-status-footer-patterns.md) | `setStatus` 写 hook-status 行而非 segment bar；`ctx.ui.theme` 颜色名随主题切换即时生效；终端不保证渲染 SGR 闪烁时改用 250ms 相位切换；`clearTimer` 必须同时置空句柄；刷新中位 1.443 ms、闪烁回调中位 0.068 ms 与测量边界 | 2026-11-20 |
 
