@@ -87,7 +87,7 @@ herdr config check
 
 `antigravity-prompt-adapter.ts` 仅为 `antigravity-cli` 改写系统提示中的身份句，保留其余渲染内容。`antigravity-schema-adapter.ts` 从发送给 Antigravity 的工具枚举中移除 `null`，原工具参数校验保持不变；仅含 `null` 的枚举会明确报错。扩展从当前 Bun 全局安装的 OMP 加载 provider、schema 工具与 `json-schema-traverse`，升级后需重验这些接口。
 
-`agy-sensitive-guard.ts` 阻断 `read`、`grep` 读取七个已知凭据文件及其父目录，处理路径选择器、多路径和 symlink；无关断链文件交由读取工具处理。grep 默认目录与纯排除项同样经过范围判定。也阻断直接调用或通过 `env` 调用的 `agy mcp list/add`。普通 shell 命令不在完整防护范围内。三个扩展由 OMP 自动发现，在新进程中生效。
+`agy-sensitive-guard.ts` 阻断 `read`、`grep` 读取七个已知凭据文件及其父目录，处理路径选择器、多路径和 symlink；无关断链文件交由读取工具处理。grep 省略 path 与纯排除项按 cwd 判定。也阻断直接调用或通过 `env` 调用的 `agy mcp list/add`。普通 shell 命令不在完整防护范围内。三个扩展由 OMP 自动发现，在新进程中生效。
 
 历史验收：OMP `18.22.2`、agy `1.5.11`、Gemini `3.8 Flash` / `medium` 下，兼容扩展完成真实 TUI 问候与一次 Tavily 搜索。
 
