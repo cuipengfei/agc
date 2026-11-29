@@ -439,7 +439,7 @@ read:
     unfoldLimit: 100
   toolResultPreview: true
 lsp:
-  enabled: false
+  enabled: true
   lazy: true
   shared: true
   formatOnWrite: false
