@@ -3035,3 +3035,10 @@
 - Raw: raw/omp-auth/2026-11-29-antigravity-compatibility-direct-probe.md
 - Updated: OMP antigravity-cli：Antigravity CLI 的 ACP provider; OMP Hooks vs Extensions
 - 要点：身份句两模型共四次 429，当前 prompt 只保留身份句替换；schema 保留并补行为测试；凭据护栏覆盖父目录且放行无关断链；节点继续保留十个，token 未采集。
+
+## [2026-11-29] ingest | 扩展护栏的搜索范围语义与探测脚本健壮性
+- Disposition: New; Update
+- Raw: raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md
+- Created: wiki/software-testing/omp-extension-test-tooling-pitfalls.md
+- Updated: OMP tool_call 范围防护扩展：执行前阻断危险 Grep; 按服务端地区判定探测节点：最小生成请求法; OMP antigravity-cli：Antigravity CLI 的 ACP provider
+- 要点：grep 省略 path 与纯排除项按 cwd、字面存在的 `!` 路径仍是普通根；断链按 ENOENT/ENOTDIR 放行、循环与权限阻断；LCOV 的 `?mtime` 键与覆盖目录决定指标真假；变异只执行 4 个定向位点；探测脚本需内部闹钟、增量日志与看门狗。

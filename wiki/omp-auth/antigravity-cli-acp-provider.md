@@ -113,7 +113,7 @@ You are omp's trusted coding assistant.
 | `gemini-4-hydrogen-medium` | `200` | `429 / 429` |
 | `gemini-3.8-flash-high` | `200` | `429 / 429` |
 
-相同账号、JP-03 节点与请求结构下，原始身份句仍稳定触发 429，身份句替换继续保留。该结果覆盖直接 API 的系统指令槽位，真实 ACP 的完整请求由 agy 生成。裸 flash ID 在本次门槛中未通过，实际使用带 `-high` 后缀的模型 ID。
+相同账号、JP-03 节点与请求结构下，原始身份句仍稳定触发 429，身份句替换继续保留。该结果覆盖直接 API 的系统指令槽位，真实 ACP 的完整请求由 agy 生成。裸 flash ID 在本次门槛中未通过，实际使用带 `-high` 后缀的模型 ID。这一结果适用于本直接 API 封装；agy 对 `systemInstruction` 的实际映射没有抓包核对。
 
 ### 提交说明整行
 
@@ -138,7 +138,7 @@ OMP `19.3.0` 的 `toMcpTool` 仍调用 `normalizeSchemaForMCP(toolWireSchema(too
 1. 系统提示词替换：`antigravity-prompt-adapter.ts` 在 `before_agent_start` 中按 `ctx.model?.provider` 限定 `antigravity-cli`，遍历全部提示片段，将身份句替换为 `You are a helpful coding assistant.`，目标缺席时只警告一次。其余渲染内容原样保留。
 2. 工具声明投影：`antigravity-schema-adapter.ts` 通过 `registerProvider` 注册自定义 api `antigravity-schema-compat`，在 `before_agent_start` 中用 `pi.setModel` 做会话级切换，并在 `streamSimple` 代理官方 `streamAntigravityCli` 前移除工具声明枚举中的 `null`。OAuth、reasoning 与工具执行参数校验保持原样。`setModel` 的 `persist` 默认为 `false`。
 3. 早期的 `disabledServers` 抑制把 `search-tavily` 整体禁用，用来绕过该 `400`；当前 schema 扩展保留该服务器启用。真实 TUI 中一次仅带 query 的 `tavily_search` 返回 10 条结果并完成回答。
-4. 凭据误读护栏：`agy-sensitive-guard.ts` 在 `tool_call` 阶段阻断 `read`、`grep` 读取七个已知凭据文件及其父目录，支持路径选择器、多路径和 symlink；无关断链文件交由工具处理。grep 默认 cwd 与纯排除项按实际搜索目录判定。另阻断直接或通过 `env` 执行的 `agy mcp list/add`。OMP 内置 secrets 混淆不提供这些路径的读取前阻断。
+4. 凭据误读护栏：`agy-sensitive-guard.ts` 在 `tool_call` 阶段阻断 `read`、`grep` 读取七个已知凭据文件及其父目录，支持路径选择器、多路径和 symlink；无关断链文件交由工具处理。grep 省略 path 与纯排除项按 cwd 判定。另阻断直接或通过 `env` 执行的 `agy mcp list/add`。OMP 内置 secrets 混淆不提供这些路径的读取前阻断。
 
 三个扩展放入 `~/.omp/agent/extensions/` 后由新进程自动发现；prompt 扩展没有显式配置条目。
 

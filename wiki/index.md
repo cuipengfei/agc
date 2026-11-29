@@ -309,7 +309,7 @@ OMP Extension 与 Hook 的职责边界。
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [OMP Hooks vs Extensions](omp-extensibility/hooks-vs-extensions.md) | Extension 覆盖 HookAPI 全部用例并增加 tool/provider，Hook 是 legacy 兼容层；`ExtensionContext` 的 `model` getter、自定义 provider api 与会话级 `setModel`、工具声明投影，以及用真实 `ExtensionRunner.createContext` 测试提示词改写扩展 | 2026-11-29 |
-| [OMP tool_call 范围防护扩展：执行前阻断危险 Grep](omp-extensibility/tool-call-range-guard-extension.md) | `tool_call` 阶段返回 `block`/`reason` 的范围拦截；受保护集合、父目录候选枚举、排除项与 symlink 归一、未注册 URI 拒绝、失败关闭；23 项边界回归、6 项真实执行验收与 strace 证据；只覆盖 Grep | 2026-11-02 |
+| [OMP tool_call 范围防护扩展：执行前阻断危险 Grep](omp-extensibility/tool-call-range-guard-extension.md) | `tool_call` 阶段返回 `block`/`reason` 的范围拦截；受保护集合、父目录候选枚举、排除项与 symlink 归一、未注册 URI 拒绝、失败关闭；23 项边界回归、6 项真实执行验收与 strace 证据；只覆盖 Grep；补省略 path、纯排除项与字面 `!` 路径的判定，父目录阻断对 `read` 与 `grep` 均生效（`grep` 为必修绕过，`read` 为保守） | 2026-11-29 |
 | [OMP hook-status footer：主题着色与变化提示](omp-extensibility/hook-status-footer-patterns.md) | `setStatus` 写 hook-status 行而非 segment bar；`ctx.ui.theme` 颜色名随主题切换即时生效；终端不保证渲染 SGR 闪烁时改用 250ms 相位切换；`clearTimer` 必须同时置空句柄；刷新中位 1.443 ms、闪烁回调中位 0.068 ms 与测量边界 | 2026-11-20 |
 
 ## omp-tips
@@ -477,6 +477,7 @@ AI software factory 的概念判据、部署形态、真工厂短名单与机械
 | [Mutation testing、test oracle 与 invariant](software-testing/mutation-testing-oracles-and-invariants.md) | 变异测试机制、oracle 关系、invariant 的位置、等价 mutant 与结果解释边界；客户端操作历史作为分布式系统的一致性 oracle | 2026-11-18 |
 | [Deterministic Simulation Testing：单线程 Tick 驱动与故障重放](software-testing/deterministic-simulation-testing.md) | 灰色故障与真实集群复现的两层障碍、四类不确定性接管、Tickloom 的 Tickable/SimulatedNetwork/按 tick 超时、种子化故障注入与时间快进、文件系统 visible/durable 崩溃模型、TickCompletableFuture、六条规则与三层 fitness function、消息级与字节级模拟边界、应用层与 hypervisor 层路线 | 2026-11-18 |
 | [发布资产与镜像的验证方法](software-testing/release-artifact-verification.md) | 从 release `tag_name` 构造资产 URL；HEAD 探测与版本检查分工；原始 CI 日志逐项 PASS/FAIL；按平台和 manifest digest 对照测试与发布产物 | 2026-11-21 |
+| [OMP 扩展测试与本地质量工具链的四个实际约束](software-testing/omp-extension-test-tooling-pitfalls.md) | 宿主真实加载器与 `ExtensionRunner` 构造上下文；Bun LCOV 的 `SF:` 带 `?mtime` 查询键导致覆盖率 0% 与 CRAP 虚高；覆盖率文件须落在 `target/coverage` 或 `coverage`；变异测试必须与变异副本加载同一份源码，存活位点用于定位未覆盖分支 | 2026-11-29 |
 | [终端颜色与日志断言的测试确定性](software-testing/terminal-color-log-assertions.md) | 环境自适应着色与日志精确断言的耦合风险；测试非确定性成因；真实 PTY 与环境重置的复现方法；断言解耦、入口统一设置与专项覆盖的治理策略 | 2026-11-28 |
 
 ## technology-radar
@@ -549,7 +550,7 @@ Tern 终端、Web 客户端、插件架构、设置存储与维护工具。
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [专有代理客户端迁移到标准 Clash：通用取证方法](proxy-ops/proprietary-client-to-clash-migration.md) | 内核指纹识别、本地登录态、面板 flag 格式参数突破、HTTPS 边界；2026-11-26 补 UA 白名单三层分流实测与 flag 突破失效标注 | 2026-11-26 |
-| [按服务端地区判定探测节点：最小生成请求法](proxy-ops/node-region-acceptance-probe.md) | 裸调用 403 license 与 fetchLicenses 假阳性两个负结果、真机抓包得到的请求契约、32 输入 token 的最小探针配方、52 候选单次扫描与重复采样读法、按显式节点清单圈定 url-test 组并热加载核对；补 20 节点 3 轮交错稳定性探测与 10 节点二次收敛 | 2026-11-29 |
+| [按服务端地区判定探测节点：最小生成请求法](proxy-ops/node-region-acceptance-probe.md) | 裸调用 403 license 与 fetchLicenses 假阳性两个负结果、真机抓包得到的请求契约、32 输入 token 的最小探针配方、52 候选单次扫描与重复采样读法、按显式节点清单圈定 url-test 组并热加载核对；补 20 节点 3 轮交错稳定性探测与 10 节点二次收敛，以及 10 节点复测中的在途 `/connections` 链路核对 | 2026-11-29 |
 | [红魔系客户端 UA 白名单加密订阅的解密与维护](proxy-ops/hongmo-encrypted-subscription-decryption.md) | UA 三层分流判别、GoReSym 恢复函数表与 movabs 提取 AES 常量、Clash Verge 前置 YAML 校验、Windows Bun 解密中转服务与登录启动、Bun upgrade 的 PSModulePath 冲突修复、维护手册与敏感边界 | 2026-11-26 |
 | [代理出口 IP 指纹批量测量与形态分类](proxy-ops/exit-ip-fingerprint-measurement.md) | external-controller 切换测量与隔离内核定向测量、节点 DNS 取证、地区识别差异、BGP origin 与命名审计；2026-11-21 补多源交叉验证：ipconfig.io 把 AFRINIC 注册香港广播段标成 Seychelles/India 的实证、ip-api+ipinfo+cf colo 判定组合、URLTest 切换竞态与 fake-IP/tun 对照污染三坑、17 节点 8 出口与入口中继分离复测 | 2026-11-21 |
 | [域名定向代理规则：把指定域名固定到代理组](proxy-ops/domain-targeted-proxy-rules.md) | 前置域名规则、组名与节点名、controller 核对；Antigravity 后端和共享认证域名的分流范围；规则命中与出口合规分开验证；七域名规则从节点名迁移到 url-test 组名的实测案例；2026-11-29 该组更名 agy、filter 改为显式节点清单 | 2026-11-29 |

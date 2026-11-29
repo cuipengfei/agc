@@ -1,8 +1,8 @@
 # OMP tool_call 范围防护扩展：执行前阻断危险 Grep
 
 > Sources: 本会话实现与验收记录, 2026-11-02; OMP SDK 18.15.0 扩展类型声明, 2026-11-02; 本机 agy-sensitive-guard 扩展源码, 2026-11-25
-> Raw: [2026-11-02-grep-guard-extension](../../raw/omp-mnemopi/2026-11-02-grep-guard-extension.md); [2026-11-03-history-and-agent-db-index-repair](../../raw/omp/2026-11-03-history-and-agent-db-index-repair.md); [agy-sensitive-guard 源码片段与 dotenvx 密钥供给摘录](../../raw/agent-auth-boundary/2026-11-25-dotenvx-key-supply-and-os-keychains.md)
-> Updated: 2026-11-25
+> Raw: [2026-11-02-grep-guard-extension](../../raw/omp-mnemopi/2026-11-02-grep-guard-extension.md); [2026-11-03-history-and-agent-db-index-repair](../../raw/omp/2026-11-03-history-and-agent-db-index-repair.md); [agy-sensitive-guard 源码片段与 dotenvx 密钥供给摘录](../../raw/agent-auth-boundary/2026-11-25-dotenvx-key-supply-and-os-keychains.md); [探索范围语义与验收工具链](../../raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md)
+> Updated: 2026-11-29
 
 ## Overview
 
@@ -23,10 +23,14 @@ TTSR 的适用面是模型输出流与判定问题（分层见 [OMP Extension �
 | 受保护集合 | `getMemoriesDir()/mnemopi` 整个目录；`getHistoryDbPath()` 的主文件、`-wal`、`-shm`、`-journal` 后缀与 `.corrupt-*` 前缀文件。集合只有这两类，`~/.omp/agent/agent.db` 及其 `-wal`、`-shm` 不在其中（2026-11-02 源码核对） |
 | 直接命中 | 搜索根经 `realpath` 归一后落在受保护集合内，阻断 |
 | 父目录根 | 根与受保护集合相交时，用与 Grep 相同的路径解析与原生 glob 枚举实际候选，候选含受保护文件且未被排除覆盖就阻断 |
-| 排除项 | `!` 开头且磁盘上不存在的路径按排除处理；同时存在的路径按普通搜索根处理 |
+| 排除项 | `!` 开头且磁盘上不存在的路径按排除处理；同时存在的路径按普通搜索根处理。祖先目录判定对 `read` 与 `grep` 都生效：对 `grep` 是补上递归扫描的绕过，对 `read` 属于保守拒绝。 |
+| 省略搜索根 | `grep` 省略 `path` 时宿主用 cwd 作为范围，判定同样对 cwd 执行一次 |
+| 纯排除项 | 所有条目都是排除项时宿主回退到 cwd；字面存在、名字以 `!` 开头的路径仍按普通搜索根处理 |
 | 符号链接 | 根与受保护路径都做最长存在前缀的 `realpath`；候选枚举关闭 `followLinks`，与 Grep 不进入嵌套 symlink 的行为一致 |
 | 内部地址 | 经 `InternalUrlRouter.instance()` 归一；未注册协议、无法定位的文件协议一律拒绝，明确的资源 URI（如 `mcp://`）跳过 |
 | 解析失败 | 任何异常都返回阻断与替代提示，按失败关闭处理 |
+
+`read` 与 `grep` 共用同一个范围判定函数，所以父目录阻断对两者一致。`grep` 指向包含受保护文件的目录时，宿主会递归扫描整棵目录，这是必须堵住的绕过；`read` 读目录本身没有递归语义，对它阻断属于保守选择，代价是读取这类父目录会被拒绝并收到替代提示。
 
 候选枚举使用 `gitignore: true` 或调用方传入值、`hidden: true`、`followLinks: false`、`recursive: false`，`limitReached` 视为失败。`gitignore: false` 不能让受保护候选消失，因为拒绝判定基于候选集合，与忽略规则无关。
 
@@ -40,7 +44,7 @@ TTSR 的适用面是模型输出流与判定问题（分层见 [OMP Extension �
 
 只测判定函数不足以证明拦截生效，验收分三层：
 
-1. **边界回归**：以真实模块加载方式加载扩展，逐项覆盖直接目录、相对路径、多根、glob、排除、`gitignore` 开关、symlink、相似名字目录、未注册 URI、`mcp://`、`file://`、独立进程 HOME 解析，共 23 项。
+1. **边界回归**：以真实模块加载方式加载扩展，逐项覆盖直接目录、相对路径、多根、glob、排除、`gitignore` 开关、symlink、相似名字目录、未注册 URI、`mcp://`、`file://`、独立进程 HOME 解析，共 23 项。后续扩展的回归改为从同一真实加载入口覆盖绝对路径、相对路径、`file://`、目录别名、同名前缀兄弟路径与字面 `!` 路径。
 2. **真实执行链**：`loadExtensions` + `ExtensionRunner` + `ExtensionToolWrapper` + 真实 `GrepTool`，确认允许的搜索真的返回匹配内容、危险的搜索真的被拦下，共 6 项检查。
 3. **系统调用证据**：strace 观察被拦场景没有对 db/WAL/SHM 的内容型打开。
 
@@ -48,13 +52,13 @@ TTSR 的适用面是模型输出流与判定问题（分层见 [OMP Extension �
 
 - **未注册协议默认放行**：`router.target()` 对未知协议返回空，仅凭返回值会把 `db-alias://...` 当成普通搜索根放过去。先写失败用例观察到放行，再补 `router.canHandle` 检查后拒绝。
 - **`O_PATH` 不等于内容读取**：Bun `realpath` 用 `O_PATH` 描述符检查路径元数据，strace 中会出现 db 路径的 `open`。判定必须排除带 `O_PATH` 的调用，否则验收误报。
-- **排除项语义**：`!` 条目只有在磁盘上不存在时才按排除处理；把存在的路径写成 `!xxx` 会被当作搜索根，这是与 Grep 解析保持一致的结果。
+- **排除项语义**：`!` 条目只有在磁盘上不存在时才按排除处理；把存在的路径写成 `!xxx` 会被当作搜索根，这是与 Grep 解析保持一致的结果。只看条目前缀会漏掉这两条：纯排除项回退 cwd 相当于扫描包含受保护文件的父目录。
 
 ## 已知边界
 
 防护只覆盖 `grep`。直接 `Read` 原始 db/WAL/SHM 仍在覆盖范围之外，对应风险与缓解背景见 [Mnemopi SQLite 损坏恢复](../omp-mnemopi/sqlite-corruption-recovery.md)。受保护集合只有 Mnemopi 目录与 history.db 系列，`~/.omp/agent/agent.db` 及其 sidecar 不在其中，见 [OMP agent.db 与 history.db](../omp/agent-storage-databases.md)。已运行会话不加载新扩展，需要重启。
 
-同类扩展 `agy-sensitive-guard` 的保护名单是七个硬编码凭据路径，`bash` 分支只匹配 `agy mcp list|add` 一条正则；`cat`、`printenv` 与名单外路径都不经过它。这类扩展降低误读概率，不构成文件隔离，凭据隔离的层级划分见 [Agent 凭据隔离](../agent-auth-boundary/agent-key-isolation.md)。
+同类扩展 `agy-sensitive-guard` 的保护名单是七个硬编码凭据路径，`tool_call` 阶段阻断 `read`、`grep` 读取这些文件及其父目录，`grep` 的默认 cwd 与纯排除项也经过同一判定；`readlink` 解析区分缺失路径与无法确认路径，缺失的无关断链放行、循环与权限失败阻断。`bash` 分支只匹配 `agy mcp list|add` 一条正则；`cat`、`printenv` 与名单外路径都不经过它。这类扩展降低误读概率，不构成文件隔离，凭据隔离的层级划分见 [Agent 凭据隔离](../agent-auth-boundary/agent-key-isolation.md)。
 
 ## See Also
 
