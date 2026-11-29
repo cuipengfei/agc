@@ -1,12 +1,12 @@
 # Google Gemini API CLI 与 AI Pro 四池 Neon 渠道
 
 > Sources: GitHub google-gemini / google-antigravity 组织与仓库直读（gemini-api-cli 源码、gemini-cli README、迁移公告、Antigravity CLI 发布博客），2026-11-28 采集；Google 官方博客 Introducing Gemini 4 Neon，2026-11-18；Google AI Studio 官方文档（google-ai-plans、pricing、rate-limits、models、build-mode）与 gemini.google/subscriptions、Gemini Apps 帮助页、Antigravity 官方文档，2026-11-28 采集；Mag1cFall/AIStudio2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、HanaokaYuzu/Gemini-API 社区项目文档，2026-11-28 采集
-> Raw: [gemini-api-cli 与三 CLI 谱系](../../raw/ai-coding-agents/2026-11-28-gemini-api-cli-and-three-clis.md); [Neon 渠道与四额度池](../../raw/ai-coding-agents/2026-11-28-ai-pro-neon-channels-and-quota-pools.md); [网页池社区逆向代理项目](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [Pro 套餐权益目录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md)
-> Updated: 2026-11-28
+> Raw: [gemini-api-cli 与三 CLI 谱系](../../raw/ai-coding-agents/2026-11-28-gemini-api-cli-and-three-clis.md); [Neon 渠道与四额度池](../../raw/ai-coding-agents/2026-11-28-ai-pro-neon-channels-and-quota-pools.md); [网页池社区逆向代理项目](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [Pro 套餐权益目录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md); [Opus 5.5 与 Neon 渠道及 OMP 接入证据](../../raw/ai-coding-agents/2026-11-29-google-ai-pro-opus55-neon-channels-omp.md)
+> Updated: 2026-11-29
 
 ## Overview
 
-`gemini-api`（仓库 `google-gemini/gemini-api-cli`）是给 agent、脚本和 CI 用的无状态 Gemini API 命令行客户端，请求只走 `generativelanguage.googleapis.com`、只认 AI Studio 的 `GEMINI_API_KEY`，与 Antigravity 订阅后端和 Vertex AI 都没有关系。Google AI Pro 一份订阅实际拆成四个互不挤占的额度池（Antigravity 编程池、AI Studio 网页每日池、Gemini 聊天应用池、每月 $10 API credits），`Gemini 4 Neon` 在四个池子都有官方入口，且全都不对免费用户开放；两个网页池各有社区逆向代理可以转成 OpenAI/Claude/Gemini 兼容接口接进任意 coding agent，但都处在违反消费者服务条款的边界上。
+`gemini-api`（仓库 `google-gemini/gemini-api-cli`）是给 agent、脚本和 CI 用的无状态 Gemini API 命令行客户端，请求只走 `generativelanguage.googleapis.com`、只认 AI Studio 的 `GEMINI_API_KEY`，与 Antigravity 订阅后端和 Vertex AI 都没有关系。Google AI Pro 一份订阅实际拆成四个互不挤占的额度池（Antigravity 编程池、AI Studio 网页每日池、Gemini 聊天应用池、每月 $10 API credits），`Gemini 4 Neon` 在四个池子都有官方入口，且全都不对免费用户开放；两个网页池各有社区逆向代理可以转成 OpenAI/Claude/Gemini 兼容接口接进任意 coding agent，但其许可需按各服务条款分别核对。
 
 ## gemini-api-cli 的定位与端点归属
 
@@ -52,9 +52,9 @@ var ServerList = []string{
 | Antigravity 编程池 | Antigravity App、`agy`、7 类 IDE 表面、人直接操作的 `agy acp` | 每 5 小时滚动刷新 + 周上限（与 Gemini 聊天池同机制） | 不可用 |
 | AI Studio 网页每日池 | aistudio.google.com 的 Playground 与 Build（Antigravity Agent 驱动） | 「Daily allowances reset each day rather than using rolling windows」，官方只标 Higher quota，不公布固定数字，实时值看 `/rate-limit` 面板 | 不可用（Free 只给 Hydrogen） |
 | Gemini 聊天应用池 | gemini.google.com 网页与手机 App、Workspace 侧边栏、Gemini in Chrome | 免费版的 4 倍算力额度，每 5 小时刷新 + 周上限 | 不可用（Free/Plus 只给 Hydrogen） |
-| 每月 $10 API credits | 领取后绑到付费 `GEMINI_API_KEY`，供 `gemini-api` CLI、OMP、OpenCode、Cursor 等第三方 agent | 「Each monthly grant lasts 12 months」；Prepay 账单先充 $5 激活；credits 可加购（`one.google.com/ai/credits`），在 Gemini、Flow、Antigravity 间通用，按模型 API 标准价扣减；按 Neon 单价扣减；Tier 1 限速每 10 分钟 $10 | 不可用（Neon 无 API Free tier） |
+| 每月 $10 API credits | 领取后绑到付费 `GEMINI_API_KEY`，供 `gemini-api` CLI、OMP、OpenCode、Cursor 等第三方 agent | 「Each monthly grant lasts 12 months」；Prepay 账单先充 $5 激活；按模型 API 标准价扣减；按 Neon 单价扣减；Tier 1 限速每 10 分钟 $10 | 不可用（Neon 无 API Free tier） |
 
-`x-aistudio-g1-tier`（TIER0/TIER1/TIER2）是 AI Studio 网页链的档位请求头，由社区协议文档记录（见逆向代理一节），档位对应的每日具体额度官方仍未公布数字。家庭组共享 Antigravity 与 Flow 的同一池额度；月度 API credits 只发给主订阅账号，家庭组与 AI Plus 档没有资格。
+`x-aistudio-g1-tier`（TIER0/TIER1/TIER2）是 AI Studio 网页链的档位请求头，由社区协议文档记录（见逆向代理一节），档位对应的每日具体额度官方仍未公布数字。家庭组共享 Antigravity 与 Flow 的同一池额度；月度 API credits 只发给主订阅账号，家庭组与 AI Plus 档没有资格。 Google One 可购买的 consumer AI credits 是另一套系统，不能在 AI Studio 使用，也不与 Cloud credits 重叠，不能当作这笔 API credits 的加购。
 
 ## Gemini 4 Neon 的官方渠道
 
@@ -76,7 +76,7 @@ var ServerList = []string{
 
 AIStudio2API 的 README 给出接 OMP、Claude Code、Codex、OpenCode、OpenClaw、Magpie 与 `agy`（`GOOGLE_GEMINI_BASE_URL` 指向本地代理）的现成配置；Gemini-Web2API 同样提供四协议（OpenAI、Claude、Gemini、Interactions）与 `agy` 接法。对 coding agent 而言 AI Studio 侧的网页链优于 Gemini 网页侧：前者原生函数调用，后者靠提示词模拟 JSON，复杂多工具回合需要重试。
 
-两条工程风险与一条合规边界。工程上：Gemini-Web2API 协议文档记录了 `GPRiHf` 账号《使用限制政策》违规警告读取接口与 `www.google.com/sorry` 人机验证重定向，说明 Google 侧存在检测与拦截路径；访客会话输入窗口按免费层 32K tokens 计算，付费模型必须带有效 Cookie。合规上：抓取 Cookie 或绕过 BotGuard 将网页会话转成 API 属于第三方软件访问消费者服务，与 Antigravity 条款第 6 条同一边界，封禁先例与官方指路的 API key 合规路径见 [Antigravity 第三方客户端政策、执行范围与计费边界](antigravity-third-party-policy.md)——官方建议的「Google AI Studio Gemini API key」正是 `gemini-api` CLI 所在通道。
+两条工程风险与一条合规边界。工程上：Gemini-Web2API 协议文档记录了 `GPRiHf` 账号《使用限制政策》违规警告读取接口与 `www.google.com/sorry` 人机验证重定向，说明 Google 侧存在检测与拦截路径；访客会话输入窗口按免费层 32K tokens 计算，付费模型必须带有效 Cookie。合规上：抓取 Cookie 或绕过 BotGuard 将网页会话转成 API 属于第三方软件访问消费者服务，其许可需按各服务条款分别核对，Antigravity 条款第 6 条只确认适用于 Antigravity，封禁先例与官方指路的 API key 合规路径见 [Antigravity 第三方客户端政策、执行范围与计费边界](antigravity-third-party-policy.md)——官方建议的「Google AI Studio Gemini API key」正是 `gemini-api` CLI 所在通道。
 
 ## 证据边界
 

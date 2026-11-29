@@ -3060,3 +3060,10 @@
 - Raw: raw/harness-engineering/2026-11-29-restatement-scope-narrowing-and-output-format-rules.md
 - Updated: Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册
 - 要点：第 7 条原题「补内容或改错后，整篇回答要自洽」与 `restating-complete-answers` 的 `description` 中 `annotation feedback` 均把常规批注纳入整篇重述；收窄为 advisor 打断或上一条回答有事实/前提/逻辑错误；新增表格单元格短值与 `<br>` 禁令、排版留白两条格式规则；CLAUDE.md 与仓库副本均为 351 行，两个 AGENTS.md 的 readlink 均指向 `/home/cpf/.claude/CLAUDE.md`。
+
+## [2026-11-29] ingest | Google AI Pro 下 Claude Opus 5.5 与 Gemini 4 Neon 的渠道及 OMP 接入
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-11-29-google-ai-pro-opus55-neon-channels-omp.md
+- Created: wiki/ai-coding-agents/google-ai-pro-opus55-neon-omp-channels.md
+- Updated: Google Gemini API CLI 与 AI Pro 四池 Neon 渠道; Antigravity 第三方客户端政策、执行范围与计费边界
+- 要点：Pro 订阅下 Opus 5.5 只有 Antigravity 非试用订阅一个入口，Gemini 应用、AI Studio、Android Studio 与 Developer Program 材料未发现独立入口；非 Antigravity 官方路线为 Google Cloud 的 Google-managed 与 Anthropic-managed 两种托管 API，另开通另计费；$10 credits 抵 Claude 的具体 SKU 未确认；OMP 19.3.0 已移除 google-antigravity 与 google-gemini-cli，Neon 走 google 加 Gemini API key；2026-11-12 官方回复不允许 antigravity-acp 注册成 OMP 模型来源；Antigravity 条款第 6 条只确认适用于 Antigravity，网页池代理按各服务条款分别核对，社区项目均未实测。
