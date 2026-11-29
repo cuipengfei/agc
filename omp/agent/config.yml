@@ -46,7 +46,6 @@ providers:
     serverSideFallback: false
   ollama-cloud:
     maxConcurrency: 3
-  antigravityEndpoint: auto
   fireworksTier: standard
   tinyModelDevice: default
   tinyModelDtype: default
@@ -131,9 +130,6 @@ tools:
   abortOnFabricatedResult: true
   maxTimeout: 0
   commands: false
-  speculativeExecution:
-    enabled: true
-    maxInFlight: 2
   commandDocs: inline
   commandInline: []
   artifactMaxBytes: 16
@@ -166,7 +162,9 @@ tui:
   mouse: false
   autoGraph: auto
   titleSpinner: braille
-  completeScrollback: true
+  screen: fullscreen
+  colorfulMarkdown: true
+  showLinkUrl: true
 display:
   shimmer: kitt
   smoothStreaming: true
@@ -359,7 +357,7 @@ mnemopi:
   embeddingApiUrl: http://localhost:4140/v1
   embeddingModel: text-embedding-3-small
   autoRecall: true
-  recallRelevance: auto
+  recallRelevance: "on"
   autoRetain: true
   polyphonicRecall: true
   enhancedRecall: true
@@ -494,6 +492,7 @@ grep:
   contextAfter: 3
 find:
   enabled: "on"
+  timeoutMs: 45000
 astGrep:
   enabled: true
 astEdit:
@@ -599,8 +598,6 @@ tasks:
 skills:
   enabled: true
   enableSkillCommands: true
-  enableCodexUser: true
-  enableClaudeUser: false
   enableClaudeProject: true
   enablePiUser: true
   enablePiProject: true
@@ -616,9 +613,7 @@ skills:
     - omp-native
   includeSkills: []
 commands:
-  enableClaudeUser: false
   enableClaudeProject: true
-  enableOpencodeUser: false
   enableOpencodeProject: true
 secrets:
   enabled: true
