@@ -46,6 +46,7 @@ interface TrackerDeps {
   fetchFn?: typeof fetch;
   setIntervalFn?: (fn: () => void, ms: number) => unknown;
   clearIntervalFn?: (timer: unknown) => void;
+  nowMs?: () => number;
 }
 
 // OMP's ExtensionAPI lives in the host package.
@@ -143,6 +144,7 @@ export function createWinNtfTracker(deps: TrackerDeps = {}) {
       return timer;
     });
   const clearIntervalFn = deps.clearIntervalFn ?? clearInterval;
+  const nowMs = deps.nowMs ?? Date.now;
 
   let sessionId: string | undefined;
   let repo: string | undefined;
@@ -164,8 +166,31 @@ export function createWinNtfTracker(deps: TrackerDeps = {}) {
     repo = resolveRepoName(ctx?.cwd);
   }
 
+  function syncIdentity(ctx: TrackerCtx): void {
+    let current: string;
+    try {
+      current = ctx?.sessionManager?.getSessionId?.() || "omp-unknown";
+    } catch {
+      current = "omp-unknown";
+    }
+    if (sessionId === undefined) {
+      sessionId = current;
+      repo = resolveRepoName(ctx?.cwd);
+      return;
+    }
+    if (current !== sessionId) {
+      stopHeartbeat();
+      report("idle");
+      active = false;
+      blockedCount = 0;
+      sessionId = current;
+      repo = resolveRepoName(ctx?.cwd);
+    }
+  }
+
   function nextSeq(sid: string): number {
-    const next = (seqBySession.get(sid) ?? 0) + 1;
+    // A restarted process must not replay old seq numbers, so the clock floor keeps them strictly increasing.
+    const next = Math.max((seqBySession.get(sid) ?? 0) + 1, nowMs() * 1000);
     seqBySession.set(sid, next);
     return next;
   }
@@ -242,6 +267,25 @@ export function createWinNtfTracker(deps: TrackerDeps = {}) {
       case "session_start":
         updateIdentity(ctx);
         return;
+      case "session_switch":
+      case "session_branch":
+        stopHeartbeat();
+        report("idle"); // old session, with the old identity captured at push time
+        active = false;
+        blockedCount = 0;
+        updateIdentity(ctx);
+        report("idle"); // new session
+        return;
+      case "session_shutdown":
+        stopHeartbeat();
+        report("idle");
+        active = false;
+        return;
+      default:
+        syncIdentity(ctx);
+        break;
+    }
+    switch (event?.type) {
       case "agent_start":
       case "turn_start":
         active = true;
@@ -277,19 +321,6 @@ export function createWinNtfTracker(deps: TrackerDeps = {}) {
         active = false;
         report(endedWithError(event) ? "error" : "done");
         return;
-      case "session_switch":
-        stopHeartbeat();
-        report("idle"); // old session, with the old identity captured at push time
-        active = false;
-        blockedCount = 0;
-        updateIdentity(ctx);
-        report("idle"); // new session
-        return;
-      case "session_shutdown":
-        stopHeartbeat();
-        report("idle");
-        active = false;
-        return;
     }
   }
 
@@ -314,5 +345,6 @@ export default function (pi: ExtensionApi): void {
   pi.on("auto_retry_end", forward);
   pi.on("agent_end", forward);
   pi.on("session_switch", forward);
+  pi.on("session_branch", forward);
   pi.on("session_shutdown", forward);
 }
