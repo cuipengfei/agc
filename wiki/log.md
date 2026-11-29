@@ -3042,3 +3042,21 @@
 - Created: wiki/software-testing/omp-extension-test-tooling-pitfalls.md
 - Updated: OMP tool_call 范围防护扩展：执行前阻断危险 Grep; 按服务端地区判定探测节点：最小生成请求法; OMP antigravity-cli：Antigravity CLI 的 ACP provider
 - 要点：grep 省略 path 与纯排除项按 cwd、字面存在的 `!` 路径仍是普通根；断链按 ENOENT/ENOTDIR 放行、循环与权限阻断；LCOV 的 `?mtime` 键与覆盖目录决定指标真假；变异只执行 4 个定向位点；探测脚本需内部闹钟、增量日志与看门狗。
+
+## [2026-11-29] ingest | OMP 18.20.3–19.3.0 配置项增量
+- Disposition: New
+- Raw: raw/omp-config/2026-11-29-omp-19-3-0-config-delta-and-local-apply.md
+- Created: wiki/omp-config/release-config-changes-19-3-0-to-18-20-3.md
+- 要点：12 个正式版（18.20.3–19.3.0）；快照 625→659 键、新增 52、移除 18；52 个新增键按 CHANGELOG 段落归入 18.21.0、18.22.0、18.22.1、19.0.0、19.2.0、19.2.1、19.3.0，9 键与 6 个移除键未被逐字点名；19.0.1–19.1.1 让位既有文章只留指针；本机写入 recallRelevance/on、tui.screen/fullscreen、find.timeoutMs/45000、colorfulMarkdown、showLinkUrl 共 5 项，删除 8 个残留废弃键；三态 207/330/122；最终文件加载 0 警告，哨兵 modelRoles 16 与 enabledModels 13 与 tools.approval 2 完整。
+
+## [2026-11-29] ingest | Plannotator 批注定位粒度
+- Disposition: New
+- Raw: raw/herdr-plannotator/2026-11-29-plannotator-annotation-anchor-and-report-table-design.md
+- Created: wiki/herdr-plannotator/plannotator-annotation-anchor-granularity.md
+- 要点：annotations 元素为 id/type/text/originalText/blockId/author（部分带 isQuickLabel），无行号列号偏移或键名；block-17 承载三条互不相关批注，同块号可对应多条批注；`true → true（未设置）` 在同表 6 行重复导致 `explicit true` 无法唯一定位；表格取值列写具体值、取值相同则附键名；块边界生成规则未核实。
+
+## [2026-11-29] ingest | 重述触发范围收窄与输出格式规则新增
+- Disposition: Update
+- Raw: raw/harness-engineering/2026-11-29-restatement-scope-narrowing-and-output-format-rules.md
+- Updated: Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册
+- 要点：第 7 条原题「补内容或改错后，整篇回答要自洽」与 `restating-complete-answers` 的 `description` 中 `annotation feedback` 均把常规批注纳入整篇重述；收窄为 advisor 打断或上一条回答有事实/前提/逻辑错误；新增表格单元格短值与 `<br>` 禁令、排版留白两条格式规则；CLAUDE.md 与仓库副本均为 351 行，两个 AGENTS.md 的 readlink 均指向 `/home/cpf/.claude/CLAUDE.md`。

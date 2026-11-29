@@ -1,12 +1,12 @@
 # Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册
 
 > Sources: Local `~/.claude/CLAUDE.md` & `~/.agents/.skill-lock.json`, 2026-10-24; Microsoft Research & Salesforce Research (`arXiv:2505.06120v1`), 2025; Meta AI S2A (`arXiv:2311.11829`) & CoVe; skills.sh ecosystem pages, 2026-10-24; Wikipedia `WP:AIDISCLAIMER`、Graphite Research AI Tells、The Strategic Linguist、LessWrong `n=900` 实验, 2026-10-25; 本机全局 Skill 来源记录与用户批注, 2026-10-25; 用户批准的验证条款, 2026-10-25; 三轮 Plannotator 批注与重排定稿, 2026-11-14; OpenAI GPT-6 Astra 提示词指南与 Rethinking skills 博客, 2026-09; 本机 `manifest.json`、`./pull.sh` 与 unittest 实测, 2026-11-21; Herdr 标签栏左对齐提问事故, 2026-11-24
-> Raw: [Agent 多轮表达一致性规则、外部研究与 CLAUDE.md 最终定稿摘录](../../raw/harness-engineering/2026-10-24-claude-md-expression-rules-and-multi-turn-study.md); [「不能证明」免责句式的禁令与 Best Guess 替代规则](../../raw/harness-engineering/2026-10-25-cannot-prove-ban-and-best-guess-rules.md); [不确定性写法条款：缺少什么与下一步确认](../../raw/harness-engineering/2026-10-25-uncertainty-wording-clause.md); [表达规则复刻的 Skill 依赖与来源记录](../../raw/harness-engineering/2026-10-25-expression-skill-dependency-sources.md); [按任务类型与授权范围选择验证方式](../../raw/harness-engineering/2026-10-25-task-scoped-verification-rule.md); [防御式免责表达的治理与规则强化](../../raw/harness-engineering/2026-11-05-anti-cya-disclaimer-governance.md); [主代理与 Advisor 共用的反免责表达标准](../../raw/harness-engineering/2026-11-05-shared-anti-cya-checklist.md); [CLAUDE.md 三轮 Plannotator 批注的重排与定点定稿](../../raw/harness-engineering/2026-11-14-claude-md-reorg-and-annotation-refinements.md); [CLAUDE.md 定稿全文快照（2026-11-14）](../../raw/harness-engineering/2026-11-14-claude-md-final-snapshot.md); [CLAUDE.md 的 GPT-6 反模式硬化与仓库内复刻路径](../../raw/harness-engineering/2026-11-21-claude-md-gpt6-hardening-and-repo-replication.md); [Herdr 标签栏左对齐提问被扩大成源码修改](../../raw/harness-engineering/2026-11-24-herdr-tab-bar-question-overexecution.md)
-> Updated: 2026-11-24
+> Raw: [Agent 多轮表达一致性规则、外部研究与 CLAUDE.md 最终定稿摘录](../../raw/harness-engineering/2026-10-24-claude-md-expression-rules-and-multi-turn-study.md); [「不能证明」免责句式的禁令与 Best Guess 替代规则](../../raw/harness-engineering/2026-10-25-cannot-prove-ban-and-best-guess-rules.md); [不确定性写法条款：缺少什么与下一步确认](../../raw/harness-engineering/2026-10-25-uncertainty-wording-clause.md); [表达规则复刻的 Skill 依赖与来源记录](../../raw/harness-engineering/2026-10-25-expression-skill-dependency-sources.md); [按任务类型与授权范围选择验证方式](../../raw/harness-engineering/2026-10-25-task-scoped-verification-rule.md); [防御式免责表达的治理与规则强化](../../raw/harness-engineering/2026-11-05-anti-cya-disclaimer-governance.md); [主代理与 Advisor 共用的反免责表达标准](../../raw/harness-engineering/2026-11-05-shared-anti-cya-checklist.md); [CLAUDE.md 三轮 Plannotator 批注的重排与定点定稿](../../raw/harness-engineering/2026-11-14-claude-md-reorg-and-annotation-refinements.md); [CLAUDE.md 定稿全文快照（2026-11-14）](../../raw/harness-engineering/2026-11-14-claude-md-final-snapshot.md); [CLAUDE.md 的 GPT-6 反模式硬化与仓库内复刻路径](../../raw/harness-engineering/2026-11-21-claude-md-gpt6-hardening-and-repo-replication.md); [Herdr 标签栏左对齐提问被扩大成源码修改](../../raw/harness-engineering/2026-11-24-herdr-tab-bar-question-overexecution.md); [重述触发范围收窄与输出格式规则新增](../../raw/harness-engineering/2026-11-29-restatement-scope-narrowing-and-output-format-rules.md)
+> Updated: 2026-11-29
 
 ## Overview
 
-在复杂技术问答与多轮澄清中，LLM/Agent 常因换讨论对象不换代词、混用不同分类标准、漏掉结论前提、跨组件动作断链、新概念不交代来路、比较时拿共同点充当优势、以及在作废旧草稿上打局部补丁，导致读者难以建立一致心智模型。另有第 8 类由 2026-10-25 批注归纳的反模式：用「不能证明 X」的免责句替代判断。本文记录这 **8 类表达问题**、外部多轮对话退化研究与 `skills.sh` 生态对标，并给出 `~/.claude/CLAUDE.md`（同步至 `~/.omp/agent/AGENTS.md` 与 `~/.codex/AGENTS.md`）的**当前 344 行定稿与复刻路径**：仓库内 `claude/CLAUDE.md` 直接复制、旧快照重放后套 2026-11-21 硬化补丁、以及面向 431 行基线的历史定点补丁，另附前置 Skill 安装清单。
+在复杂技术问答与多轮澄清中，LLM/Agent 常因换讨论对象不换代词、混用不同分类标准、漏掉结论前提、跨组件动作断链、新概念不交代来路、比较时拿共同点充当优势，以及重述触发范围过宽导致常规批注也重发全文，使读者难以建立一致心智模型。另有第 8 类由 2026-10-25 批注归纳的反模式：用「不能证明 X」的免责句替代判断。本文记录这 **8 类表达问题**、外部多轮对话退化研究与 `skills.sh` 生态对标，并给出 `~/.claude/CLAUDE.md`（同步至 `~/.omp/agent/AGENTS.md` 与 `~/.codex/AGENTS.md`）的**当前 351 行定稿与复刻路径**：仓库内 `claude/CLAUDE.md` 直接复制、旧快照重放后套 2026-11-21 硬化补丁、以及面向 431 行基线的历史定点补丁，另附前置 Skill 安装清单。
 
 ## 八类导致读者困惑的表达模式与覆盖映射
 
@@ -20,8 +20,18 @@
 | **4** | **罗列零散动作，没连成完整过程**（只提生成、返回、保存，缺交接方与状态变化）                     | `technical-writing`、`asd-ste100`（主动语态、写明执行者、步骤编号）、`talk-behavior`（讲清流程输入输出与数据流）                  | **常驻第 4 条**：多方处理时按顺序写清谁拿到什么、做了什么、交给了谁、下一步怎么接着用，以及存放位置与状态变化。                               |
 | **5** | **在功能、流程和内部机制之间乱跳，新概念不交代来路**                                             | `talk-behavior`（控制讲解层次，默认不下沉代码实现）、`writing-shape`（后文依赖概念须先介绍）、`no-bs`（陌生术语用一句普通话解释） | **常驻第 5 条**：提起新概念、内部机制或实现细节时，先说它用来解释前面哪个问题。                                                               |
 | **6** | **要求比较差异，回答却列两边都有的共同特点**                                                     | 无直接命中的 Skill（`no-bs` 要求先比较证据、给明确倾向，`technical-writing` 要求说明取舍，均未直接规定区分共有能力与增量差异）    | **常驻第 6 条**：放在同一套条件和标准下比；两边都有的能力直接说都有；讲优势必须写清相对谁多了什么、什么情况下有用、代价是什么。               |
-| **7** | **追问或纠错后只打局部补丁，不重新理顺整体关系**                                                 | `restating-complete-answers`（交付完整重述版，但原文件要求保留原结构）、`writing-shape`（检查段落承接）                           | **常驻第 7 条 + 调用说明**：重写前先分清哪些前提还成立、哪些旧说法已作废，不在作废旧草稿上贴补丁；旧结构让人看混时直接重排结构。              |
+| **7** | **重述触发范围过宽，常规批注也触发整篇重述**（规则把「补内容」或 `annotation feedback` 当作整篇重写的触发条件） | `restating-complete-answers`（原 `description` 把 `annotation feedback` 列为触发；现收窄为 advisor 打断或自身答错） | **常驻第 7 条**：仅在被 advisor 拦截打断，或上一条回答存在事实、前提、逻辑错误而必须带完整上下文重写时整篇重述；常规局部追问、单项澄清、批注指令执行直接针对变更点作答。 |
 | **8** | **用「不能证明 X」的免责句替代判断**（普通命令结果被写成「这证明了……」，或在事实后追加「不代表所有场景/所有客户端/未来调用都成立」） | `humanizer` §9、`no-ai-slop`、`natural-writing` 已覆盖词级过度限定与知识截止免责；`unslop` 覆盖抽象黑话与空洞修饰 | **事实与判断陈述协议**：硬性禁用否定式免责句式，改为「当前最佳猜测／最佳解释 + 下一步怎么验证得更准」；普通结果直说结果；不确定性写成「缺少什么 + 下一步怎么确认」，事实后不追加泛化免责。 |
+
+## 2026-11-29：第 7 条的触发范围收窄与输出格式规则
+
+第 7 条原题为「补内容或改错后，整篇回答要自洽」，把「补内容」与「改错」并列为触发条件。技能 `restating-complete-answers` 的 `description` 原文把 `annotation feedback` 列入触发。两处都是常驻上下文文本，宽度决定了每次批注都进入整篇重述分支，本次会话表现为多轮局部批注都触发整篇重发。
+
+收窄后的第 7 条只保留两类触发：被 advisor 拦截打断，或上一条回答存在事实、前提、逻辑错误而必须带完整上下文重写。技能 `description` 同步改为 `Use only when interrupted by an advisor or correcting a wrong prior answer that requires full context`。常规局部追问、单项澄清、批注指令执行与独立新信息，直接针对最新问题或变更点作答。
+
+同轮在 `### 句式` 中新增两条输出格式规则：Markdown 表格单元格只放简短的值、标签或单句要点，禁止在面向用户阅读的输出中使用 `<br>` 换行；段落、表格、列表与代码块之间留出空行，单段控制篇幅，大段内容按主题分段。
+
+`~/.claude/CLAUDE.md` 修改后 351 行，仓库副本 `claude/CLAUDE.md` 同为 351 行。`~/.omp/agent/AGENTS.md` 与 `~/.codex/AGENTS.md` 的 `readlink -f` 输出均为 `/home/cpf/.claude/CLAUDE.md`。
 
 ## 外部学术研究与 `skills.sh` 生态对标
 
@@ -122,7 +132,7 @@ ln -sfn ~/.claude/CLAUDE.md ~/.omp/agent/AGENTS.md
 
 两条路径按目标机器现状选择。
 
-**路径 A（推荐，全文覆盖）**：clone 本仓库后执行 `cp claude/CLAUDE.md ~/.claude/CLAUDE.md`，得到 344 行定稿（与来源逐字节一致），再按下方「机器相关行」调整。2026-11-14 的 [定稿全文快照](../../raw/harness-engineering/2026-11-14-claude-md-final-snapshot.md) 是 378 行历史基线，仅在无法取用仓库副本时按上一小节重放补丁。
+**路径 A（推荐，全文覆盖）**：clone 本仓库后执行 `cp claude/CLAUDE.md ~/.claude/CLAUDE.md`，得到 351 行定稿（与来源逐字节一致），再按下方「机器相关行」调整。2026-11-14 的 [定稿全文快照](../../raw/harness-engineering/2026-11-14-claude-md-final-snapshot.md) 是 378 行历史基线，仅在无法取用仓库副本时按上一小节重放补丁。
 
 **路径 B（定点补丁，历史）**：仅当目标机器已有与重排前基线一致的 431 行版本时使用。该基线文件（本机 `~/.claude/CLAUDE.md.bak`）没有随本仓库入库，本仓库也不保存它的全文；无法确认基线一致时直接走路径 A。补丁内容为 11 项删除、4 处去重与移动、6 段替换，片段见下方各段。
 
@@ -130,13 +140,13 @@ ln -sfn ~/.claude/CLAUDE.md ~/.omp/agent/AGENTS.md
 
 | 行号 | 原文 | 处理 |
 | --- | --- | --- |
-| 338 | `/home/cpf/code-inside/copilot-api` | 换为目标机器的仓库路径 |
-| 340 | `/mnt/c/Users/.../copilot-api/` | 目标机器没有 WSL 时删除整条子项 |
-| 352 | `@RTK.md` | 目标机器没有同名文件时删除该行 |
-| 354 | `@MEMORY.md` | 同上 |
-| 358 | `@CLAUDE-omc.md` | 同上 |
+| 312 | `/home/cpf/code-inside/copilot-api` | 换为目标机器的仓库路径 |
+| 314 | `/mnt/c/Users/.../copilot-api/` | 目标机器没有 WSL 时删除整条子项 |
+| 326 | `@RTK.md` | 目标机器没有同名文件时删除该行 |
+| 328 | `@MEMORY.md` | 同上 |
+| 332 | `@CLAUDE-omc.md` | 同上 |
 
-第 339 行 `~/.local/share/copilot-api/config.json` 为家目录相对路径，直接沿用。
+第 313 行 `~/.local/share/copilot-api/config.json` 为家目录相对路径，直接沿用。
 
 ### 步骤 4：校验
 
@@ -171,7 +181,7 @@ grep -c "每完成一个重要步骤，总结" ~/.claude/CLAUDE.md
 cmp claude/CLAUDE.md ~/.claude/CLAUDE.md
 ```
 
-比对通过后再调整机器相关行，最后跑步骤 4 的校验。删除 `@` 挂载行会使行数少于 344，属正常。
+比对通过后再调整机器相关行，最后跑步骤 4 的校验。删除 `@` 挂载行会使行数少于 351，属正常。
 
 **复刻时不要做**：不改写措辞、不顺手润色、不保留纠偏痕迹、不把下面的片段当成全文。以下片段是路径 B 的补丁素材；全文以仓库副本 `claude/CLAUDE.md` 为准。
 
@@ -224,7 +234,7 @@ cmp claude/CLAUDE.md ~/.claude/CLAUDE.md
 skill 里自带的只交改写稿、逐段确认、写文件等流程，只有用户真让你做这些事时才走。读了 skill 不代表用户多授权了别的动作。
 
 - 名称、条件与过程：`technical-writing`、`iso-24495`、`asd-ste100`、`talk-behavior`。
-- 长回答的结构、修订与直接判断：`writing-shape`、`restating-complete-answers`、`no-bs`。
+- 结构、勘误重述与直接判断：`writing-shape`、`restating-complete-answers`（仅限 advisor 拦截或自身答错需带完整上下文纠错时）、`no-bs`。
 - 自然表达：`unslop`、`humanizer`、`no-ai-slop`、`natural-writing`。
 - 简短表达：`caveman`，保留必要条件和证据。
 - 战略分析：`mao-zedong-perspective`。
