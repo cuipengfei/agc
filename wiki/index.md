@@ -476,7 +476,8 @@ AI software factory 的概念判据、部署形态、真工厂短名单与机械
 
 | Article | Summary | Updated |
 |---------|---------|---------|
-| [Mutation testing、test oracle 与 invariant](software-testing/mutation-testing-oracles-and-invariants.md) | 变异测试机制、oracle 关系、invariant 的位置、等价 mutant 与结果解释边界；客户端操作历史作为分布式系统的一致性 oracle | 2026-11-18 |
+| [Mutation testing、test oracle 与 invariant](software-testing/mutation-testing-oracles-and-invariants.md) | 变异测试机制、oracle 关系、invariant 的位置、等价 mutant 与结果解释边界；客户端操作历史作为分布式系统的一致性 oracle；2026-12-01 补变异作为形式化验证门槛 | 2026-12-01 |
+| [pstack 形式化验证工具链：TLA+、TLC 与 statechart](software-testing/pstack-formal-verification-tla-tlc.md) | 三档工具路由；项目本地 verify 技能与 sync commit；TLC 1.7.4 与单 worker 重跑、100,000 状态上限、500 状态绘图预算；视图模块与 breaks/mayBreak；语料计数 76/192、56/142、5/4、2/1；与属性测试、定向变异的分工 | 2026-12-01 |
 | [Deterministic Simulation Testing：单线程 Tick 驱动与故障重放](software-testing/deterministic-simulation-testing.md) | 灰色故障与真实集群复现的两层障碍、四类不确定性接管、Tickloom 的 Tickable/SimulatedNetwork/按 tick 超时、种子化故障注入与时间快进、文件系统 visible/durable 崩溃模型、TickCompletableFuture、六条规则与三层 fitness function、消息级与字节级模拟边界、应用层与 hypervisor 层路线 | 2026-11-18 |
 | [发布资产与镜像的验证方法](software-testing/release-artifact-verification.md) | 从 release `tag_name` 构造资产 URL；HEAD 探测与版本检查分工；原始 CI 日志逐项 PASS/FAIL；按平台和 manifest digest 对照测试与发布产物；2026-11-30 补测试失败会跳过打包与冒烟、此类包只能自行解压验证，以及草稿阶段上传后回下载逐字节比对与公开 SHA-256 | 2026-11-30 |
 | [OMP 扩展测试与本地质量工具链的四个实际约束](software-testing/omp-extension-test-tooling-pitfalls.md) | 宿主真实加载器与 `ExtensionRunner` 构造上下文；Bun LCOV 的 `SF:` 带 `?mtime` 查询键导致覆盖率 0% 与 CRAP 虚高；覆盖率文件须落在 `target/coverage` 或 `coverage`；变异测试必须与变异副本加载同一份源码，存活位点用于定位未覆盖分支 | 2026-11-29 |

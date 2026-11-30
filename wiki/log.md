@@ -3082,3 +3082,10 @@
 - Created: wiki/wsl-windows/cross-desktop-agent-status-overlay.md
 - Updated: 发布资产与镜像的验证方法; Herdr 与 Tern：agent 侧栏与对象层级; OMP 扩展自动加载机制
 - 要点：窗口三条硬约束（ShowInTaskbar=False 产生隐式 owner 使 GetWindowDesktopId 返回 GUID_NULL、WPF 用 TOOLWINDOW 无 owner 才能跨虚拟桌面、ResizeMode=NoResize 才得到真实 6×30 与 30×6 边条，实测 exStyle 0x08080088）；行身份为 (repo, sessionId)、8/30/120 三段计时、心跳只续期不重启计时、序号高水位跨移除保留、终点是极小边条而非隐藏；Herdr 0.9.5 dots 的 ●/○/· 与 gruvbox 两套配色，done 与 idle 的分界是 pane 是否已查看，独立浮窗因无窗格焦点感知改用统一绿色空心环；上报侧 session_start→idle、全状态 30 秒心跳、shutdown/switch→closed，OMPCODE=1 使宿主内 shell 验证必然 0 请求且扩展需重启宿主才生效；拒绝超大请求时先写 413 再 Shutdown(Send) 并在 5 秒内丢弃剩余上传，否则 Windows 客户端报发送失败；单文件默认只嵌入托管程序集、原生 WPF DLL 旁置，启用 IncludeNativeLibrariesForSelfExtract 才嵌入并在启动前解压，ZIP 66,101,331 字节解压 76,189,801 字节，无需安装 .NET；CI 测试失败会跳过打包冒烟，此类包需自行解压验证并回下载比对。
+
+## [2026-12-01] ingest | pstack 形式化验证工具链：TLA+、TLC 与 statechart
+- Disposition: New; Update
+- Raw: raw/software-testing/2026-12-01-pstack-formal-verification-toolchain.md
+- Created: wiki/software-testing/pstack-formal-verification-tla-tlc.md
+- Updated: Mutation testing、test oracle 与 invariant; pstack 技能地图与行为
+- 要点：三档工具路由（事件先后顺序用 TLA+、代码对各输入的行为用代码级验证器或生成输入、任意规模才需证明）；生成物为项目本地 verify 技能，写覆盖记录与 sync commit，只按名字引用 /statechart；TLC 固定 1.7.4 与 temurin-25、单 worker、摘除已破规则重跑、首次打破后 100,000 状态上限、500 状态绘图预算、breaks/mayBreak；运行时 Node 22.18–22.x / 23.6+ / Bun 1.1.5+ / Deno 2.0+，Lean 只接受 v4.34.1，出图需 pele@1.9.0；语料计数 TwoPhase 76/192、TwoPhaseFixed 56/142、CounterView 5/4、PickWorker 2/1（PicksFirst 成立）；变异门槛与批量变异测试共用失败判据；未在本机运行 TLC。

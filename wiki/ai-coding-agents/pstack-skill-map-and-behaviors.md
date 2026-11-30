@@ -274,3 +274,4 @@ flowchart TD
 - [skill 系统的两种组织轴：pstack 与 mattpocock/skills 对照](skill-system-organization-axes.md)
 - [mattpocock/skills：两轴分类的工程 skill 集](mattpocock-skills-system.md)
 - [pstack 与 matt 的同场景选型](pstack-vs-matt-skill-selection.md)
+- [pstack 形式化验证工具链：TLA+、TLC 与 statechart](../software-testing/pstack-formal-verification-tla-tlc.md)

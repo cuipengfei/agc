@@ -1,8 +1,8 @@
 # Mutation testing、test oracle 与 invariant
 
 > Sources: Thoughtworks Technology Radar, 2026-04-15; The Oracle Problem in Software Testing: A Survey, 2015; MDN Glossary: Invariant, Published date unknown; Efficient Mutation Testing by Checking Invariant Violations, 2009; Reverify 项目审计（本机），2026-09-19; Unmesh Joshi (martinfowler.com), 2026-11-17
-> Raw: [Thoughtworks mutation testing](../../raw/software-testing/2026-09-09-thoughtworks-mutation-testing.md); [test oracle survey](../../raw/software-testing/2026-09-09-test-oracle-survey.md); [invariant definition](../../raw/software-testing/2026-09-09-invariant-definition.md); [mutation and invariant violations](../../raw/software-testing/2026-09-09-mutation-invariant-violations.md); [Reverify 项目审计](../../raw/agent-tooling/2026-09-19-reverify-project-audit.md); [deterministic simulation testing](../../raw/software-testing/2026-11-17-fowler-deterministic-simulation-testing.md)
-> Updated: 2026-11-18
+> Raw: [Thoughtworks mutation testing](../../raw/software-testing/2026-09-09-thoughtworks-mutation-testing.md); [test oracle survey](../../raw/software-testing/2026-09-09-test-oracle-survey.md); [invariant definition](../../raw/software-testing/2026-09-09-invariant-definition.md); [mutation and invariant violations](../../raw/software-testing/2026-09-09-mutation-invariant-violations.md); [Reverify 项目审计](../../raw/agent-tooling/2026-09-19-reverify-project-audit.md); [deterministic simulation testing](../../raw/software-testing/2026-11-17-fowler-deterministic-simulation-testing.md); [pstack 形式化验证工具链原文摘录](../../raw/software-testing/2026-12-01-pstack-formal-verification-toolchain.md)
+> Updated: 2026-12-01
 
 Mutation testing evaluates a test suite by changing the program under test, running the tests against the changed versions, and recording whether the tests detect the changes. Test oracles determine whether observed behavior is acceptable. Invariants are properties that must remain true during relevant program execution; they can be used as one kind of oracle or as evidence that a mutant changed behavior.
 
@@ -78,6 +78,12 @@ Mutation score 只能描述当前 mutation operators、测试输入、测试断�
 - 被排除的每个 mutant 都是 equivalent mutant。
 
 Mutation testing 的结果必须和 mutation model、test oracle、测试套件范围以及 equivalent mutant 处理方式一起解释。
+
+## 变异作为形式化验证的门槛
+
+pstack 的生成技能要求交付前做定向破坏（删校验或调换步骤），确认检查失败后再撤销；维护技能在模型更新之后按同一方式自证（`maintain-formal-verification-skill/SKILL.md:40-42`）。
+
+这与批量变异测试共用「失败才算验证」这一判据，但规模与用途不同：批量变异统计检出比例，这里只在交付关口做少量破坏。
 
 ## See Also
 
