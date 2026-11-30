@@ -1,8 +1,8 @@
 # workflowz 运行机制与生命周期
 
 > Sources: oh-my-pi 官方文档与源码，2026-10-27；本机会话实测，2026-10-27；本会话 workpool `yield` 运行记录与 `src/tools/yield.ts`，2026-11-16
-> Raw: [workflowz 运行时与生命周期源码摘录](../../raw/omp-modes/2026-10-27-workflowz-runtime-source-excerpts.md); [workflowz 五项池实测](../../raw/omp-modes/2026-10-27-workflowz-live-pool-run.md); [subagent 并行度闸门与 autolearn 跳过条件源码取证](../../raw/omp-config/2026-10-27-omp-subagent-parallelism-gates.md); [workpool `yield` 参数为空的失败形态与归因边界](../../raw/omp/2026-11-16-workpool-yield-empty-arguments.md)
-> Updated: 2026-11-16
+> Raw: [workflowz 运行时与生命周期源码摘录](../../raw/omp-modes/2026-10-27-workflowz-runtime-source-excerpts.md); [workflowz 五项池实测](../../raw/omp-modes/2026-10-27-workflowz-live-pool-run.md); [subagent 并行度闸门与 autolearn 跳过条件源码取证](../../raw/omp-config/2026-10-27-omp-subagent-parallelism-gates.md); [workpool `yield` 参数为空的失败形态与归因边界](../../raw/omp/2026-11-16-workpool-yield-empty-arguments.md); [OMP v19.4.0 发布说明摘录](../../raw/omp/2026-11-30-omp-19-4-0-release-notes.md)
+> Updated: 2026-12-01
 
 ## Overview
 
@@ -27,7 +27,7 @@
 | `eval.tools.enabled` | `true` | 决定 `tools=` 与 `@tool` 段落是否出现；允许工作者调用内核定义的工具 |
 | `task.maxRuntimeMs` | `0` | 单个工作者回合的墙钟上限；`0` 表示关闭；第一回合继承，后续回合实时读取 |
 | `async.maxJobs` | `100` | 会话级后台任务上限；批次任务计入运行槽，聚合任务以 `queued` 登记，不占运行槽；四道并发闸门的联动见 [OMP 配置语义手册](../omp-config/config-semantics.md) |
-| `task.maxRecursionDepth` | `2` | eval 子 agent 的嵌套深度；负值表示不限制 |
+| `task.maxRecursionDepth` | `1` | eval 子 agent 的嵌套深度；19.4.0 起默认 `1`，此前为 `2`；负值表示不限制 |
 | `task.disabledAgents` | `[]` | 影响 `scout` 可用性与 notice 文本；禁用 agent 在创建池时报错 |
 
 另有一条按 provider 的在途请求闸门：`providers.maxInFlightRequests`（默认 `{}`，不限制）。四道闸门的完整联动与历史配置记录见 [OMP 配置语义手册](../omp-config/config-semantics.md) 的"subagent 并行度的四道闸门"一节。
@@ -116,6 +116,7 @@ workpool 模式下，`yield` 要求 `key` 必填，取值是当前池中待提�
 - 2026-06-10 加入 `magicKeywords.workflow` 等开关（`7450acd4f0`）。
 - 2026-07-05 改走 `task` 工具（`92765fc409`），2026-07-19 回退（`123ea5680a`），同日加入 `task` + `eval` 门槛与双语言示例（`4088c20ecb`）。
 - 2026-09-03 WorkPool 重写（`05bb0c1989`），移除 `parallel()`/`pipeline()`；2026-09-20 关键词统一到 `modes/magic-keywords.ts`（`dd78f0f69a`）。
+- v19.4.0 把 `task.maxRecursionDepth` 默认值改为 `1`，子代理默认不再派生子代理；设为 `2` 或更高恢复嵌套，负值不限制。
 
 “deterministic” 从首版起指编排由显式代码写定，不承诺顺序可复现、种子或逐字节一致结果。
 

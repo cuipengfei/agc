@@ -303,6 +303,7 @@ OMP 内建工具全集、会话暴露边界、审批类别与内部地址空间�
 | [OMP xd:// 虚拟协议全集与选择性提交 ChangeJournal](omp-tools/xd-protocol-and-selective-commit-journal.md) | v19.1.0 前 xd:// 历史记录；`xd://` 三类入口全表：10 个 `xd://<tool>/<topic>` 按需文档主题（`read`/`eval`）、4 个常驻动作设备（`resolve`/`reject`/`propose`/`report_issue`）、`tools.xdev` 动态工具抽屉（本机 `config.yml:116` 为 `false`）；`commit.draft()` 背后的会话级 `changes.jsonl`（`change`/`call`/`commit` 三类记录）与 `blobs/<size>-<hash>` gzip 快照（≤8 MiB，父子代理共享 artifacts 目录）；索引已有同一批暂存片段时提交后各出现 8 行重复的一次观察（机制未核实） | 2026-11-25 |
 | [OMP bash 工具的 PTY 浮层与 `!` 命令的 PTY 路径](omp-tools/bash-pty-overlay-and-bang-commands.md) | `pty: true` 打开当前 TUI 内的全屏浮层、键盘直通、生命周期跟随工具调用；`!` 走 headless PTY 与 vterm 回放，仅在用户 shell 为 zsh/fish 且 `PI_NO_PTY` 未设时分配；全屏程序在 `!` 中不可用 | 2026-11-20 |
 | [Magic Edit：主模型描述、辅助模型修改](omp-tools/magic-edit.md) | hashline 与 magic 调用对照；@smol apply loop；真实 12 轮 model_usage 轨迹与 DONE 重试；三次实现 commit 与 Hashline 单发 benchmark 的边界；@smol 当前 terra:low | 2026-11-23 |
+| [o2ctl：内置 shell 里的服务与临时 MCP 控制](omp-tools/o2ctl.md) | 只存在于内置 shell 的 builtin，Rust shell 解析、TypeScript 分发；`services` 接管进程/日志尾（默认 100，1–1000 行）/重启/停止/detach；`mcp` 四类挂载来源、仅内存不改 `mcp.json`、`/mcp reload` 后仍在；三个提交的引入时间与 `o2` 无官方展开 | 2026-12-01 |
 
 ## omp-extensibility
 
@@ -399,6 +400,7 @@ OMP 内置 slash 命令的全量枚举与逐命令机制。
 | [OMP 内置 slash 命令全表（v18.1.10 快照 82 条；当前 core registry 85 条）](omp-slash-commands/builtin-slash-commands.md) | 口径一 v18.1.10 快照 82 条（core 79 + bundled /green /review + SDK /autoresearch）；口径二 2026-10-10 当前 blob core registry 85 条七类：Mode 21 / Collab 11 / Session 19 / Lifecycle 25 / Marketplace 3 / Skills 1 / Control 5；2026-10-10 补 Mode 类 `/slow` `/ratchet` `/modelpreset` `/effort` | 2026-10-10 |
 | [OMP Shake 机制](omp-slash-commands/shake-mechanics.md) | 无 LLM 外科裁剪：tool result + 消息内 ≥400 token 围栏/XML 块，散文骨架保留；protectTokens 16000/4000/0 三档、useless 豁免、toolCall 不碰、artifact 占位符可回收；`/shake thinking` 自 18.18.2 起保留原生重放轮次（`openai-responses`、`openai-codex-responses`、默认走 Responses 的 `openrouter`），冷会话按三条件回落，与 copilot-api 的 `belong` 剥除重试无因果；2026-11-28 补原地改写导致前缀截断的实测（102,728→51,527、下标 241 字节 294→133）与保温器未取消的缺口 | 2026-11-28 |
 | [OMP 会话内导航：/branch 与 /tree](omp-slash-commands/branch-vs-tree-navigation.md) | 同一会话文件内的 leaf 移动：`/branch` 回放当前分支最新约 600 条、`a` 展开全部、`f` 过滤、有兄弟分支时左右键导航兄弟条、草稿覆盖编辑器、固定不摘要；`/tree` 五档过滤（`default` 隐藏 `model_change` 等簿记条目）、草稿仅在编辑器为空时回填、摘要受 `branchSummary.enabled` 控制默认关、`ask` 结果重答；双击 Esc 空编辑器按 `doubleEscapeAction` 默认 `rewind`；与 `/fork`、`/resume`、`AgentSession.branch()` 的边界 | 2026-11-03 |
+| [OMP /schedule 的存储与投递生命周期](omp-slash-commands/schedule-lifecycle.md) | 一次性延迟投递而非周期任务；时长/时钟/额度重置三种取时；待发送列表落会话文件；计时器 unref 不阻止退出，退出期间不触发，恢复后有界面才武装、过期立即补发；忙碌 2 秒重试与重置后 30 秒宽限 | 2026-12-01 |
 
 ## omp-ttsr
 
@@ -617,6 +619,7 @@ OMP judgment 子系统、TypeSafe/Jev 集成与 eval 求值 helper，输入预�
 | [OMP 状态栏 cost 段的三段金额组成](omp/status-line-cost-segments.md) | 状态栏 cost 段三项开销（主会话、子代理树、顾问）的组织算法、排版单位规则、Nerd 图标丢字现象与独立分账可加性 | 2026-11-18 |
 | [OMP 二进制分析的按需依赖安装](omp/dsm-ghidra-provisioning.md) | 裸读只返回元数据；`:overview`/`:strings`/`dsm.open` 在首次分析时按需安装 Ghidra 12.2、JDK 25、PyGhidra；JDK 只认 `JAVA_HOME` 与自管目录，不读 `PATH`，本机已装 Zulu 25.0.5.1 仍下载 Temurin 25.0.5.1；占用 1.2G 与 697M；设置 `JAVA_HOME` 可复用既有 JDK；2026-11-26 复查三件套就绪、默认 `auto` 无需配置 | 2026-11-27 |
 | [OMP dsm：三后端二进制分析与 Python worker 架构](omp/dsm-disassembler-backends.md) | 三后端 ida/ghidra/binja 一方原生集成；仅 Ghidra 首次分析自动下载（GitHub 固定 12.2 + sha256、Adoptium JDK 25、自带 wheels 建 PyGhidra venv），IDA/Binary Ninja 只检测本机安装；auto 顺序 IDA→Ghidra、BN 仅显式可选；Python worker NDJSON socket + jpype 进程内嵌 JVM，TS 主进程零原生依赖；2026 年版本 Ghidra 12.2、IDA 9.5、BN 6.0.10905 Krypton（内置 MCP server），热度对比为定性 | 2026-11-27 |
+| [OMP 19.4.0：按使用行为看变化](omp/release-19-4-0.md) | 两处迁移项（提示词模板改 Jinja 语法、task.maxRecursionDepth 默认 `1`）；`/schedule`、`o2ctl`、`omp mv`、`omp debug` 等新增入口；`/restart` 接管中断轮次、MCP 不改写系统提示词、bash 超时清理子进程、fork 后费用分段；会话持久化、压缩缓存、认证路由与内置命令修复 | 2026-12-01 |
 
 ## tokscale
 

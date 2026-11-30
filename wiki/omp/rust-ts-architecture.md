@@ -1,8 +1,8 @@
 # OMP Rust/TS architecture and pi-natives
 
 > Sources: OMP source code and binary inspection, 2026-09-27; OMP 子 agent 工作区隔离与 ovnfs 接入源码, 2026-11-08
-> Raw: [OMP pi-natives Rust crate inventory and N-API binding evidence](../../raw/omp/2026-09-27-omp-pi-natives-crate-inventory.md); [OMP 18.3.3 predictive text engine changelog and settings source](../../raw/omp/2026-09-27-omp-18-3-3-predictive-text-engine.md); [OMP 子 agent 工作区隔离与 ovnfs 接入源码摘录](../../raw/omp/ovnfs-integration-and-isolation-backends.md)
-> Updated: 2026-11-08
+> Raw: [OMP pi-natives Rust crate inventory and N-API binding evidence](../../raw/omp/2026-09-27-omp-pi-natives-crate-inventory.md); [OMP 18.3.3 predictive text engine changelog and settings source](../../raw/omp/2026-09-27-omp-18-3-3-predictive-text-engine.md); [OMP 子 agent 工作区隔离与 ovnfs 接入源码摘录](../../raw/omp/ovnfs-integration-and-isolation-backends.md); [o2ctl 的用途、打包位置与名称证据](../../raw/omp-tools/2026-11-30-o2ctl-runtime-and-packaging.md)
+> Updated: 2026-12-01
 
 ## Overview
 
@@ -80,9 +80,12 @@ TS 侧（`pi-coding-agent` 包）负责编排逻辑：CLI 入口、TUI 渲染、
 
 TS 编排 + Rust 执行的分层让 OMP 能在工具层做控制：bash 工具的输出格式、取消、超时可以在 Rust 层插桩；grep/glob 工具的遍历在 Rust 层实现；edit 工具的 hashline 校验在 Rust 层执行。代价是 `.node` 文件体积较大。
 
+`o2ctl` 是这套分工的具体一例：Rust shell 把它注册成 builtin 并解析命令，TypeScript 侧按会话能力注册命名空间、执行服务管理与 MCP 挂载，再把 `{stdout, stderr, exitCode}` 交回 shell。它只存在于内置 shell，`pty` 命令、服务自身与用户 shell 都看不到。
+
 ## See Also
 
 - [OMP predictive text engine](predictive-text-engine.md)
 - [Node-API and napi-rs in OMP](napi-node-api.md)
 - [OMP 本地构建：依赖、步骤、产物与验证](local-build.md)
 - [OMP 子 agent 工作区隔离：原生后端、ovnfs 接入与合并时机](subagent-workspace-isolation.md)
+- [o2ctl：内置 shell 里的服务与临时 MCP 控制](../omp-tools/o2ctl.md)

@@ -1,8 +1,8 @@
 # OMP 默认系统指令
 
 > Sources: OMP v18.9.0 本地 bundle 核查，2026-10-11；omp.sh 官方文档，2026-10-11
-> Raw: [OMP 默认系统指令本地核查](../../raw/agent-harness/2026-10-11-omp-default-system-instruction-anatomy.md); [Context files — omp docs](../../raw/omp-context-files/2026-10-11-omp-sh-docs-context-files.md)
-> Updated: 2026-10-11
+> Raw: [OMP 默认系统指令本地核查](../../raw/agent-harness/2026-10-11-omp-default-system-instruction-anatomy.md); [Context files — omp docs](../../raw/omp-context-files/2026-10-11-omp-sh-docs-context-files.md); [OMP v19.4.0 发布说明摘录](../../raw/omp/2026-11-30-omp-19-4-0-release-notes.md)
+> Updated: 2026-12-01
 
 ## Overview
 
@@ -42,6 +42,8 @@
 7. `§ Critical`：完成前不得提前结束、不得叙述 session 预算、不得重复审计已应用的编辑。
 
 源码包含 Handlebars 风格的条件、循环和工具引用，例如 `{{#if personality}}`、`{{#each alwaysApplyRules}}`、`{{toolRefs.read}}` 与 `{{#if subagent}}`。因此 bundle 中同时存在运行时可能采用的分支；当前 session 只会收到依据工具、skills、rules 与 agent 状态渲染后的内容。
+
+19.4.0 把系统提示词覆盖与命令模板的语法换成 Jinja 风格：`{{ variable }}` 占位符与 `$1` 参数照旧可用，Handlebars 的块、helper 与 `{{{ }}}` 不再解析，需要按官方系统提示词定制文档迁移。本文对 v18.9.0 的 Handlebars 描述只对应 19.4.0 之前的模板。
 
 ## 与会话顶部指令的关系
 

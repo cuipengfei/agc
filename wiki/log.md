@@ -3083,6 +3083,16 @@
 - Updated: 发布资产与镜像的验证方法; Herdr 与 Tern：agent 侧栏与对象层级; OMP 扩展自动加载机制
 - 要点：窗口三条硬约束（ShowInTaskbar=False 产生隐式 owner 使 GetWindowDesktopId 返回 GUID_NULL、WPF 用 TOOLWINDOW 无 owner 才能跨虚拟桌面、ResizeMode=NoResize 才得到真实 6×30 与 30×6 边条，实测 exStyle 0x08080088）；行身份为 (repo, sessionId)、8/30/120 三段计时、心跳只续期不重启计时、序号高水位跨移除保留、终点是极小边条而非隐藏；Herdr 0.9.5 dots 的 ●/○/· 与 gruvbox 两套配色，done 与 idle 的分界是 pane 是否已查看，独立浮窗因无窗格焦点感知改用统一绿色空心环；上报侧 session_start→idle、全状态 30 秒心跳、shutdown/switch→closed，OMPCODE=1 使宿主内 shell 验证必然 0 请求且扩展需重启宿主才生效；拒绝超大请求时先写 413 再 Shutdown(Send) 并在 5 秒内丢弃剩余上传，否则 Windows 客户端报发送失败；单文件默认只嵌入托管程序集、原生 WPF DLL 旁置，启用 IncludeNativeLibrariesForSelfExtract 才嵌入并在启动前解压，ZIP 66,101,331 字节解压 76,189,801 字节，无需安装 .NET；CI 测试失败会跳过打包冒烟，此类包需自行解压验证并回下载比对。
 
+## [2026-12-01] ingest | OMP 19.4.0：按使用行为看变化
+
+- Disposition: New; Update
+- Raw: raw/omp/2026-11-30-omp-19-4-0-release-notes.md
+- Raw: raw/omp-slash-commands/2026-11-30-schedule-lifecycle.md
+- Raw: raw/omp-tools/2026-11-30-o2ctl-runtime-and-packaging.md
+- Created: wiki/omp/release-19-4-0.md; wiki/omp-slash-commands/schedule-lifecycle.md; wiki/omp-tools/o2ctl.md
+- Updated: OMP Rust/TS architecture and pi-natives; OMP 内置 slash 命令全表; workflowz 运行机制与生命周期; OMP 默认系统指令; CLI 子命令全量参考
+- 要点：19.4.0 两处迁移项为提示词模板换 Jinja 语法（`{{ variable }}` 与 `$1` 仍可用）、`task.maxRecursionDepth` 默认 `1`；`/schedule` 是一次性延迟投递，待发送列表落 `scheduled_prompts` 会话条目，计时器 `unref()` 不阻止退出，退出期间不触发，恢复后有界面才武装、过期立即补发，忙碌 2 秒重试、额度重置后 30 秒宽限；`o2ctl` 只存在于内置 shell，Rust shell 解析、TypeScript 分发，`services` 支持接管/日志尾/重启/停止/detach，`mcp` 仅在内存挂载且不改 `mcp.json`；`o2` 无官方展开，三个提交分别引入 services、logs/detach 与 mcp。
+
 ## [2026-12-01] ingest | pstack 形式化验证工具链：TLA+、TLC 与 statechart
 - Disposition: New; Update
 - Raw: raw/software-testing/2026-12-01-pstack-formal-verification-toolchain.md

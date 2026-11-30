@@ -1,8 +1,8 @@
 # OMP 内置 slash 命令全表（v18.1.10 快照 82 条；2026-10-10 当前 blob core registry 85 条）
 
 > Sources: 本机 @oh-my-pi/pi-coding-agent v18.1.10 随包源码直读 + dist/cli.js bundle 对账；DeepWiki/Context7/官方 docs 补设计意图, 2026-09-05；oh-my-pi 当前源码 code search 核实，2026-10-10
-> Raw: [注册表定位与枚举](../../raw/omp-slash-commands/2026-09-05-registry-enumeration.md), [modes](../../raw/omp-slash-commands/2026-09-05-scout-modes.md), [collaboration](../../raw/omp-slash-commands/2026-09-05-scout-collaboration.md), [session](../../raw/omp-slash-commands/2026-09-05-scout-session.md), [lifecycle](../../raw/omp-slash-commands/2026-09-05-scout-lifecycle.md), [marketplace+control](../../raw/omp-slash-commands/2026-09-05-scout-marketplace-control.md), [bundled 三条](../../raw/omp-slash-commands/2026-09-05-scout-bundled.md), [外部信源](../../raw/omp-slash-commands/2026-09-05-external-intent.md), [补查 lifecycle](../../raw/omp-slash-commands/2026-09-05-followup-lifecycle.md), [补查 modes](../../raw/omp-slash-commands/2026-09-05-followup-modes.md), [补查 collab](../../raw/omp-slash-commands/2026-09-05-followup-collab.md), [压缩模型解析机制](../../raw/omp-slash-commands/2026-09-06-compaction-model-resolution.md), [ratchet 机制源码摘录](../../raw/omp/2026-10-10-ratchet-mechanics.md), [builtin-modes 注册项增补摘录](../../raw/omp-slash-commands/2026-10-10-builtin-modes-registry-additions.md)
-> Updated: 2026-10-10
+> Raw: [注册表定位与枚举](../../raw/omp-slash-commands/2026-09-05-registry-enumeration.md), [modes](../../raw/omp-slash-commands/2026-09-05-scout-modes.md), [collaboration](../../raw/omp-slash-commands/2026-09-05-scout-collaboration.md), [session](../../raw/omp-slash-commands/2026-09-05-scout-session.md), [lifecycle](../../raw/omp-slash-commands/2026-09-05-scout-lifecycle.md), [marketplace+control](../../raw/omp-slash-commands/2026-09-05-scout-marketplace-control.md), [bundled 三条](../../raw/omp-slash-commands/2026-09-05-scout-bundled.md), [外部信源](../../raw/omp-slash-commands/2026-09-05-external-intent.md), [补查 lifecycle](../../raw/omp-slash-commands/2026-09-05-followup-lifecycle.md), [补查 modes](../../raw/omp-slash-commands/2026-09-05-followup-modes.md), [补查 collab](../../raw/omp-slash-commands/2026-09-05-followup-collab.md), [压缩模型解析机制](../../raw/omp-slash-commands/2026-09-06-compaction-model-resolution.md), [ratchet 机制源码摘录](../../raw/omp/2026-10-10-ratchet-mechanics.md), [builtin-modes 注册项增补摘录](../../raw/omp-slash-commands/2026-10-10-builtin-modes-registry-additions.md); [/schedule 存储与投递源码摘录](../../raw/omp-slash-commands/2026-11-30-schedule-lifecycle.md); [OMP v19.4.0 发布说明摘录](../../raw/omp/2026-11-30-omp-19-4-0-release-notes.md)
+> Updated: 2026-12-01
 
 ## 一句话
 
@@ -56,7 +56,7 @@
 | `/copy`    | ❌  | 从对话拣选复制：code/cmd/link                                                            | 复制最近代码块/命令/链接          | 免手选                                   |
 | `/open`    | ❌  | 浏览器打开对话中最近的链接                                                               | 快速开 URL                        | 免复制粘贴                               |
 
-## Session 类（19 条）
+## Session 类（19 条，另加 19.4.0 增补的 `/schedule`）
 
 | 命令                         | ACP | 干什么                                                                                                               | 场景                       | 收益                                  |
 | ---------------------------- | --- | -------------------------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------- |
@@ -79,6 +79,7 @@
 | `/login`                     | ❌  | OAuth 登录（provider 选择器/redirect URL 提交）                                                                      | 加凭证                     | 内置 OAuth 免手动配 key               |
 | `/logout`                    | ❌  | OAuth 登出                                                                                                           | 换账户/清凭证              | 安全移除 token                        |
 | `/mcp`                       | ✅  | MCP server 管理（add/list/remove/test/enable/disable/reload/resources/prompts/smithery-\*；reauth 等 5 个 TUI 专属） | 配置外部工具源             | stdio/SSE/HTTP 三传输 + Smithery 生态 |
+| `/schedule` | ✅ | 延迟发送一条提示词：时长、本地时钟时间或额度重置；`/schedule` 列表、`/schedule cancel <id>\|all` 取消，待发送列表随会话保存 | 人不在电脑前想准点发一句话 | 一次投递，随会话恢复继续 `（19.4.0 增补）` |
 
 ## Lifecycle 类（25 条）
 
@@ -142,6 +143,7 @@
 - **未实测**：表中行为全部来自源码静态阅读（附行号见各 scout raw），未逐条在 TUI 实操；`/live` /pause /quit 的内部实现细节 scout 标了「未确认」。
 - **不计入内置的通道**：用户/项目 `commands/` 目录的 .md 命令、marketplace 插件命令、skill 命令（`skillsSettings.enableSkillCommands` 门控）、extension/hook 的 `registerCommand`。
 - **当前源码增补（2026-10-10）**：Mode 表新增 `/ratchet` `/slow` `/modelpreset` `/effort` 四条，来自 oh-my-pi 当前仓库源码（`packages/coding-agent/src/slash-commands/builtin-modes.ts`，blob `d485860`），均为 v18.1.10 快照之后的注册；82 条口径不变。四条均经 search_code 命中 + file_read 逐字核实注册名与描述。
+- **19.4.0 增补**：新增 `/schedule`，属于随会话保存的一次性延迟投递，机制与边界见 [schedule 生命周期](schedule-lifecycle.md)。
 
 ## 十问补遗（用户追问的源码实证答案）
 
@@ -159,3 +161,4 @@
 ## See Also
 
 - [OMP 会话内导航：/branch 与 /tree](branch-vs-tree-navigation.md)
+- [OMP /schedule 的存储与投递生命周期](schedule-lifecycle.md)

@@ -1,8 +1,8 @@
 # OMP CLI 子命令全量参考
 
 > Sources: 本机 omp v18.10.1 `omp --help` 输出直采; omp.sh/docs/cli 页面 Tavily advanced extract, 2026-10-12
-> Raw: [CLI help 与文档页参考](../../raw/omp-commands/2026-10-12-cli-help-and-docs-reference.md)
-> Updated: 2026-10-12
+> Raw: [CLI help 与文档页参考](../../raw/omp-commands/2026-10-12-cli-help-and-docs-reference.md); [OMP v19.4.0 发布说明摘录](../../raw/omp/2026-11-30-omp-19-4-0-release-notes.md)
+> Updated: 2026-12-01
 
 ## Overview
 
@@ -53,7 +53,7 @@ OMP 的 shell 接口由一个默认命令 `launch`、约 60 个子命令和 50 �
 
 ### 系统提示与输出
 
-`--system-prompt`（整体替换）、`--system-prompt-template`（Handlebars 模板，与前者互斥）、`--append-system-prompt`、`-p/--print`、`--mode`（text|json|rpc|rpc-ui）。
+`--system-prompt`（整体替换）、`--system-prompt-template`（模板语法自 19.4.0 起为 Jinja 风格，此前按 Handlebars 解析；与前者互斥）、`--append-system-prompt`、`-p/--print`、`--mode`（text|json|rpc|rpc-ui）。
 
 ## 子命令（八组）
 
@@ -132,6 +132,8 @@ OMP 的 shell 接口由一个默认命令 `launch`、约 60 个子命令和 50 �
 |---|---|
 | `ssh` | add/remove/list 保存的 SSH 主机 |
 | `stats` | 用量统计仪表盘（`-j` 输出 JSON，`-s` 控制台摘要） |
+
+19.4.0 新增 `omp mv <source> <destination>`（同文件系统内搬迁目录，连同会话、保存的提示词与摘要，搬迁前需关闭目录内会话）和 `omp debug profile|report|memory <pid>`（从另一终端检查运行中的会话，`profile` 覆盖主线程与全部子代理工作线程，`--seconds` 默认 10，结果写入 `~/.omp/reports`）。
 
 ## 本机 help 与文档页差异
 
