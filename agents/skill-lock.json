@@ -1508,11 +1508,11 @@
       "source": "alibaba/open-code-review",
       "sourceType": "github",
       "sourceUrl": "https://github.com/alibaba/open-code-review.git",
-      "commit": "959f8f5bb6fca717d4af05996103ad960a77cc99",
+      "commit": "de86a3b8461833376ede9c1ad03cf267d9056432",
       "skillPath": "skills/open-code-review/SKILL.md",
-      "skillFolderHash": "e62149fb469623168ef7a65c1cc97376a07b8e0b",
+      "skillFolderHash": "9ffe15b469f68d670f7a5f6a03ab2342d333656a",
       "installedAt": "2026-11-24T15:45:26.830Z",
-      "updatedAt": "2026-11-24T15:45:26.830Z"
+      "updatedAt": "2026-11-30T14:11:10.707Z"
     },
     "open-code-review-delegate": {
       "source": "alibaba/open-code-review",

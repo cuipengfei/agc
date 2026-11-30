@@ -7,15 +7,17 @@
 // name via `git rev-parse --path-format=absolute --git-common-dir` +
 // `git worktree list --porcelain -z`.
 //
-// Outbound reports go through a FIFO single-flight queue with a per-session
-// monotonic `seq`; repeated same-state heartbeats merge into an identical
-// queued heartbeat instead of stacking. Host offline / non-2xx → silent.
+// Outbound reports use a FIFO single-flight queue with a per-session monotonic
+// `seq`; repeated same-state heartbeats merge instead of stacking. All open
+// states (including idle) heartbeat every 30s; closed stops heartbeats.
+// Offline / non-2xx → one console.warn with the state URL and status / reason,
+// never throwing. flush only means the queue drained, not HTTP success.
 // @ts-nocheck
 
 import { spawnSync } from "node:child_process";
 import { homedir } from "node:os";
 
-type AgentState = "working" | "blocked" | "done" | "error" | "idle";
+type AgentState = "working" | "blocked" | "done" | "error" | "idle" | "closed";
 
 interface QueuedReport {
   repo: string;
@@ -51,7 +53,7 @@ interface TrackerDeps {
 
 // OMP's ExtensionAPI lives in the host package.
 interface ExtensionApi {
-  on(event: string, handler: (event: TrackerEvent, ctx: TrackerCtx) => void): void;
+  on(event: string, handler: (event: TrackerEvent, ctx: TrackerCtx) => void | Promise<void>): void;
 }
 
 function statePort(): number {
@@ -179,12 +181,12 @@ export function createWinNtfTracker(deps: TrackerDeps = {}) {
       return;
     }
     if (current !== sessionId) {
-      stopHeartbeat();
-      report("idle");
+      report("closed"); // old identity, captured at push time
       active = false;
       blockedCount = 0;
       sessionId = current;
       repo = resolveRepoName(ctx?.cwd);
+      report("idle");
     }
   }
 
@@ -203,7 +205,7 @@ export function createWinNtfTracker(deps: TrackerDeps = {}) {
   }
 
   function syncHeartbeat(): void {
-    const beating = lastState === "working" || lastState === "blocked";
+    const beating = lastState !== "closed";
     if (beating && heartbeatTimer === undefined) {
       heartbeatTimer = setIntervalFn(() => report(lastState, true), heartbeatMs);
     } else if (!beating && heartbeatTimer !== undefined) {
@@ -241,7 +243,7 @@ export function createWinNtfTracker(deps: TrackerDeps = {}) {
     const timer = setTimeout(() => controller.abort(), 2000);
     timer.unref?.();
     try {
-      await fetchFn(stateUrl, {
+      const res = await fetchFn(stateUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -253,34 +255,35 @@ export function createWinNtfTracker(deps: TrackerDeps = {}) {
         }),
         signal: controller.signal,
       });
-      // Non-2xx → swallow; win-ntf being down must never disturb the session.
-    } catch {
-      // Offline / timeout → silent.
+      if (!res.ok) {
+        console.warn(`win-ntf ${stateUrl}: HTTP ${res.status}`);
+      }
+    } catch (err) {
+      console.warn(`win-ntf ${stateUrl}: ${err?.message ?? String(err)}`);
     } finally {
       clearTimeout(timer);
     }
   }
 
-  function handle(event: TrackerEvent, ctx: TrackerCtx): void {
+  function handle(event: TrackerEvent, ctx: TrackerCtx): void | Promise<void> {
     if (ctx?.hasUI !== true || process.env.OMPCODE === "1") return;
     switch (event?.type) {
       case "session_start":
         updateIdentity(ctx);
+        report("idle");
         return;
       case "session_switch":
       case "session_branch":
-        stopHeartbeat();
-        report("idle"); // old session, with the old identity captured at push time
+        report("closed"); // old session, with the old identity captured at push time
         active = false;
         blockedCount = 0;
         updateIdentity(ctx);
         report("idle"); // new session
         return;
       case "session_shutdown":
-        stopHeartbeat();
-        report("idle");
+        report("closed");
         active = false;
-        return;
+        return draining;
       default:
         syncIdentity(ctx);
         break;
@@ -324,13 +327,14 @@ export function createWinNtfTracker(deps: TrackerDeps = {}) {
     }
   }
 
+  // flush resolves when the queue drains; it says nothing about HTTP success.
   return { handle, flush: () => draining };
 }
 
 export default function (pi: ExtensionApi): void {
   const tracker = createWinNtfTracker();
   const forward = (event: TrackerEvent, ctx: TrackerCtx) => {
-    tracker.handle(event, ctx);
+    return tracker.handle(event, ctx);
   };
   pi.on("session_start", forward);
   pi.on("agent_start", forward);
