@@ -323,7 +323,7 @@ OMP 启动提示与交互快捷方式。
 | [OMP 启动提示全表](omp-tips/startup-tips.md) | 28 条提示（27 条 + 1 条条件提示）、加权随机、Agent Hub、yield-queue | 2026-09-09 |
 | [OMP web search 自定义 Responses API 端点](omp-tips/web-search-custom-responses-provider.md) | codex provider 接入兼容 /codex/responses 的端点：路径拼接、请求形状、凭证分支、实测；2026-11-28 标本机实例已撤 | 2026-11-28 |
 | [OMP web search provider 清单与 fallback](omp-tips/web-search-provider-inventory.md) | 25 个 provider 四类分级、串行 fallback、public 并发合并、webSearchOrder 追加语义、Tavily MCP 与原生 `web/tavily` 凭证来源差异 | 2026-09-29 |
-| [OMP 扩展自动加载机制](omp-tips/omp-extension-auto-loading.md) | OMP 四路合并自动扫描扩展、config.yml 声明非加载开关、canary 实测与禁用正确方法；2026-11-22 补 Git 插件按 manifest 禁用扩展的实例 | 2026-11-22 |
+| [OMP 扩展自动加载机制](omp-tips/omp-extension-auto-loading.md) | OMP 四路合并自动扫描扩展、config.yml 声明非加载开关、canary 实测与禁用正确方法；2026-11-22 补 Git 插件按 manifest 禁用扩展的实例；2026-11-30 补替换扩展后需重启宿主才生效、嵌套守卫在宿主 shell 内验证必然 0 请求 | 2026-11-30 |
 | [OMP Git 插件升级与本地筛选](omp-tips/omp-git-plugin-updates.md) | uv-bun 对 Git 插件的检查与刷新路径；omp-kit-companion 按扩展、技能和规则分别筛选；本机 19 条插件规则发现与匹配验证 | 2026-11-22 |
 | [Kiro 接入 OMP 设置与验证实录](omp-tips/kiro-omp-setup-via-ns-bridge.md) | OMP 18.22.2 内置 Kiro 与 ns-omp-provider-kiro 0.5.3 的 kiro-api 注册冲突、单插件禁用和 RPC 启动验证；保留 OMP 18.12.5 接入与目录刷新记录 | 2026-11-18 |
 
@@ -478,7 +478,7 @@ AI software factory 的概念判据、部署形态、真工厂短名单与机械
 |---------|---------|---------|
 | [Mutation testing、test oracle 与 invariant](software-testing/mutation-testing-oracles-and-invariants.md) | 变异测试机制、oracle 关系、invariant 的位置、等价 mutant 与结果解释边界；客户端操作历史作为分布式系统的一致性 oracle | 2026-11-18 |
 | [Deterministic Simulation Testing：单线程 Tick 驱动与故障重放](software-testing/deterministic-simulation-testing.md) | 灰色故障与真实集群复现的两层障碍、四类不确定性接管、Tickloom 的 Tickable/SimulatedNetwork/按 tick 超时、种子化故障注入与时间快进、文件系统 visible/durable 崩溃模型、TickCompletableFuture、六条规则与三层 fitness function、消息级与字节级模拟边界、应用层与 hypervisor 层路线 | 2026-11-18 |
-| [发布资产与镜像的验证方法](software-testing/release-artifact-verification.md) | 从 release `tag_name` 构造资产 URL；HEAD 探测与版本检查分工；原始 CI 日志逐项 PASS/FAIL；按平台和 manifest digest 对照测试与发布产物 | 2026-11-21 |
+| [发布资产与镜像的验证方法](software-testing/release-artifact-verification.md) | 从 release `tag_name` 构造资产 URL；HEAD 探测与版本检查分工；原始 CI 日志逐项 PASS/FAIL；按平台和 manifest digest 对照测试与发布产物；2026-11-30 补测试失败会跳过打包与冒烟、此类包只能自行解压验证，以及草稿阶段上传后回下载逐字节比对与公开 SHA-256 | 2026-11-30 |
 | [OMP 扩展测试与本地质量工具链的四个实际约束](software-testing/omp-extension-test-tooling-pitfalls.md) | 宿主真实加载器与 `ExtensionRunner` 构造上下文；Bun LCOV 的 `SF:` 带 `?mtime` 查询键导致覆盖率 0% 与 CRAP 虚高；覆盖率文件须落在 `target/coverage` 或 `coverage`；变异测试必须与变异副本加载同一份源码，存活位点用于定位未覆盖分支 | 2026-11-29 |
 | [终端颜色与日志断言的测试确定性](software-testing/terminal-color-log-assertions.md) | 环境自适应着色与日志精确断言的耦合风险；测试非确定性成因；真实 PTY 与环境重置的复现方法；断言解耦、入口统一设置与专项覆盖的治理策略 | 2026-11-28 |
 
@@ -510,7 +510,7 @@ AI software factory 的概念判据、部署形态、真工厂短名单与机械
 | [ttyd 与 sip 并存部署](terminal-multiplexers/ttyd-and-sip-side-by-side.md) | 7681/7682 双服务进程树归属、herdr 环境变量隔离、入口切换；sip 启动命令不覆盖字体名；两份服务的 `KillMode` 差异与 sip 采用 `process` 后的重启边界，按 systemd 语义推断、未实测；2026-11-28 复核双服务监听仍在、随 11-27 启动自动拉起、当前 herdr TUI 会话在 sip 侧；2026-11-28 追加 pid→会话映射与 OMP 跨 pane 迁移 | 2026-11-29 |
 | [焦点刷新期间的鼠标松开丢失](terminal-multiplexers/focus-refresh-mouse-release-loss.md) | 焦点进入时 Herdr 先清除再开启鼠标捕获，xterm 在该时序移除 document 级 `mouseup` 监听，松开丢失；随后滚轮走扩展选区分支，表现为选中文字。五组隔离对照（sip xterm、只重申启用、关闭焦点报告、ttyd 前端、Worker engine）、三步判定顺序、Worker engine 作为本机采用方案、滚轮步长 3→1、证据边界 | 2026-11-20 |
 | [sip Worker engine 下使用宿主字体](terminal-multiplexers/sip-worker-engine-host-font.md) | Worker 把内嵌 JetBrains 按配置首个字体名登记进 `self.fonts`，页面 `document.fonts` 与它互相独立；`loadFonts` 只追加、不移除；复现步骤涵盖启动命令去掉 `--font-family`、daemon-reload 与重启、页面 `setOptions` 指向宿主字体、`cw`/`ch` 尺寸检查与目视确认；浏览器取宿主字体的位置、回退与证据边界 | 2026-11-20 |
-| [Herdr 与 Tern：agent 侧栏与对象层级](terminal-multiplexers/herdr-tern-agent-sidebar.md) | Herdr 0.9.5 的 Spaces/workspace 与独立 Agents 区；Tern 的 space=session、window 与 daemon 分工；当前 Web 竖向侧栏按 tab 成行、双 pane 仍一条记录，以及 Peek、Mission Control、attention inbox 和增加 Web Agents 侧栏的路线与边界 | 2026-11-22 |
+| [Herdr 与 Tern：agent 侧栏与对象层级](terminal-multiplexers/herdr-tern-agent-sidebar.md) | Herdr 0.9.5 的 Spaces/workspace 与独立 Agents 区；Tern 的 space=session、window 与 daemon 分工；当前 Web 竖向侧栏按 tab 成行、双 pane 仍一条记录，以及 Peek、Mission Control、attention inbox 和增加 Web Agents 侧栏的路线与边界；2026-11-30 补状态圆点形状与 gruvbox 配色、done/idle 的 seen 语义，以及侧栏跨 Windows 虚拟桌面不可见的边界 | 2026-11-30 |
 | [Yazi 配置参考与本机同步](terminal-multiplexers/yazi-configuration-reference.md) | v26.9.1 配置根选择、内置预设与覆盖规则、五项本机配置、dark/light 内置主题、YAZI_LOG 与 SFTP 边界、agc 同步入口 | 2026-11-22 |
 
 ## terminal-graphics
@@ -651,7 +651,7 @@ HTML 驱动的 agent 视频生成工具链。
 
 ## wsl-windows
 
-WSL2 在 Windows 宿主侧的内存/swap 配置、内存回收工具行为、标准账户降低物理内存占用的可达范围、Docker 退出对发行版生命周期的影响，以及 Git 可执行权限与跨平台脚本执行。
+WSL2 在 Windows 宿主侧的内存/swap 配置、内存回收工具行为、标准账户降低物理内存占用的可达范围、Docker 退出对发行版生命周期的影响，以及 Git 可执行权限与跨平台脚本执行，并收录跨 Windows 虚拟桌面 agent 状态浮窗的窗口约束与验收。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
@@ -662,6 +662,7 @@ WSL2 在 Windows 宿主侧的内存/swap 配置、内存回收工具行为、标
 | [WSL 服务排障手法](wsl-windows/wsl-service-debug-playbook.md) | 四个反复使用的手法：`LD_LIBRARY_PATH` 隔离对照判定「库还是程序」、`ss -ltnp` 验证监听地址（`-i lo` 在 WSL 可能解析为 `10.255.255.254`）、`apt-cache policy` 与 `showhold` 看版本来源与锁定、`journalctl` 与 `NRestarts` 确认崩溃循环；每式含适用场景、命令模板、预期输出、误判陷阱 | 2026-11-08 |
 | [Git 可执行权限、core.filemode 与脚本执行](wsl-windows/git-executable-modes-and-shell-scripts.md) | 本地权限、Git index、revision 与 `core.filemode` 分层检查；Linux 执行许可与 shebang；MSYS2 `noacl` 环境的执行位推断及适用边界 | 2026-11-21 |
 | [WSL 到 Windows 桌面通知桥](wsl-windows/wsl-to-windows-notifications.md) | SIP 前端不处理 Notification API；Herdr `delivery = "herdr"` 只在面板内显示，`"system"` 在 WSL 调用 `notify-send` 但无此命令；wsl-notify-send 桥接方案（Windows .exe + WSL 适配器合并 TITLE+BODY）；六工具 stars/维护/安装对比 | 2026-11-21 |
+| [跨虚拟桌面的 agent 状态浮窗](wsl-windows/cross-desktop-agent-status-overlay.md) | 自绘浮窗跨桌面可见的窗口约束（TOOLWINDOW 无 owner、ShowInTaskbar 与隐式 owner、NoResize 才得到 6×30 边条）；按 (repo, sessionId) 分行与 8/30/120 三段计时、心跳只续期、终止于极小边条；Herdr 0.9.5 圆点形状与 gruvbox 配色、done/idle 的 seen 语义与统一空心环取舍；拒绝超大请求时先写响应再丢弃剩余上传；单文件默认只嵌入托管程序集、原生 DLL 旁置（启用 IncludeNativeLibrariesForSelfExtract 才嵌入并在启动前解压）、ZIP 66,101,331 字节；隔离验收与回下载比对 | 2026-11-30 |
 
 ## ubuntu-packaging
 

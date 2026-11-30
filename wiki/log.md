@@ -3075,3 +3075,10 @@
 - Raw: raw/ai-coding-agents/2026-11-30-gemini-4-neon-subscription-channels.md
 - Updated: Google Gemini API CLI 与 AI Pro 四池 Neon 渠道; Google AI Pro 下 Claude Opus 5.5 与 Gemini 4 Neon 的渠道及 OMP 接入; Kiro 后端 API 给任意 agent 用
 - 要点：2026-11-30 一手实例（生成 403、配额 200、申诉表两个勾选项与 48–72 小时无邮件、一次性恢复）；2026-11 封号潮与 OMP #21048；接入方式风险分级（官方 IDE 扩展最低仍有 128846/200934 误封、Enjoy 灰色、OpenCode/OMP/OpenClaw 实锤）；拦截审查请求不构成合规且不记录字段级指纹；退款边界；Neon 订阅渠道补 Copilot Pro+/Max、Cursor 不含、Kiro 无 Gemini，GitHub 官方第三方 agent 仅 Claude/Codex，账号 API 可用性待实测。
+
+## [2026-11-30] ingest | 跨虚拟桌面的 agent 状态浮窗
+- Disposition: New; Update
+- Raw: raw/wsl-windows/2026-11-30-cross-desktop-agent-status-overlay.md
+- Created: wiki/wsl-windows/cross-desktop-agent-status-overlay.md
+- Updated: 发布资产与镜像的验证方法; Herdr 与 Tern：agent 侧栏与对象层级; OMP 扩展自动加载机制
+- 要点：窗口三条硬约束（ShowInTaskbar=False 产生隐式 owner 使 GetWindowDesktopId 返回 GUID_NULL、WPF 用 TOOLWINDOW 无 owner 才能跨虚拟桌面、ResizeMode=NoResize 才得到真实 6×30 与 30×6 边条，实测 exStyle 0x08080088）；行身份为 (repo, sessionId)、8/30/120 三段计时、心跳只续期不重启计时、序号高水位跨移除保留、终点是极小边条而非隐藏；Herdr 0.9.5 dots 的 ●/○/· 与 gruvbox 两套配色，done 与 idle 的分界是 pane 是否已查看，独立浮窗因无窗格焦点感知改用统一绿色空心环；上报侧 session_start→idle、全状态 30 秒心跳、shutdown/switch→closed，OMPCODE=1 使宿主内 shell 验证必然 0 请求且扩展需重启宿主才生效；拒绝超大请求时先写 413 再 Shutdown(Send) 并在 5 秒内丢弃剩余上传，否则 Windows 客户端报发送失败；单文件默认只嵌入托管程序集、原生 WPF DLL 旁置，启用 IncludeNativeLibrariesForSelfExtract 才嵌入并在启动前解压，ZIP 66,101,331 字节解压 76,189,801 字节，无需安装 .NET；CI 测试失败会跳过打包冒烟，此类包需自行解压验证并回下载比对。

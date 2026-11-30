@@ -1,8 +1,8 @@
 # OMP 扩展自动加载机制
 
 > Sources: oh-my-pi 上游源码直读（can1357/oh-my-pi commit 71c5eec）+ 本机 canary 探针实测（2026-09-19）；omp-kit-companion manifest 与本机安装，2026-11-22
-> Raw: [extension-auto-loading-canary](../../raw/omp-tips/2026-09-19-extension-auto-loading-canary.md); [omp-kit-companion 安装与验证](../../raw/omp-extensibility/2026-11-22-omp-kit-companion-plugin-install.md)
-> Updated: 2026-11-22
+> Raw: [extension-auto-loading-canary](../../raw/omp-tips/2026-09-19-extension-auto-loading-canary.md); [omp-kit-companion 安装与验证](../../raw/omp-extensibility/2026-11-22-omp-kit-companion-plugin-install.md); [跨虚拟桌面的 agent 状态浮窗](../../raw/wsl-windows/2026-11-30-cross-desktop-agent-status-overlay.md)
+> Updated: 2026-11-30
 
 OMP 会自动扫描扩展目录加载全部 `*.ts`/`*.js` 扩展文件；config.yml 的 `extensions` 列表只是追加/去重，**不是加载开关**。
 
@@ -51,6 +51,11 @@ OMP 会自动扫描扩展目录加载全部 `*.ts`/`*.js` 扩展文件；config.
 
 Git 插件同样按 manifest 的扩展入口加载。2026-11-22 安装 `omp-kit-companion@0.2.145` 后，本机将其 manifest 中 15 个扩展入口全部写入 `disabledExtensions`，保留规则资源；仓库里其他扩展文件不能按目录总数算作该插件自动加载项。配置与规则验证见 [OMP Git 插件升级与本地筛选](omp-git-plugin-updates.md)。
 
+## 替换已加载扩展后的生效条件
+
+- 自动扫描目录里的扩展只在宿主进程启动时读取，覆盖文件后必须重启 OMP 进程才生效；正在运行的会话不会热重载。
+- 若扩展使用 `OMPCODE !== "1"` 这类嵌套守卫，在 OMP 内派生的 shell 里驱动扩展做验证必然产生 0 请求，属于预期行为；应改用独立进程验证或查看宿主侧实际行为。
+
 ## 本机现状（2026-09-19）
 
 本机当前生效扩展 4 个：`rtk.ts`（config.yml 声明，位于 `~/.omp/.pi/extensions/`——正因不在自动扫描范围才需要声明）、`herdr-omp-agent-state.ts`、`task-agent-required.ts`、`win-ntf-notify.ts`（后三个自动扫描）。已归档 2 个：`umans-status.ts.archived`、`advisor-cache-observer.ts.archived`。
@@ -58,3 +63,4 @@ Git 插件同样按 manifest 的扩展入口加载。2026-11-22 安装 `omp-kit-
 ## See Also
 
 - [Responses API web_search 服务端执行与 usage 计量](../responses-api/web-search-usage-forensics.md)
+- [跨虚拟桌面的 agent 状态浮窗](../wsl-windows/cross-desktop-agent-status-overlay.md)
