@@ -329,10 +329,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/tt-a1i/archify.git",
       "skillPath": "archify/SKILL.md",
-      "skillFolderHash": "e91df37318f9adec8b39150a2738beb4cd22bad5",
+      "skillFolderHash": "5fc7ba05be780d094d6de89962a075d4f387ae69",
       "installedAt": "2026-07-11T15:33:28.854Z",
-      "updatedAt": "2026-11-25T16:41:45.573Z",
-      "commit": "aff5c2b2a0f8b6cdb187f5f121e965a495833f10"
+      "updatedAt": "2026-11-30T16:08:11.568Z",
+      "commit": "2e11f96b56e28ac7061cc82b4f9f7ba38bcbba4d"
     },
     "i-have-adhd": {
       "source": "ayghri/i-have-adhd",
