@@ -3067,3 +3067,11 @@
 - Created: wiki/ai-coding-agents/google-ai-pro-opus55-neon-omp-channels.md
 - Updated: Google Gemini API CLI 与 AI Pro 四池 Neon 渠道; Antigravity 第三方客户端政策、执行范围与计费边界
 - 要点：Pro 订阅下 Opus 5.5 只有 Antigravity 非试用订阅一个入口，Gemini 应用、AI Studio、Android Studio 与 Developer Program 材料未发现独立入口；非 Antigravity 官方路线为 Google Cloud 的 Google-managed 与 Anthropic-managed 两种托管 API，另开通另计费；$10 credits 抵 Claude 的具体 SKU 未确认；OMP 19.3.0 已移除 google-antigravity 与 google-gemini-cli，Neon 走 google 加 Gemini API key；2026-11-12 官方回复不允许 antigravity-acp 注册成 OMP 模型来源；Antigravity 条款第 6 条只确认适用于 Antigravity，网页池代理按各服务条款分别核对，社区项目均未实测。
+
+## [2026-11-30] ingest | Antigravity 第三方客户端政策、执行范围与计费边界
+
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-11-30-antigravity-ban-wave-and-third-party-risk.md
+- Raw: raw/ai-coding-agents/2026-11-30-gemini-4-neon-subscription-channels.md
+- Updated: Google Gemini API CLI 与 AI Pro 四池 Neon 渠道; Google AI Pro 下 Claude Opus 5.5 与 Gemini 4 Neon 的渠道及 OMP 接入; Kiro 后端 API 给任意 agent 用
+- 要点：2026-11-30 一手实例（生成 403、配额 200、申诉表两个勾选项与 48–72 小时无邮件、一次性恢复）；2026-11 封号潮与 OMP #21048；接入方式风险分级（官方 IDE 扩展最低仍有 128846/200934 误封、Enjoy 灰色、OpenCode/OMP/OpenClaw 实锤）；拦截审查请求不构成合规且不记录字段级指纹；退款边界；Neon 订阅渠道补 Copilot Pro+/Max、Cursor 不含、Kiro 无 Gemini，GitHub 官方第三方 agent 仅 Claude/Codex，账号 API 可用性待实测。

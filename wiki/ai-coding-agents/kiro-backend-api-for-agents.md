@@ -1,8 +1,8 @@
 # Kiro 后端 API 给任意 agent 用：仓库生态与 OMP 视角排名
 
-> Sources: 本会话 GitHub 实测与仓库源码直读, 2026-10-22; 本机 OMP 18.22.2 发布记录、插件代码与启动验证, 2026-11-18
-> Raw: [Kiro 仓库生态](../../raw/ai-coding-agents/2026-10-22-kiro-api-gateway-landscape.md); [Kiro 认证与 SoT](../../raw/model-gateway-mismatch/2026-10-22-kiro-auth-paths-billing-sot.md); [pi-provider-kiro 兼容断层](../../raw/omp-discovery/2026-10-22-omp-custom-provider-kiro-mismatch.md); [内置 Kiro 与插件注册冲突](../../raw/omp-tips/2026-11-18-omp-kiro-builtin-plugin-conflict.md)
-> Updated: 2026-11-18
+> Sources: 本会话 GitHub 实测与仓库源码直读, 2026-10-22; 本机 OMP 18.22.2 发布记录、插件代码与启动验证, 2026-11-18；Kiro 官方模型页（2026-11-27），2026-11-30 采集
+> Raw: [Kiro 仓库生态](../../raw/ai-coding-agents/2026-10-22-kiro-api-gateway-landscape.md); [Kiro 认证与 SoT](../../raw/model-gateway-mismatch/2026-10-22-kiro-auth-paths-billing-sot.md); [pi-provider-kiro 兼容断层](../../raw/omp-discovery/2026-10-22-omp-custom-provider-kiro-mismatch.md); [内置 Kiro 与插件注册冲突](../../raw/omp-tips/2026-11-18-omp-kiro-builtin-plugin-conflict.md); [Neon 订阅与非订阅渠道](../../raw/ai-coding-agents/2026-11-30-gemini-4-neon-subscription-channels.md)
+> Updated: 2026-11-30
 
 ## Overview
 
@@ -31,6 +31,7 @@
 - 免费计划 50 credits/月，无 Key；GitHub 社交登录 + kiro-cli 会话即可复用
 - `ns-omp-provider-kiro` 登录时凭据写入 `~/.omp/agent/agent.db`
 - **SoT 约束**：Billing FAQ 禁止第三方 automation harness 绕过 Kiro 原生接口；第三方直连属允许范围之外
+- 官方模型目录（2026-11-27）无任何 Gemini 模型：OpenAI、Anthropic、xAI 与开源权重四类。
 
 ## OMP 18.12.5 本机验证记录（2026-10-22）
 

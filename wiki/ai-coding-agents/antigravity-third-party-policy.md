@@ -1,8 +1,8 @@
 # Antigravity 第三方客户端政策、执行范围与计费边界
 
-> Sources: Google Antigravity Additional Terms of Service，2026-11-22 查阅；Google 官方论坛 199753 员工回复（2026-11-12）与 202740 员工回复（2026-11-20）；Google AI Studio「Google AI plans」文档，2026-11-22 查阅；Google Antigravity FAQ 与 Gemini CLI 维护者公告（2026-02-27），2026-11-14 采集；网页池社区逆向代理项目文档（Mag1cFall/AIStudio2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、HanaokaYuzu/Gemini-API），2026-11-28 采集
-> Raw: [政策与执行官方材料摘录](../../raw/ai-coding-agents/2026-11-22-antigravity-third-party-policy-enforcement.md); [FAQ 与 2026-02-27 封禁公告](../../raw/ai-coding-agents/google-antigravity-api-policy-2026-11-14.md); [网页池社区逆向代理项目](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [Opus 5.5 与 Neon 渠道及 OMP 接入证据](../../raw/ai-coding-agents/2026-11-29-google-ai-pro-opus55-neon-channels-omp.md)
-> Updated: 2026-11-29
+> Sources: Google Antigravity Additional Terms of Service，2026-11-22 查阅；Google 官方论坛 199753 员工回复（2026-11-12）与 202740 员工回复（2026-11-20）；Google AI Studio「Google AI plans」文档，2026-11-22 查阅；Google Antigravity FAQ 与 Gemini CLI 维护者公告（2026-02-27），2026-11-14 采集；网页池社区逆向代理项目文档（Mag1cFall/AIStudio2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、HanaokaYuzu/Gemini-API），2026-11-28 采集；Google 官方申诉表单与论坛帖 198531／198824／199195／200934／128846／175916／205434／183563，2026-11-30 采集；can1357/oh-my-pi issues 18341／18499／19303／19343／19526／21048 与 PR 18508；OpenClaw 14203／16684；Google Antigravity IDE extensions 博客（2026-08-20）；Enjoy 帮助页（2026-11-23 更新）；Google One 退款帮助页
+> Raw: [政策与执行官方材料摘录](../../raw/ai-coding-agents/2026-11-22-antigravity-third-party-policy-enforcement.md); [FAQ 与 2026-02-27 封禁公告](../../raw/ai-coding-agents/google-antigravity-api-policy-2026-11-14.md); [网页池社区逆向代理项目](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [Opus 5.5 与 Neon 渠道及 OMP 接入证据](../../raw/ai-coding-agents/2026-11-29-google-ai-pro-opus55-neon-channels-omp.md); [封号潮、申诉流程与第三方接入风险分级](../../raw/ai-coding-agents/2026-11-30-antigravity-ban-wave-and-third-party-risk.md)
+> Updated: 2026-11-30
 
 ## 禁止边界
 
@@ -26,11 +26,31 @@
 
 处罚对象是 Antigravity 和／或 Gemini CLI 账号。Gemini CLI 维护者 2026-02-27 公告说明，后端反滥用层的 Antigravity 封禁会连带封锁 Gemini CLI 与 Gemini Code Assist 的访问，同批账号随后做了系统级自动解封。封禁是否与 Google 账号其他服务联动，公开资料未说明。
 
+官方申诉表开篇写明「not a suspension of your entire Google account」。2026-11-30 本机一手实例：生成接口返回 `PERMISSION_DENIED (code 403)`，配额查询 `agy -p "/usage"` 返回 200（Gemini 周额度剩余 66%，Claude/GPT 周额度剩余 36%）；Error ID 前缀与日志中的 `trajectory_id` 一致，后缀 `-1` 含义未核实（日志中的标识符已在 raw 中脱敏）。该账号的 AI Studio 与 Gemini API 可用性未实测。
+
 ## 用户报告与申诉
 
 2026-11-19 一位发帖者自述：订阅 Ultra 约一年，Antigravity 访问因 ToS 违规被暂停，连续多个窗口用量不到 20%，纯自用、无转卖。这是用户自述，官方没有确认该账号的处置原因或用量。
 
 官方 2026-11-20 回复给出的申诉路径：移除第三方 proxy，在 Google 账号权限页撤销第三方 OAuth 授权，登录受影响账号提交官方申诉表一次；通常 24–72 小时出结果，无邮件通知，批准后在登录时自动恢复，恢复政策为一次性。
+
+11 月封号潮：论坛帖 198531 中 11 月 6 日到 27 日连续出现二十余条同款 403 申诉；OMP Issue 21048（2026-11-29T20:58:35Z）报同一文案；OMP 19526 记录 3 个仅在 OMP 中使用过的账号全部被封。
+
+2026-11-30 直读申诉表：只有两个必填勾选项（记录登录邮箱、勾选 Yes, I understand）；表单不要求也不支持填写 Error ID 或日志；论坛回复写明 Error ID 不能用于人工查询或加速处理；官方回复口径为 48–72 小时、无确认或结果邮件、批准后下次登录自动恢复；200934 官方回复写明每个账号只有一次申诉修复机会（each account is eligible for a single appeal remediation）。
+
+## 接入方式风险分级
+
+| 方式 | 机制 | 公开记录与风险 |
+|---|---|---|
+| 官方 IDE 扩展 | 在支持的 IDE 中使用官方扩展接入 Antigravity | 官方支持的入口；仍须遵守适用条款 |
+| Enjoy | 第三方客户端接入 Antigravity | 检索范围内未发现封号报告，不代表获许可或没有风险 |
+| OpenCode/OMP 桥接 | 通过 provider 或 ACP 桥接把 Antigravity 接入第三方 agent | 消费级 OAuth 下不允许作为 harness 模型来源；OMP 有封号报告 |
+| OpenClaw 直连 | 第三方 agent 使用 Antigravity OAuth 接入 | 条款明确举例禁止，公开有相关问题记录 |
+| 伪装 auth 项目 | 第三方认证实现模仿官方客户端接入 | 属第三方接入，存在封禁风险；伪装不等于许可 |
+
+## 拦截审查请求不构成合规
+
+`agy_tool_safety` 在本地运行，主生成与监控调用共用 `streamGenerateContent` 端点。拦截审查请求不使第三方接入合规，也不解除 403；本文不记录字段级指纹与屏蔽规则。
 
 ## 付费为什么不等于许可
 
@@ -56,9 +76,13 @@ Gemini-Web2API 协议文档记录了读取账号《使用限制政策》违规�
 
 [INFERENCE] 商业层面上，固定订阅收入不随消耗增长，计算成本随消耗增长，Google 有控制每位订阅用户消耗的动机；把第三方 agent 用户导向按量 API 也可能起分流收入的作用。Google 没有把利润列为封禁理由，本节是推断。
 
+## 退款
+
+Google One 退款政策规定多数地区不可退款；欧洲经济区、英国和瑞士可在 14 天内申请，韩国为 7 天内，以色列按剩余天数退款。论坛帖 205434 有七个月未恢复的案例，183563 有无法处理或转移的案例；这些是个案，不能保证退款或恢复结果。
+
 ## 证据边界
 
-只读官方页面与官方论坛，无账号实测，无内部成本数据。停号案例（202740）仅发帖者自述，官方未证实。FAQ 与 2026-02-27 公告原文在 2026-11-14 raw。网页池逆向代理一节的证据为社区项目仓库文档直读（2026-11-28），未在本机部署或运行任何项目，未发起真实 API 调用。
+政策与执行材料只读官方页面与官方论坛，无内部成本数据。停号案例（202740）仅发帖者自述，官方未证实。FAQ 与 2026-02-27 公告原文在 2026-11-14 raw。网页池逆向代理一节的证据为社区项目仓库文档直读（2026-11-28），未在本机部署或运行任何项目，未发起真实 API 调用。2026-11-30 新增一手实例（本机日志与配置检查，只读）；Enjoy「未发现封号报告」仅为 Google 论坛、Reddit、Hacker News、GitHub 检索范围内的弱证据；退款一节基于 Google One 帮助页原文与两个论坛案例。
 
 ## See Also
 

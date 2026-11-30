@@ -1,8 +1,8 @@
 # Google Gemini API CLI 与 AI Pro 四池 Neon 渠道
 
-> Sources: GitHub google-gemini / google-antigravity 组织与仓库直读（gemini-api-cli 源码、gemini-cli README、迁移公告、Antigravity CLI 发布博客），2026-11-28 采集；Google 官方博客 Introducing Gemini 4 Neon，2026-11-18；Google AI Studio 官方文档（google-ai-plans、pricing、rate-limits、models、build-mode）与 gemini.google/subscriptions、Gemini Apps 帮助页、Antigravity 官方文档，2026-11-28 采集；Mag1cFall/AIStudio2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、HanaokaYuzu/Gemini-API 社区项目文档，2026-11-28 采集
-> Raw: [gemini-api-cli 与三 CLI 谱系](../../raw/ai-coding-agents/2026-11-28-gemini-api-cli-and-three-clis.md); [Neon 渠道与四额度池](../../raw/ai-coding-agents/2026-11-28-ai-pro-neon-channels-and-quota-pools.md); [网页池社区逆向代理项目](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [Pro 套餐权益目录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md); [Opus 5.5 与 Neon 渠道及 OMP 接入证据](../../raw/ai-coding-agents/2026-11-29-google-ai-pro-opus55-neon-channels-omp.md)
-> Updated: 2026-11-29
+> Sources: GitHub google-gemini / google-antigravity 组织与仓库直读（gemini-api-cli 源码、gemini-cli README、迁移公告、Antigravity CLI 发布博客），2026-11-28 采集；Google 官方博客 Introducing Gemini 4 Neon，2026-11-18；Google AI Studio 官方文档（google-ai-plans、pricing、rate-limits、models、build-mode）与 gemini.google/subscriptions、Gemini Apps 帮助页、Antigravity 官方文档，2026-11-28 采集；Mag1cFall/AIStudio2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、HanaokaYuzu/Gemini-API 社区项目文档，2026-11-28 采集；models.dev 模型页、enjoy.dev 八渠道对比（2026-11-20）、GitHub changelog（2026-11-18）与官方计费文档、Cursor 官方模型页、Kiro 官方模型页（2026-11-27），2026-11-30 采集
+> Raw: [gemini-api-cli 与三 CLI 谱系](../../raw/ai-coding-agents/2026-11-28-gemini-api-cli-and-three-clis.md); [Neon 渠道与四额度池](../../raw/ai-coding-agents/2026-11-28-ai-pro-neon-channels-and-quota-pools.md); [网页池社区逆向代理项目](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [Pro 套餐权益目录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md); [Opus 5.5 与 Neon 渠道及 OMP 接入证据](../../raw/ai-coding-agents/2026-11-29-google-ai-pro-opus55-neon-channels-omp.md); [Neon 订阅与非订阅渠道](../../raw/ai-coding-agents/2026-11-30-gemini-4-neon-subscription-channels.md)
+> Updated: 2026-11-30
 
 ## Overview
 
@@ -64,6 +64,20 @@ var ServerList = []string{
 - **桌面与 IDE**：Antigravity App 与官方 IDE 扩展覆盖 VS Code、Visual Studio、Eclipse、JetBrains、Android Studio、Zed、Xcode；ACP 文档写明「Gemini models are available in every client. Third-party models are only offered to JetBrains IDEs (including JetBrains Air), Android Studio, Android Performance Analyzer, Zed, and Xcode.」非官方 IDE 的 ACP 客户端官方只开放 Gemini 模型。
 - **网页**：AI Studio Playground/Build（付费 Pro/Ultra 的每日池）、gemini.google.com（Pro/Ultra 4 倍聊天池）。两处额度独立。
 - **企业**：Gemini for business 的 API 与模型下拉；Fairwind Program 面向网络安全防御者另行发放。
+
+## 非 Google 订阅渠道（2026-11-30 核对）
+
+models.dev 收录的 28 个 provider 全部按量计费，以每百万 token 输入 $3.00、输出 $15.00 为主，没有 Neon 包月套餐。本次核对的订阅渠道中，含 Neon 的是 Google AI Pro（$19.99）、Ultra（$99.99 / $199.99）、GitHub Copilot Pro+（$39）与 Max（$100）。Cursor Premium（$30）官方原文为「Gemini 4 Neon is a third-party model, so it isn't part of the usage included with Cursor plans」，官方页区分两种扣费方式：The X Subscription 从 prepaid credit 按列表价扣费，legacy Cursor plans 从 Other Models pool 扣费。Enjoy 需在已有 Google 订阅之上另付，不卖 Neon；Kiro 官方模型页（2026-11-27）列出的 OpenAI、Anthropic、xAI、开源权重四类模型均无 Gemini。
+
+Copilot 的 Neon 仅对 Pro+、Max、Business、Enterprise 开放，按每百万 token 输入 $3.00、cached $0.15、输出 $15.00 从 AI credits 扣费，1 credit = $0.01。个人档 Pro（$10）得 1,000 base + 500 flex credits，Pro+（$39）得 3,900 + 3,100，Max（$100）得 10,000 + 10,000；base 固定、flex 可变。额度每月 1 日 00:00:00 UTC 重置，不跨月累积。
+
+## GitHub 官方第三方 agent 与 Copilot 订阅
+
+Third-party coding agents 公开预览允许 Anthropic Claude 与 OpenAI Codex agent 使用既有 Copilot 订阅额度，消耗 AI credits 与 Actions minutes；两家模型列表都没有 Gemini。「Sign in with Copilot」的 Codex VS Code 扩展仅 Pro+ 与 Max 可用。
+
+## 账号可用性待实测
+
+本机 2026-11-30 检查无 GOOGLE/GEMINI 变量、config.yml 无 google provider apiKey、auth.db 凭证表 0 行；AI Pro 的 $10 credits 路径须先在 AI Studio 与 Gemini API 实测该账号可用性，再接入 OMP。
 
 ## 网页池逆向进任意 coding agent
 
