@@ -156,7 +156,7 @@ export function createGrepGuard(locations: readonly ProtectedLocation[]) {
                 else if (/^[a-z][a-z0-9+.-]*:\/\//i.test(entry)) throw new Error("无法定位 URI 搜索范围");
                 const clean = (await splitPathAndSelPreferringLiteral(entry, ctx.cwd)).path;
                 const parsed = await parseSearchPathPreferringLiteral(clean, ctx.cwd);
-                const root = resolveReadPath(parsed.basePath, ctx.cwd);
+                const root = await resolveReadPath(parsed.basePath, ctx.cwd);
                 const realRoot = await canonical(root);
                 if (protectedFile(realRoot, roots)) return blocked("已拒绝本次 grep：目标位于 Mnemopi 数据目录、agent.db 或 history.db 系列，普通文件读取可能使 OMP 持有的 SQLite 锁失效。");
                 if (!overlaps(realRoot, roots)) continue;
@@ -206,7 +206,7 @@ export function createReadGuard(locations: readonly ProtectedLocation[]) {
             let real: string;
             try {
                 const clean = (await splitPathAndSelPreferringLiteral(raw, ctx.cwd)).path;
-                real = await canonical(resolveReadPath(clean, ctx.cwd));
+                real = await canonical(await resolveReadPath(clean, ctx.cwd));
             } catch {
                 continue;
             }

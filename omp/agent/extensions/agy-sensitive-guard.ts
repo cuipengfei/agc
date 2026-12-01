@@ -63,7 +63,7 @@ async function protectedInput(input: string, cwd: string, toolName: "read" | "gr
         const raw = candidate.startsWith("file://") ? fileURLToPath(candidate) : candidate;
         if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) continue;
         const clean = (await splitPathAndSelPreferringLiteral(raw, cwd)).path;
-        if (await landingProtected(resolveReadPath(clean, cwd), targets)) return true;
+        if (await landingProtected(await resolveReadPath(clean, cwd), targets)) return true;
     }
     return false;
 }

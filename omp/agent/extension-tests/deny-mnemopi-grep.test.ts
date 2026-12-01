@@ -7,7 +7,7 @@ import type { ProtectedLocation } from "../extensions/deny-mnemopi-grep.ts";
 const EXTENSION_PATH = path.resolve(import.meta.dir, "../extensions/deny-mnemopi-grep.ts");
 const LOADER_PATH = Bun.resolveSync("@oh-my-pi/pi-coding-agent/extensibility/plugins/legacy-pi-compat", path.resolve(process.env.BUN_INSTALL ?? path.join(homedir(), ".bun"), "install/global"));
 const { loadLegacyPiModule } = await import(LOADER_PATH);
-const { createGrepGuard } = await loadLegacyPiModule(EXTENSION_PATH) as typeof import("../extensions/deny-mnemopi-grep.ts");
+const { createGrepGuard, createReadGuard } = await loadLegacyPiModule(EXTENSION_PATH) as typeof import("../extensions/deny-mnemopi-grep.ts");
 const roots: string[] = [];
 
 afterAll(() => {
@@ -84,6 +84,38 @@ async function grep(
 }
 
 describe("deny-mnemopi-grep", () => {
+    test("read 阻断数据库及别名并允许普通文件", async () => {
+        const f = fixture();
+        const guard = createReadGuard(defaultLocations(f));
+        const historyLink = path.join(f.root, "history-link");
+        symlinkSync(f.historyDb, historyLink);
+        const read = (target: string) => guard(
+            { type: "tool_call", toolName: "read", toolCallId: "test", input: { path: target } } as never,
+            { cwd: f.root } as never,
+        );
+
+        for (const target of [
+            f.historyDb,
+            `${f.historyDb}-wal`,
+            `${f.historyDb}-shm`,
+            `${f.historyDb}-journal`,
+            `${f.historyDb}.corrupt-test`,
+            `${f.historyDb}:messages:1-3`,
+            `file://${f.historyDb}`,
+            `${path.join(f.repo, "README.md")};${f.historyDb}`,
+            historyLink,
+            f.dbFile,
+        ]) {
+            const result = await read(target);
+            expect(result?.block, target).toBe(true);
+            expect(result?.reason, target).toContain("已拒绝本次 read");
+        }
+
+        for (const target of [path.join(f.repo, "README.md"), f.repo, path.join(f.root, "missing.txt"), "skill://omp"]) {
+            expect(await read(target), target).toBeUndefined();
+        }
+    });
+
     test("拒绝直接搜索 Mnemopi 目录", async () => {
         const f = fixture();
         const out = await grep(f, { path: f.mnemopi });
