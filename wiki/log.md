@@ -1,5 +1,12 @@
 # Wiki Log
 
+## [2026-12-01] ingest | OMP tool_call 范围防护扩展
+- Disposition: Update
+- Raw: raw/omp-extensibility/2026-12-01-omp-guard-async-path-resolution-drift.md
+- Created: 无
+- Updated: wiki/omp-extensibility/tool-call-range-guard-extension.md; wiki/software-testing/omp-extension-test-tooling-pitfalls.md; wiki/omp/agent-storage-databases.md
+- 要点：安装版 19.4.0 的 resolveReadPath 返回 Promise，三处未 await；外层失败关闭产生「无法安全确认读取目标」假拦截，read 分支逐候选 catch 使拦截静默失效；兜底文案可作自身异常信号；只加载一侧 guard 使另一侧零覆盖；agent.db 三件套自 0063020 起受保护
+
 ## [2026-12-01] ingest | OMP retry 预算与 fallback 链语义
 - Disposition: New; Update
 - Raw: raw/omp-config/2026-12-01-omp-retry-budget-and-fallback-chain.md

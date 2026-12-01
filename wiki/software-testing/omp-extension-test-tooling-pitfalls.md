@@ -1,12 +1,12 @@
-# OMP 扩展测试与本地质量工具链的四个实际约束
+# OMP 扩展测试与本地质量工具链的五个实际约束
 
-> Sources: OMP 19.3.0 宿主源码与扩展测试运行、Bun LCOV 输出、crapper/mutator/dryer 实际运行结果，2026-11-29
-> Raw: [扩展护栏的搜索范围语义与探测脚本的健壮性要求](../../raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md); [模型访问接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md)
-> Updated: 2026-11-29
+> Sources: OMP 19.3.0 宿主源码与扩展测试运行、Bun LCOV 输出、crapper/mutator/dryer 实际运行结果，2026-11-29; 扩展护栏 read 分支零覆盖与修复后测试, 2026-12-01
+> Raw: [扩展护栏的搜索范围语义与探测脚本的健壮性要求](../../raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md); [模型访问接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [2026-12-01 护栏异步路径解析接口漂移](../../raw/omp-extensibility/2026-12-01-omp-guard-async-path-resolution-drift.md)
+> Updated: 2026-12-01
 
 ## Overview
 
-给 OMP 扩展写离线测试、再用本地质量工具评覆盖率与变异时，有四处会静默给出错误结论：测试替身掩盖宿主字段、LCOV 的源码键带查询参数、覆盖率文件放错目录、变异体与其测试加载的不是同一份源码。四处都不报错，只是结果失真，因此必须在读数字之前先核对输入。
+给 OMP 扩展写离线测试、再用本地质量工具评覆盖率与变异时，有五处会静默给出错误结论：测试替身掩盖宿主字段、LCOV 的源码键带查询参数、覆盖率文件放错目录、变异体与其测试加载的不是同一份源码、同一扩展的另一侧守卫没有对应用例。五处都不报错，只是结果失真，因此必须在读数字之前先核对输入。
 
 ## 用宿主真实加载器，不用手写上下文
 
@@ -46,6 +46,14 @@ mutator 在临时目录里生成变异副本，工作树不动。如果测试用
 对策是让测试命令从变异副本读取：把源文件与测试一起复制到临时目录，再让测试按相对的 `extensions/` 路径加载。改成这样之后，同一组四个定向位点由全部存活变为 1 个检出、3 个存活；补上缺失路径与普通文件被当作目录两条用例后才全部检出。
 
 存活位点的价值在于定位未覆盖分支。本次三个存活点都指向同一个「无法安全解析路径」的失败关闭分支，补两条真实路径用例（失效目录下的不存在子路径、普通文件被当作目录）后全部检出。
+
+## 只加载一侧守卫会让另一侧零覆盖
+
+一个扩展文件同时导出多个 `tool_call` 处理器时，测试只解构被想到的那一个，其余处理器等于不存在。2026-12-01 前 `deny-mnemopi-grep.test.ts` 只解构 `createGrepGuard`，`createReadGuard` 没有用例。
+
+这层缺口藏住了真实缺陷。`read` 分支的逐候选 `catch { continue; }` 把接口漂移带来的异常吞掉，判定函数从不执行，受保护数据库被直接放行；没有 `read` 用例时，测试全绿。
+
+对策是把同一份 `locations` 喂给每个导出处理器，两侧都断言：受保护目标被拒，普通目标放行。补上后两个扩展的来源与仓库副本共 60 pass、0 fail。
 
 ## 结果与读法
 

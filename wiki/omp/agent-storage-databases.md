@@ -1,8 +1,8 @@
 # OMP agent.db 与 history.db：存储职责、表归属与索引级损坏修复
 
-> Sources: 本会话只读检查与代码核对, 2026-11-03; 本会话排障与修复实录, 2026-11-03
-> Raw: [2026-11-03-agent-db-schema-and-cache-owners](../../raw/omp/2026-11-03-agent-db-schema-and-cache-owners.md); [2026-11-03-history-and-agent-db-index-repair](../../raw/omp/2026-11-03-history-and-agent-db-index-repair.md)
-> Updated: 2026-11-03
+> Sources: 本会话只读检查与代码核对, 2026-11-03; 本会话排障与修复实录, 2026-11-03; 扩展拦截范围核对与实测, 2026-12-01
+> Raw: [2026-11-03-agent-db-schema-and-cache-owners](../../raw/omp/2026-11-03-agent-db-schema-and-cache-owners.md); [2026-11-03-history-and-agent-db-index-repair](../../raw/omp/2026-11-03-history-and-agent-db-index-repair.md); [2026-12-01 护栏异步路径解析接口漂移](../../raw/omp-extensibility/2026-12-01-omp-guard-async-path-resolution-drift.md)
+> Updated: 2026-12-01
 
 ## Overview
 
@@ -101,7 +101,7 @@
 
 ## 防护面的边界
 
-`deny-mnemopi-grep.ts` 只登记 `getMemoriesDir()/mnemopi` 与 `getHistoryDbPath()` 两类受保护项，`agent.db`、`agent.db-wal`、`agent.db-shm` 不在拦截范围。对 `~/.omp/agent` 直接执行 `grep` 或 `read` 仍会打开这些文件。机制与防护层说明见 [OMP tool_call 范围防护扩展](../omp-extensibility/tool-call-range-guard-extension.md)。
+`deny-mnemopi-grep.ts` 登记 `getMemoriesDir()/mnemopi`、`getHistoryDbPath()`、`getAgentDbPath()` 三项；`agent.db` 及其 `-wal`、`-shm` 自提交 `0063020` 起由 `createReadGuard` 与 `createGrepGuard` 同时拦截，实测三项均返回阻断。`~/.omp/agent` 这类父目录仍可被列出，判定在具体文件候选上生效。机制与防护层说明见 [OMP tool_call 范围防护扩展](../omp-extensibility/tool-call-range-guard-extension.md)。
 
 ## See Also
 

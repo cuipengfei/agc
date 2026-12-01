@@ -1,8 +1,8 @@
 # OMP tool_call 范围防护扩展：执行前阻断危险 Grep
 
-> Sources: 本会话实现与验收记录, 2026-11-02; OMP SDK 18.15.0 扩展类型声明, 2026-11-02; 本机 agy-sensitive-guard 扩展源码, 2026-11-25
-> Raw: [2026-11-02-grep-guard-extension](../../raw/omp-mnemopi/2026-11-02-grep-guard-extension.md); [2026-11-03-history-and-agent-db-index-repair](../../raw/omp/2026-11-03-history-and-agent-db-index-repair.md); [agy-sensitive-guard 源码片段与 dotenvx 密钥供给摘录](../../raw/agent-auth-boundary/2026-11-25-dotenvx-key-supply-and-os-keychains.md); [探索范围语义与验收工具链](../../raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md)
-> Updated: 2026-11-29
+> Sources: 本会话实现与验收记录, 2026-11-02; OMP SDK 18.15.0 扩展类型声明, 2026-11-02; 本机 agy-sensitive-guard 扩展源码, 2026-11-25; 本机 OMP 19.4.0 扩展源码、真实回调复现与修复后测试，2026-12-01
+> Raw: [2026-11-02-grep-guard-extension](../../raw/omp-mnemopi/2026-11-02-grep-guard-extension.md); [2026-11-03-history-and-agent-db-index-repair](../../raw/omp/2026-11-03-history-and-agent-db-index-repair.md); [agy-sensitive-guard 源码片段与 dotenvx 密钥供给摘录](../../raw/agent-auth-boundary/2026-11-25-dotenvx-key-supply-and-os-keychains.md); [探索范围语义与验收工具链](../../raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md); [2026-12-01 异步路径解析接口漂移](../../raw/omp-extensibility/2026-12-01-omp-guard-async-path-resolution-drift.md)
+> Updated: 2026-12-01
 
 ## Overview
 
@@ -28,7 +28,7 @@ TTSR 的适用面是模型输出流与判定问题（分层见 [OMP Extension �
 | 纯排除项 | 所有条目都是排除项时宿主回退到 cwd；字面存在、名字以 `!` 开头的路径仍按普通搜索根处理 |
 | 符号链接 | 根与受保护路径都做最长存在前缀的 `realpath`；候选枚举关闭 `followLinks`，与 Grep 不进入嵌套 symlink 的行为一致 |
 | 内部地址 | 经 `InternalUrlRouter.instance()` 归一；未注册协议、无法定位的文件协议一律拒绝，明确的资源 URI（如 `mcp://`）跳过 |
-| 解析失败 | 任何异常都返回阻断与替代提示，按失败关闭处理 |
+| 解析失败 | 外层异常返回阻断与替代提示，按失败关闭处理；逐候选的局部 catch 会跳过该候选，等价于不判定 |
 
 `read` 与 `grep` 共用同一个范围判定函数，所以父目录阻断对两者一致。`grep` 指向包含受保护文件的目录时，宿主会递归扫描整棵目录，这是必须堵住的绕过；`read` 读目录本身没有递归语义，对它阻断属于保守选择，代价是读取这类父目录会被拒绝并收到替代提示。
 
@@ -54,9 +54,19 @@ TTSR 的适用面是模型输出流与判定问题（分层见 [OMP Extension �
 - **`O_PATH` 不等于内容读取**：Bun `realpath` 用 `O_PATH` 描述符检查路径元数据，strace 中会出现 db 路径的 `open`。判定必须排除带 `O_PATH` 的调用，否则验收误报。
 - **排除项语义**：`!` 条目只有在磁盘上不存在时才按排除处理；把存在的路径写成 `!xxx` 会被当作搜索根，这是与 Grep 解析保持一致的结果。只看条目前缀会漏掉这两条：纯排除项回退 cwd 相当于扫描包含受保护文件的父目录。
 
+## 异步接口漂移与两种失败形态
+
+`resolveReadPath` 在安装的 OMP 19.4.0 中返回 Promise；扩展若按同步字符串使用，`resolveSyscallTarget` 在函数体第一行 `path.resolve(filePath)` 处抛出 `TypeError The "paths[0]" property must be of type string, got object`。2026-12-01 本机两个扩展共三处调用因此失效（`agy-sensitive-guard.ts:66`、`deny-mnemopi-grep.ts:159`、`:209`），修复为补 `await`。
+
+失败形态分两种。外层 catch 把异常转成固定兜底文案「无法安全确认读取目标，已阻断该操作。」，表现为正常读取被拒，失败关闭；`read` 分支的逐候选 `catch { continue; }` 吞掉异常，`protectedWithSelector` 从不执行，表现为防护静默失效。
+
+因此兜底文案是护栏自身异常的信号，命中判定会给具体路径与风险说明。判断拦截是否生效需要成对的用例：受保护目标被拒，普通目标放行。只有放行侧用例、或完全没有 read 用例时，吞异常的缺口不可见；补一条「拒绝读取受保护数据库」即可暴露。
+
+修复前 `deny-mnemopi-grep.test.ts` 只加载 `createGrepGuard`，`createReadGuard` 零覆盖。补充后两个扩展的来源与仓库副本共 60 pass、0 fail，覆盖数据库主文件、`-wal`/`-shm`/`-journal`、`.corrupt-*`、表选择器、`file://`、symlink 与普通路径放行。
+
 ## 已知边界
 
-防护只覆盖 `grep`。直接 `Read` 原始 db/WAL/SHM 仍在覆盖范围之外，对应风险与缓解背景见 [Mnemopi SQLite 损坏恢复](../omp-mnemopi/sqlite-corruption-recovery.md)。受保护集合只有 Mnemopi 目录与 history.db 系列，`~/.omp/agent/agent.db` 及其 sidecar 不在其中，见 [OMP agent.db 与 history.db](../omp/agent-storage-databases.md)。已运行会话不加载新扩展，需要重启。
+`createGrepGuard` 只覆盖 `grep`；`createReadGuard` 在 `read` 阶段拦截同一份受保护集合中的 SQLite 文件系列与 Mnemopi 目录。绕过只剩不经过 `read`、`grep` 的通道（例如 `bash`），对应风险与缓解背景见 [Mnemopi SQLite 损坏恢复](../omp-mnemopi/sqlite-corruption-recovery.md)。受保护集合由 `getMemoriesDir()/mnemopi`、`getHistoryDbPath()`、`getAgentDbPath()` 三项组成，`agent.db` 及其 `-wal`/`-shm` 自提交 `0063020` 起纳入，见 [OMP agent.db 与 history.db](../omp/agent-storage-databases.md)。已运行会话不加载新扩展，需要重启。
 
 同类扩展 `agy-sensitive-guard` 的保护名单是七个硬编码凭据路径，`tool_call` 阶段阻断 `read`、`grep` 读取这些文件及其父目录，`grep` 的默认 cwd 与纯排除项也经过同一判定；`readlink` 解析区分缺失路径与无法确认路径，缺失的无关断链放行、循环与权限失败阻断。`bash` 分支只匹配 `agy mcp list|add` 一条正则；`cat`、`printenv` 与名单外路径都不经过它。这类扩展降低误读概率，不构成文件隔离，凭据隔离的层级划分见 [Agent 凭据隔离](../agent-auth-boundary/agent-key-isolation.md)。
 
