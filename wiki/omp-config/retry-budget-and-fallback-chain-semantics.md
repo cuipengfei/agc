@@ -1,0 +1,73 @@
+# OMP retry 预算与 fallback 链语义
+
+> Sources: 本机安装包 `@oh-my-pi/pi-coding-agent` 19.4.0 源码直读, 2026-12-01; `can1357/oh-my-pi` 本地 checkout `docs/non-compaction-retry-policy.md`, 2026-12-01; 本机 `cfg://retry`、`cfg://modelRoles`、`cfg://retry/fallbackChains` 与 `~/.omp/agent/config.yml`, 2026-12-01
+> Raw: [OMP retry 预算与 fallback 链语义源码摘录](../../raw/omp-config/2026-12-01-omp-retry-budget-and-fallback-chain.md)
+> Updated: 2026-12-01
+
+## Overview
+
+OMP 的 `retry.maxRetries` 是主代理会话层的共享重试计数器。fallback 链在每次符合条件的失败时都会先查，不会等到重试次数用完；切换成功且此时预算已耗尽，计数器才重置为 1。`retry.fallbackChains` 同时被多个子系统读取，但只有主代理 TurnRecovery 读完整的 `retry.*`；web 搜索、judge 和 advisor 各有自己的候选循环或等待规划。
+
+## 主代理 TurnRecovery 的预算
+
+默认值：`retry.enabled` 为 `true`，`retry.maxRetries` 为 `10`，`retry.baseDelayMs` 为 `500`，`retry.maxDelayMs` 为 `5 * 60 * 1000`（`300000` ms），`retry.modelFallback` 为 `true`，`retry.fallbackOn` 为 `any`，`retry.rateLimitWalksChain` 为 `false`，`retry.fallbackRevertPolicy` 为 `cooldown-expiry`，`retry.waitForUsageReset` 为 `false`。
+
+计数器在每次失败进入重试处理时先加 1；`maxRetries: N` 表示首次请求之后最多再发 N 次重试。耗尽条件是 `transportRetriesExhausted || counter > maxRetries || genericAbortStreak > 2`。`transportRetriesExhausted` 来自 provider 传输层已经用完自身重试预算的 `RetriesExhausted` 标记；此时同一模型不再重放，但 fallback 链仍会被查询。`GENERIC_ABORT_MAX_RETRIES` 是 `2`。
+
+fallback 链的查询在预算判断之前，条件里没有 `retryBudgetExhausted`。因此链比预算长时，仍能继续走到下一个候选；每次在预算已经耗尽时切换成功，`#retryAttempt` 重置为 `1`，`#genericAbortStreak` 清零，新模型获得一份新预算。
+
+两个特殊上限：已知 thinking 后 stream close 路由把 `maxRetries` 压到 `Math.min(maxRetries, 1)`；分类器拒答走独立的 refusal walk，每个模型每轮最多一次，用 `#refusalWalkTried` 防止链互相指向造成循环。
+
+`maxRetries: 0` 仍会查链：链查询条件不含预算，切换在耗尽时重置为 `1`，所以链上每个模型仍各有一次请求。这个结论按源码推导。失败回合已经产生提交文本、图片或工具调用时，重放安全 veto 会阻止重试和 fallback；已证明未执行的工具调用、分类器拒答和 malformed function call 属于例外。
+
+## fallback 的触发与链键
+
+`modelFallback` 为 `false` 时不切换。`fallbackOn` 的取值：`any` 允许所有进入判断的错误；`usage-limit` 只让配额类错误走链；`except-usage-limit` 只让非配额类走链。
+
+链键按精确模型选择器、provider 通配符、角色、`default` 的顺序解析；模型键优先于角色键；`default` 链必须非空才会被选中。`retry.rateLimitWalksChain` 默认 `false`：带签名 thinking 的限流回合会先在当前模型上把预算用完，再走链；设为 `true` 才立即走链。
+
+## 预算总数
+
+请求总数没有固定的 `1 + x` 或 `2x + 1` 上界。以下示例按源码推导，未做真实请求实测：
+
+- `x = 3`、链为主模型 → 第一个 fallback：主模型 `1` 次，fallback `3` 次，总计 `4` 次。
+- `x = 1`、链为主模型 → 第一个 fallback → 第二个 fallback：三个模型各 `1` 次，总计 `3` 次；第二个 fallback 的切换发生在计数器已经大于 `1` 的位置，因此计数器重置为 `1`。
+- `x = 3`、链为主模型 → 第一个 fallback，切换发生在预算耗尽之后：主模型首次请求加 `3` 次重试，共 `4` 次；fallback 再 `3` 次，总计 `7` 次。
+- `x = 0`、链为主模型 → 第一个 fallback → 第二个 fallback：三个模型各 `1` 次，总计 `3` 次；每次切换都在计数器大于 `0` 的位置重置为 `1`。
+
+这些次数是会话层请求数；每个会话层请求内部还可能有 provider 自己的传输重试。
+
+## 等待、上限与回切
+
+退避是 `min(baseDelayMs × 2^(attempt-1), 8_000)`，再乘以 `1 - 0.25 × random`。provider 的 `retry-after` / `retry-after-ms` 和限流原因窗口可以覆盖它；模型切换的等待是 `0`。
+
+`maxDelayMs` 是 fail-fast 上限：下一次等待超过它且没有凭据或模型切换时，直接报错；设为 `0` 关闭。`waitForUsageReset` 默认 `false`；为 `true` 时，只有 provider 给出权威重置时间的用量上限才允许等待超过该上限。
+
+`fallbackRevertPolicy: cooldown-expiry` 在切换后抑制主模型；provider 没给 retry-after 且限流原因未知时默认 `5 * 60 * 1000`（5 分钟），已知限流原因按对应窗口；冷却结束后尝试切回主模型。`never` 留在 fallback，直到手动切换。
+
+## fallbackChains 的多个消费者
+
+- 主代理 TurnRecovery：读取完整的 `retry.*`，包括 `fallbackOn`、`rateLimitWalksChain`、`fallbackRevertPolicy`、`waitForUsageReset`。
+- web 搜索：`resolveRoleChain("web")` 从 `retry.fallbackChains.web` 构建候选列表，`executeSearch` 逐候选循环；429 的引擎冷却 `5 * 60 * 1000`。该文件不读 `cfgRetry`、`maxRetries`、`baseDelayMs`、`fallbackOn`、`fallbackRevertPolicy`、`rateLimitWalksChain`。
+- judge：`resolveRoleChain("judge")` 取候选，`for (const [index, candidate] of candidates.entries())` 逐候选尝试，带拒绝冷却和单次尝试超时；不读上述 `retry.*` 键。
+- advisor：`planAdvisorUsageLimitWait` 读取 `enabled`、`maxRetries`、`baseDelayMs`、`maxDelayMs`；`session-advisors.ts` 还读 `modelFallback` 和 `fallbackOn`；拒绝恢复走 host 的 `onTurnError` fallback 钩子。
+
+## 本机快照（2026-12-01）
+
+`~/.omp/agent/config.yml` 第 213-251 行：`enabled: true`、`maxRetries: 5`、`baseDelayMs: 500`、`maxDelayMs: 300000`、`modelFallback: true`、`usageAwareFallback: false`、`usageReservePct: 10`、`usageReservePolicy: confirm`、`fallbackRevertPolicy: cooldown-expiry`。`fallbackOn` 与 `rateLimitWalksChain`、`waitForUsageReset` 走默认：`any`、`false`、`false`。
+
+`fallbackChains` 只有 `advisor`、`web`、`judge`，没有 `default`。主模型 `opencode-go/deepseek-v4.1-flash:max` 没有匹配的模型键或 `opencode-go/*` 通配键，因此当前没有 fallback 候选；`modelFallback: true` 对主模型没有可切换目标，只会对同一模型重试。
+
+`maxRetries` 在 2026-12-01 从 `10` 改成 `5`；`cfg://retry/maxRetries` 已返回 `5`。AGC 仓库镜像 `omp/agent/config.yml` 第 215 行在 `./pull.sh` 前仍是 `10`。
+
+## 证据边界
+
+安装包 19.4.0 源码与本地 checkout 的 `docs/non-compaction-retry-policy.md` 是主证据；没有真实触发 provider 限流或故障。请求次数示例按源码推导；provider 传输重试是另一层。本机快照会随配置变化。
+
+## See Also
+
+- [OMP 配置语义手册](config-semantics.md)
+- [OMP advisor fallback 链解析与 web 角色 effort 层级坑](advisor-web-fallback-chain.md)
+- [judge 角色链与 Jev latest 400](../omp/judge-role-chain-and-jev-latest-400.md)
+- [judge 路由与 eval judge 实测](../omp/judgment-provider-and-eval-judge.md)
+- [OMP per-call model 与许可机制](per-call-model-and-allowlist.md)

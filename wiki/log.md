@@ -1,5 +1,12 @@
 # Wiki Log
 
+## [2026-12-01] ingest | OMP retry 预算与 fallback 链语义
+- Disposition: New; Update
+- Raw: raw/omp-config/2026-12-01-omp-retry-budget-and-fallback-chain.md
+- Created: wiki/omp-config/retry-budget-and-fallback-chain-semantics.md
+- Updated: wiki/omp-config/advisor-web-fallback-chain.md
+- 要点：maxRetries 是会话层共享计数器；耗尽条件为 counter>maxRetries、transport RetriesExhausted、连续 generic abort>2；fallback 每次失败先查链，耗尽时切换重置为 1；1+x/2x+1 不是通用上界；web/judge/advisor 各读 fallbackChains 的不同子集；本机 maxRetries 10→5，主模型无 default 链
+
 ## [2026-11-14] ingest | EGM（Elephant-Goldfish）：设计评审插件的机制与覆盖对照
 - Disposition: New; Update
 - Raw: raw/ai-coding-agents/2026-11-14-elephant-goldfish-model.md; raw/ai-coding-agents/2026-11-14-local-skill-stack-overlap.md
