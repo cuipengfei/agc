@@ -71,7 +71,17 @@ Agent 周边工具、安装配置与工作流 Skill。
 | [配置清单类 skill 的证据复用与确定性检查](agent-tooling/config-inventory-skill-maintenance.md) | 三层证据（运行时快照不进库、消费方证据进库、翻译层随描述符更新）；只查缺项的复用流程与委派时携带版本来源；五个 skill 的隔离测试规模与断言类型；skills.yml 与 tern-maintain 的触发路径差异；Bun 跳过点开头目录；OMO 的版本证据与未核实标记（安装 5.1.72、73 项中 2 项已核对、schemaMissing 16） | 2026-11-16 |
 | [Clojure CLI 与 uml-viewer 的运行环境](agent-tooling/clojure-cli-and-uml-viewer-runtime.md) | 官方 CLI 与 Ubuntu clojure 启动器差别（clj、-Sdeps 缺席）；rlwrap 只服务 clj；linux-install.sh 1.12.6.1673 的下载物与 SHA-256；headless Zulu 的 libawt_xawt 缺口与 zulu25-ca-jre 修复；全局入口与 get-uml-viewer 的副作用对照；uv 清单只覆盖 Python 工具；Xvfb 1500×920 窗口证据与未验证项 | 2026-11-17 |
 | [Alibaba Open Code Review（ocr）：六阶段审查管线、双模式边界与本机接入](agent-tooling/alibaba-open-code-review.md) | Go 原生 CLI 与六个运行入口（含本地临时目录脚本 `review_pr.py`）；六阶段审查管线中确定性代码与 LLM 的分界（7 步文件筛选、`<4` 文件分组阈值、`50`/`100` 行规划门禁、滑窗行号定位与跨文件转移、五大保护主题豁免的反思过滤）；本仓 3 个提交实测（`.mjs` 与 `test/smoke.js` 排除范围、`.md` 白名单限制、5 类行号纠偏）；Native 与 Delegate 模式差异；本机安装与 8787/4140 网关 `x-session-id={ocr_session_key}` 修复 `ocr llm test` 跨实例 401 | 2026-11-25 |
-| [配置与代码任务的范围控制、恢复与验证](agent-tooling/scope-control-and-verification-discipline.md) | 边界写进子任务描述；仓库副本作恢复基线（5 个文件、48 处角色引用）；长等待设停止条件；统计字段不等于事实分类；正式提交/推送前按仓库清单全量验证，`e7c29f803c` 全量 5404 项通过；公开 Issue #20904 的窄检查冲突 | 2026-11-28 |
+| [配置与代码任务的范围控制、恢复与验证](agent-tooling/scope-control-and-verification-discipline.md) | 边界写进子任务描述；仓库副本作恢复基线（5 个文件、48 处角色引用）；长等待设停止条件；统计字段不等于事实分类；正式提交/推送前按仓库清单全量验证，`e7c29f803c` 全量 5404 项通过；公开 Issue #20904 的窄检查冲突；2026-12-02 补批注确认不等于执行授权 | 2026-12-02 |
+
+## agy-config
+
+Antigravity CLI 的配置面：规则加载路径与尺寸上限、配置文件地图、权限模式与默认免确认组合。
+
+| Article | Summary | Updated |
+|---------|---------|---------|
+| [Antigravity CLI 全局规则：候选路径、@ 引用语义与两个尺寸上限](agy-config/global-rules-loading.md) | 五个全局规则路径与工作区对应位置；`AGENTS.md`/`GEMINI.md` 免 frontmatter，`rules/*.md` 必须带 trigger；`@[label](path)` 内联与裸 `@file` 仅改写路径的差异；单文件 24,000 bytes 与共享 20,000 tokens 上限及降级行为；本机 38,122 bytes 的 `CLAUDE.md` 与三条 AGENTS.md 软链接实测 | 2026-12-02 |
+| [Antigravity CLI 配置文件地图与调优项](agy-config/config-file-map.md) | settings、keybindings、hooks、mcp_config、agents、rules 六类文件与工作区副本；settings.json 值得调的键与默认值；`hooks` 键已废弃不读、MCP 改独立文件且远程键为 `serverUrl`；`agy mcp list` 被护栏拦截后改走 `agy-acp-diagnose mcp-status`；本机 13 个 MCP 中 9 个启用 | 2026-12-02 |
+| [Antigravity CLI 权限模式与默认免确认配置](agy-config/permission-modes-and-yolo.md) | agentMode 四值与 auto 的沙盒依赖和企业账号限制；toolPermission 四值与 deny>ask>allow 优先级；artifactReviewPolicy 独立生效；三个键组合成免确认配置；宽松审批下仍生效的拦截面；commandExecutionPolicy 只管命令、只读要靠 tools 收窄 | 2026-12-02 |
 
 ## ai-coding-agents
 
@@ -165,7 +175,7 @@ Harness 的编辑格式、上下文载体与人类理解闭环。
 | [锚定：用具体例子约束 Agent 的输出](harness-engineering/anchoring.md) | 徐昊课程第 21 讲：四角度（输出/过程/风格/结构）+ 三种锚定方式（模板+示例/流程图+前馈反馈/领域模型图+前馈反馈）；流程锚定与双层循环的四点对比；真实案例表（wryan14 模板、Superpowers 流程、LangGraph 图、ArchUnit 结构、SysMARA 实验、OpenAI 未验证） | 2026-10-13 |
 | [Behavioral Harness 的成本收益实验](harness-engineering/behavioral-harness-cost-experiment.md) | Naresh Jain 对照实验（martinfowler.com）：同一 BFF 任务有/无 behavioral harness，GPT-6 Sol 两种条件均 10/10（harness 纯开销）、GPT-6 Luna 3/10→10/10 且单次 $0.273 低于无 harness Sol 的 $0.406 约 33%；失败分类学（202 流程断裂/Kafka 契约/HTTP 契约/配置名）；executable attention 机制；条件化结论：模型能力决定 sensors 何时运行而非是否运行；含经济学口径与利益相关边界（作者为 Specmatic 创始人，n=10 无独立复现） | 2026-10-14 |
 | [backpass：把会话证据回灌到指令文件](harness-engineering/backpass-instruction-backward-pass.md) | 输入会话与执行分析的 harness 相互独立；`--harness pi` 读 OMP 存储但 `--analysis-agent pi` 启动上游 pi；acpx 可注册 `omp acp` 自定义 agent，backpass 0.1.36 的覆盖允许清单只含 pi/grok/claude/codex/opencode，故 OMP 暂不能当分析工人；OMP ACP 公布 882 个模型，`openai/gpt-5.6-*` 不在其中；近期加权抽样与 seed 语义；缓存不含模型须 `--force` | 2026-10-19 |
-| [Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册](harness-engineering/agent-expression-coherence-and-claude-md-rules.md) | 8 类表达问题与外部多轮退化研究；`~/.claude/CLAUDE.md` 351 行定稿与复刻路径；第 7 条重述范围收窄到 advisor 打断与自身答错；新增表格单元格与 `<br>` 禁令、排版留白两条规则 | 2026-11-29 |
+| [Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册](harness-engineering/agent-expression-coherence-and-claude-md-rules.md) | 8 类表达问题与外部多轮退化研究；`~/.claude/CLAUDE.md` 351 行定稿与复刻路径；第 7 条重述范围收窄到 advisor 打断与自身答错；新增表格单元格与 `<br>` 禁令、排版留白两条规则；2026-12-02 补并列候选值必须收敛为单一值 | 2026-12-02 |
 | [Harness² 递归 agent harness 框架](harness-engineering/harness2-recursive-harnessing.md) | 8 组件与两级递归；parallel/sequential 均以 k 次参考执行开始；模型调用全在外部 CLI 子进程（OpenCode/Codex 执行器、OpenCode/Claude CLI 改进器）；判分走基准上游脚本；自报 WorkBuddy +11.5 / JobBench +4.5 / LAB +11.8；网络与费用边界 | 2026-11-12 |
 
 

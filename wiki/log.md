@@ -3113,3 +3113,11 @@
 - Created: wiki/software-testing/pstack-formal-verification-tla-tlc.md
 - Updated: Mutation testing、test oracle 与 invariant; pstack 技能地图与行为
 - 要点：三档工具路由（事件先后顺序用 TLA+、代码对各输入的行为用代码级验证器或生成输入、任意规模才需证明）；生成物为项目本地 verify 技能，写覆盖记录与 sync commit，只按名字引用 /statechart；TLC 固定 1.7.4 与 temurin-25、单 worker、摘除已破规则重跑、首次打破后 100,000 状态上限、500 状态绘图预算、breaks/mayBreak；运行时 Node 22.18–22.x / 23.6+ / Bun 1.1.5+ / Deno 2.0+，Lean 只接受 v4.34.1，出图需 pele@1.9.0；语料计数 TwoPhase 76/192、TwoPhaseFixed 56/142、CounterView 5/4、PickWorker 2/1（PicksFirst 成立）；变异门槛与批量变异测试共用失败判据；未在本机运行 TLC。
+
+## [2026-12-02] ingest | agy 配置面：全局规则加载与配置文件地图
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-02-agy-global-rules-loading-and-budget.md
+- Raw: raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md
+- Created: wiki/agy-config/global-rules-loading.md; wiki/agy-config/config-file-map.md; wiki/agy-config/permission-modes-and-yolo.md
+- Updated: Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册; 配置与代码任务的范围控制、恢复与验证
+- 要点：全局规则五个候选路径，`AGENTS.md`/`GEMINI.md` 免 frontmatter 且 always_on，`rules/*.md` 必须带 trigger；`@[label](path)` 在求值与尺寸检查前内联正文，裸 `@file` 只改写为绝对路径；单文件 24,000 bytes 截断、全部常驻规则共享 20,000 tokens 并会把最大文件降级为指针；本机三条 AGENTS.md 均指向 38,122 bytes 的 CLAUDE.md，尾部约 14,122 bytes 被截断；settings.json 稀疏持久化，`hooks` 与 `enableTelemetry` 两个键废弃不读，hooks 与 MCP 各有独立文件，远程 MCP 键为 `serverUrl`；`agentMode` 的 auto 依赖终端沙盒且企业账号不提供，1.5.7+ 未设置时优先 auto、不可用静默退回 default，故免确认组合取 accept-edits + always-proceed + artifactReviewPolicy always-proceed，显式 deny/ask 与系统黑名单仍优先；`commandExecutionPolicy` 只控制 shell 命令，只读 subagent 要靠 tools 列表收窄；`agy mcp list/add` 被 agy-sensitive-guard 拦截，状态改走 agy-acp-diagnose mcp-status。

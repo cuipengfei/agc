@@ -1,8 +1,8 @@
 # 配置与代码任务的范围控制、恢复与验证
 
 > Sources: 本机会话记录与仓库状态核对, 2026-11-28；正式提交规则、全量测试与 GitHub Issue can1357/oh-my-pi#20904 公开讨论，2026-11-28
-> Raw: [一次配置任务的范围蔓延与恢复](../../raw/agent-tooling/2026-11-28-scope-control-and-verification-lessons.md); [GPT-6.1 Sol 的命中与请求间隔](../../raw/copilot-gateway/2026-11-28-gpt-sol-cache-interval-from-usage-history.md); [正式提交前的全量验证与宿主窄检查冲突](../../raw/agent-tooling/2026-11-28-full-suite-before-formal-commit.md)
-> Updated: 2026-11-28
+> Raw: [一次配置任务的范围蔓延与恢复](../../raw/agent-tooling/2026-11-28-scope-control-and-verification-lessons.md); [GPT-6.1 Sol 的命中与请求间隔](../../raw/copilot-gateway/2026-11-28-gpt-sol-cache-interval-from-usage-history.md); [正式提交前的全量验证与宿主窄检查冲突](../../raw/agent-tooling/2026-11-28-full-suite-before-formal-commit.md); [agy 配置文件地图与权限模式摘录](../../raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md)
+> Updated: 2026-12-02
 
 ## Overview
 
@@ -53,6 +53,14 @@ Prime 来源里一个 provider 在恢复时重建，其凭据复制自同文件�
 发现宿主默认与仓库阶段要求或用户点名命令冲突时，应在提交或声称完成前说明；局部通过不写成正式检查通过。
 
 公开讨论见 [Issue can1357/oh-my-pi#20904](https://github.com/can1357/oh-my-pi/issues/20904) 和本会话的[第一条评论](https://github.com/can1357/oh-my-pi/issues/20904#issuecomment-7238203135)、[第二条评论](https://github.com/can1357/oh-my-pi/issues/20904#issuecomment-7238311117)。
+
+## 批注确认不等于执行授权
+
+Plannotator 批注里的「👍 Looks good」表示这段文字本身没问题，不代表其中出现的命令已经获批执行。本会话中一条 `ln -s` 写在建议文本里并收到该批注，随后被当作已授权运行，磁盘上多出一条软链接。
+
+可复用判据是动作留下的状态：读文件、查命令行帮助、检索文档不改动任何东西，可以直接做；建软链接、写配置文件、`git add`、改 manifest 会在磁盘或索引里留下痕迹，需要用户在同一轮里明确要求执行，或者先问一句。
+
+评审反馈说「这段文字没问题」，执行反馈才说「按这个做」。两种反馈出现在同一个界面上时，按文字内容判断它在评审什么，不从出现位置推断授权。
 
 ## See Also
 
