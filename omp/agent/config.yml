@@ -84,7 +84,7 @@ modelRoles:
   task: opencode-go/glm-5.3:max
   vision: opencode-go/deepseek-v4.1-flash:max
   tiny: sensenova/glm-5.3:max
-  advisor: c8787/gpt-6.1-terra:low
+  advisor: sensenova/glm-5.3:max
   default: opencode-go/deepseek-v4.1-flash:max
   web: web/firecrawl
   memory: sensenova/glm-5.3:max
@@ -212,7 +212,7 @@ tier:
   advisor: auto
 retry:
   enabled: true
-  maxRetries: 10
+  maxRetries: 5
   baseDelayMs: 500
   maxDelayMs: 300000
   modelFallback: true
@@ -221,7 +221,7 @@ retry:
   usageReservePolicy: confirm
   fallbackChains:
     advisor:
-      - c8787/gpt-6-luna
+      - c8787/gpt-6.1-terra
     web:
       - web/tavily
       - web/exa

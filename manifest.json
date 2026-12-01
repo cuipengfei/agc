@@ -330,6 +330,18 @@
       "source": "~/.omp/agent/managed-skills/rtfm/SKILL.md",
       "repo": "omp/agent/managed-skills/rtfm/SKILL.md",
       "protected": false
+    },
+    {
+      "name": "agy-settings",
+      "source": "~/.gemini/antigravity-cli/settings.json",
+      "repo": "agy/settings.json",
+      "protected": true
+    },
+    {
+      "name": "agy-mcp",
+      "source": "~/.gemini/config/mcp_config.json",
+      "repo": "agy/mcp_config.json",
+      "protected": true
     }
   ]
 }

@@ -257,12 +257,12 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
       "skillPath": "skills/engineering/implement/SKILL.md",
-      "skillFolderHash": "4804b466ab26c9b9d8d42917547db133d1f20a9f",
+      "skillFolderHash": "40ddffb52da65368e3377acaa3fbc7b5683dc304",
       "pluginName": "mattpocock-skills",
       "installedAt": "2026-07-05T14:33:58.681Z",
-      "updatedAt": "2026-11-23T16:37:12.715Z"
+      "updatedAt": "2026-12-01T11:35:41.756Z"
     },
     "prototype": {
       "source": "mattpocock/skills",
@@ -746,10 +746,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
       "skillPath": "skills/diagram-design/SKILL.md",
-      "skillFolderHash": "f337988b404562c52254397c65dd49455c1398fb",
+      "skillFolderHash": "789c3c226d7591587ce272a2715b60f28f1e0f8b",
       "installedAt": "2026-09-07T13:20:44.395Z",
-      "updatedAt": "2026-11-27T12:11:21.280Z",
-      "commit": "795eec47fd376e5dda0b9e056a49520060cd2f13"
+      "updatedAt": "2026-12-01T11:35:44.340Z",
+      "commit": "8007a1d6b5c758f6c7eeb41e2aa0950e969bc0f9"
     },
     "no-ai-slop": {
       "source": "petergyang/no-ai-slop",
@@ -1430,11 +1430,11 @@
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "commit": "3d02484fd5f14d624160d7b07cefbffd5e667550",
+      "commit": "a9eca6cadf8a4f78eae1e8979bee5570e3ed89fd",
       "skillPath": "skills/statechart/SKILL.md",
-      "skillFolderHash": "f02f95cb9793ef41802e30fa74c1b8c6f0192639",
+      "skillFolderHash": "e5eb6baff30a90dd48da786ad3005a7f74fe9b86",
       "installedAt": "2026-10-27T13:33:47.624Z",
-      "updatedAt": "2026-11-30T11:59:18.343Z"
+      "updatedAt": "2026-12-01T11:35:48.760Z"
     },
     "ub-mode": {
       "source": "unclebob/ub-mode",

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/settings.json",
+  "agentMode": "accept-edits",
+  "allowNonWorkspaceAccess": true,
+  "artifactReviewPolicy": "always-proceed",
+  "colorScheme": "solarized dark",
+  "model": "Gemini 4 Hydrogen (Medium)",
+  "notifications": true,
+  "showFeedbackSurvey": false,
+  "showTips": false,
+  "toolPermission": "always-proceed",
+  "trustedWorkspaces": [
+    "/home/cpf/code-inside/agc",
+    "/home/cpf/code-inside/copilot-api"
+  ]
+}

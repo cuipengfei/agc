@@ -1,7 +1,7 @@
 {
   "plugins": {
     "@plannotator/pi-extension": {
-      "version": "0.29.8",
+      "version": "0.29.10",
       "enabledFeatures": null,
       "enabled": true
     },

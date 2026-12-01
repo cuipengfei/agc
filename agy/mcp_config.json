@@ -1,0 +1,39 @@
+{
+  "mcpServers": {
+    "context7": {
+      "command": "context7-mcp",
+      "args": [
+        "--api-key",
+        "<REDACTED>"
+      ]
+    },
+    "deep-wiki": {
+      "serverUrl": "https://mcp.deepwiki.com/mcp"
+    },
+    "search-exa": {
+      "serverUrl": "https://mcp.exa.ai/mcp?exaApiKey=<REDACTED>"
+    },
+    "search-tavily": {
+      "serverUrl": "https://mcp.tavily.com/mcp/?tavilyApiKey=<REDACTED>"
+    },
+    "codegraph": {
+      "command": "codegraph",
+      "args": [
+        "serve",
+        "--mcp"
+      ]
+    },
+    "headroom": {
+      "serverUrl": "http://127.0.0.1:8788/mcp"
+    },
+    "context-mode": {
+      "command": "context-mode"
+    },
+    "grep-app-github": {
+      "serverUrl": "https://mcp.grep.app"
+    },
+    "graphify": {
+      "command": "/home/cpf/.local/bin/graphify-mcp"
+    }
+  }
+}
