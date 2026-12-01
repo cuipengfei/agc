@@ -35,10 +35,10 @@
     "pyright": "1.1.414",
     "skills": "1.9.1",
     "tokscale": "4.23.1",
-    "tweakcc": "4.4.0",
+    "tweakcc": "4.5.0",
     "typescript-language-server": "6.1.0",
     "vscode-langservers-extracted": "^4.10.0",
-    "wrangler": "4.169.1",
+    "wrangler": "4.170.0",
     "yaml-language-server": "2.0.0"
   },
   "trustedDependencies": [
