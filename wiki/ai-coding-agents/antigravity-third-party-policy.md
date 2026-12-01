@@ -1,14 +1,17 @@
 # Antigravity 第三方客户端政策、执行范围与计费边界
 
-> Sources: Google Antigravity Additional Terms of Service，2026-11-22 查阅；Google 官方论坛 199753 员工回复（2026-11-12）与 202740 员工回复（2026-11-20）；Google AI Studio「Google AI plans」文档，2026-11-22 查阅；Google Antigravity FAQ 与 Gemini CLI 维护者公告（2026-02-27），2026-11-14 采集；网页池社区逆向代理项目文档（Mag1cFall/AIStudio2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、HanaokaYuzu/Gemini-API），2026-11-28 采集；Google 官方申诉表单与论坛帖 198531／198824／199195／200934／128846／175916／205434／183563，2026-11-30 采集；can1357/oh-my-pi issues 18341／18499／19303／19343／19526／21048 与 PR 18508；OpenClaw 14203／16684；Google Antigravity IDE extensions 博客（2026-08-20）；Enjoy 帮助页（2026-11-23 更新）；Google One 退款帮助页
-> Raw: [政策与执行官方材料摘录](../../raw/ai-coding-agents/2026-11-22-antigravity-third-party-policy-enforcement.md); [FAQ 与 2026-02-27 封禁公告](../../raw/ai-coding-agents/google-antigravity-api-policy-2026-11-14.md); [网页池社区逆向代理项目](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [Opus 5.5 与 Neon 渠道及 OMP 接入证据](../../raw/ai-coding-agents/2026-11-29-google-ai-pro-opus55-neon-channels-omp.md); [封号潮、申诉流程与第三方接入风险分级](../../raw/ai-coding-agents/2026-11-30-antigravity-ban-wave-and-third-party-risk.md)
-> Updated: 2026-11-30
+> Sources: Google Antigravity Additional Terms of Service，2026-11-22 查阅；Google 官方论坛 199753 员工回复（2026-11-12）与 202740 员工回复（2026-11-20）；Google AI Studio「Google AI plans」文档，2026-11-22 查阅；Google Antigravity FAQ 与 Gemini CLI 维护者公告（2026-02-27），2026-11-14 采集；网页池社区逆向代理项目文档（Mag1cFall/AIStudio2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、HanaokaYuzu/Gemini-API），2026-11-28 采集；Google 官方申诉表单与论坛帖 198531／198824／199195／200934／128846／175916／205434／183563，2026-11-30 采集；can1357/oh-my-pi issues 18341／18499／19303／19343／19526／21048 与 PR 18508；OpenClaw 14203／16684；Google Antigravity IDE extensions 博客（2026-08-20）；Enjoy 帮助页（2026-11-23 更新）；Google One 退款帮助页；Google Antigravity Additional Terms of Service 2026-12-01 改写版与 Varun Mohan 公告帖（https://x.com/_mohansolo/status/2127598572006744189），2026-12-02 直读；can1357/oh-my-pi PR 21239／21240 与 Issue 20891／19688，2026-12-02 直读
+> Raw: [政策与执行官方材料摘录](../../raw/ai-coding-agents/2026-11-22-antigravity-third-party-policy-enforcement.md); [FAQ 与 2026-02-27 封禁公告](../../raw/ai-coding-agents/google-antigravity-api-policy-2026-11-14.md); [网页池社区逆向代理项目](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [Opus 5.5 与 Neon 渠道及 OMP 接入证据](../../raw/ai-coding-agents/2026-11-29-google-ai-pro-opus55-neon-channels-omp.md); [封号潮、申诉流程与第三方接入风险分级](../../raw/ai-coding-agents/2026-11-30-antigravity-ban-wave-and-third-party-risk.md); [条款改写：允许跨 harness 调用 AGY](../../raw/ai-coding-agents/2026-12-01-antigravity-terms-harness-update.md); [Gemini 网页池反代项目对照](../../raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-ecosystem.md); [agy 委派方案](../../raw/ai-coding-agents/2026-12-02-agy-harness-delegation-tools.md)
+> Updated: 2026-12-02
 
 ## 禁止边界
 
 条款第 6 条原文：不得「abuse, harm, interfere with, or disrupt the Service」，包括「using the Service in connection with products not provided by us」；「Using third party software, tools, or services to access the Service (e.g. using OpenClaw with Antigravity OAuth) is a breach of this Agreement」，后果是「suspension or termination of your Antigravity and/or Gemini CLI accounts」。FAQ 给出的公开理由是第三方使用「severely degrades the experience for legitimate product users」，并建议第三方 coding agent 改用 Gemini Enterprise 或 Google AI Studio API key。
 
 条款开头规定，通过 Gemini Enterprise、Gemini Enterprise for Business、Workspace 订阅或 Gemini for business 的 API key 访问服务的用户，受管理员接受或签署的相关条款约束；该段没有说明这些条款对第三方接入的具体许可。FAQ 另建议第三方 coding agent 使用 Gemini Enterprise 或 Google AI Studio API key。
+
+> **Status: Outdated** (2026-12-01)
+> 本节引用的整体禁止表述已被 2026-12-01 改写版第 6 条取代：现行条款把第三方访问拆成三条禁止行为与一段明确允许，见下文「2026-12-01 条款改写后的边界」。旧版原文仍保留在 [政策与执行官方材料摘录](../../raw/ai-coding-agents/2026-11-22-antigravity-third-party-policy-enforcement.md)。
 
 ## ACP 允许与不允许的分界
 
@@ -21,6 +24,21 @@
 - **合规替代**：在 OMP 里用 Gemini，官方建议走 Google AI Studio 的 Gemini API key（`gemini-api-key`）。
 
 2026-11-20 的官方回复把个人使用也明确排除：第三方软件、wrapper、proxy（如 CLIProxyAPI）配合 Antigravity 登录「isn't permitted—even for personal use」。
+
+> **Status: Outdated** (2026-12-01)
+> 2026-11-12 与 2026-11-20 两次论坛回复把「第三方 harness 使用 ACP」判为不允许；2026-12-01 条款改写后，通过受支持接口运行未修改 harness 被写入允许清单，判断依据从「是否第三方」变为「谁驱动循环」。论坛回复反映改写前的执行口径。
+
+## 2026-12-01 条款改写后的边界
+
+2026-12-01 官方重写第 6 条，将整体禁止改为三条禁止行为、一段明确允许及一句处置范围。
+
+**允许**：未修改的 harness 经受支持接口运行，包括第三方 UI 经 agent client protocol 包装、被其他 harness 当作工具或子代理调用、无头 CLI，以及受支持的定制与扩展机制。
+
+**禁止**：在官方运行时之外使用 entitlements 或 credentials；修改或绕过运行时，或把 harness 当作外部 agent 循环的裸模型代理；跨用户共享、拼池或转售。
+
+**处置范围**：只暂停 Antigravity 访问并提供申诉恢复路径，不影响更广的 Google 账号。
+
+「谁驱动循环」成为关键区分点：`agy` 自行完成子任务落在允许清单，把 `agy` 降格为外部循环的推理后端落在 6(b)。OMP 现有 ACP provider 的定位属解释问题，官方未逐条表态。具体方案见 [在任意 coding agent 里调用完整 agy](agy-harness-delegation-tools.md)。
 
 ## 执行范围
 
@@ -44,7 +62,7 @@
 |---|---|---|
 | 官方 IDE 扩展 | 在支持的 IDE 中使用官方扩展接入 Antigravity | 官方支持的入口；仍须遵守适用条款 |
 | Enjoy | 第三方客户端接入 Antigravity | 检索范围内未发现封号报告，不代表获许可或没有风险 |
-| OpenCode/OMP 桥接 | 通过 provider 或 ACP 桥接把 Antigravity 接入第三方 agent | 消费级 OAuth 下不允许作为 harness 模型来源；OMP 有封号报告 |
+| OpenCode/OMP 桥接 | 通过 provider 或 ACP 桥接把 Antigravity 接入第三方 agent | 2026-12-01 改写后按新边界判断（见上节）；此前消费级 OAuth 下不允许作为 harness 模型来源，OMP 有封号报告 |
 | OpenClaw 直连 | 第三方 agent 使用 Antigravity OAuth 接入 | 条款明确举例禁止，公开有相关问题记录 |
 | 伪装 auth 项目 | 第三方认证实现模仿官方客户端接入 | 属第三方接入，存在封禁风险；伪装不等于许可 |
 
@@ -82,7 +100,7 @@ Google One 退款政策规定多数地区不可退款；欧洲经济区、英国
 
 ## 证据边界
 
-政策与执行材料只读官方页面与官方论坛，无内部成本数据。停号案例（202740）仅发帖者自述，官方未证实。FAQ 与 2026-02-27 公告原文在 2026-11-14 raw。网页池逆向代理一节的证据为社区项目仓库文档直读（2026-11-28），未在本机部署或运行任何项目，未发起真实 API 调用。2026-11-30 新增一手实例（本机日志与配置检查，只读）；Enjoy「未发现封号报告」仅为 Google 论坛、Reddit、Hacker News、GitHub 检索范围内的弱证据；退款一节基于 Google One 帮助页原文与两个论坛案例。
+政策与执行材料只读官方页面与官方论坛，无内部成本数据。停号案例（202740）仅发帖者自述，官方未证实。FAQ 与 2026-02-27 公告原文在 2026-11-14 raw。网页池逆向代理一节的证据为社区项目仓库文档直读（2026-11-28），未在本机部署或运行任何项目，未发起真实 API 调用。2026-11-30 新增一手实例（本机日志与配置检查，只读）；Enjoy「未发现封号报告」仅为 Google 论坛、Reddit、Hacker News、GitHub 检索范围内的弱证据；退款一节基于 Google One 帮助页原文与两个论坛案例。2026-12-02 新增：条款改写与公告帖为官网与原帖直读；OMP 侧记录为仓库页面直读，PR 未运行。
 
 ## See Also
 
@@ -90,3 +108,5 @@ Google One 退款政策规定多数地区不可退款；欧洲经济区、英国
 - [OMP `antigravity-cli`：Antigravity CLI 的 ACP provider](../omp-auth/antigravity-cli-acp-provider.md) — 接入机制与 429/400 观察
 - [Google Antigravity：套餐、模型、额度与地区](google-antigravity-plans-and-regions.md) — 套餐档位、额度与地区资格
 - [Google Gemini API CLI 与 AI Pro 四池 Neon 渠道](google-gemini-api-cli-and-neon-channels.md) — gemini-api-cli 定位、四池架构与网页池逆向项目
+- [Gemini 网页池反代项目对照与工具调用机制](gemini-web-reverse-proxy-ecosystem.md) — 十个项目的星标、认证方式与提示词级工具调用实现
+- [在任意 coding agent 里调用完整 agy：三种通用委派方案](agy-harness-delegation-tools.md) — skill 与 MCP 形态的委派工具、默认权限差异

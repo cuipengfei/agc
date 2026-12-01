@@ -1,8 +1,8 @@
 # 域名定向代理规则：把指定域名固定到代理组
 
-> Sources: Clash Verge Rev Docs、mihomo docs；本机 Clash Verge Rev 与 mihomo 配置实测，2026-10-26；Antigravity 域名分流会话，2026-11-17 至 2026-11-18；地区自动选线实测，2026-11-19
-> Raw: [Clash Verge Rev 域名定向规则](../../raw/proxy-ops/2026-10-26-domain-rule-clash-verge-rev.md); [Antigravity 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 用量与错误实测](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [地区自动选线与测速判定实测](../../raw/proxy-ops/2026-11-19-regional-url-test-auto-fallback.md); [2026-11-29 节点地区可用性探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md)
-> Updated: 2026-11-29
+> Sources: Clash Verge Rev Docs、mihomo docs；本机 Clash Verge Rev 与 mihomo 配置实测，2026-10-26；Antigravity 域名分流会话，2026-11-17 至 2026-11-18；地区自动选线实测，2026-11-19；Gemini 应用页面分流与地区提示诊断，2026-12-02
+> Raw: [Clash Verge Rev 域名定向规则](../../raw/proxy-ops/2026-10-26-domain-rule-clash-verge-rev.md); [Antigravity 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 用量与错误实测](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [地区自动选线与测速判定实测](../../raw/proxy-ops/2026-11-19-regional-url-test-auto-fallback.md); [2026-11-29 节点地区可用性探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [Gemini 应用页面分流不一致诊断](../../raw/proxy-ops/2026-12-02-gemini-app-egress-split.md)
+> Updated: 2026-12-02
 
 ## Overview
 
@@ -97,6 +97,36 @@ controller 需要鉴权：不带 `Authorization: Bearer <secret>` 请求 `/confi
 截至 2026-11-29，该组已更名为 `agy`，`filter` 从地区名改为显式节点清单，承接七条 Google 域名规则。
 
 规则第三项写组名时，组内成员怎么圈定由组自己决定，规则不关心候选是全部同地区还是跨地区；只要组内只剩服务端接受的节点，规则目标无需改动。
+
+## 同一服务的域名要同组
+
+单条规则命中只证明对应域名按该规则路由，不等于同一服务使用的全部域名都走同一出口。页面还可能请求登录、静态资源和其他接口域名，它们各自匹配规则。
+
+2026-12-02 的症状是：同一账号、同一浏览器访问 `gemini.google.com/` 显示地区不支持，对话深链接却正常；在将全部请求强制走单一代理的测试浏览器中，两个地址都正常。
+
+实测分流中，`gemini.google.com` 与 `accounts.google.com` 命中 `agy`，其余 15 个页面域名命中 `📺YouTube`，链路到香港。观察到的 17 个域名如下：
+
+```text
+accounts.google.com
+gemini.google.com
+gemini.gstatic.com
+waa-pa.clients6.google.com
+www.gstatic.com
+fonts.gstatic.com
+ogads-pa.clients6.google.com
+lh3.googleusercontent.com
+www.google.com
+www.googletagmanager.com
+ssl.gstatic.com
+ogs.google.com
+signaler-pa.clients6.google.com
+play.google.com
+analytics.google.com
+www.google-analytics.com
+ad.doubleclick.net
+```
+
+修复与验证顺序：将这些域名的规则写入订阅的 `prepend`，目标统一为 `agy`；用 `-t` 做原生配置校验；通过 `PUT /configs?force=true` 热重载；在 `/rules` 逐条核对规则及命中顺序；确认组仍是自动选线；最后删除旧连接，让新连接按新规则建立。上述现象只是观察到的相关性，地区判定的服务端依据未抓取。
 
 ## 证据边界
 

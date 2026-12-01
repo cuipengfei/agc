@@ -1,8 +1,8 @@
 # 按服务端地区判定探测节点：最小生成请求法
 
-> Sources: 本机 agy 1.5.19 服务端原始响应、本地 TLS 抓包与 Clash Verge Rev 运行时核对，2026-11-29
-> Raw: [2026-11-29 节点地区可用性探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [2026-11-29 交错稳定性探测与 5 秒 EOF 排查](../../raw/proxy-ops/2026-11-29-agy-interleaved-stability-and-eof-timeout.md); [2026-11-29 兼容扩展与直连身份句对照](../../raw/omp-auth/2026-11-29-antigravity-compatibility-direct-probe.md); [扩展护栏与探测脚本健壮性](../../raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md)
-> Updated: 2026-11-29
+> Sources: 本机 agy 1.5.19 服务端原始响应、本地 TLS 抓包与 Clash Verge Rev 运行时核对，2026-11-29；Gemini 应用页面级验证与隔离浏览器搭建，2026-12-02
+> Raw: [2026-11-29 节点地区可用性探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [2026-11-29 交错稳定性探测与 5 秒 EOF 排查](../../raw/proxy-ops/2026-11-29-agy-interleaved-stability-and-eof-timeout.md); [2026-11-29 兼容扩展与直连身份句对照](../../raw/omp-auth/2026-11-29-antigravity-compatibility-direct-probe.md); [扩展护栏与探测脚本健壮性](../../raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md); [Gemini 应用页面分流不一致诊断](../../raw/proxy-ops/2026-12-02-gemini-app-egress-split.md)
+> Updated: 2026-12-02
 
 ## Overview
 
@@ -138,6 +138,24 @@ User-Agent: antigravity/cli/1.5.19 (aidev_client; os_type=linux; arch=amd64; cl=
 `url-test` 的选点是延迟最低者，它不检查服务端地区判定。组里全是已通过节点时，选点只在通过过的节点之间移动，这正是想要的；组里混进未通过节点时，会周期性把流量送到被拒的出口。
 
 热加载用 `PUT /configs` 推送完整配置正文，返回 `204` 后 `/proxies` 立即反映新成员。
+
+### 页面级验证：可显 Chrome + 隔离 mihomo
+
+当最小生成请求能拿到 `200`，但真实页面仍报地区不支持时，需要在登录态下做页面级验证，不能用接口通过结果替代页面表现。
+
+搭建与验证步骤：
+
+1. 复制生产节点定义，启动独立 mihomo；只开 `mixed-port` 与 `external-controller`，关闭 TUN，只留一个 `select` 组 `PROBE`，规则设为 `MATCH,PROBE`。
+2. Windows Chrome 使用独立临时 profile，带 `--remote-debugging-port`，并用 `--proxy-server` 指向隔离实例；登录一次以保留会话，再由 OMP 经 CDP 接管。
+3. 每个节点对每个页面重复测试三次，用 `/connections` 的 `chains` 核对链路归属。
+
+踩坑：
+
+- `browser.open` 的 `argv` 代理参数在复用共享 Chromium 进程时会被忽略，需使用 `createBrowserContext({proxyServer})`。
+- `browser.pages()` 返回的对象与回调中的 `page` 不保证是同一引用，按 `!==` 过滤可能误关受管标签。
+- WSL 下运行 headed 浏览器需要图形显示，否则改用 Windows Chrome + CDP。
+
+匿名逐节点测试未出现该提示；登录态下的复现条件未单独隔离。
 
 ## 证据边界
 

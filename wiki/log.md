@@ -3121,3 +3121,13 @@
 - Created: wiki/agy-config/global-rules-loading.md; wiki/agy-config/config-file-map.md; wiki/agy-config/permission-modes-and-yolo.md
 - Updated: Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册; 配置与代码任务的范围控制、恢复与验证
 - 要点：全局规则五个候选路径，`AGENTS.md`/`GEMINI.md` 免 frontmatter 且 always_on，`rules/*.md` 必须带 trigger；`@[label](path)` 在求值与尺寸检查前内联正文，裸 `@file` 只改写为绝对路径；单文件 24,000 bytes 截断、全部常驻规则共享 20,000 tokens 并会把最大文件降级为指针；本机三条 AGENTS.md 均指向 38,122 bytes 的 CLAUDE.md，尾部约 14,122 bytes 被截断；settings.json 稀疏持久化，`hooks` 与 `enableTelemetry` 两个键废弃不读，hooks 与 MCP 各有独立文件，远程 MCP 键为 `serverUrl`；`agentMode` 的 auto 依赖终端沙盒且企业账号不提供，1.5.7+ 未设置时优先 auto、不可用静默退回 default，故免确认组合取 accept-edits + always-proceed + artifactReviewPolicy always-proceed，显式 deny/ask 与系统黑名单仍优先；`commandExecutionPolicy` 只控制 shell 命令，只读 subagent 要靠 tools 列表收窄；`agy mcp list/add` 被 agy-sensitive-guard 拦截，状态改走 agy-acp-diagnose mcp-status。
+
+## [2026-12-02] ingest | Antigravity 条款改写与 Gemini 网页池反代生态
+
+- Disposition: Update; Disputed
+- Raw: raw/ai-coding-agents/2026-12-01-antigravity-terms-harness-update.md
+- Raw: raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-ecosystem.md
+- Raw: raw/ai-coding-agents/2026-12-02-agy-harness-delegation-tools.md
+- Raw: raw/proxy-ops/2026-12-02-gemini-app-egress-split.md
+- Updated: Google Gemini API CLI 与 AI Pro 四池 Neon 渠道; 域名定向代理规则：把指定域名固定到代理组; 按服务端地区判定探测节点：最小生成请求法
+- 要点：2026-12-01 条款把第三方访问拆成三条禁止与一段允许，旧口径标 Outdated；OMP PR 21239 采用「完整 agy 子代理」形态但未合并；已核实支持工具调用的 Gemini 网页反代项目均采用提示词桥接，两个项目不支持；观察到 Gemini 页面 17 个域名分属两组，添加规则统一到 agy 后页面恢复，具体触发请求待确认。
