@@ -1,8 +1,8 @@
 # OMP `antigravity-cli`：把 Google Antigravity CLI 包装成 ACP provider
 
-> Sources: `can1357/oh-my-pi` v18.20.2 `docs/providers.md` 与 provider 源码、Google Antigravity CLI 官方文档，2026-11-15 查阅；OMP 18.22.2 源码、agy 1.5.10 至 1.5.11 日志与本机 TUI 输出，2026-11-17 至 2026-11-18；OMP 19.3.0 源码与直接 API 对照，2026-11-29
-> Raw: [OMP antigravity-cli provider 摘录](../../raw/omp-auth/2026-11-15-omp-antigravity-cli-acp-provider.md); [本机会话：接入与错误](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [单句 429 逐词对照实验](../../raw/omp-auth/2026-11-18-antigravity-system-prompt-429-word-probe.md); [扩展模型接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [提交说明 429 对照](../../raw/omp-auth/2026-11-18-antigravity-commit-line-429-probe.md); [可空枚举与工具声明投影](../../raw/omp-auth/2026-11-18-antigravity-nullable-enum-tool-400.md); [19.3.0 兼容扩展与直连对照](../../raw/omp-auth/2026-11-29-antigravity-compatibility-direct-probe.md)
-> Updated: 2026-11-29
+> Sources: `can1357/oh-my-pi` v18.20.2 `docs/providers.md` 与 provider 源码、Google Antigravity CLI 官方文档，2026-11-15 查阅；OMP 18.22.2 源码、agy 1.5.10 至 1.5.11 日志与本机 TUI 输出，2026-11-17 至 2026-11-18；OMP 19.3.0 源码与直接 API 对照，2026-11-29；can1357/oh-my-pi PR 21239／21383、Issue 21331／21352／21048，google-antigravity/antigravity-cli Issue 1890 评论，2026-12-03 直读
+> Raw: [OMP antigravity-cli provider 摘录](../../raw/omp-auth/2026-11-15-omp-antigravity-cli-acp-provider.md); [本机会话：接入与错误](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [单句 429 逐词对照实验](../../raw/omp-auth/2026-11-18-antigravity-system-prompt-429-word-probe.md); [扩展模型接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [提交说明 429 对照](../../raw/omp-auth/2026-11-18-antigravity-commit-line-429-probe.md); [可空枚举与工具声明投影](../../raw/omp-auth/2026-11-18-antigravity-nullable-enum-tool-400.md); [19.3.0 兼容扩展与直连对照](../../raw/omp-auth/2026-11-29-antigravity-compatibility-direct-probe.md); [OMP Antigravity ACP 相关提案与议题现状](../../raw/omp-auth/2026-12-03-omp-antigravity-acp-issues-and-prs.md)
+> Updated: 2026-12-03
 
 ## 它解决什么
 
@@ -144,9 +144,19 @@ OMP `19.3.0` 的 `toMcpTool` 仍调用 `normalizeSchemaForMCP(toolWireSchema(too
 
 OMP `19.3.0` 的 host 识别 agy 的 quota 重试横幅，取消当前 turn 并生成 rate-limit error，再交由 OMP 处理凭据轮换或 fallback。
 
+## 仓库现状：委派提案与 ACP 议题（2026-12-03 直读）
+
+PR 21239 的 updatedAt 为 2026-12-02T13:41:22Z，状态 OPEN 且有冲突，提案新增 opt-in 的子代理执行器（`task.agySubagents` + `task.agyBinary`），按 `agy -p --output-format stream-json --input-format stream-json` 运行官方 CLI，保留 `agy` 自己的工具与 agent 循环；它与本页把 `agy` 当模型来源的 provider 是两条路径，前者对应改写后条款允许的子代理调用形态。
+
+PR 21383 的 updatedAt 为 2026-12-02T13:41:21Z，状态 OPEN draft 且有冲突，标题为 Google AI Ultra plan sign-in with DPoP-bound OAuth credentials，正文为空，未提及 Google AI Pro 是否适用。
+
+Issue 21331（omp 19.4.1、agy 1.5.21、单一 consumer OAuth 账号）报告同一账号同一分钟直接运行 `agy` 正常、经本 provider 从第一次请求起即 429 `RESOURCE_EXHAUSTED`，closedAt 为 2026-12-02T11:13:15Z，正文未记录修复结论。Issue 21352 仍 open：429 时 `agy` 内部重试 8 次、约 2 分 22 秒无 ACP 输出，`session/prompt` 缺首事件与总超时，界面看起来卡死。Issue 21048（closedAt 2026-12-02T11:13:17Z）记录 ToS 停用通知行被当作普通 assistant 回复保存（`stopReason: "stop"`），凭据仍保持可用直到手动删除。
+
+agy Issue 1890 中，维护者说明自定义 agent 的 4 倍额度消耗已撤销，无需更新客户端；有用户请求对 2026-11-26 至 11-30 被多扣的额度做追溯重置，抓取时未见答复。该额度倍率与本页的 429、400 故障是独立问题。
+
 ## 证据边界
 
-早期文档与源码观察见 2026-11-15 原始材料；2026-11-17 至 2026-11-18 的 CLI 输出、TUI 验收与源码行号见会话原始材料。`excludeDefaultComponents` 在 Google 侧对最终 prompt 的裁剪结果尚未验证。提交说明整行对照没有逐词隔离；工具声明结论只覆盖 `search-tavily`、一个模型与一组版本；OMP 升级后 `toolWireSchema`、`normalizeSchemaForMCP`、`streamAntigravityCli` 与 `setModel` 的接口需要重新核对。2026-11-29 的身份句结果来自直接 API 对照，未验证新版提交指导或可空枚举在当日服务端的接受情况。离线测试覆盖本地投影与模型切换判定，真实 ACP 会话需要单独验证。此次节点复测为 9/10 节点三轮通过，SG-02 两轮通过、一次 5002 ms EOF；按用户决定继续保留当前十个节点。token 用量未采集，原因未核实。
+早期文档与源码观察见 2026-11-15 原始材料；2026-11-17 至 2026-11-18 的 CLI 输出、TUI 验收与源码行号见会话原始材料。`excludeDefaultComponents` 在 Google 侧对最终 prompt 的裁剪结果尚未验证。提交说明整行对照没有逐词隔离；工具声明结论只覆盖 `search-tavily`、一个模型与一组版本；OMP 升级后 `toolWireSchema`、`normalizeSchemaForMCP`、`streamAntigravityCli` 与 `setModel` 的接口需要重新核对。2026-11-29 的身份句结果来自直接 API 对照，未验证新版提交指导或可空枚举在当日服务端的接受情况。离线测试覆盖本地投影与模型切换判定，真实 ACP 会话需要单独验证。此次节点复测为 9/10 节点三轮通过，SG-02 两轮通过、一次 5002 ms EOF；按用户决定继续保留当前十个节点。token 用量未采集，原因未核实。2026-12-03 新增的 PR 与 Issue 结论取自 `gh` 直读的标题、正文片段与状态字段，未逐条阅读评论串，两处 PR 分支代码未运行。
 
 ## See Also
 

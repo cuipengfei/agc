@@ -3156,3 +3156,10 @@
 - Raw: raw/ai-coding-agents/2026-12-03-gemini-proxy-local-deploy-omp-and-verify-account.md
 - Updated: Gemini 网页池反代项目对照与工具调用机制
 - 要点：两套服务完成 WSL2 systemd 部署与回环监听收紧（gemini-web2api-go 经 config.json 改为 127.0.0.1:8083）；AIStudio2API 切换 PROXY=http://127.0.0.1:7897 后导入账号成功；gemini-web-local 跑通 OMP 单步 read 两轮闭环（66.2 秒，data/gemini.db 核实两轮），全量 222 KB 触发 128 KB 附件上传；aistudio-local 首次真实生成收到 HTTP 503 要求 verify-account；官方文档与论坛确认该验证仅接受实体 GMS Android 或 iOS 16.4+ 扫码，华为无 GMS 设备无法通过，无兼容手机需绑定账单改用付费 API key。
+
+## [2026-12-03] ingest | Antigravity 申诉渠道与条款改写后 OMP ACP 进展
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-03-antigravity-appeal-status-and-post-tos-signals.md; raw/omp-auth/2026-12-03-omp-antigravity-acp-issues-and-prs.md
+- Updated: Antigravity 第三方客户端政策、执行范围与计费边界
+- Updated: OMP `antigravity-cli`：Antigravity CLI 的 ACP provider
+- 要点：申诉期限只出现在论坛答复（24–72 与 48–72 两种估计），条款无期限、表单无 tracking ID、forum support 不能查个人状态；@PatrickToulme 于 2026-12-02 公开接受账号问题私信，Google One Support 为订阅入口；2026-12-01 Rody Davis 区分 OMP 内 provider 调用方式，一位 OMP + antigravity-cli 用户经产品负责人介入后恢复；论坛就 Magpie + agy acp 的提问无回复；OMP PR 21239 仍 OPEN 有冲突、PR 21383 为 Ultra 登录草案、Issue 21352 记录 429 静默重试约 2 分 22 秒、agy 4 倍额度消耗已撤销。
