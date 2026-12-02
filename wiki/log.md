@@ -3132,9 +3132,21 @@
 - Updated: Google Gemini API CLI 与 AI Pro 四池 Neon 渠道; 域名定向代理规则：把指定域名固定到代理组; 按服务端地区判定探测节点：最小生成请求法
 - 要点：2026-12-01 条款把第三方访问拆成三条禁止与一段允许，旧口径标 Outdated；OMP PR 21239 采用「完整 agy 子代理」形态但未合并；已核实支持工具调用的 Gemini 网页反代项目均采用提示词桥接，两个项目不支持；观察到 Gemini 页面 17 个域名分属两组，添加规则统一到 agy 后页面恢复，具体触发请求待确认。
 
+## [2026-12-02] ingest | Gemini 网页池反代第二轮扫描：没有更好的选项
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-better-options-scan.md
+- Updated: Gemini 网页池反代项目对照与工具调用机制
+- 要点：种子外 20 个候选中 Gemini Web 路径的工具调用全部为提示词模拟（AI Studio 插件移植 jianli9158 字段级原生，三个候选已读代码不支持），processSession 字段级原生零反例；cyberanrhy 的 'Gemini natively' 声明被源码反证；zexadev Google 格式端点仅客户端格式转换（#58）；封号一手报告集中在 AI Studio 池 2026-11（AIStudio2API #147/#175、插件移植 #11，服务功能级），Web 池 zexadev 一条 Reddit 服务受限自述加 HanaokaYuzu #235 个案；项目间「封号风险更低」比较 [unknown]，面向 agentic 用途的排序不变。
+
 ## [2026-12-02] ingest | Google AI Studio Prepay 账单、月度 Credits 与 Spend Cap 边界
 - Disposition: New; Update; Disputed
 - Raw: raw/ai-coding-agents/2026-12-02-ai-studio-prepay-billing-spend-cap-and-omp-google.md
 - Created: wiki/ai-coding-agents/google-ai-studio-prepay-billing-and-spend-cap.md
 - Updated: Google Gemini API CLI 与 AI Pro 四池 Neon 渠道; Google AI Pro 下 Claude Opus 5.5 与 Gemini 4 Neon 的渠道及 OMP 接入
 - 要点：$10 月度赠金需手动领取一次后自动续领，12 个月有效；Prepay 需 paid balance 大于 $0，先扣赠金后扣余额，余额归零则赠金暂停；Auto-reload 与月度赠金自动应用是两个开关，关闭后余额耗尽即停；Project spend cap 为项目级软边界，计费延迟约 10 分钟；AI Studio 项目上限是否计入 credits 无定论（FAQ 暗示先扣 credits，Cloud Billing spend cap 文档按标价不扣 credits，论坛案例为账户级），标注 Disputed，只保留 Billing 与 Spend 两页数值观察；gcloud（含 alpha/beta）只有 accounts/projects/budgets，公开 API 无余额、充值、自动充值端点，billingAccounts.patch 仅改 displayName；实测 503 高需求、429 Free Tier limit 0、404 模型停用、OMP 402 预充耗尽（各次账单状态均未核对）；OMP 启用 google/* 后 66 个模型，运行期仅访问 generativelanguage.googleapis.com。
+
+## [2026-12-03] ingest | Gemini 反代最终选型压力测试：条件收紧与替补调整
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-03-gemini-proxy-final-picks-stress-test.md
+- Updated: Gemini 网页池反代项目对照与工具调用机制
+- 要点：主选维持 zexadev 与 Mag1cFall/AIStudio2API，承诺降级为有条件推荐；zexadev #91 多步循环停止仍 open（4KB 短上下文可复现），#121 解析修复只在 main、v4.33.1 不含，neon-thinking 无 High；替补优先对照改为 ntthanh2603（#124/#126/#127）；AIStudio2API 的 Playground 仍有受限个案（#137），v0.3.16 的 Build 对话模型默认开启需手动关闭，#351 报 Pro/TIER1 Hydrogen 503；AIstudioProxyAPI 无高星活跃 fork；两池对照表与「建议名次与星标名次为何不同」五条原因入文。
