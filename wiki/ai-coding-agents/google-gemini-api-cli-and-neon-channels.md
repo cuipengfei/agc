@@ -1,7 +1,7 @@
 # Google Gemini API CLI 与 AI Pro 四池 Neon 渠道
 
-> Sources: GitHub google-gemini / google-antigravity 组织与仓库直读（gemini-api-cli 源码、gemini-cli README、迁移公告、Antigravity CLI 发布博客），2026-11-28 采集；Google 官方博客 Introducing Gemini 4 Neon，2026-11-18；Google AI Studio 官方文档（google-ai-plans、pricing、rate-limits、models、build-mode）与 gemini.google/subscriptions、Gemini Apps 帮助页、Antigravity 官方文档，2026-11-28 采集；Mag1cFall/AIStudio2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、HanaokaYuzu/Gemini-API 社区项目文档，2026-11-28 采集；models.dev 模型页、enjoy.dev 八渠道对比（2026-11-20）、GitHub changelog（2026-11-18）与官方计费文档、Cursor 官方模型页、Kiro 官方模型页（2026-11-27），2026-11-30 采集；Gemini 网页池十个反代项目的星标与工具调用实现，2026-12-02 快照
-> Raw: [gemini-api-cli 与三 CLI 谱系](../../raw/ai-coding-agents/2026-11-28-gemini-api-cli-and-three-clis.md); [Neon 渠道与四额度池](../../raw/ai-coding-agents/2026-11-28-ai-pro-neon-channels-and-quota-pools.md); [网页池社区逆向代理项目](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [Pro 套餐权益目录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md); [Opus 5.5 与 Neon 渠道及 OMP 接入证据](../../raw/ai-coding-agents/2026-11-29-google-ai-pro-opus55-neon-channels-omp.md); [Neon 订阅与非订阅渠道](../../raw/ai-coding-agents/2026-11-30-gemini-4-neon-subscription-channels.md); [Gemini 网页池反代项目对照](../../raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-ecosystem.md)
+> Sources: GitHub google-gemini / google-antigravity 组织与仓库直读（gemini-api-cli 源码、gemini-cli README、迁移公告、Antigravity CLI 发布博客），2026-11-28 采集；Google 官方博客 Introducing Gemini 4 Neon，2026-11-18；Google AI Studio 官方文档（google-ai-plans、pricing、rate-limits、models、build-mode）与 gemini.google/subscriptions、Gemini Apps 帮助页、Antigravity 官方文档，2026-11-28 采集；Mag1cFall/AIStudio2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、HanaokaYuzu/Gemini-API 社区项目文档，2026-11-28 采集；models.dev 模型页、enjoy.dev 八渠道对比（2026-11-20）、GitHub changelog（2026-11-18）与官方计费文档、Cursor 官方模型页、Kiro 官方模型页（2026-11-27），2026-11-30 采集；Gemini 网页池十个反代项目的星标与工具调用实现，2026-12-02 快照; Google AI Studio 账单与领取文档、Cloud Billing spend cap 文档、Gemini API 与 OMP 本机实测，2026-12-02
+> Raw: [gemini-api-cli 与三 CLI 谱系](../../raw/ai-coding-agents/2026-11-28-gemini-api-cli-and-three-clis.md); [Neon 渠道与四额度池](../../raw/ai-coding-agents/2026-11-28-ai-pro-neon-channels-and-quota-pools.md); [网页池社区逆向代理项目](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [Pro 套餐权益目录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md); [Opus 5.5 与 Neon 渠道及 OMP 接入证据](../../raw/ai-coding-agents/2026-11-29-google-ai-pro-opus55-neon-channels-omp.md); [Neon 订阅与非订阅渠道](../../raw/ai-coding-agents/2026-11-30-gemini-4-neon-subscription-channels.md); [Gemini 网页池反代项目对照](../../raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-ecosystem.md); [AI Studio Prepay、Spend Cap 与 OMP Google Provider 摘录](../../raw/ai-coding-agents/2026-12-02-ai-studio-prepay-billing-spend-cap-and-omp-google.md)
 > Updated: 2026-12-02
 
 ## Overview
@@ -50,9 +50,11 @@ var ServerList = []string{
 | 额度池 | 入口 | 刷新与扣费规则 | Neon 对免费用户 |
 |---|---|---|---|
 | Antigravity 编程池 | Antigravity App、`agy`、7 类 IDE 表面、人直接操作的 `agy acp` | 每 5 小时滚动刷新 + 周上限（与 Gemini 聊天池同机制） | 不可用 |
-| AI Studio 网页每日池 | aistudio.google.com 的 Playground 与 Build（Antigravity Agent 驱动） | 「Daily allowances reset each day rather than using rolling windows」，官方只标 Higher quota，不公布固定数字，实时值看 `/rate-limit` 面板 | 不可用（Free 只给 Hydrogen） |
+| AI Studio 网页每日池 | aistudio.google.com 的 Playground 与 Build 界面（Build mode 的 Code Assistant） | 「Daily allowances reset each day rather than using rolling windows」，官方只标 Higher quota，不公布固定数字，实时值看 `/rate-limit` 面板 | 不可用（Free 只给 Hydrogen） |
 | Gemini 聊天应用池 | gemini.google.com 网页与手机 App、Workspace 侧边栏、Gemini in Chrome | 免费版的 4 倍算力额度，每 5 小时刷新 + 周上限 | 不可用（Free/Plus 只给 Hydrogen） |
 | 每月 $10 API credits | 领取后绑到付费 `GEMINI_API_KEY`，供 `gemini-api` CLI、OMP、OpenCode、Cursor 等第三方 agent | 「Each monthly grant lasts 12 months」；Prepay 账单先充 $5 激活；按模型 API 标准价扣减；按 Neon 单价扣减；Tier 1 限速每 10 分钟 $10 | 不可用（Neon 无 API Free tier） |
+
+AI Studio 内的 Antigravity Preview 与 Deep Research 不享订阅额度，必须使用付费 API key，从已领取的 Cloud credits 扣（官方原文：`Google AI plans do not include subscription quota for agents like Deep Research or Antigravity Preview.`）。
 
 `x-aistudio-g1-tier`（TIER0/TIER1/TIER2）是 AI Studio 网页链的档位请求头，由社区协议文档记录（见逆向代理一节），档位对应的每日具体额度官方仍未公布数字。家庭组共享 Antigravity 与 Flow 的同一池额度；月度 API credits 只发给主订阅账号，家庭组与 AI Plus 档没有资格。 Google One 可购买的 consumer AI credits 是另一套系统，不能在 AI Studio 使用，也不与 Cloud credits 重叠，不能当作这笔 API credits 的加购。
 
@@ -77,7 +79,7 @@ Third-party coding agents 公开预览允许 Anthropic Claude 与 OpenAI Codex a
 
 ## 账号可用性待实测
 
-本机 2026-11-30 检查无 GOOGLE/GEMINI 变量、config.yml 无 google provider apiKey、auth.db 凭证表 0 行；AI Pro 的 $10 credits 路径须先在 AI Studio 与 Gemini API 实测该账号可用性，再接入 OMP。
+本机 2026-12-02 已在 OMP 登录 Google AI Studio API key：`omp models refresh` 列出 66 个模型，含 `gemini-4-neon`；实测 `google/gemini-4-neon` 返回 402 `Your prepayment credits are depleted.`，同日稍后 `google/gemini-4-hydrogen` 正常生成回复。请求时刻的 paid balance 与 key 的账单关联未核对；余额、spend cap 与领取流程见 [Google AI Studio Prepay 账单、月度 Credits 与 Spend Cap 边界](google-ai-studio-prepay-billing-and-spend-cap.md)。
 
 ## 网页池逆向进任意 coding agent
 
@@ -106,3 +108,4 @@ AIStudio2API 的 README 给出接 OMP、Claude Code、Codex、OpenCode、OpenCla
 - [OMP Antigravity 认证与社区 API](../omp-auth/google-antigravity-auth-and-api.md) — `daily-cloudcode-pa.googleapis.com` 的 Code Assist 后端证据与假 429 观察
 - [Antigravity Orchestrator 机制](antigravity-orchestrator-mechanism.md) — Orchestrator (Neon) 的规划/执行分工
 - [Gemini 网页池反代项目对照与工具调用机制](gemini-web-reverse-proxy-ecosystem.md) — 十个项目的星标、认证方式与提示词级工具调用实现
+- [Google AI Studio Prepay 账单、月度 Credits 与 Spend Cap 边界](google-ai-studio-prepay-billing-and-spend-cap.md) — 赠金激活条件、Auto-reload、spend cap 口径分歧与命令行边界

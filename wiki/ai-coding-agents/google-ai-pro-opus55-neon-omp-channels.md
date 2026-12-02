@@ -1,8 +1,8 @@
 # Google AI Pro 下 Claude Opus 5.5 与 Gemini 4 Neon 的渠道及 OMP 接入
 
-> Sources: Google Antigravity 模型、ACP、FAQ 与条款文档；Google 官方论坛员工回复（2026-11-12、2026-11-20）；Google AI Studio 套餐文档；Gemini 套餐页与 Google One 帮助页；Google Developer Program 权益页；Google Cloud 与 Anthropic 的 Claude 托管文档；can1357/oh-my-pi 官方文档与源码；相关 GitHub 项目的 README 与源码元数据；本机 OMP 19.3.0 静态读取，2026-11-29 采集；GitHub Copilot 官方计费文档、Cursor 与 Kiro 官方模型页，2026-11-30 采集
-> Raw: [Google AI Pro 的 Opus 5.5 与 Neon 渠道及 OMP 接入证据](../../raw/ai-coding-agents/2026-11-29-google-ai-pro-opus55-neon-channels-omp.md); [Neon 订阅与非订阅渠道](../../raw/ai-coding-agents/2026-11-30-gemini-4-neon-subscription-channels.md)
-> Updated: 2026-11-30
+> Sources: Google Antigravity 模型、ACP、FAQ 与条款文档；Google 官方论坛员工回复（2026-11-12、2026-11-20）；Google AI Studio 套餐文档；Gemini 套餐页与 Google One 帮助页；Google Developer Program 权益页；Google Cloud 与 Anthropic 的 Claude 托管文档；can1357/oh-my-pi 官方文档与源码；相关 GitHub 项目的 README 与源码元数据；本机 OMP 19.3.0 静态读取，2026-11-29 采集；GitHub Copilot 官方计费文档、Cursor 与 Kiro 官方模型页，2026-11-30 采集; Google AI Studio 账单与领取文档、Cloud Billing spend cap 文档、本机 OMP 与 Gemini API 实测，2026-12-02 采集
+> Raw: [Google AI Pro 的 Opus 5.5 与 Neon 渠道及 OMP 接入证据](../../raw/ai-coding-agents/2026-11-29-google-ai-pro-opus55-neon-channels-omp.md); [Neon 订阅与非订阅渠道](../../raw/ai-coding-agents/2026-11-30-gemini-4-neon-subscription-channels.md); [AI Studio Prepay、Spend Cap 与 OMP Google Provider 摘录](../../raw/ai-coding-agents/2026-12-02-ai-studio-prepay-billing-spend-cap-and-omp-google.md)
+> Updated: 2026-12-02
 
 ## Overview
 
@@ -26,7 +26,7 @@
 
 Antigravity 的官方模型页对 Pro 一栏的 Opus 5.5 脚注原文为：“Available on Google AI Pro for non-trial subscriptions only.” Neon 在 Antigravity 的上下文为 512K，与 Gemini API 渠道的上限不同。
 
-2026-11-30 补充：本次核对的订阅渠道中，含 Neon 的渠道不限于 Google，GitHub Copilot Pro+（$39）与 Max（$100）按 AI credits 扣 $3.00 / $15.00 提供 Neon（Neon 仅 Pro+ 及以上）；Cursor Premium（$30）官方明确 Neon 属第三方模型，The X Subscription 从 prepaid credit 扣费、legacy plans 从 Other Models pool 扣费；Kiro 官方模型目录（2026-11-27）无任何 Gemini 模型。本机未配置任何 Gemini API key，该账号的 AI Studio 与 Gemini API 可用性未实测，$10 credits 路径须先实测再接入 OMP。
+2026-11-30 补充：本次核对的订阅渠道中，含 Neon 的渠道不限于 Google，GitHub Copilot Pro+（$39）与 Max（$100）按 AI credits 扣 $3.00 / $15.00 提供 Neon（Neon 仅 Pro+ 及以上）；Cursor Premium（$30）官方明确 Neon 属第三方模型，The X Subscription 从 prepaid credit 扣费、legacy plans 从 Other Models pool 扣费；Kiro 官方模型目录（2026-11-27）无任何 Gemini 模型。本机 2026-12-02 已配置 API key 并完成上述调用；$10 credits 的余额、spend cap 与 Prepay 激活条件见 [Google AI Studio Prepay 账单、月度 Credits 与 Spend Cap 边界](google-ai-studio-prepay-billing-and-spend-cap.md)。
 
 ### $10 credits 与 Claude 的判定边界
 
@@ -48,6 +48,8 @@ Developer Program 权益页把 credits 适用范围写到 Gemini API、AI Studio
 | `google-vertex` | Google Cloud，ADC | `gemini-4-neon`、`claude-opus-5-5@default` | 官方 API；Opus 路线未实测 |
 | `antigravity-cli` | 本地 `agy acp` 子进程，API 名 `antigravity-acp` | `gemini-4-neon`、`claude-opus-5-5` | 官方不允许在 OMP 中以消费级登录使用 |
 | 自定义 provider（`models.yml`） | 任意兼容端点 | 取决于端点 | 只转换接入形态，不改变上游许可 |
+
+2026-12-02 本机已登录 Google AI Studio API key 并启用 `google` provider：`~/.omp/agent/config.yml` 的 `enabledModels` 加入 `google/*`，`omp models refresh` 列出 66 个模型（含 `gemini-4-neon`）。实测 `google/gemini-4-neon` 返回 402 `Your prepayment credits are depleted.`，同日稍后 `google/gemini-4-hydrogen` 正常生成。API key 模式的运行期端点只有 `generativelanguage.googleapis.com`：列表 `GET /v1beta/models`，生成 `POST /v1beta/models/<model>:streamGenerateContent?alt=sse` 或 `:generateContent`；`aiplatform.googleapis.com` 只属于 `google-vertex`，`oauth2.googleapis.com` 只用于 Antigravity 凭据与 Vertex ADC。
 
 本机目录只是静态候选，不是服务端资格检查。
 
@@ -88,3 +90,4 @@ Developer Program 权益页把 credits 适用范围写到 Gemini API、AI Studio
 - [Google Antigravity：套餐、模型、额度与地区](google-antigravity-plans-and-regions.md) — 档位与模型清单
 - [Google AI 套餐权益目录：Pro 相对免费与 Plus 解锁什么](google-ai-pro-plan-benefits.md) — Pro 权益全清单
 - [OMP `antigravity-cli`：Antigravity CLI 的 ACP provider](../omp-auth/antigravity-cli-acp-provider.md) — 内置 ACP provider 的接入机制
+- [Google AI Studio Prepay 账单、月度 Credits 与 Spend Cap 边界](google-ai-studio-prepay-billing-and-spend-cap.md) — 赠金激活条件、spend cap 口径分歧与命令行查询边界
