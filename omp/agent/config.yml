@@ -36,6 +36,8 @@ enabledModels:
   - kiro/*
   - antigravity-cli/*
   - google/*
+  - gemini-web-local/*
+  - aistudio-local/*
 disabledProviders:
   - claude-plugins
   - codex

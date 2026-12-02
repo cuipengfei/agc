@@ -317,3 +317,49 @@ providers:
         reasoning: false
         input:
           - text
+  aistudio-local:
+    baseUrl: http://127.0.0.1:2048/v1beta
+    api: google-generative-ai
+    apiKey: AISTUDIO2API_KEY
+    models:
+      - id: gemini-4-neon
+        compactionModel: c8787/gpt-6.1-terra
+        name: Gemini 4 Neon (AI Studio)
+        reasoning: true
+        input:
+          - text
+          - image
+        contextWindow: 1048576
+        maxTokens: 65536
+      - id: gemini-4-hydrogen
+        compactionModel: c8787/gpt-6.1-terra
+        name: Gemini 4 Hydrogen (AI Studio)
+        reasoning: true
+        input:
+          - text
+          - image
+        contextWindow: 1048576
+        maxTokens: 65536
+  gemini-web-local:
+    baseUrl: http://127.0.0.1:8083/v1
+    api: openai-completions
+    apiKey: GEMINI_WEB2API_KEY
+    models:
+      - id: gemini-4-neon
+        compactionModel: c8787/gpt-6.1-terra
+        name: Gemini 4 Neon (Web)
+        reasoning: true
+        input:
+          - text
+          - image
+        contextWindow: 1048576
+        maxTokens: 65536
+      - id: gemini-4-hydrogen
+        compactionModel: c8787/gpt-6.1-terra
+        name: Gemini 4 Hydrogen (Web)
+        reasoning: true
+        input:
+          - text
+          - image
+        contextWindow: 1048576
+        maxTokens: 65536
