@@ -35,6 +35,7 @@ enabledModels:
   - nvidia/**
   - kiro/*
   - antigravity-cli/*
+  - google/*
 disabledProviders:
   - claude-plugins
   - codex
