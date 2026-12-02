@@ -1,8 +1,8 @@
 # Gemini 网页池反代项目对照与工具调用机制
 
-> Sources: GitHub API 仓库元数据（stars/forks/language/pushed_at），2026-12-02 快照；各仓库 README 与源码直读——HanaokaYuzu/Gemini-API、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、Sophomoresty/gemini-web2api、zexadev/gemini-web2api-go、Nativu5/Gemini-FastAPI、ntthanh2603/gemini-web-to-api、foxhui/WebAI2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/AIStudio2API，2026-12-02
-> Raw: [Gemini 网页池反代项目对照：星标、认证方式与工具调用实现](../../raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-ecosystem.md)
-> Updated: 2026-12-02
+> Sources: GitHub API 仓库元数据（stars/forks/language/pushed_at），2026-12-02 快照；各仓库 README 与源码直读——HanaokaYuzu/Gemini-API、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、Sophomoresty/gemini-web2api、zexadev/gemini-web2api-go、Nativu5/Gemini-FastAPI、ntthanh2603/gemini-web-to-api、foxhui/WebAI2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/AIStudio2API，2026-12-02；最终选型只读压力测试（issue/PR/release 直读），2026-12-03
+> Raw: [Gemini 网页池反代项目对照：星标、认证方式与工具调用实现](../../raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-ecosystem.md); [Gemini 网页池反代第二轮扫描](../../raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-better-options-scan.md); [AI Pro 四池额度与模型](../../raw/ai-coding-agents/2026-11-28-ai-pro-neon-channels-and-quota-pools.md); [Google AI Pro 权益目录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md); [反代项目协议与模型表](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [最终选型压力测试](../../raw/ai-coding-agents/2026-12-03-gemini-proxy-final-picks-stress-test.md); [AI Studio Prepay 账单与 Spend Cap](../../raw/ai-coding-agents/2026-12-02-ai-studio-prepay-billing-spend-cap-and-omp-google.md)
+> Updated: 2026-12-03
 
 ## Overview
 
@@ -31,6 +31,18 @@ HanaokaYuzu/Gemini-API 与 foxhui/WebAI2API 不提供工具调用——前者是
 
 AI Studio 池是例外：`GenerateContent` 的 RPC 原文包含「文本、思考、函数、Google 工具」，这一侧的函数调用来自上游协议，不是提示词模拟。
 
+## 两池对照：AI Pro 订阅下的模型与额度
+
+| 维度 | gemini.google.com 聊天池 | AI Studio 网页池 |
+|---|---|---|
+| AI Pro 可用模型 | Gemini 4 Hydrogen、Gemini 4 Neon；Gemini 4 Carbon 需 Ultra | Gemini 4 Hydrogen、Gemini 4 Neon、Gemini Nano Banana 2.1、Lyria 3.5，另有 `<模型>-build` 系列 |
+| 额度形态 | 每 5 小时刷新，直到周上限（原文 `Your limit refreshes every 5 hours until you reach your weekly limit`）；Pro 为 Free 的 4 倍 | 每日额度按日重置（原文 `Daily allowances reset each day rather than using rolling windows`） |
+| 绝对数字 | 官方不公布，只能看 Gemini 应用 `Settings` 下的 `Usage limits` | 官方不公布，四档表只写 Modest / Higher / Highest quota |
+| 工具调用 | 提示词模拟 | 协议级原生 |
+| 逆向动机 | 订阅额度只作用于网页界面，API key 用不到聊天池 | 订阅的 AI Studio 每日额度只在网页界面生效；付费 API key 先用已领取的 credits，之后从预充余额扣费（Prepay 要求 paid balance 大于 $0，赠金先于余额使用） |
+
+两池额度互不挤占，这是逆向存在的直接原因：官方 plans 文档原文写明 `Your Google AI plan daily quota applies only within the Google AI Studio web interface. Claimed Google Cloud credits apply to Gemini API requests made with a paid API key`。
+
 ## 排序（面向 agentic 用途）
 
 判据权重：工具调用可靠性 > 多轮与状态 > 多账号与出口稳定 > 维护活跃度 > 星标。
@@ -44,11 +56,33 @@ AI Studio 池是例外：`GenerateContent` 的 RPC 原文包含「文本、思�
 7. foxhui/WebAI2API——无工具调用，价值在 `/v1/cookies` 续登。
 8. FarisHijazi/gemini-web-api——扩展后端思路独特，9 星无验证。
 
+### 建议名次与星标名次为何不同
+
+星标回答的是「谁最有名」，建议名次回答的是「今天接上 agent 还能不能稳定跑工具调用」。两者的差距有五个来源：
+
+1. 工具调用这条必要条件先筛掉高星项目。聊天池星标第一的 HanaokaYuzu/Gemini-API 是库、第三的 foxhui/WebAI2API 不做工具调用，两个都直接出局。
+2. 星标是累计值，不随项目失效下降。Sophomoresty/gemini-web2api 的 3661 星来自早期领先，近四个月没有推送，工具调用只剩正则提取与单轮。
+3. 维护活跃度决定这类项目还能不能用。AI Studio 池的 CJackHwang/AIstudioProxyAPI 星标最高，但 2026-04 起停更，BotGuard 桥的现状无人验证。
+4. 可靠性机制在星标里看不见。schema 校验、解析失败重试、换号补救、账号与出口绑定，这些决定多轮工具循环成败，星标无法度量。
+5. 封号与受限证据只算减项。项目间的风险比较缺少用户基数与发生率数据，星标高不构成安全证据。
+
+## 第二轮扫描：没有更好的选项（2026-12-02）
+
+同日第二轮检索核实了种子现状与种子外 20 个候选（GitHub 渠道 7、社区渠道 18、重叠 5）。Gemini Web 路径候选的工具调用全部是提示词级模拟：processSession 字段级原生零反例；cyberanrhy/gemini-claude-web2api README 的 'Gemini natively, Claude via text-to-tool conversion' 被同一提交源码反证（工具定义拼进 prompt、regex 提取）；zexadev 新增的 Google 格式端点（issue #58）只做客户端格式转换、复用原上游提示词桥。CJackHwang 的证据同时收窄：现有文档只证明原生函数调用 UI 加 emulated 回退，未证明直连 MakerSuite RPC。
+
+新候选中相对活跃的是 zhiyu1998/Gemi2Api-Server（411 星，2026-12-02 push，封装 Gemini-API 核心）、Amm1rr/WebAI-to-API（1413 星，2026-11-01）、azrinaldi/gemini-stealth-bridge（178 星，2026-11-22）、xwteam/gemini2api（172 星，2026-11-25）、ikhsan3adi/gemini-web2api（67 星，2026-11-28）；没有一个在工具调用可靠性、社区口碑或封号证据上超过种子排序的前列，面向 agentic 用途的排序不变。
+
+封号一手报告的分布：AI Studio 池 2026-11 有多名用户的服务受限自述（AIStudio2API #147、#175，CLIProxyAPI 插件移植 jianli9158 #11），全部是服务功能级、未证实整个 Google 账号封禁；Web 池 zexadev 有一条 Reddit 服务受限自述（部分账号被禁用 Gemini、其他 Google 服务正常）加 HanaokaYuzu #235 受限后恢复个案；Magpie 插件层 #56 一例无法归因后端。所有项目都缺少用户基数与封号率数据，任何「A 比 B 更不容易封号」的说法目前 [unknown]；issue 封禁词零命中不构成低风险证据。
+
+2026-12-03 的只读压力测试复核了最终选型：#91 多步工具循环停止仍 open，报告者有 4KB 短上下文复现；#121 的解析修复已进 main，但 `v4.33.1` release 不含，内嵌三反引号截断与流式重试仍留作已知限制；`gemini-4-neon-thinking` 没有 High 档。替补顺序调整为 Hermes、代码 patch、复杂 shell 参数场景优先对照 ntthanh2603（#124、#126、#127 三个真实 agent 修复），Nativu5 的严格参数校验未对真实 Gemini 实测。AI Studio 侧 Playground 仍有受限个案（#137），`v0.3.16` 的 Build 对话模型默认开启需手动关闭，#351 报 Pro/TIER1 调 `gemini-4-hydrogen` 持续 503；AIstudioProxyAPI 无高星活跃 fork。
+
 ## 负结果与边界
 
 页面加载阶段捕获到的 clients6 家族域名只有 `waa-pa`、`ogads-pa`、`signaler-pa`，没有 `geminiweb-pa.clients6.google.com`（生成通道）也没有 `alkalimakersuite-pa.clients6.google.com`（AI Studio）。前者只在代理协议文档里出现，真实页面发消息时是否触发未测；后者与 `gemini.google.com` 无关。
 
 全部项目都靠网页 Cookie 或浏览器会话访问消费者服务，属第三方软件访问，许可需按各自服务条款判断；Antigravity 条款只约束 Antigravity。
+
+第二轮补充的负结果：20 个候选中未发现 geminiweb-pa processSession 字段级原生 function calling；已核实不支持工具调用的新候选有 qutek/gemini-web-api、Lutiancheng1/gemini-webapi-proxy、Punit-Dethe/Spike-AI-Gateway-Manager（已读路由不接收 tools 不返回 tool_calls）；封禁词零命中（含 issues 已禁用的 fork）不等于低风险。
 
 ## See Also
 
