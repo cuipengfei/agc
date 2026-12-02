@@ -3150,3 +3150,9 @@
 - Raw: raw/ai-coding-agents/2026-12-03-gemini-proxy-final-picks-stress-test.md
 - Updated: Gemini 网页池反代项目对照与工具调用机制
 - 要点：主选维持 zexadev 与 Mag1cFall/AIStudio2API，承诺降级为有条件推荐；zexadev #91 多步循环停止仍 open（4KB 短上下文可复现），#121 解析修复只在 main、v4.33.1 不含，neon-thinking 无 High；替补优先对照改为 ntthanh2603（#124/#126/#127）；AIStudio2API 的 Playground 仍有受限个案（#137），v0.3.16 的 Build 对话模型默认开启需手动关闭，#351 报 Pro/TIER1 Hydrogen 503；AIstudioProxyAPI 无高星活跃 fork；两池对照表与「建议名次与星标名次为何不同」五条原因入文。
+
+## [2026-12-03] ingest | Gemini 反代本机部署、OMP 实测与 AI Studio 设备验证门槛
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-03-gemini-proxy-local-deploy-omp-and-verify-account.md
+- Updated: Gemini 网页池反代项目对照与工具调用机制
+- 要点：两套服务完成 WSL2 systemd 部署与回环监听收紧（gemini-web2api-go 经 config.json 改为 127.0.0.1:8083）；AIStudio2API 切换 PROXY=http://127.0.0.1:7897 后导入账号成功；gemini-web-local 跑通 OMP 单步 read 两轮闭环（66.2 秒，data/gemini.db 核实两轮），全量 222 KB 触发 128 KB 附件上传；aistudio-local 首次真实生成收到 HTTP 503 要求 verify-account；官方文档与论坛确认该验证仅接受实体 GMS Android 或 iOS 16.4+ 扫码，华为无 GMS 设备无法通过，无兼容手机需绑定账单改用付费 API key。
