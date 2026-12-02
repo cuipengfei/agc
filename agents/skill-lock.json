@@ -662,10 +662,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/virgiliojr94/book-to-skill.git",
       "skillPath": "SKILL.md",
-      "skillFolderHash": "79b3fa66d249635453f8e9bc517fe033ac9d5a91",
+      "skillFolderHash": "b4af10bce50fdbcc996e02a7e86c6b3c39e0a6d2",
       "installedAt": "2026-08-17T13:12:19.212Z",
-      "updatedAt": "2026-11-25T14:11:40.429Z",
-      "commit": "79b3fa66d249635453f8e9bc517fe033ac9d5a91"
+      "updatedAt": "2026-12-02T14:02:45.355Z",
+      "commit": "b4af10bce50fdbcc996e02a7e86c6b3c39e0a6d2"
     },
     "humanizer": {
       "source": "blader/humanizer",
@@ -746,10 +746,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
       "skillPath": "skills/diagram-design/SKILL.md",
-      "skillFolderHash": "789c3c226d7591587ce272a2715b60f28f1e0f8b",
+      "skillFolderHash": "45eb5f65eac61c65ca28af4eff26e36f863562df",
       "installedAt": "2026-09-07T13:20:44.395Z",
-      "updatedAt": "2026-12-01T11:35:44.340Z",
-      "commit": "8007a1d6b5c758f6c7eeb41e2aa0950e969bc0f9"
+      "updatedAt": "2026-12-02T14:02:47.808Z",
+      "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6"
     },
     "no-ai-slop": {
       "source": "petergyang/no-ai-slop",
