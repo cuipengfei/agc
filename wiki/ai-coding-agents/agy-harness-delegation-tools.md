@@ -1,8 +1,8 @@
 # 在任意 coding agent 里调用完整 agy：三种通用委派方案
 
-> Sources: GitHub API 仓库元数据，2026-12-02 快照；amElnagdy/delegate-skills（README、skills/agy-delegate/SKILL.md、references/dispatch-and-poll.md、Issue 149）、scarletkc/agents（skills/antigravity-cli/SKILL.md、references/client.md）、andreilungeanu/agy-delegate-mcp（README、TECHNICAL.md、SECURITY.md、src/spawn.js、src/acp-client.js），2026-12-02 直读；can1357/oh-my-pi PR 21239
-> Raw: [在任意 coding agent 里调用完整 agy：三种通用委派方案](../../raw/ai-coding-agents/2026-12-02-agy-harness-delegation-tools.md); [条款改写：允许跨 harness 调用 AGY](../../raw/ai-coding-agents/2026-12-01-antigravity-terms-harness-update.md)
-> Updated: 2026-12-02
+> Sources: GitHub API 仓库元数据，2026-12-02 快照；amElnagdy/delegate-skills（README、skills/agy-delegate/SKILL.md、references/dispatch-and-poll.md、Issue 149）、scarletkc/agents（skills/antigravity-cli/SKILL.md、references/client.md）、andreilungeanu/agy-delegate-mcp（README、TECHNICAL.md、SECURITY.md、src/spawn.js、src/acp-client.js），2026-12-02 直读；can1357/oh-my-pi PR 21239；本机 `agy-delegate` 0.5.0 冒烟测试，2026-12-03（`agy` 1.5.22 与 1.5.23）
+> Raw: [在任意 coding agent 里调用完整 agy：三种通用委派方案](../../raw/ai-coding-agents/2026-12-02-agy-harness-delegation-tools.md); [条款改写：允许跨 harness 调用 AGY](../../raw/ai-coding-agents/2026-12-01-antigravity-terms-harness-update.md); [agy-delegate 冒烟测试与 Headroom MCP 卡住回合](../../raw/ai-coding-agents/2026-12-03-agy-delegate-smoke-test-and-mcp-stall.md)
+> Updated: 2026-12-03
 
 ## Overview
 
@@ -26,6 +26,10 @@
 
 `agy-delegate-mcp` 以 MCP 工具暴露委派，底层启动官方 `agy acp` 并交出完整任务。它的 `SECURITY.md` 写明自动批准全部工具请求、工作目录不构成访问范围限制——接进日常流程前需要知道这一点。
 
+## 本机实测（2026-12-03）
+
+在隔离 Git 仓库派发一个小型 Python 任务，首次用 `--print-timeout 2m --timeout 3m`，`agy` 在 `headroom` MCP 持续连接期间耗尽回合，日志连续出现 `MCP: 1 server(s) still connecting after 30s/1m0s/1m30s/2m0s: headroom`，随后 `Failed to append MCP servers from specs: context canceled` 与 `print timeout after 2m0s ... (printed=0)`，`result.json` 为 `failed`、退出码 3、没有生成目标文件。移除该 MCP 并改为 `--print-timeout 10m --timeout 11m` 后同一任务 `completed`、退出码 0，宿主侧计时 `[took 31.39s]`，默认模型标签为 `Gemini 4 Hydrogen (Medium)`；宿主独立复跑 3 个验收测试全部通过。说明 2 分钟来自本次显式参数，`relay.mjs` 默认传 `30m`，`agy` 自身 `--print-timeout` 默认 0s 表示不设上限。
+
 ## 与 OMP 原生方案的关系
 
 OMP 的 PR 21239 做同一件事：把子任务交给官方 `agy` 的 `stream-json` 会话，`agy` 使用自己的工具与循环。差别是它额外提供子代理界面、进度、取消、会话恢复与结果校验，并绑定 OMP 的子代理机制。上面三种方案可用于任何能执行命令或接 MCP 的宿主。
@@ -34,7 +38,7 @@ OMP 的 PR 21239 做同一件事：把子任务交给官方 `agy` 的 `stream-js
 
 ## 证据边界
 
-星标为实时 API 值；机制来自各仓库文档与源码直读，未在本机安装或运行任何方案，未发送真实模型请求。三个方案的默认权限差异来自各自文档，未实测拦截效果。
+星标为实时 API 值；机制来自各仓库文档与源码直读。`agy-delegate` 已在本机完成一次真实派发与验收，另外两种方案未运行。本次只观察到一个 MCP 阻塞案例，未排查 Headroom 服务端为何没有完成握手。
 
 ## See Also
 

@@ -75,13 +75,14 @@ Agent 周边工具、安装配置与工作流 Skill。
 
 ## agy-config
 
-Antigravity CLI 的配置面：规则加载路径与尺寸上限、配置文件地图、权限模式与默认免确认组合。
+Antigravity CLI 的配置面：规则加载路径与尺寸上限、配置文件地图、权限模式与默认免确认组合、模型标识与推理强度。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [Antigravity CLI 全局规则：候选路径、@ 引用语义与两个尺寸上限](agy-config/global-rules-loading.md) | 五个全局规则路径与工作区对应位置；`AGENTS.md`/`GEMINI.md` 免 frontmatter，`rules/*.md` 必须带 trigger；`@[label](path)` 内联与裸 `@file` 仅改写路径的差异；单文件 24,000 bytes 与共享 20,000 tokens 上限及降级行为；本机 38,122 bytes 的 `CLAUDE.md` 与三条 AGENTS.md 软链接实测 | 2026-12-02 |
-| [Antigravity CLI 配置文件地图与调优项](agy-config/config-file-map.md) | settings、keybindings、hooks、mcp_config、agents、rules 六类文件与工作区副本；settings.json 值得调的键与默认值；`hooks` 键已废弃不读、MCP 改独立文件且远程键为 `serverUrl`；`agy mcp list` 被护栏拦截后改走 `agy-acp-diagnose mcp-status`；本机 13 个 MCP 中 9 个启用 | 2026-12-02 |
+| [Antigravity CLI 配置文件地图与调优项](agy-config/config-file-map.md) | settings、keybindings、hooks、mcp_config、agents、rules 六类文件与工作区副本；settings.json 值得调的键与默认值；`hooks` 键已废弃不读、MCP 改独立文件且远程键为 `serverUrl`；`agy mcp list` 被护栏拦截；仓库 `mcp-status` 默认读 OMP 配置、查 agy 需 `--config`；本机 OMP 13 个 MCP 中 9 个启用；agy 副本 pull 的 `protected_slots` 由 3 变为 45（计数方式未核实） | 2026-12-03 |
 | [Antigravity CLI 权限模式与默认免确认配置](agy-config/permission-modes-and-yolo.md) | agentMode 四值与 auto 的沙盒依赖和企业账号限制；toolPermission 四值与 deny>ask>allow 优先级；artifactReviewPolicy 独立生效；三个键组合成免确认配置；宽松审批下仍生效的拦截面；commandExecutionPolicy 只管命令、只读要靠 tools 收窄 | 2026-12-02 |
+| [Antigravity CLI 模型标识与推理强度](agy-config/model-variants-and-effort.md) | slug 后缀 low、medium、high、xhigh 是同一模型的思考强度变体；`/effort` 持久、`--effort` 单次；Orchestrator 固定预算；本机 20 行模型清单与 Argon 移除后的可见性 | 2026-12-03 |
 
 ## ai-coding-agents
 
@@ -89,14 +90,14 @@ AI coding agent、IDE 与 harness 的横向比较。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
-| [Google Antigravity：套餐、模型、额度与地区](ai-coding-agents/google-antigravity-plans-and-regions.md) | 2026-11-14/18/20 三次模型快照、两个定价页六处档位不对应、SG 价格与促销、家庭共享共用池与排除权益、社区额度估算、goofish 检索与低价渠道现状；账号地区、代理出口识别差异及 1008、1001 本机会话观察；CLI 实测补用量入口与错误分层；2026-11-28 补 Gemini 4 Neon 发布（2026-11-18）与 AI Studio/Gemini app 铺货渠道；权益目录交叉引用 | 2026-11-28 |
+| [Google Antigravity：套餐、模型、额度与地区](ai-coding-agents/google-antigravity-plans-and-regions.md) | 2026-11-14/18/20 三次模型快照、两个定价页六处档位不对应、SG 价格与促销、家庭共享共用池与排除权益、社区额度估算、goofish 检索与低价渠道现状；账号地区、代理出口识别差异及 1008、1001 本机会话观察；CLI 实测补用量入口与错误分层；2026-11-28 补 Gemini 4 Neon 发布（2026-11-18）与 AI Studio/Gemini app 铺货渠道；权益目录交叉引用；2026-12-03 补 11-30 五项模型移除与本机 `agy models` 20 行快照（无 Argon 变体） | 2026-12-03 |
 | [Google Gemini API CLI 与 AI Pro 四池 Neon 渠道](ai-coding-agents/google-gemini-api-cli-and-neon-channels.md) | gemini-api-cli 无状态定位与 generativelanguage.googleapis.com 端点归属；三 CLI 谱系（gemini/agy/gemini-api）与 2026-06-18 个人迁移；AI Pro 四个独立额度池与 Neon 全渠道清单；AI Studio 网页池（MakerSuite 链原生函数调用）与 Gemini 网页池（提示词模拟 tool_calls）两类社区逆向代理对比及合规边界；credits 加购机制；非 Google 订阅渠道（Copilot Pro+/Max 额度表、Cursor 不含、Enjoy、Kiro 无 Gemini）与 GitHub 官方第三方 agent 仅 Claude/Codex；2026-12-02 补 AI Studio 内 agent 计费边界与 API key 实测；网页池反代细节拆至专文 | 2026-12-02 |
 | [Google AI Pro 下 Claude Opus 5.5 与 Gemini 4 Neon 的渠道及 OMP 接入](ai-coding-agents/google-ai-pro-opus55-neon-omp-channels.md) | Pro 订阅下 Opus 5.5 仅 Antigravity 非试用订阅一个入口、Neon 四个官方渠道；$10 credits 抵 Claude 的 SKU 未确认；非 Antigravity 官方 Opus 路线为 Cloud 两种托管 API（另开通另计费）；OMP 19.3.0 的 google、google-vertex、antigravity-cli 与自定义 provider 对应关系；官方 ACP 政策分界（交互式客户端可、注册成 OMP 模型来源不可）；社区代理按服务分别核对条款，Antigravity 登录类代理官方明确禁止；2026-11-30 补非 Google 订阅渠道；2026-12-02 补 API key 实测、402 与运行期端点 | 2026-12-02 |
 | [Google AI Studio Prepay 账单、月度 Credits 与 Spend Cap 边界](ai-coding-agents/google-ai-studio-prepay-billing-and-spend-cap.md) | Prepay 付费余额大于 $0 才可用赠金、先赠金后余额；$10 月度 credits 手动领取一次后自动续领、12 个月有效；Auto-reload 与 Project spend cap 分工；上限是否计入 credits 的三方口径分歧与两页数值观察；gcloud 与公开 API 无余额、充值、自动充值端点；429/402/404/503 实测对照；新元账户 $10 显示为 SGD 12.91 | 2026-12-02 |
 | [Google AI 套餐权益目录：Pro 相对免费与 Plus 解锁什么](ai-coding-agents/google-ai-pro-plan-benefits.md) | Free/Plus/Pro/Ultra 三档逐项对照（存储、模型开放度、Flow 与 Flow Music credits、Colab CCUs、Notebook sources、Photos、Workspace 集成、Chrome auto browse、Home 与 YouTube 档位）；区分「仅 Pro 及以上」与「Plus 也有、Pro 加量」两类；AI credits 加购（Plus 不可购买）与 Gemini/Antigravity 双档配额（Limit reached/Never/Always）；Tasks in Gemini 实际地区规则与套餐页表述差异 | 2026-11-28 |
 | [Antigravity 第三方客户端政策、执行范围与计费边界](ai-coding-agents/antigravity-third-party-policy.md) | 条款第 6 条与 FAQ 的禁止边界；ACP 允许与不允许的分界（2026-11-12 官方回复：交互式客户端可、注册成 OMP harness 模型来源不可）；执行范围与 2026-11-30 一手 403/配额 200 实测；2026-11 封号潮与 OMP #21048；申诉表实际字段（两个勾选项、无文本框、48–72 小时无邮件、一次性）；接入方式风险分级；拦截审查请求不构成合规；退款边界；2026-12-01 条款改写（允许未修改 harness 经受支持接口运行，禁止凭证外借／裸模型代理／拼池，处置仅限 Antigravity 并带申诉），旧口径标 Outdated；OMP PR 21239 与现有 ACP provider 的定位差异；2026-12-03 补人工联系渠道（@PatrickToulme 私信、Google One Support）、申诉无 tracking ID 与 6 天未恢复个案、Rody Davis 的 provider 区分说明、OMP 用户恢复个案，以及历史 OAuth 封禁不自动解封（207662）与恢复后复发 403（205388） | 2026-12-03 |
 | [Gemini 网页池反代项目对照与工具调用机制](ai-coding-agents/gemini-web-reverse-proxy-ecosystem.md) | 十个项目的星标与推送快照；Cookie／浏览器／扩展三种认证；已核实支持工具调用的项目均采用提示词桥接（tool_call 代码块、单 JSON tool_calls、schema 校验），两个项目不支持，AI Studio 侧函数调用来自上游 RPC；面向 agentic 用途的排序；geminiweb-pa 与 alkalimakersuite-pa 未在页面加载中出现的负结果；第二轮扫描（种子外 20 个候选）：无更好选项，Gemini Web 候选的工具调用均为提示词模拟（AI Studio 插件移植为字段级原生、三个候选已读代码不支持），封号一手报告集中在 AI Studio 池与 Web 池个案，项目间风险比较 [unknown]；2026-12-03 压力测试：主选维持但条件收紧（zexadev #121 修复未进 v4.33.1、#91 未解；AIStudio2API 需手动关闭 v0.3.16 默认开启的 Build 对话模型）；本机部署与实测：gemini-web2api-go 经 config.json 收紧至 127.0.0.1:8083 并跑通 OMP 单步 read 两轮闭环（全量 222 KB 触发 128 KB 附件上传），AIStudio2API 首次真实请求触发 verify-account 503（需实体 GMS Android 或 iOS 16.4+ 扫码，华为无 GMS 无法通过） | 2026-12-03 |
-| [在任意 coding agent 里调用完整 agy：三种通用委派方案](ai-coding-agents/agy-harness-delegation-tools.md) | skill 加脚本、skill 加 Python CLI、MCP 服务三种形态的宿主依赖与默认权限；agy-delegate 流程与 Issue 149；scarletkc 任务级接口；MCP 版自动批准全部工具；与 OMP PR 21239 的分工 | 2026-12-02 |
+| [在任意 coding agent 里调用完整 agy：三种通用委派方案](ai-coding-agents/agy-harness-delegation-tools.md) | skill 加脚本、skill 加 Python CLI、MCP 服务三种形态的宿主依赖与默认权限；agy-delegate 流程与 Issue 149；scarletkc 任务级接口；MCP 版自动批准全部工具；与 OMP PR 21239 的分工；2026-12-03 本机冒烟：Headroom MCP 卡住导致 2m 超时，移除后 10m 上限下 31.39s 完成并通过 3 个测试 | 2026-12-03 |
 | [Antigravity Orchestrator 机制](ai-coding-agents/antigravity-orchestrator-mechanism.md) | 单模型全程 vs 规划/执行分工（规划模型+Hydrogen）；同一次回复内自动交接与三条回控触发；固定配置不可调 thinking level、非模型路由；24% 省额度/19% 提速测试数据；Orchestrator (Neon) 首入 Pro 清单 | 2026-11-20 |
 | [Antigravity CLI 用量查询与配额/许可证错误分层](ai-coding-agents/antigravity-cli-usage-and-quota-errors.md) | 打印模式与 TUI /usage、/credits；1008 地区、1001 许可证、no credits、404 与生成接口 400 五类错误；周额度窗口两态锚点规律与滚动机制；规则命中与出口合规分开验证；极简请求通过不构成完整请求通过；补传输层 5 秒 EOF 不重试与 connection reset 1 秒重试对照 | 2026-11-29 |
 | [AI Coding Agent 对比：真正独特优势（19 家）](ai-coding-agents/4-agent-comparison.md) | 19 家 harness 的独有性裁定：真独有 4、可能独有 2；2026-09-27 直读 omo-ai 5.0.0 新增 OMO Kibitzer/Dream 两项单源候选（制品直读无运行时观测）；关键词与多 agent 编排行指向跨 harness 编排 | 2026-10-27 |
@@ -485,6 +486,7 @@ AI software factory 的概念判据、部署形态、真工厂短名单与机械
 | [Factory Gate 参照标准](software-factory/factory-gate-reference.md) | Goossaert 七阶段（grill→apply-docs→plan→atdd→implement→review→review-correctness）与 gate 检查清单（red-confirmation、hermetic-verify、mutation 下限、forbidden-patterns、testing-the-judge）；max_retries=3 后 flag for a human | 2026-10-29 |
 | [Verification Engineering：六级完成度与 maker/checker 工作流](software-factory/verification-engineering-levels-of-done.md) | distort 六级完成度（level 4 附证据才能停止阅读）、maker/checker 分工与 3 轮上限、CHECKS.md 七项检查实例、六症状/七错误/五步；809→10,926 的 PR 说法与 Lauren Tan 本人 1,000–2,500 口径冲突（Status: Disputed） | 2026-11-15 |
 | [roboomp：自托管 GitHub 维护流程](software-factory/roboomp-github-maintenance-factory.md) | GitHub 事件、OMP 会话、Issue 与外部 PR 工作流、Bun 检查及跳过条件、#19164 历史处理、源码部署与网络查询边界 | 2026-11-14 |
+| [Phodal 的 Loop 软件工厂](software-factory/phodal-loop-software-factory.md) | Coding Agent 通用化后的瓶颈迁移；Loop 与软件工厂定义；Managed Agent；任务、职责、项目三种上下文；Spec 生产订单；验证、指标与自治闭环；观点文章边界 | 2026-12-03 |
 
 ## software-testing
 
@@ -545,7 +547,7 @@ AI software factory 的概念判据、部署形态、真工厂短名单与机械
 
 Tern 终端、Web 客户端、插件架构、设置存储与维护工具。
 
-| [Tern 升级辅助工具与验收边界](tern/maintenance-toolkit.md) | 官方资源校验、确定性构建、写流失败取消输入、真实 Windows Chrome 复现与重绘判据、checkJs 机械检查、CI 测试作用域、test:receipt、字体结构波动与 WSL headless GPU 边界、Bun 钩子预算、进程身份与托管服务、systemd 持久化、服务端 `/fonts` 字体投递、WASM 光栅化链路、web-daemon 与 token 轮换排障、0.9.28 名称登记缺失根因、登记构建与真实 Chrome 三分类、仓库技能脚本化入口、统一隔离字体检查、函数分析与失败实验留证据、0.9.30 原生名称登记和正式部署、原窗格与认证保持、0.9.32 按版本记录 `normalize` 与字体检查的可见字符前置条件、只留最新三版时 `artifacts/` 不可由 Git 恢复 | 2026-11-23 |
+| [Tern 升级辅助工具与验收边界](tern/maintenance-toolkit.md) | 官方资源校验、确定性构建、写流失败取消输入、真实 Windows Chrome 复现与重绘判据、checkJs 机械检查、CI 测试作用域、test:receipt、字体结构波动与 WSL headless GPU 边界、Bun 钩子预算、进程身份与托管服务、systemd 持久化、服务端 `/fonts` 字体投递、WASM 光栅化链路、web-daemon 与 token 轮换排障、0.9.28 名称登记缺失根因、登记构建与真实 Chrome 三分类、仓库技能脚本化入口、统一隔离字体检查、函数分析与失败实验留证据、0.9.30 原生名称登记和正式部署、原窗格与认证保持、0.9.32 按版本记录 `normalize` 与字体检查的可见字符前置条件、只留最新三版时 `artifacts/` 不可由 Git 恢复；2026-12-03 补 0.9.42 原版热切换升级、cgroup 风险与 `/proc/<pid>/exe` 身份核对 | 2026-12-03 |
 | [Tern 官方文档地图](tern/official-docs-map.md) | 官方文档站 82 页结构、获取方式、九分区页数、七个示例插件与概念导航 | 2026-10-20 |
 | [Tern 对象模型：包含关系、数量与生命周期](tern/object-model.md) | 核心对象定义、数量与包含关系、所有权、生命周期、进程拓扑实测与术语冲突记录 | 2026-10-20 |
 | [Tern 设置项全集](tern/settings-schema.md) | 本机 0.9.4 二进制内嵌设置结构体全字段、提取方法与分组整理 | 2026-10-20 |

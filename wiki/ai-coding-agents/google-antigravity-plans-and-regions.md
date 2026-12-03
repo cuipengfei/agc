@@ -1,8 +1,8 @@
 # Google Antigravity：套餐、模型、额度与地区
 
-> Sources: Google Antigravity pricing、plans、models、enterprise 与 FAQ 页面，2026-11-14 采集；Google 模型页面 2026-11-18 快照；Google Antigravity 定价页 2026-11-20 快照；Google One plans 页、SG 购买页与家庭共享帮助页，2026-11-20 采集；googledevs 公告；InfoWorld、MindStudio、eesel 报道；Google 套餐调整公告，2026-05-19；CodeAgentSwarm 价格整理、Forbes 报道、linux.do 额度估算、goofish.com 检索实测与社区用户报告；Google 官方博客 Introducing Gemini 4 Neon，2026-11-18；Google One 帮助页 Use Google AI Pro benefits（answer/14534406）与套餐页权益卡片，2026-11-28 采集
-> Raw: [套餐与模型](../../raw/ai-coding-agents/google-antigravity-plans-models-2026-11-14.md); [地区与用户报告](../../raw/ai-coding-agents/google-antigravity-regions-quota-reports-2026-11-14.md); [OMP 认证与额度记录](../../raw/omp-auth/omp-antigravity-auth-headers-2026-11-14.md); [2026-11-18 模型快照](../../raw/ai-coding-agents/2026-11-18-antigravity-model-plan-snapshot.md); [本机接入与错误观察](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 用量与错误实测](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [2026-11-20 定价页与 Orchestrator](../../raw/ai-coding-agents/2026-11-20-antigravity-plans-models-orchestrator.md); [2026-11-20 家庭共享、额度估算与渠道](../../raw/ai-coding-agents/2026-11-20-google-one-sharing-quota-market.md); [Neon 渠道与四额度池](../../raw/ai-coding-agents/2026-11-28-ai-pro-neon-channels-and-quota-pools.md); [Pro 套餐权益目录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md)
-> Updated: 2026-11-28
+> Sources: Google Antigravity pricing、plans、models、enterprise 与 FAQ 页面，2026-11-14 采集；Google 模型页面 2026-11-18 快照；Google Antigravity 定价页 2026-11-20 快照；Google One plans 页、SG 购买页与家庭共享帮助页，2026-11-20 采集；googledevs 公告；InfoWorld、MindStudio、eesel 报道；Google 套餐调整公告，2026-05-19；CodeAgentSwarm 价格整理、Forbes 报道、linux.do 额度估算、goofish.com 检索实测与社区用户报告；Google 官方博客 Introducing Gemini 4 Neon，2026-11-18；Google One 帮助页 Use Google AI Pro benefits（answer/14534406）与套餐页权益卡片，2026-11-28 采集；本机 `agy models` 输出，2026-12-03
+> Raw: [套餐与模型](../../raw/ai-coding-agents/google-antigravity-plans-models-2026-11-14.md); [地区与用户报告](../../raw/ai-coding-agents/google-antigravity-regions-quota-reports-2026-11-14.md); [OMP 认证与额度记录](../../raw/omp-auth/omp-antigravity-auth-headers-2026-11-14.md); [2026-11-18 模型快照](../../raw/ai-coding-agents/2026-11-18-antigravity-model-plan-snapshot.md); [本机接入与错误观察](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 用量与错误实测](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [2026-11-20 定价页与 Orchestrator](../../raw/ai-coding-agents/2026-11-20-antigravity-plans-models-orchestrator.md); [2026-11-20 家庭共享、额度估算与渠道](../../raw/ai-coding-agents/2026-11-20-google-one-sharing-quota-market.md); [Neon 渠道与四额度池](../../raw/ai-coding-agents/2026-11-28-ai-pro-neon-channels-and-quota-pools.md); [Pro 套餐权益目录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md); [Antigravity CLI 模型标识、推理强度与 Argon 移除](../../raw/ai-coding-agents/2026-12-03-agy-model-variants-and-argon-removal.md)
+> Updated: 2026-12-03
 
 ## 套餐和价格
 
@@ -69,6 +69,10 @@ Antigravity 定价页在 **2026-11-20**（GA 横幅“Gemini 4 Neon 与 Orchestr
 Pro／Ultra 的个人档要求 personal Google Account：工作账号（Workspace）不能订阅 Pro／Ultra，须走按用量的 Cloud project 或 Gemini Enterprise。
 
 2026-11-18 官方发布博客将 Neon 的铺货渠道写为「Gemini API in Google AI Studio、Gemini for business (via API and model dropdown)、付费 Google AI Pro and Ultra subscribers in Google Antigravity、Pro and Ultra subscribers in the Gemini app」，定价 $3 每百万输入 token、$15 每百万输出 token、缓存输入 $0.15（折扣 95%）、1 million-token 上下文窗口；AI Studio 官方 plans 文档写明 Neon 在 AI Studio 只对 AI Pro 与 AI Ultra 开放（Free 只有 Hydrogen），且套餐每日额度只在 AI Studio 网页内生效。四池渠道全貌见 [Google Gemini API CLI 与 AI Pro 四池 Neon 渠道](google-gemini-api-cli-and-neon-channels.md)。
+
+### 2026-12-03 模型可见性
+
+官方 `Choose a model` 页标注 Gemini 4 Argon、Gemini 3.8 Flash、GPT-OSS-120b 与 Claude 4.6 于 2026-11-30 移除；本机 `agy models` 在 2026-12-03 给出 20 行，包含 Neon、Carbon、Hydrogen、Claude Opus 5.5、Claude Sonnet 5.5 的强度变体与三个 Orchestrator 条目，没有 `gemini-4-argon-*`，但仍保留 `gemini-pro-orchestrator-argon`。官方 Enterprise 页的模型表仍把 `gemini-4-argon` 标为可用。本机输出只覆盖一次账号观察，其他套餐与地区可能不同。
 
 ## 额度怎么计算
 

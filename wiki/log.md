@@ -3175,3 +3175,28 @@
 - Raw: raw/omp-auth/2026-12-03-omp-antigravity-retirement-and-google-ai-plan.md
 - Updated: OMP `antigravity-cli`：Antigravity CLI 的 ACP provider
 - 要点：OMP 维护者于 2026-11-27 在 Issue 19688 与 20351 宣布淘汰现有 Antigravity 集成；Issue 21519 讨论 12-01 新条款下现行 ACP 借壳合规性；Issue 21491 定位超 170 KB 会话因 `#pruneStaleToolResults()` 破坏摘要导致重放被 `agy` 在 168,471 字符处截断并丢失最新用户指令循环；`3c7c414`（`google-interactions`）、`b883264`（DPoP）与 PR 21383 对应 Google AI Pro/Ultra 第三方应用 Gemini 额度通道，独立于 Antigravity，且需 OMP 独立审批 OAuth client ID（Issue 20891）。
+
+## [2026-12-03] ingest | Antigravity CLI 模型标识与推理强度
+- Disposition: New
+- Raw: raw/ai-coding-agents/2026-12-03-agy-model-variants-and-argon-removal.md
+- Created: wiki/agy-config/model-variants-and-effort.md
+- 要点：官方 `/effort` 页说明切换强度会切换模型变体；本机 `agy models` 于 2026-12-03 共 20 行，Neon 与 Hydrogen 各 4 档、Carbon 与 Claude 两个模型各 3 档；Orchestrator 固定预算，`--effort` 不适用；`gemini-4-argon-*` 已不在列表，`gemini-pro-orchestrator-argon` 仍保留；官方标注相关模型于 2026-11-30 移除，Enterprise 页仍列 `gemini-4-argon`。
+
+## [2026-12-03] ingest | agy-delegate 冒烟测试与 Headroom MCP 卡住回合
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-03-agy-delegate-smoke-test-and-mcp-stall.md
+- Updated: 在任意 coding agent 里调用完整 agy：三种通用委派方案; Antigravity CLI 配置文件地图与调优项; Google Antigravity：套餐、模型、额度与地区
+- 要点：首次 `--print-timeout 2m` 运行在 Headroom MCP 持续连接时超时，`result.json` 为 `failed`、退出码 3、未生成目标文件；移除该 MCP 后用 `--print-timeout 10m` 重试，`completed`、退出码 0、宿主侧 `[took 31.39s]`，3 个验收测试通过；`relay.mjs` 默认传 `30m`，`agy` 自身 `--print-timeout` 默认 0s；`mcp-status` 默认路径为 `~/.omp/agent/mcp.json`，查 `agy` 配置需 `--config`；`pull.sh` 报告 `protected_slots=45`。
+
+## [2026-12-03] ingest | Phodal 的 Loop 软件工厂
+- Disposition: New; Update
+- Raw: raw/software-factory/2026-12-02-software-factory-beyond-coding-agent.md
+- Created: wiki/software-factory/phodal-loop-software-factory.md
+- Updated: AI Software Factory 概念与真工厂短名单
+- 要点：Coding Agent 成为可接入、可替换的通用生产能力后，瓶颈转向判断、终止、上下文、验证与协调；软件工厂定义与五个瓶颈问题；Managed Agent 从对话转向任务；任务、职责、项目三种上下文；Spec 作为生产订单，写清生产目标、生产边界与交付标准；验证产生信任、指标衡量结果、反馈调整自治；全文是观点与产品规划，无实现进度与量化数据。
+
+## [2026-12-03] ingest | Tern 0.9.42 原版热切换升级
+- Disposition: Update
+- Raw: raw/tern/2026-12-03-tern-0-9-42-raw-hot-switch.md
+- Updated: Tern 升级辅助工具与验收边界
+- 要点：0.9.41 升级到 0.9.42（`d4c59a0`），原版 binary 替换，无字体补丁与自定义站点；`tern restart` 原地接替 daemon，PID 362 与三个 pane 保留，Web PID 变为 1047018；token 哈希与 Web unit 不变；`/proc/<pid>/exe` 与安装 binary 同 inode、同 SHA-256；不能用 `systemctl restart tern-daemon`，会按 cgroup 终止 pane 进程；Web 页面 `pkg/client.wasm` 与 `pkg/client.js` 为 404，远端 WASM 实测 99870301 字节、9.076556 秒，浏览器加载与缓存未测。

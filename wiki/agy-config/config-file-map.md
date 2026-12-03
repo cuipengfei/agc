@@ -1,8 +1,8 @@
 # Antigravity CLI 配置文件地图与调优项
 
-> Sources: Google Antigravity Docs（Settings, Agent settings, MCP, Hooks, Custom subagents, Migrate from Gemini CLI）, undated; `agy` 1.5.20 changelog; 本机 `~/.gemini` 文件清点与 `mcp-status` 实测, 2026-12-02
-> Raw: [配置文件地图与权限模式摘录](../../raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md); [全局规则加载路径与尺寸上限摘录](../../raw/ai-coding-agents/2026-12-02-agy-global-rules-loading-and-budget.md)
-> Updated: 2026-12-02
+> Sources: Google Antigravity Docs（Settings, Agent settings, MCP, Hooks, Custom subagents, Migrate from Gemini CLI）, undated; `agy` 1.5.20 changelog; 本机 `~/.gemini` 文件清点与 `mcp-status` 实测, 2026-12-02；`tools/agy-acp-diagnose/status.ts` 与 `cli.ts` 直读，2026-12-03
+> Raw: [配置文件地图与权限模式摘录](../../raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md); [全局规则加载路径与尺寸上限摘录](../../raw/ai-coding-agents/2026-12-02-agy-global-rules-loading-and-budget.md); [Antigravity CLI 模型标识、推理强度与 Argon 移除](../../raw/ai-coding-agents/2026-12-03-agy-model-variants-and-argon-removal.md)
+> Updated: 2026-12-03
 
 ## Overview
 
@@ -51,13 +51,7 @@ MCP 必须写在 `mcp_config.json`，不再像旧版 Gemini CLI 那样内联进 
 
 ## 查看 MCP 状态的安全入口
 
-`agy mcp list` 与 `agy mcp add` 会回显凭据，本机 `agy-sensitive-guard.ts` 扩展直接拦截。查状态改走仓库内工具：
-
-```
-bun tools/agy-acp-diagnose/cli.ts mcp-status
-```
-
-输出为 `scope` 加 `servers` 数组，每项含 `name`、`type`（`stdio`/`http`）、`enabled`，不打印任何配置值。本机结果为 13 个服务器，启用 9 个（`codegraph`、`context-mode`、`context7`、`deep-wiki`、`graphify`、`grep-app-github`、`headroom`、`search-exa`、`search-tavily`），停用 4 个（`chrome-devtools`、`excalidraw`、`semgrep`、`sofa`）。
+`agy mcp list` 与 `agy mcp add` 会回显凭据，本机 `agy-sensitive-guard.ts` 扩展直接拦截。仓库内 `mcp-status` 工具默认读取 OMP 的 `~/.omp/agent/mcp.json`；查 `agy` 的 MCP 状态要显式传 `--config ~/.gemini/config/mcp_config.json`。命令写作 `bun tools/agy-acp-diagnose/cli.ts mcp-status --config ~/.gemini/config/mcp_config.json`。输出为 `scope` 加 `servers` 数组，每项含 `name`、`type`（`stdio`/`http`）、`enabled`，不打印任何配置值。默认调用下本机 OMP 结果为 13 个服务器，启用 9 个（`codegraph`、`context-mode`、`context7`、`deep-wiki`、`graphify`、`grep-app-github`、`headroom`、`search-exa`、`search-tavily`），停用 4 个（`chrome-devtools`、`excalidraw`、`semgrep`、`sofa`）。
 
 ## MCP 服务器条目的字段
 
@@ -67,7 +61,7 @@ OMP 的 `mcp.json` 与这份格式不兼容：OMP 用 `type` 与 `url`，靠顶�
 
 ## 本机关联方式
 
-`~/.gemini/config/mcp_config.json` 以 0600 写入，含三个真实 API Key，经仓库 manifest 的 `protected: true` 条目 `pull` 出脱敏副本 `agy/mcp_config.json`，`protected_slots=3` 命中 `context7` 的 `--api-key`、`search-exa` 的 `exaApiKey`、`search-tavily` 的 `tavilyApiKey`，仓库内三处均为 `<REDACTED>`。同目录的 `config.json` 当前只启用内置 `swarm` 插件。
+`~/.gemini/config/mcp_config.json` 以 0600 写入，含三个真实 API Key，经仓库 manifest 的 `protected: true` 条目 `pull` 出脱敏副本 `agy/mcp_config.json`，`protected_slots=3` 命中 `context7` 的 `--api-key`、`search-exa` 的 `exaApiKey`、`search-tavily` 的 `tavilyApiKey`，仓库内三处均为 `<REDACTED>`。2026-12-03 移除 `headroom` 后执行 `./pull.sh`，报告为 `protected_slots=45`，计数方式未核实，不要把这个数字固定为某个服务器数量。同目录的 `config.json` 当前只启用内置 `swarm` 插件。
 
 `~/.gemini/settings.json` 是旧版 Gemini CLI 的遗留文件，内含 `plannotator` 的 `BeforeTool` hook 与 `experimental.plan`，`agy` 不读其中的 hooks 键。
 
