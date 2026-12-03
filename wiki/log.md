@@ -3163,3 +3163,15 @@
 - Updated: Antigravity 第三方客户端政策、执行范围与计费边界
 - Updated: OMP `antigravity-cli`：Antigravity CLI 的 ACP provider
 - 要点：申诉期限只出现在论坛答复（24–72 与 48–72 两种估计），条款无期限、表单无 tracking ID、forum support 不能查个人状态；@PatrickToulme 于 2026-12-02 公开接受账号问题私信，Google One Support 为订阅入口；2026-12-01 Rody Davis 区分 OMP 内 provider 调用方式，一位 OMP + antigravity-cli 用户经产品负责人介入后恢复；论坛就 Magpie + agy acp 的提问无回复；OMP PR 21239 仍 OPEN 有冲突、PR 21383 为 Ultra 登录草案、Issue 21352 记录 429 静默重试约 2 分 22 秒、agy 4 倍额度消耗已撤销。
+
+## [2026-12-03] ingest | Antigravity 历史封禁不自动解封与恢复后复发 403
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-03-antigravity-post-tos-reinstatement-and-reban.md
+- Updated: Antigravity 第三方客户端政策、执行范围与计费边界
+- 要点：论坛 207662（2026-12-01）确认 12 月新政不自动解封历史 OAuth 封禁；论坛 205388（2026-11-25）记录申诉恢复两天后再次收到 403 TOS_VIOLATION 且受一次性恢复政策约束。
+
+## [2026-12-03] ingest | OMP 淘汰现有 Antigravity 集成与 Google AI Plan 渠道边界
+- Disposition: Update
+- Raw: raw/omp-auth/2026-12-03-omp-antigravity-retirement-and-google-ai-plan.md
+- Updated: OMP `antigravity-cli`：Antigravity CLI 的 ACP provider
+- 要点：OMP 维护者于 2026-11-27 在 Issue 19688 与 20351 宣布淘汰现有 Antigravity 集成；Issue 21519 讨论 12-01 新条款下现行 ACP 借壳合规性；Issue 21491 定位超 170 KB 会话因 `#pruneStaleToolResults()` 破坏摘要导致重放被 `agy` 在 168,471 字符处截断并丢失最新用户指令循环；`3c7c414`（`google-interactions`）、`b883264`（DPoP）与 PR 21383 对应 Google AI Pro/Ultra 第三方应用 Gemini 额度通道，独立于 Antigravity，且需 OMP 独立审批 OAuth client ID（Issue 20891）。

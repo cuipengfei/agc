@@ -1,7 +1,7 @@
 # OMP `antigravity-cli`：把 Google Antigravity CLI 包装成 ACP provider
 
-> Sources: `can1357/oh-my-pi` v18.20.2 `docs/providers.md` 与 provider 源码、Google Antigravity CLI 官方文档，2026-11-15 查阅；OMP 18.22.2 源码、agy 1.5.10 至 1.5.11 日志与本机 TUI 输出，2026-11-17 至 2026-11-18；OMP 19.3.0 源码与直接 API 对照，2026-11-29；can1357/oh-my-pi PR 21239／21383、Issue 21331／21352／21048，google-antigravity/antigravity-cli Issue 1890 评论，2026-12-03 直读
-> Raw: [OMP antigravity-cli provider 摘录](../../raw/omp-auth/2026-11-15-omp-antigravity-cli-acp-provider.md); [本机会话：接入与错误](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [单句 429 逐词对照实验](../../raw/omp-auth/2026-11-18-antigravity-system-prompt-429-word-probe.md); [扩展模型接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [提交说明 429 对照](../../raw/omp-auth/2026-11-18-antigravity-commit-line-429-probe.md); [可空枚举与工具声明投影](../../raw/omp-auth/2026-11-18-antigravity-nullable-enum-tool-400.md); [19.3.0 兼容扩展与直连对照](../../raw/omp-auth/2026-11-29-antigravity-compatibility-direct-probe.md); [OMP Antigravity ACP 相关提案与议题现状](../../raw/omp-auth/2026-12-03-omp-antigravity-acp-issues-and-prs.md)
+> Sources: `can1357/oh-my-pi` v18.20.2 `docs/providers.md` 与 provider 源码、Google Antigravity CLI 官方文档，2026-11-15 查阅；OMP 18.22.2 源码、agy 1.5.10 至 1.5.11 日志与本机 TUI 输出，2026-11-17 至 2026-11-18；OMP 19.3.0 源码与直接 API 对照，2026-11-29；can1357/oh-my-pi PR 21239／21383、Issue 21331／21352／21048／19688／20351／20891／21491／21519 与提交 `3c7c414`／`b883264`，google-antigravity/antigravity-cli Issue 1890 评论，2026-12-03 直读
+> Raw: [OMP antigravity-cli provider 摘录](../../raw/omp-auth/2026-11-15-omp-antigravity-cli-acp-provider.md); [本机会话：接入与错误](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [单句 429 逐词对照实验](../../raw/omp-auth/2026-11-18-antigravity-system-prompt-429-word-probe.md); [扩展模型接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [提交说明 429 对照](../../raw/omp-auth/2026-11-18-antigravity-commit-line-429-probe.md); [可空枚举与工具声明投影](../../raw/omp-auth/2026-11-18-antigravity-nullable-enum-tool-400.md); [19.3.0 兼容扩展与直连对照](../../raw/omp-auth/2026-11-29-antigravity-compatibility-direct-probe.md); [OMP Antigravity ACP 相关提案与议题现状](../../raw/omp-auth/2026-12-03-omp-antigravity-acp-issues-and-prs.md); [OMP 宣布淘汰现有 Antigravity 集成与 Google AI Plan 渠道边界](../../raw/omp-auth/2026-12-03-omp-antigravity-retirement-and-google-ai-plan.md)
 > Updated: 2026-12-03
 
 ## 它解决什么
@@ -153,6 +153,10 @@ PR 21383 的 updatedAt 为 2026-12-02T13:41:21Z，状态 OPEN draft 且有冲突
 Issue 21331（omp 19.4.1、agy 1.5.21、单一 consumer OAuth 账号）报告同一账号同一分钟直接运行 `agy` 正常、经本 provider 从第一次请求起即 429 `RESOURCE_EXHAUSTED`，closedAt 为 2026-12-02T11:13:15Z，正文未记录修复结论。Issue 21352 仍 open：429 时 `agy` 内部重试 8 次、约 2 分 22 秒无 ACP 输出，`session/prompt` 缺首事件与总超时，界面看起来卡死。Issue 21048（closedAt 2026-12-02T11:13:17Z）记录 ToS 停用通知行被当作普通 assistant 回复保存（`stopReason: "stop"`），凭据仍保持可用直到手动删除。
 
 agy Issue 1890 中，维护者说明自定义 agent 的 4 倍额度消耗已撤销，无需更新客户端；有用户请求对 2026-11-26 至 11-30 被多扣的额度做追溯重置，抓取时未见答复。该额度倍率与本页的 429、400 故障是独立问题。
+
+OMP 维护者（`roboomp`）已于 2026-11-27 在 Issue 19688 与 20351 声明正在淘汰现有 Antigravity 集成（retiring the Antigravity integrations rather than fixing them further），并准备受官方支持的替代方案。2026-12-03 的 Issue 21519（OPEN）讨论当前 `antigravity-cli` provider 在 12-01 新条款下的合规性，评论指出它仍借用 `agy` 令牌而非无头模式下的 agent 互操作；同日关闭的 Issue 21491（`OMP 19.4.1` + `agy 1.5.21`）定位到对话超过约 170 KB 后 `#pruneStaleToolResults()` 破坏摘要、触发重放并被 `agy` 在约 `168,471` 字符处截断尾部导致最新用户指令丢失循环（修复提交在 `farm/b04d282c/agy-tolerate-pruned-tool-results` 分支 `d9bc1a2716`，因 `gh_open_pr` 返回 422 尚未开出 PR）。
+
+需要区分路线：`3c7c414` 新增的 `google-interactions`（`https://generativelanguage.googleapis.com/v1beta/interactions:createPerUserQuota`）、`b883264` 恢复的 RFC 9449 DPoP 签名（`packages/ai/src/registry/oauth/dpop.ts`）与 PR 21383 对应 Google AI Pro/Ultra 订阅的第三方应用 Gemini 额度通道（仅 Gemini 模型，不含 Claude/GPT），独立于 Antigravity 渠道。Issue 20891 明确 `antigravity-cli` 从未向 `interactions:createPerUserQuota` 发送凭证，且 OMP 不能继承 `earendil-works/pi#12614` 的 OAuth client ID，必须由 OMP 独立申请审批桌面端 OAuth client；目前内置 provider 尚未启用 `google-interactions`。
 
 ## 证据边界
 
