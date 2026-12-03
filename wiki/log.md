@@ -3216,3 +3216,10 @@
 - Disposition: Update
 - Raw: raw/ai-coding-agents/2026-12-04-gemini-web2api-go-thinking-tiers-and-omp-collapse.md
 - 要点：补 `gemini-web2api-go v4.33.1`（`0eafbdb`）22 模型归并（5 个独立对话路由）与服务端不解析 `reasoning_effort`；补网页端 header/payload 双槽、BotGuard `[3,4]` 缺失与 `inner[49]=40` 导致 Neon/Carbon High 关闭而 Hydrogen High 保留的根因；补 OMP `v19.4.1` `collapseBuiltVariants` 同 provider 自动折叠、`requiresEffort` 钳位 `off` 实测（`id=41` vs `id=40`）、`reasoning: false` 实测与 `gemini-web-local` 仅留三个第 4 代 bare 条目的同步状态。
+
+## [2026-12-04] ingest | Antigravity 第三方客户端与 ACP 桥接对照
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-03-antigravity-faq-acp-docs-and-third-party-clients.md; raw/ai-coding-agents/2026-12-03-magpie-agy-cli-bridge-and-ban-reports.md
+- Created: wiki/ai-coding-agents/antigravity-third-party-clients-and-acp-bridges.md
+- Updated: wiki/ai-coding-agents/antigravity-third-party-policy.md; wiki/ai-coding-agents/agy-harness-delegation-tools.md
+- 要点：核对官方 `docs/faq.md` 12-01 口径同步与 `docs/ide/extensions/acp.md` 5 种认证及模型白名单，补充论坛 `204308/22` 员工区分 `GOOGLE_GEMINI_BASE_URL` 代理重定向与单设 `GEMINI_API_KEY`；整理 T3 Code（`#43026`/`#43955`）、Orca（`#50137`/`#54404`）、Paseo（`runAcpProvider`）、Pi（`thin-client-policy.ts`）、OpenCode（`JoseGalRe`/`system1970`）、Goose（`#13578`）/OpenHands（`#17713`）及 OAuth 抽取项目；厘清 Magpie 两代插件与 `NoeFabris` 关系，记录 `agy-cli` 关闭内置工具、私有 `nc` 接管 MCP、`cloak.mjs` 与超 `128 KiB` 分段取消重放机制，以及 11 月末和 12-02/12-03（无后台轮询、单对话连续运行约 6 小时）一手 403 报告。
