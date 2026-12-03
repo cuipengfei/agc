@@ -1,7 +1,7 @@
 # 在任意 coding agent 里调用完整 agy：三种通用委派方案
 
-> Sources: GitHub API 仓库元数据，2026-12-02 快照；amElnagdy/delegate-skills（README、skills/agy-delegate/SKILL.md、references/dispatch-and-poll.md、Issue 149）、scarletkc/agents（skills/antigravity-cli/SKILL.md、references/client.md）、andreilungeanu/agy-delegate-mcp（README、TECHNICAL.md、SECURITY.md、src/spawn.js、src/acp-client.js），2026-12-02 直读；can1357/oh-my-pi PR 21239；本机 `agy-delegate` 0.5.0 冒烟测试，2026-12-03（`agy` 1.5.22 与 1.5.23）
-> Raw: [在任意 coding agent 里调用完整 agy：三种通用委派方案](../../raw/ai-coding-agents/2026-12-02-agy-harness-delegation-tools.md); [条款改写：允许跨 harness 调用 AGY](../../raw/ai-coding-agents/2026-12-01-antigravity-terms-harness-update.md); [agy-delegate 冒烟测试与 Headroom MCP 卡住回合](../../raw/ai-coding-agents/2026-12-03-agy-delegate-smoke-test-and-mcp-stall.md)
+> Sources: GitHub API 仓库元数据，2026-12-02 快照；amElnagdy/delegate-skills（README、skills/agy-delegate/SKILL.md、references/dispatch-and-poll.md、Issue 149）、scarletkc/agents（skills/antigravity-cli/SKILL.md、references/client.md）、andreilungeanu/agy-delegate-mcp（README、TECHNICAL.md、SECURITY.md、src/spawn.js、src/acp-client.js），2026-12-02 直读；can1357/oh-my-pi PR 21239；本机 `agy-delegate` 0.5.0 冒烟测试，2026-12-03（`agy` 1.5.22 与 1.5.23）；can1357/oh-my-pi PR 21239 源码，2026-12-03 直读
+> Raw: [在任意 coding agent 里调用完整 agy：三种通用委派方案](../../raw/ai-coding-agents/2026-12-02-agy-harness-delegation-tools.md); [条款改写：允许跨 harness 调用 AGY](../../raw/ai-coding-agents/2026-12-01-antigravity-terms-harness-update.md); [agy-delegate 冒烟测试与 Headroom MCP 卡住回合](../../raw/ai-coding-agents/2026-12-03-agy-delegate-smoke-test-and-mcp-stall.md); [OMP Antigravity ACP 现状、近期故障与 PR 21239 源码摘录](../../raw/omp-auth/2026-12-03-omp-antigravity-acp-status-and-pr21239.md)
 > Updated: 2026-12-03
 
 ## Overview
@@ -32,7 +32,7 @@
 
 ## 与 OMP 原生方案的关系
 
-OMP 的 PR 21239 做同一件事：把子任务交给官方 `agy` 的 `stream-json` 会话，`agy` 使用自己的工具与循环。差别是它额外提供子代理界面、进度、取消、会话恢复与结果校验，并绑定 OMP 的子代理机制。上面三种方案可用于任何能执行命令或接 MCP 的宿主。
+OMP 的 PR 21239 做同一件事：把子任务交给官方 `agy` 的 `stream-json` 会话，`agy` 使用自己的工具与循环。差别是它额外提供子代理界面、进度、取消、会话恢复与结果校验，并绑定 OMP 的子代理机制。上面三种方案可用于任何能执行命令或接 MCP 的宿主。按 PR 21239 源码（`agy-cli-runner.ts`），两者在协议、干预方式与权限上存在差异：`agy-delegate` 以阻塞方式运行 `agy --print` 处理单次 brief，结束后靠 `--resume-last` 续聊，默认请求 `auto` 模式而不自动跳过确认；PR 21239 通过 `task.agySubagents` 与 `task.agyBinary` 启用（默认关闭），启动 detached 的 `agy --input-format stream-json --output-format stream-json --dangerously-skip-permissions` 长驻会话，解析 `init`、`step_update`、`result` 事件，支持中途写 stdin 追加消息以及发 `SIGINT`（`STEER_INTERRUPT_GRACE_MS = 500` ms 宽限）后以 `--conversation <id>` 原地续接，并提供 `cancel_subagent` 与进程树清理；路由守卫会把 `vibe` worker、只读、离线、设成本上限及依赖 OMP 专属工具的派发留在原生 OMP，但进入 `agy` 的子代理会固定携带 `--dangerously-skip-permissions` 自动批准全部工具请求。
 
 选型上，宿主已有后台命令与审查流程时，`agy-delegate` 的接入成本最低；需要按任务 ID 管理多任务时用 `scarletkc`；需要跨多个 MCP 客户端复用时才考虑 MCP 版本，同时接受它的默认放权。
 

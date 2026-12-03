@@ -3200,3 +3200,9 @@
 - Raw: raw/tern/2026-12-03-tern-0-9-42-raw-hot-switch.md
 - Updated: Tern 升级辅助工具与验收边界
 - 要点：0.9.41 升级到 0.9.42（`d4c59a0`），原版 binary 替换，无字体补丁与自定义站点；`tern restart` 原地接替 daemon，PID 362 与三个 pane 保留，Web PID 变为 1047018；token 哈希与 Web unit 不变；`/proc/<pid>/exe` 与安装 binary 同 inode、同 SHA-256；不能用 `systemctl restart tern-daemon`，会按 cgroup 终止 pane 进程；Web 页面 `pkg/client.wasm` 与 `pkg/client.js` 为 404，远端 WASM 实测 99870301 字节、9.076556 秒，浏览器加载与缓存未测。
+
+## [2026-12-03] ingest | OMP antigravity-cli：把 Google Antigravity CLI 包装成 ACP provider
+- Disposition: Update
+- Raw: raw/omp-auth/2026-12-03-omp-antigravity-acp-status-and-pr21239.md; raw/omp-auth/2026-12-03-pi-pr12614-google-interactions-oauth.md
+- Updated: 在任意 coding agent 里调用完整 agy：三种通用委派方案
+- 要点：补充 #21519 无官方裁决评论事实、2026-12-01 违规仅限 AGY 访问与申诉说明、#21554／#21562 登录新故障、#21352 维护者暂不改代码表态；补 PR 21239 源码机制（`task.agySubagents`／`task.agyBinary`、路由守卫、`stream-json` 长驻会话、`SIGINT` 500ms 插话续接、固定 `--dangerously-skip-permissions`）及与 `agy-delegate` 的对照；补 `earendil-works/pi#12614` 的 Desktop OAuth 单独审批、P-256 DPoP、`createPerUserQuota` 端点、`disabled_client` 阻断与非 Antigravity 边界。
