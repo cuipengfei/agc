@@ -1,30 +1,76 @@
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { parseArgs } from "node:util";
 
-// Usage: bun render-html.mjs [settings.json] [out.html]
-// Renders a self-contained viewer (no external resources) that reads
-// settings.json values inlined as JSON — safe for local file:// viewing
-// because dump-settings already redacts credential values.
-const settingsPath = process.argv[2] ?? join(import.meta.dir, "../cache/settings.json");
-const outPath = process.argv[3] ?? join(import.meta.dir, "../cache/settings.html");
+const HELP = `Usage: bun render-html.mjs [options] [settings.json] [out.html]
+
+Render a self-contained local HTML overview from a redacted OMP settings snapshot.
+
+Options:
+  --tr <path>        Path to translations.json (default: ../translations.json)
+  --evidence <path>  Path to behavior-evidence.json (default: ../behavior-evidence.json)
+  --out <path>       Output HTML path (default: ../cache/settings.html)
+  -h, --help         Show this help message
+`;
+
+const parsed = parseArgs({
+	args: process.argv.slice(2),
+	allowPositionals: true,
+	options: {
+		tr: { type: "string" },
+		evidence: { type: "string" },
+		out: { type: "string" },
+		help: { type: "boolean", short: "h", default: false },
+	},
+});
+
+if (parsed.values.help) {
+	console.log(HELP.trimEnd());
+	process.exit(0);
+}
+
+if (parsed.positionals.length > 2) {
+	throw new Error("参数过多：最多接受 [settings.json] [out.html] 两个位置参数");
+}
+if (parsed.values.out && parsed.positionals.length >= 2) {
+	throw new Error("不能同时传入 --out 与第二个位置参数 [out.html]");
+}
+
+const settingsPath =
+	parsed.positionals[0] ?? join(import.meta.dir, "../cache/settings.json");
+const outPath =
+	parsed.values.out ??
+	parsed.positionals[1] ??
+	join(import.meta.dir, "../cache/settings.html");
+const trPath = parsed.values.tr ?? join(import.meta.dir, "../translations.json");
+const explicitEvidence = parsed.values.evidence;
+const evidencePath =
+	explicitEvidence ?? join(import.meta.dir, "../behavior-evidence.json");
+
+if (!existsSync(settingsPath)) {
+	throw new Error(`快照文件不存在：${settingsPath}`);
+}
+if (!existsSync(trPath)) {
+	throw new Error(`translations.json 缺失：${trPath}`);
+}
+if (explicitEvidence && !existsSync(explicitEvidence)) {
+	throw new Error(`--evidence 指定的文件不存在：${explicitEvidence}`);
+}
+
 const raw = await readFile(settingsPath, "utf8");
-const version = JSON.parse(raw).version;
+const src = JSON.parse(raw);
+const version = src.version ?? "unknown";
 // < breaks out of the script tag and of HTML parsing; \u003c is valid JSON
 // and renders identically after JSON.parse, so inline the blob escaped.
 const data = raw.replace(/</g, "\\u003c");
-const trPath =
-	process.argv.indexOf("--tr") >= 0
-		? process.argv[process.argv.indexOf("--tr") + 1]
-		: join(import.meta.dir, "../translations.json");
-if (!existsSync(trPath)) throw new Error(`translations.json 缺失：${trPath}`);
+
 const trRaw = await readFile(trPath, "utf8");
+const T = JSON.parse(trRaw);
 const trData = trRaw.replace(/</g, "\\u003c");
 
-// 写 HTML 前校验翻译覆盖：每个键都必须有非空中文 label 与 desc（源里无文字的键也必须有解释），
+// 写 HTML 前校验翻译覆盖：每个键都必须有非空中文 desc、源里有 label 的键必须有非空 label，
 // 任何分组缺译名都终止，不允许渲染出空格或英文。
-const T = JSON.parse(trRaw);
-const src = JSON.parse(raw);
 const gaps = [];
 for (const s of src.settings) {
 	const t = T[s.id];
@@ -39,120 +85,887 @@ for (const g of new Set(src.settings.map((s) => s.group).filter(Boolean))) {
 	if (!T._groups?.[g]) gaps.push(`group:${g}`);
 }
 if (gaps.length) {
-	throw new Error(`translations.json 覆盖不全（${gaps.length} 项），已终止：\n${gaps.join("\n")}`);
+	throw new Error(
+		`translations.json 覆盖不全（${gaps.length} 项），已终止：\n${gaps.join("\n")}`,
+	);
 }
 
-const statusLabel = { unset: "未设置", "default-explicit": "显式默认", customized: "已修改" };
+// 兼容读取 v2 逐键证据与 v1 顶层版本证据，统一规范为 { id: { version, paths } }
+function normalizeEvidence(rawObj) {
+	const out = {};
+	if (!rawObj || typeof rawObj !== "object") return out;
+	const entries = rawObj.settings;
+	if (!entries || typeof entries !== "object") return out;
+	const topVersion = typeof rawObj.version === "string" ? rawObj.version : null;
+	for (const [id, entry] of Object.entries(entries)) {
+		if (Array.isArray(entry)) {
+			out[id] = { version: topVersion, paths: entry };
+		} else if (entry && typeof entry === "object") {
+			out[id] = {
+				version: typeof entry.version === "string" ? entry.version : topVersion,
+				paths: Array.isArray(entry.paths) ? entry.paths : [],
+			};
+		}
+	}
+	return out;
+}
+
+let evidenceMap = {};
+if (existsSync(evidencePath)) {
+	evidenceMap = normalizeEvidence(
+		JSON.parse(await readFile(evidencePath, "utf8")),
+	);
+}
+const evData = JSON.stringify(evidenceMap).replace(/</g, "\\u003c");
 
 const html = `<!doctype html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
 <title>OMP ${escapeHtml(version)} 配置总览</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:24px;color:#e8e8e8;background:#000}
-h1{font-size:20px} .meta{color:#9a9a9a;font-size:13px;margin-bottom:12px}
-.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-input,select{padding:6px 8px;border:1px solid #444;border-radius:6px;font-size:13px;background:#1a1a1a;color:#e8e8e8}
-table{border-collapse:collapse;width:100%;min-width:1080px;font-size:13px;table-layout:fixed}
-th,td{border-bottom:1px solid #2a2a2a;padding:6px 8px;text-align:left;vertical-align:top}
-th{position:sticky;top:0;background:#000;cursor:pointer;user-select:none}
-th[data-k="id"]{width:14%} th[data-k="label"]{width:11%} th[data-k="group"]{width:8%}
-th[data-k="type"]{width:5%} th[data-k="status"]{width:8%}
-th:nth-child(6),th:nth-child(7){width:12%}
-code{background:#1f1f1f;padding:1px 4px;border-radius:4px;font-size:12px;word-break:break-all;white-space:pre-wrap}
-.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
-.b-unset{background:#2a2a55;color:#cdd6ff} .b-default-explicit{background:#5a4413;color:#ffd98a} .b-customized{background:#1e4620;color:#8affa1}
-tr.cred td:first-child::after{content:" 🔑"}
-.desc{color:#a8a8a8;font-size:12px;word-break:normal;line-height:1.5}
+:root {
+  --bg: #0d1117;
+  --surface: #151b23;
+  --surface-alt: #121820;
+  --surface-hover: #1b2330;
+  --border: #262e3a;
+  --border-subtle: #1d2430;
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --text-dim: #6e7681;
+  --code-bg: #1c232e;
+  --accent: #58a6ff;
+  --custom-bg: #122b1d;
+  --custom-fg: #7ee787;
+  --custom-bar: #3fb950;
+  --explicit-bg: #2e2412;
+  --explicit-fg: #e3b341;
+  --unset-bg: #1c2333;
+  --unset-fg: #9eb3d6;
+  --cred-bg: #321c1c;
+  --cred-fg: #ffa198;
+  --ev-ok-bg: #13282e;
+  --ev-ok-fg: #79c0ff;
+  --ev-stale-bg: #302210;
+  --ev-stale-fg: #f0b45b;
+  --pill-bg: #1b222c;
+  --pill-border: #2c3544;
+  --focus: rgba(88, 166, 255, 0.35);
+}
+[data-theme="light"] {
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --surface-alt: #f0f3f6;
+  --surface-hover: #f3f6fa;
+  --border: #d8dee4;
+  --border-subtle: #eaeef2;
+  --text: #1f2328;
+  --text-muted: #57606a;
+  --text-dim: #6e7781;
+  --code-bg: #eff2f5;
+  --accent: #0969da;
+  --custom-bg: #dafbe1;
+  --custom-fg: #116329;
+  --custom-bar: #1a7f37;
+  --explicit-bg: #fff8c5;
+  --explicit-fg: #7d4e00;
+  --unset-bg: #eaeef2;
+  --unset-fg: #424a53;
+  --cred-bg: #ffebe9;
+  --cred-fg: #a40e26;
+  --ev-ok-bg: #ddf4ff;
+  --ev-ok-fg: #0550ae;
+  --ev-stale-bg: #fff1dc;
+  --ev-stale-fg: #9a5200;
+  --pill-bg: #f3f5f7;
+  --pill-border: #d0d7de;
+  --focus: rgba(9, 105, 218, 0.25);
+}
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  margin: 0;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+  font-size: 13px;
+}
+.page {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+}
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px 16px;
+  margin-bottom: 14px;
+}
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+h1 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.ver-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--accent);
+}
+.meta {
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+.caveat {
+  color: var(--text-dim);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.theme-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+.theme-btn:hover { background: var(--surface-hover); }
 
-/* 窄屏（<1100px）：key、label 挤、说明列中文硬折行，把说明列提到首列占满全宽，
-   其余字段缩成两列 kv 排在该行下方；宽屏规则不受影响。 */
-@media (max-width:1099px){
-  body{margin:12px;overflow-x:auto}
-  table{min-width:0}
-  thead{display:none}
-  table,tbody,tr,td{display:block;width:100%}
-  tr{border:1px solid #2a2a2a;border-radius:8px;margin:0 0 10px;padding:6px 8px}
-  td{border:none;padding:2px 0}
-  td:first-child{font-weight:600}
-  td:nth-child(2)::before{content:"标签　"}
-  td:nth-child(3)::before{content:"分组　"}
-  td:nth-child(4)::before{content:"类型　"}
-  td:nth-child(5)::before{content:"状态　"}
-  td:nth-child(6)::before{content:"默认值 "}
-  td:nth-child(7)::before{content:"生效值 "}
-  td:nth-child(-n+7){color:#777;font-size:12px}
-  td:first-child,td:nth-child(8){color:#e8e8e8;font-size:13px}
-  td:first-child::before,td:nth-child(8)::before{content:none}
-  td .badge{font-size:11px}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.stat-pill strong {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.stat-pill:hover { border-color: var(--accent); }
+.stat-pill.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--focus);
+}
+.stat-pill[data-kind="total"] { cursor: default; }
+.stat-pill[data-kind="total"]:hover { border-color: var(--border); }
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-custom { background: var(--custom-bar); }
+.dot-explicit { background: var(--explicit-fg); }
+.dot-unset { background: var(--unset-fg); }
+.dot-cred { background: var(--cred-fg); }
+.dot-ev { background: var(--ev-ok-fg); }
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.search-wrap {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+.search-wrap input {
+  width: 100%;
+  padding: 6px 28px 6px 10px;
+}
+.search-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0 4px;
+  display: none;
+}
+.search-clear.show { display: block; }
+input, select, .btn-reset {
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12.5px;
+  background: var(--surface);
+  color: var(--text);
+}
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--focus);
+}
+.chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.btn-reset {
+  cursor: pointer;
+  color: var(--text-muted);
+}
+.btn-reset:hover { color: var(--text); background: var(--surface-hover); }
+.count {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-wrap {
+  margin-top: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+thead th {
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+  padding: 9px 10px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-muted);
+  user-select: none;
+}
+thead th[data-k] { cursor: pointer; }
+thead th[data-k]:hover { color: var(--text); }
+thead th.sort-asc::after { content: " ↑"; color: var(--accent); }
+thead th.sort-desc::after { content: " ↓"; color: var(--accent); }
+col.c-key { width: 21%; }
+col.c-grp { width: 11%; }
+col.c-st { width: 8%; }
+col.c-def { width: 12%; }
+col.c-eff { width: 12%; }
+col.c-desc { width: 36%; }
+
+tbody tr {
+  border-bottom: 1px solid var(--border-subtle);
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--surface-hover); }
+tbody tr.st-customized td:first-child {
+  box-shadow: inset 3px 0 0 var(--custom-bar);
+}
+td {
+  padding: 9px 10px;
+  vertical-align: top;
+  word-wrap: break-word;
+}
+
+.key-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.key-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-all;
+}
+.copy-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 11px;
+  padding: 0 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0;
+}
+tr:hover .copy-btn, .copy-btn:focus, .copy-btn.copied { opacity: 1; }
+.copy-btn:hover { border-color: var(--border); color: var(--text); background: var(--surface-alt); }
+.copy-btn.copied { color: var(--custom-fg); }
+.label-sub {
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.cred-tag {
+  font-size: 10.5px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--cred-bg);
+  color: var(--cred-fg);
+}
+
+.grp-name { font-size: 12px; color: var(--text); }
+.type-tag {
+  display: inline-block;
+  margin-top: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  padding: 0 5px;
+  border-radius: 4px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.b-unset { background: var(--unset-bg); color: var(--unset-fg); }
+.b-default-explicit { background: var(--explicit-bg); color: var(--explicit-fg); }
+.b-customized { background: var(--custom-bg); color: var(--custom-fg); }
+
+.val-code {
+  display: inline-block;
+  max-width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  background: var(--code-bg);
+  padding: 2px 5px;
+  border-radius: 4px;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+.val-block {
+  display: block;
+  max-height: 130px;
+  overflow: auto;
+  margin: 0;
+  padding: 5px 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  background: var(--code-bg);
+  border-radius: 5px;
+  white-space: pre;
+}
+.val-muted {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.same-note {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.desc-text {
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.opts-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.opts-label {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.opt-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  color: var(--text-muted);
+}
+
+.ev-box {
+  margin-top: 7px;
+}
+.ev-box summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  user-select: none;
+}
+.ev-box summary::-webkit-details-marker { display: none; }
+.ev-ok summary { background: var(--ev-ok-bg); color: var(--ev-ok-fg); }
+.ev-stale summary { background: var(--ev-stale-bg); color: var(--ev-stale-fg); }
+.ev-paths {
+  margin: 5px 0 0;
+  padding: 6px 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  list-style: none;
+}
+.ev-paths li + li { margin-top: 2px; }
+
+.empty-state {
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+@media (max-width: 960px) {
+  .page { padding: 12px 12px 28px; }
+  .table-wrap { background: transparent; border: none; border-radius: 0; }
+  colgroup, thead { display: none; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  tbody tr {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+  }
+  tbody tr.st-customized td:first-child { box-shadow: none; }
+  tbody tr.st-customized { border-left: 3px solid var(--custom-bar); }
+  td { padding: 3px 0; border: none; }
+  .copy-btn { opacity: 1; }
+  td[data-col="grp"]::before { content: "分组与类型："; color: var(--text-dim); font-size: 11.5px; }
+  td[data-col="def"]::before { content: "默认值："; color: var(--text-dim); font-size: 11.5px; display: block; margin-bottom: 2px; }
+  td[data-col="eff"]::before { content: "配置文件值："; color: var(--text-dim); font-size: 11.5px; display: block; margin-bottom: 2px; }
+  td[data-col="desc"] { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-subtle); }
+  .count { margin-left: 0; width: 100%; }
 }
 </style>
 </head>
 <body>
-<h1>OMP 配置总览 <span id="v"></span></h1>
-<div class="meta" id="meta"></div>
-<div class="controls">
-<input id="q" placeholder="搜索 key / label / 描述" size="28">
-<select id="status"><option value="">全部状态</option><option value="unset">未设置</option><option value="default-explicit">显式默认</option><option value="customized">已修改</option></select>
-<select id="group"><option value="">全部分组</option></select>
-<label><input type="checkbox" id="creds"> 只看凭据</label>
-<span id="count" style="align-self:center;color:#555"></span>
+<div class="page">
+  <header class="header">
+    <div>
+      <div class="title-row">
+        <h1>OMP 配置总览</h1>
+        <span class="ver-badge" id="v"></span>
+      </div>
+      <div class="meta" id="meta"></div>
+      <div class="caveat">配置文件值（effective）由 Settings.loadReadOnly 解析，不包含环境变量与命令行覆盖。</div>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button">切换浅色</button>
+  </header>
+
+  <section class="stats" id="stats"></section>
+
+  <section class="toolbar">
+    <div class="search-wrap">
+      <input id="q" placeholder="搜索 key / 中文名 / 说明 / 枚举（按 / 聚焦）" autocomplete="off">
+      <button class="search-clear" id="qClear" type="button" title="清空搜索">×</button>
+    </div>
+    <select id="status">
+      <option value="">全部状态</option>
+      <option value="customized">已修改</option>
+      <option value="default-explicit">显式默认</option>
+      <option value="unset">未设置</option>
+    </select>
+    <select id="group"><option value="">全部分组</option></select>
+    <select id="evFilter">
+      <option value="">全部证据</option>
+      <option value="any">有源码证据</option>
+      <option value="stale">证据版本滞后</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="creds"> 只看凭据</label>
+    <button class="btn-reset" id="resetBtn" type="button">重置</button>
+    <span class="count" id="count"></span>
+  </section>
+
+  <div class="table-wrap">
+    <table id="t">
+      <colgroup>
+        <col class="c-key"><col class="c-grp"><col class="c-st">
+        <col class="c-def"><col class="c-eff"><col class="c-desc">
+      </colgroup>
+      <thead>
+        <tr>
+          <th data-k="id">设置项（Key / 名称）</th>
+          <th data-k="group">分组 / 类型</th>
+          <th data-k="status">状态</th>
+          <th>默认值</th>
+          <th>配置文件值</th>
+          <th>说明与可选值</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
 </div>
-<table id="t">
-<thead><tr>
-<th data-k="id">key</th><th data-k="label">label</th><th data-k="group">分组</th>
-<th data-k="type">类型</th><th data-k="status">状态</th><th>默认值</th><th>生效值</th><th>说明</th>
-</tr></thead>
-<tbody></tbody>
-</table>
+
 <script id="data" type="application/json">${data}</script>
 <script id="tr" type="application/json">${trData}</script>
+<script id="evidence" type="application/json">${evData}</script>
 <script>
 const D = JSON.parse(document.getElementById("data").textContent);
 const T = JSON.parse(document.getElementById("tr").textContent);
-const labelOf = s => (T[s.id] && T[s.id].label) || s.id;
+const E = JSON.parse(document.getElementById("evidence").textContent);
+
+const statusLabels = {
+  unset: "未设置",
+  "default-explicit": "显式默认",
+  customized: "已修改"
+};
+
+const labelOf = s => (T[s.id] && T[s.id].label) || "";
 const descOf = s => (T[s.id] && T[s.id].desc) || "";
-const groupOf = g => (g && T._groups[g]) || "";
-document.getElementById("v").textContent = D.version;
-document.getElementById("meta").textContent =
-  "生成于 " + D.generatedAt + " · 共 " + D.counts.total + " 项 · 已修改 " + D.counts.customized + " · 凭据 " + D.counts.credentials;
-const groups = [...new Set(D.settings.map(s => s.group).filter(Boolean))].sort();
-const gsel = document.getElementById("group");
-for (const g of groups) { const o = document.createElement("option"); o.value = g; o.textContent = groupOf(g); gsel.append(o); }
-const labels = {unset:"${statusLabel.unset}","default-explicit":"${statusLabel["default-explicit"]}","customized":"${statusLabel.customized}"};
-const fmt = v => v === null || v === undefined ? "" : typeof v === "string" ? v : JSON.stringify(v);
-let sortK = "id", sortAsc = true;
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function render(){
-  const q = document.getElementById("q").value.toLowerCase();
-  const st = document.getElementById("status").value;
-  const gr = document.getElementById("group").value;
-  const cr = document.getElementById("creds").checked;
-  let rows = D.settings.filter(s =>
-    (!st || s.status === st) && (!gr || s.group === gr) && (!cr || s.credential) &&
-    (!q || (s.id+" "+labelOf(s)+" "+descOf(s)).toLowerCase().includes(q)));
-  rows.sort((a,b)=>{const f=s=>sortK==="label"?labelOf(s):sortK==="group"?groupOf(s.group??""):(s[sortK]??"");const x=f(a),y=f(b);return (x<y?-1:x>y?1:0)*(sortAsc?1:-1)});
-  document.getElementById("count").textContent = "显示 " + rows.length + " / " + D.settings.length;
-  document.querySelector("tbody").innerHTML = rows.map(s =>
-    '<tr class="'+(s.credential?"cred":"")+'"><td><code>'+esc(s.id)+'</code></td><td>'+esc(labelOf(s))+'</td><td>'+esc(groupOf(s.group||""))+'</td><td>'+esc(s.type)+'</td>'+
-    '<td><span class="badge b-'+s.status+'">'+labels[s.status]+'</span></td>'+
-    '<td><code>'+esc(fmt(s.default))+'</code></td><td><code>'+esc(fmt(s.effective))+'</code></td>'+
-    '<td class="desc">'+esc(descOf(s))+(s.enumValues?'<br><code>'+esc(JSON.stringify(s.enumValues))+'</code>':"")+'</td></tr>').join("");
+const groupOf = g => (g && T._groups && T._groups[g]) || g || "未分组";
+const evOf = id => E[id] || null;
+const isEvStale = ev => Boolean(ev && ev.version && ev.version !== D.version);
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
+  }[c]));
 }
-for (const el of ["q","status","group","creds"]) document.getElementById(el).addEventListener("input", render);
-document.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click", () => {
-  const k = th.dataset.k; sortAsc = sortK === k ? !sortAsc : true; sortK = k; render();
-}));
+
+function formatVal(v) {
+  if (v === null || v === undefined) return '<span class="val-muted">null</span>';
+  if (typeof v === "string") {
+    if (v === "") return '<span class="val-muted">""</span>';
+    if (v.length > 48 || v.includes("\\n")) {
+      return '<pre class="val-block">' + esc(v) + '</pre>';
+    }
+    return '<code class="val-code">' + esc(v) + '</code>';
+  }
+  if (typeof v === "boolean" || typeof v === "number") {
+    return '<code class="val-code">' + esc(String(v)) + '</code>';
+  }
+  const compact = JSON.stringify(v);
+  if (compact.length <= 36) {
+    return '<code class="val-code">' + esc(compact) + '</code>';
+  }
+  return '<pre class="val-block">' + esc(JSON.stringify(v, null, 2)) + '</pre>';
+}
+
+function renderEffective(s) {
+  if (s.status === "unset") {
+    return '<span class="val-muted">— 沿用默认</span>';
+  }
+  const rendered = formatVal(s.effective);
+  if (s.status === "default-explicit") {
+    return rendered + '<span class="same-note">与默认一致</span>';
+  }
+  return rendered;
+}
+
+function renderOptions(s) {
+  const vals = Array.isArray(s.enumValues) && s.enumValues.length
+    ? s.enumValues
+    : (s.items && Array.isArray(s.items.values) && s.items.values.length ? s.items.values : null);
+  if (!vals) return "";
+  return '<div class="opts-row"><span class="opts-label">可选值</span>' +
+    vals.map(v => '<span class="opt-pill">' + esc(String(v)) + '</span>').join("") +
+    '</div>';
+}
+
+function renderEvidence(s) {
+  const ev = evOf(s.id);
+  if (!ev) return "";
+  const stale = isEvStale(ev);
+  const verText = ev.version ? "v" + ev.version : "未标版本";
+  const summary = stale
+    ? "源码证据 " + verText + "（早于当前 v" + D.version + "）"
+    : "源码证据 " + verText;
+  const paths = (ev.paths || []).map(p => "<li>" + esc(p) + "</li>").join("");
+  return '<details class="ev-box ' + (stale ? "ev-stale" : "ev-ok") + '">' +
+    '<summary>' + esc(summary) + ' · ' + (ev.paths ? ev.paths.length : 0) + ' 处</summary>' +
+    '<ul class="ev-paths">' + paths + '</ul></details>';
+}
+
+// Header & stats
+document.getElementById("v").textContent = "v" + D.version;
+const genTime = D.generatedAt ? D.generatedAt.replace("T", " ").replace(/\\.\\d+Z$/, " UTC") : "";
+document.getElementById("meta").textContent =
+  "生成于 " + genTime + (D.agentDir ? " · 配置目录 " + D.agentDir : "");
+
+const counts = {
+  total: D.settings.length,
+  customized: D.settings.filter(s => s.status === "customized").length,
+  explicit: D.settings.filter(s => s.status === "default-explicit").length,
+  unset: D.settings.filter(s => s.status === "unset").length,
+  creds: D.settings.filter(s => s.credential).length,
+  evCount: D.settings.filter(s => Boolean(evOf(s.id))).length,
+  evStale: D.settings.filter(s => isEvStale(evOf(s.id))).length
+};
+
+const statsEl = document.getElementById("stats");
+const statDefs = [
+  { kind: "total", label: "总计", num: counts.total },
+  { kind: "status:customized", label: "已修改", num: counts.customized, dot: "dot-custom" },
+  { kind: "status:default-explicit", label: "显式默认", num: counts.explicit, dot: "dot-explicit" },
+  { kind: "status:unset", label: "未设置", num: counts.unset, dot: "dot-unset" },
+  { kind: "creds", label: "凭据", num: counts.creds, dot: "dot-cred" },
+  ...(counts.evCount ? [{ kind: "ev", label: "有源码证据" + (counts.evStale ? "（" + counts.evStale + " 旧版）" : ""), num: counts.evCount, dot: "dot-ev" }] : [])
+];
+statsEl.innerHTML = statDefs.map(d =>
+  '<button type="button" class="stat-pill" data-kind="' + d.kind + '">' +
+  (d.dot ? '<span class="dot ' + d.dot + '"></span>' : "") +
+  '<span>' + esc(d.label) + '</span><strong>' + d.num + '</strong></button>'
+).join("");
+
+// Populate groups
+const groups = [...new Set(D.settings.map(s => s.group).filter(Boolean))].sort((a, b) =>
+  groupOf(a).localeCompare(groupOf(b), "zh-CN")
+);
+const gsel = document.getElementById("group");
+for (const g of groups) {
+  const o = document.createElement("option");
+  o.value = g;
+  o.textContent = groupOf(g);
+  gsel.append(o);
+}
+
+// Theme toggle
+const themeBtn = document.getElementById("themeBtn");
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  themeBtn.textContent = t === "light" ? "切换深色" : "切换浅色";
+  try { localStorage.setItem("omp-configs-theme", t); } catch {}
+}
+let initTheme = "dark";
+try {
+  const saved = localStorage.getItem("omp-configs-theme");
+  if (saved === "light" || saved === "dark") initTheme = saved;
+} catch {}
+applyTheme(initTheme);
+themeBtn.addEventListener("click", () => {
+  applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
+});
+
+// Filter & sort state
+let sortK = "id";
+let sortAsc = true;
+const qInput = document.getElementById("q");
+const qClear = document.getElementById("qClear");
+const stSel = document.getElementById("status");
+const evSel = document.getElementById("evFilter");
+const credChk = document.getElementById("creds");
+
+function syncStatHighlights() {
+  statsEl.querySelectorAll(".stat-pill").forEach(btn => {
+    const k = btn.dataset.kind;
+    let on = false;
+    if (k.startsWith("status:")) on = stSel.value === k.slice(7);
+    else if (k === "creds") on = credChk.checked;
+    else if (k === "ev") on = evSel.value !== "";
+    btn.classList.toggle("active", on);
+  });
+}
+
+function render() {
+  const q = qInput.value.trim().toLowerCase();
+  qClear.classList.toggle("show", q.length > 0);
+  const st = stSel.value;
+  const gr = gsel.value;
+  const evF = evSel.value;
+  const cr = credChk.checked;
+  syncStatHighlights();
+
+  const rows = D.settings.filter(s => {
+    if (st && s.status !== st) return false;
+    if (gr && s.group !== gr) return false;
+    if (cr && !s.credential) return false;
+    if (evF === "any" && !evOf(s.id)) return false;
+    if (evF === "stale" && !isEvStale(evOf(s.id))) return false;
+    if (q) {
+      const hay = [
+        s.id,
+        labelOf(s),
+        descOf(s),
+        s.description || "",
+        groupOf(s.group),
+        ...(s.enumValues || [])
+      ].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  rows.sort((a, b) => {
+    const keyVal = s => {
+      if (sortK === "group") return groupOf(s.group) + " " + s.id;
+      if (sortK === "status") return s.status + " " + s.id;
+      return String(s[sortK] ?? "");
+    };
+    const x = keyVal(a), y = keyVal(b);
+    return (x < y ? -1 : x > y ? 1 : 0) * (sortAsc ? 1 : -1);
+  });
+
+  document.querySelectorAll("thead th[data-k]").forEach(th => {
+    th.classList.remove("sort-asc", "sort-desc");
+    if (th.dataset.k === sortK) th.classList.add(sortAsc ? "sort-asc" : "sort-desc");
+  });
+
+  document.getElementById("count").textContent = "显示 " + rows.length + " / " + D.settings.length + " 项";
+  const tbody = document.querySelector("tbody");
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">没有匹配的配置项，可调整筛选条件或点击“重置”。</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(s => {
+    const lbl = labelOf(s);
+    return '<tr class="st-' + s.status + (s.credential ? " cred" : "") + '">' +
+      '<td data-col="key">' +
+        '<div class="key-line">' +
+          '<code class="key-code">' + esc(s.id) + '</code>' +
+          (s.credential ? '<span class="cred-tag">凭据</span>' : '') +
+          '<button type="button" class="copy-btn" data-copy="' + esc(s.id) + '">复制</button>' +
+        '</div>' +
+        (lbl ? '<div class="label-sub">' + esc(lbl) + '</div>' : '') +
+      '</td>' +
+      '<td data-col="grp">' +
+        '<div class="grp-name">' + esc(groupOf(s.group)) + '</div>' +
+        '<span class="type-tag">' + esc(s.type) + '</span>' +
+      '</td>' +
+      '<td data-col="st"><span class="badge b-' + s.status + '">' + statusLabels[s.status] + '</span></td>' +
+      '<td data-col="def">' + formatVal(s.default) + '</td>' +
+      '<td data-col="eff">' + renderEffective(s) + '</td>' +
+      '<td data-col="desc">' +
+        '<div class="desc-text">' + esc(descOf(s)) + '</div>' +
+        renderOptions(s) +
+        renderEvidence(s) +
+      '</td>' +
+    '</tr>';
+  }).join("");
+}
+
+statsEl.addEventListener("click", e => {
+  const btn = e.target.closest(".stat-pill");
+  if (!btn) return;
+  const k = btn.dataset.kind;
+  if (k.startsWith("status:")) {
+    const target = k.slice(7);
+    stSel.value = stSel.value === target ? "" : target;
+    render();
+  } else if (k === "creds") {
+    credChk.checked = !credChk.checked;
+    render();
+  } else if (k === "ev") {
+    evSel.value = evSel.value === "any" ? "" : "any";
+    render();
+  }
+});
+
+qClear.addEventListener("click", () => { qInput.value = ""; qInput.focus(); render(); });
+document.getElementById("resetBtn").addEventListener("click", () => {
+  qInput.value = "";
+  stSel.value = "";
+  gsel.value = "";
+  evSel.value = "";
+  credChk.checked = false;
+  render();
+});
+
+for (const el of [qInput, stSel, gsel, evSel, credChk]) {
+  el.addEventListener("input", render);
+  el.addEventListener("change", render);
+}
+
+document.querySelectorAll("thead th[data-k]").forEach(th => {
+  th.addEventListener("click", () => {
+    const k = th.dataset.k;
+    sortAsc = sortK === k ? !sortAsc : true;
+    sortK = k;
+    render();
+  });
+});
+
+document.querySelector("tbody").addEventListener("click", async e => {
+  const btn = e.target.closest(".copy-btn");
+  if (!btn) return;
+  const text = btn.dataset.copy;
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = "已复制";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "复制"; btn.classList.remove("copied"); }, 1200);
+  } catch {}
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement !== qInput && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
+    e.preventDefault();
+    qInput.focus();
+  } else if (e.key === "Escape" && document.activeElement === qInput) {
+    qInput.value = "";
+    render();
+  }
+});
+
 render();
 </script>
 </body>
 </html>`;
 
 function escapeHtml(s) {
-	return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+	return String(s).replace(/[&<>"]/g, (c) => ({
+		"&": "&amp;",
+		"<": "&lt;",
+		">": "&gt;",
+		'"': "&quot;",
+	})[c]);
 }
 
+await mkdir(dirname(outPath), { recursive: true });
 await writeFile(outPath, html);
 console.log(`wrote ${outPath} (${html.length} bytes)`);

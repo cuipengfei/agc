@@ -1,8 +1,4 @@
 {
- "telemetry.otlpExportEnabled": {
-  "label": "OTLP 遥测导出",
-  "desc": "允许 OMP 通过 OTEL_* 端点导出 trace、日志与指标（默认 true，即默认开启导出）。设为 false 可在环境已配置 OTEL_* 变量的情况下仍关闭 OMP 的导出。下次启动生效。想彻底关闭遥测导出时设"
- },
  "auth.broker.url": {
   "label": null,
   "desc": "远程凭据代理 omp auth-broker serve 的地址。设置后模型凭据改由该 broker 下发，不再走本地凭据存储；留空表示禁用 broker。也可通过环境变量 OMP_AUTH_BROKER_URL 设置，env 优先于此配置。"
@@ -11,17 +7,21 @@
   "label": null,
   "desc": "访问 auth broker 的 bearer 凭据（按敏感凭据处理），须与 auth.broker.url 配合使用；环境变量 OMP_AUTH_BROKER_TOKEN 优先。"
  },
+ "auth.encrypt": {
+  "label": null,
+  "desc": "控制是否强制使用操作系统凭据保险库中的主密钥对本机 agent.db 新写入的凭据进行加密密封（未设置时为 undefined，环境变量 OMP_AUTH_ENCRYPT 优先级更高）。未设置时保持存储库现有模式：已加密库继续加密，明文库保持明文，全新空库仅在非无头主机且保险库可无弹窗响应时自动加密；设为 true 强制加密新凭据；设为 false 不再加密并将可用当前密钥解密的已有条目改写为明文。仅从环境变量与全局 config.yml 读取，项目级配置不生效。"
+ },
  "auth.accountPolicies": {
   "label": null,
   "desc": "多账号路由策略列表：给每个 provider 账号指定优先级 priority 和用量预留百分比 reservePct。凭据选择时在安全校验之后按优先级挑账号，并为每个账号保留 reservePct 的余量避免打满限额；用于 auth broker / 多账号凭据存储的账号挑选。"
  },
+ "auth.unpausedProviders": {
+  "label": "恢复暂停的 Provider",
+  "desc": "恢复被 OMP 暂停的 provider，使登录、token 刷新与已保存凭据重新可用。每个暂停说明都会列出恢复时接受的账号风险；项目配置无法设置此项。"
+ },
  "enabledModels": {
   "label": null,
   "desc": "允许出现的模型 glob 模式列表（如 \"openrouter/**\"）。非空时，Ctrl+P 快速切换、/models 列表以及模型回退都只在这个子集内选模型；留空表示不限制、全部可用。可被命令行 --models 参数按次覆盖。"
- },
- "enabledProviders": {
-  "label": null,
-  "desc": "显式启用的来源 ID 白名单，主要用于把外来工具的用户级配置源（如 ~/.cursor、~/.codex、~/.claude）纳入加载；填 \"*\" 或 \"all\" 表示全部启用。默认空 = 只加载原生 .omp/.agents 来源。"
  },
  "disabledProviders": {
   "label": null,
@@ -34,6 +34,14 @@
  "modelRoles": {
   "label": null,
   "desc": "角色到模型的映射表，决定每个内置角色（plan、slow、default、advisor、task、vision 等）用哪个 \"provider/model\"（可带思考档位后缀）。改动会实时通知 advisor、task agent、prewalk、工具门控等子系统跟着换模型。"
+ },
+ "judgment.attemptTimeoutMs": {
+  "label": null,
+  "desc": "每个原生 judge 候选的超时预算，单位为毫秒。仅当前候选为原生 judge 且后面仍有显式配置的候选可回退时生效；本地图片准备不计入。超时后跳过后续隐式候选，继续显式回退。必须是正安全整数。"
+ },
+ "modelPresets": {
+  "label": null,
+  "desc": "保存命名的模型预设；每个预设记录角色分配和默认思考档位，可由 `/modelpreset` 或模型选择器整体保存与切换。"
  },
  "modelTags": {
   "label": null,
@@ -59,6 +67,10 @@
   "label": "启用 Git 集成",
   "desc": "在 TUI 中显示 Git 分支、状态和 PR 信息，并监听仓库元数据。"
  },
+ "git.childRepoDiscovery": {
+  "label": "发现子目录 Git 仓库",
+  "desc": "当前目录不在 Git 仓库内时，扫描直接子目录；若恰好存在单个子仓库签出目录，则将其用于状态栏显示、Git/PR 查询与提示词上下文（默认 true）。"
+ },
  "theme.dark": {
   "label": "深色主题",
   "desc": "终端为深色背景时使用的主题"
@@ -81,7 +93,11 @@
  },
  "composer.tokenRate": {
   "label": "生成速率",
- "desc": "在运行行的会话标题旁，或原生 composer bar 中思考级别之后，显示实时生成 tok/s；回合之间保留最后一次读数。数值由流式增量估算，并在每条消息完成时按 provider 的计费输出 token 数校正。"
+  "desc": "在运行行的会话标题旁，或原生 composer bar 中思考级别之后，显示实时生成 tok/s；回合之间保留最后一次读数。数值由流式增量估算，并在每条消息完成时按 provider 的计费输出 token 数校正。"
+ },
+ "composer.providerIcon": {
+  "label": "显示 Provider 图标",
+  "desc": "在原生输入框（composer）栏中，于模型名称前面显示对应 provider 的图标（默认 false）：优先采用 /model 面板中设置的图标（models.yml 里的 providerIcons），否则使用 Tern 内置的对应徽标。"
  },
  "statusLine.preset": {
   "label": "状态栏预设",
@@ -105,7 +121,7 @@
  },
  "statusLine.compactThinkingLevel": {
   "label": "紧凑思维级别",
- "desc": "在模型名称上用单个图标显示思维级别，而不单独显示 ` · <level>` 后缀；在 Tern 的 composer 中改为模型 chip 的图标，不单独显示 chip，点击图标可循环切换。"
+  "desc": "在模型名称上用单个图标显示思维级别，而不单独显示 ` · <level>` 后缀；在 Tern 的 composer 中改为模型 chip 的图标，不单独显示 chip，点击图标可循环切换。"
  },
  "statusLine.showHookStatus": {
   "label": "显示 Hook 状态",
@@ -151,21 +167,65 @@
   "label": "重排滚动缓冲",
   "desc": "终端尺寸变化稳定后，如何刷新保留在终端滚动缓冲中的会话记录行"
  },
- "tui.completeScrollback": {
-  "label": "完整滚动缓冲",
-  "desc": "HUD 或对话框变高把会话记录行挤出屏幕时，把这些行直接送入终端滚动缓冲；当 HUD 或对话框变矮时，会话记录与输入框之间会留下空行，直到有新输出填入。"
+ "tui.screen": {
+  "label": "终端显示模式",
+  "desc": "普通终端中会话界面的绘制方式（Tern 自行处理绘制）。可选值 inline / fullscreen，默认 inline：inline 将会话记录保留在终端滚动缓冲中；fullscreen 使用备用屏幕，把输入框固定在底部并在 omp 内滚动会话记录（支持 PgUp/PgDn、Ctrl+Home/Ctrl+End 与鼠标滚轮），退出时除非关闭「退出全屏时输出会话记录」，否则会将内容写入终端。拖动鼠标可选中文本，双击选中单词，三击选中整行；按住 ⇧+拖动（iTerm2 中为 Option+拖动）可绕过 omp 选中。"
+ },
+ "tui.copyOnSelect": {
+  "label": "全屏选中即复制",
+  "desc": "在全屏模式下，鼠标选中文本并松开按键时自动复制所选内容（默认 true）。"
+ },
+ "tui.wheelLines": {
+  "label": "全屏滚轮每次滚动行数",
+  "desc": "全屏模式下每次鼠标滚轮事件滚动的行数（默认 0）；设为 0 时跟随手势滑动速度滚动。"
+ },
+ "tui.fullscreenMouse": {
+  "label": "全屏模式鼠标支持",
+  "desc": "在全屏模式下启用鼠标进行会话记录文本选择、拖动滚动条和滚轮滚动（默认 true）；关闭后把文本选择权交还给终端，改为通过键盘滚动。"
+ },
+ "tui.exitTranscript": {
+  "label": "退出全屏时输出会话记录",
+  "desc": "退出全屏模式时把会话记录写入普通终端屏幕（默认 true）；关闭后仅恢复进入全屏前的原始屏幕内容，不再追加会话记录。"
+ },
+ "tui.scrollbar": {
+  "label": "全屏滚动条",
+  "desc": "全屏模式下当内容超出屏幕高度时显示滚动条（默认 true）。"
  },
  "terminal.showProgress": {
   "label": "原生终端进度",
- "desc": "在 agent 或上下文维护运行期间发出 OSC 9;4 不定态进度；在 Tern 中始终开启。"
+  "desc": "在 agent 或上下文维护运行期间发出 OSC 9;4 不定态进度；在 Tern 中始终开启。"
+ },
+ "terminal.programStatus": {
+  "label": "程序状态（OSC 7501）",
+  "desc": "通过 OSC 7501 报告 agent 当前正在工作、等待你、已完成或失败，供终端标签页指示器和 agent 收件箱使用。"
  },
  "tui.textSizing": {
   "label": "大标题（Kitty）",
   "desc": "使用 Kitty 的 OSC 66 文字尺寸协议以 2 倍比例渲染 Markdown H1 标题。仅在 Kitty 终端上生效，其他终端忽略。默认关闭。"
  },
+ "tui.colorfulMarkdown": {
+  "label": "彩色 Markdown",
+  "desc": "使用主题的 ANSI 色板为各级标题、粗体、斜体、行内代码和表头着色；关闭后标题使用统一颜色，粗体与斜体保留普通样式。"
+ },
  "tui.renderMermaid": {
   "label": "渲染 Mermaid 图表",
   "desc": "将 Mermaid 围栏代码块渲染为 ASCII 图表"
+ },
+ "tui.codeFrame": {
+  "label": "代码块边框",
+  "desc": "在纯终端中用顶部带语言名称的虚线与底部空虚线框出代码块（包括缩进代码块），替代字面显示的 ``` 围栏行（默认 false）。选中代码行时复制出的文本不变；选中整个代码块时会复制这些虚线框，不含 ``` 围栏。仅对普通终端生效，原生视图会忽略此设置。"
+ },
+ "tui.renderSvg": {
+  "label": "渲染 SVG 图形",
+  "desc": "邀请 agent 使用 SVG 绘制图表和示意图，并在支持图形显示的终端中以内嵌图片渲染。"
+ },
+ "tui.renderEmbeds": {
+  "label": "渲染内嵌图片与网页",
+  "desc": "邀请 agent 使用 <img> 展示图片以及使用 <iframe> 展示网页，并在支持图形显示的终端上加载这些资源（包括远程地址）进行内联绘制（默认 true）。"
+ },
+ "tui.autoGraph": {
+  "label": "自动绘制表格图表",
+  "desc": "在支持图形显示的终端中，根据数值表格在回答下方绘制图表，并使用当前主题的颜色。"
  },
  "tui.reactions": {
   "label": "Agent 表情回应",
@@ -183,6 +243,18 @@
   "label": "终端标题旋转符",
   "desc": "终端标题中工作状态旋转动画的字形集合——盲文扫过、逐渐填满的月亮、单点循环，或 ASCII 安全线条"
  },
+ "tui.spinnerInterval": {
+  "label": "Spinner 帧间隔（毫秒）",
+  "desc": "设置全部 spinner 的帧间隔，包括终端标题中的 spinner；0 显示静态符号。未设置时跟随 tui.motion。"
+ },
+ "tui.maxFps": {
+  "label": "界面最高帧率",
+  "desc": "限制 TUI 重绘频率，包括流式文本。键盘输入回显保持 30 fps，以维持当前输入 pane 的响应。"
+ },
+ "tui.showLinkUrl": {
+  "label": "显示链接 URL",
+  "desc": "在带名称的 Markdown 链接后面用括号附加显示目标 URL（默认 true）；设为 false 时，仅在终端支持超链接使链接标签可直接点击的情况下隐藏该 URL。"
+ },
  "tui.hyperlinks": {
   "label": "终端超链接",
   "desc": "将路径和 URL 包装为 OSC 8 超链接，以便在终端内点击打开（auto：自动检测支持；off：从不；always：总是）"
@@ -199,17 +271,25 @@
   "label": "微光",
   "desc": "工作与加载消息的动画样式；tui.motion 为 reduced 或 none 时关闭此动画。"
  },
+ "tui.motion": {
+  "label": "界面动画",
+  "desc": "统一控制 spinner、微光以及装饰性的闪烁和淡入淡出，full 为完整动画、reduced 为减少动画、none 为关闭动画。流式文本另由最高帧率设置控制；显式设置的 spinner 帧间隔优先。"
+ },
  "display.pinnedAgents": {
   "label": "固定 Agent",
   "desc": "编辑器上方的固定实时 agent 跳转列表（关闭则隐藏；折叠显示几行并带展开器；完整模式列出全部）"
+ },
+ "display.subagentLivePreview": {
+  "label": "子 agent 实时预览",
+  "desc": "在每个固定子 agent 的条目下显示它当前或最近一次的工具调用。"
  },
  "display.smoothStreaming": {
   "label": "平滑流式",
   "desc": "在数据块到达时平滑显示 assistant 文本与流式工具输入；Tern 自行处理 assistant 文本的逐字显示。"
  },
- "display.hideToolActivity": {
-  "label": "隐藏工具活动",
-  "desc": "在会话记录中隐藏由模型发起的工具调用及其结果"
+ "display.toolActivity": {
+  "label": "工具活动显示模式",
+  "desc": "控制由模型发起的工具调用在会话记录中的展示方式。可选值 detailed / concise / hidden，默认 detailed；concise 为每次调用绘制单行状态，通过切换工具输出开关可展开完整卡片。"
  },
  "display.showTokenUsage": {
   "label": "显示 Token 用量",
@@ -222,6 +302,14 @@
  "display.cacheMissMarker": {
   "label": "缓存未命中标记",
   "desc": "当一轮 assistant 的请求未命中提示缓存时，在其后显示一条分隔线"
+ },
+ "display.shellVisualization": {
+  "label": "Shell 执行可视化",
+  "desc": "将 bash 命令显示为可交互的执行可视化界面；关闭后显示普通 shell 命令。"
+ },
+ "display.advisorCollapsedLines": {
+  "label": "Advisor 折叠预览行数",
+  "desc": "限制已折叠 Advisor 卡片在标题下方显示的笔记行数；0 保留完整预览。可使用工具输出展开快捷键展开卡片。"
  },
  "display.collapseCompacted": {
   "label": "折叠压缩前历史",
@@ -247,6 +335,10 @@
   "label": "中断模式",
   "desc": "转向消息何时中断工具执行"
  },
+ "btw.inject": {
+  "label": "/btw 转向提示",
+  "desc": "请求 /btw 起草转向提示时，让它使用 <inject> 标签，并在回答中高亮显示。按 Alt+I（app.btw.inject）可把提示发送给主会话。"
+ },
  "tui.vimMode": {
   "label": "Vim 编辑模式",
   "desc": "模态化输入编辑。Escape 退出插入模式；普通模式支持 hjkl、0、$、^、w、b、e、gg、G、计数、x/D/C、dd/yy、p 和 u；操作符可搭配动作或文本对象（diw、ca(、dap）；v/V 开始可视选择，y 复制，d 删除"
@@ -254,6 +346,18 @@
  "tui.vimModeDisplay": {
   "label": "Vim 模式指示器",
   "desc": "当前 Vim 模式在状态栏中的显示方式"
+ },
+ "tui.vimShowCommand": {
+  "label": "Vim 显示按键序列",
+  "desc": "在状态栏中显示正在输入的命令按键序列，行为类似 Vim 的 showcmd（例如在按下最后一个 d 前显示 15d），默认 true。即使模式指示器被隐藏也依然显示。"
+ },
+ "tui.vimYankToClipboard": {
+  "label": "Vim 复制同步到剪贴板",
+  "desc": "每次执行 Vim yank 复制操作时同时写入系统剪贴板，等同于 Vim 中的 clipboard=unnamed（默认 false）。关闭后仅 \"+y 与 \"*y 会写入系统剪贴板。"
+ },
+ "tui.vimStartMode": {
+  "label": "Vim 初始模式",
+  "desc": "每次新输入框开始时所处的 Vim 编辑模式，适用于程序启动时、每次发送消息后以及对话框文本框中。可选值 insert / normal，默认 insert。"
  },
  "loop.mode": {
   "label": "循环模式",
@@ -271,6 +375,14 @@
   "label": "双击 Escape 动作",
   "desc": "在编辑器为空时连按两次 Escape 的作用：打开会话记录回退选择器、打开会话树，或什么都不做"
  },
+ "input.bareExitOnEmptySession": {
+  "label": "空会话直接退出",
+  "desc": "在发送第一条消息前，单独提交 `exit`、`quit` 或 `q`（不区分大小写）时直接退出，不向模型发送提示。"
+ },
+ "input.bareSlashCommands": {
+  "label": "省略斜杠的命令",
+  "desc": "单独提交不带前导 `/` 的命令名（例如 `model`、`compact`）时运行对应的斜杠命令；会话已有消息后需要连续按两次 Enter 确认。"
+ },
  "treeFilterMode": {
   "label": "会话树过滤",
   "desc": "打开会话树时使用的默认过滤模式"
@@ -286,6 +398,14 @@
  "spelling.autocomplete": {
   "label": "单词自动补全（macOS）",
   "desc": "将 macOS 词典的单词补全显示为内联提示，按 Tab 接受"
+ },
+ "composer.predictions": {
+  "label": "输入框预测",
+  "desc": "每轮完成后，请当前模型预测你的下一条消息，并在空输入框中显示为幽灵文字；按 Tab 或右方向键插入但不发送。每轮会话都会额外产生一次计费请求，计入 `/stats`。"
+ },
+ "composer.predictionAlternatives": {
+  "label": "多个输入预测",
+  "desc": "单次请求最多生成四个不同的输入预测，按可能性排序。内联预览显示与当前草稿匹配的首项；插入后再次按 Tab 可选择其他预测。请求次数不变，输出 token 略有增加。"
  },
  "spelling.autocorrect": {
   "label": "自动纠正（macOS）",
@@ -303,6 +423,10 @@
   "label": "静默启动",
   "desc": "跳过欢迎界面和启动状态消息"
  },
+ "startup.modelScopeNotice": {
+  "label": "模型范围启动提示",
+  "desc": "当 --models 或 enabledModels 限制了可用模型范围时，在启动时列出 Ctrl+P 将要轮换切换的模型列表（默认 false）。静默启动（Quiet Startup）启用时仍会抑制该提示。"
+ },
  "startup.showSplash": {
   "label": "显示启动画面",
   "desc": "在正常的交互式启动时显示完整的动画设置启动画面，无需重新运行设置流程。静默启动仍会将其抑制。"
@@ -319,6 +443,10 @@
   "label": "更新通道",
   "desc": "omp update 和启动更新检查所使用的更新通道"
  },
+ "update.auto": {
+  "label": "自动更新 OMP",
+  "desc": "启动时在后台安装 OMP 更新；下次启动运行新版本。"
+ },
  "marketplace.autoUpdate": {
   "label": "插件市场自动更新",
   "desc": "启动时检查插件更新"
@@ -334,6 +462,10 @@
  "magicKeywords.ultrathink": {
   "label": "Ultrathink 关键词",
   "desc": "允许单独使用的 ultrathink 请求最大强度的自动思维，并附加其隐藏提示"
+ },
+ "magicKeywords.chillax": {
+  "label": "Chillax 关键词",
+  "desc": "允许单独使用的 chillax 将 thinking 降到模型最低 effort，并附加隐藏提示。支持按消息调整 effort 的模型可在回合中途应用。"
  },
  "magicKeywords.orchestrate": {
   "label": "Orchestrate 关键词",
@@ -363,6 +495,10 @@
   "label": "询问通知",
   "desc": "当 ask 工具等待输入时发送通知"
  },
+ "pty.notify": {
+  "label": "交互式控制台通知",
+  "desc": "当交互式控制台（bash `pty`）正在等待用户输入时发送通知。可选值 on / off，默认 on。"
+ },
  "recap.enabled": {
   "label": "空闲回顾",
   "desc": "在终端空闲一段时间后，生成一份简短的 LLM 现状回顾"
@@ -371,6 +507,10 @@
   "label": "空闲回顾延迟",
   "desc": "显示回顾前需要等待的空闲秒数"
  },
+ "session.worktreeScope": {
+  "label": "恢复列表的 Worktree 范围",
+  "desc": "控制恢复会话选择器的当前目录范围：directory 仅包含当前目录，repo 包含同一仓库其他 worktree 中的会话。"
+ },
  "power.sleepPrevention": {
   "label": "睡眠阻止",
   "desc": "在活动会话期间阻止系统睡眠。每个级别是累积的——会叠加所有更低级别的标志。"
@@ -378,6 +518,14 @@
  "prewalk.enabled": {
   "label": "启用 Prewalk",
   "desc": "先用当前模型开始，在计划提示的待办列表建立后、第一次编辑/写入时切换到快速/便宜模型（默认为 'smol' 角色）——强模型负责规划、提交待办并开始实现，然后交接。可在每个会话中用 --prewalk / --no-prewalk 覆盖。"
+ },
+ "prewalk.from": {
+  "label": "Prewalk 规划模型",
+  "desc": "指定 /prewalk restart 返回的规划模型或角色，默认 @default。"
+ },
+ "prewalk.into": {
+  "label": "Prewalk 目标模型",
+  "desc": "指定首次 edit/write 时接手的模型或角色，默认 @smol；适用于 /prewalk、/prewalk restart、Enable Prewalk 和 --prewalk。自动 Prewalk 使用独立目标设置。"
  },
  "prewalk.auto": {
   "label": "自动 Prewalk",
@@ -391,14 +539,6 @@
   "label": "最大并发请求数",
   "desc": "每个 provider id（例如 \"openai\" 或 \"anthropic\"）允许的最大并发 LLM 请求数，在同一配置根下的本地 OMP 进程间共享。未列出的 provider 不受限制。"
  },
- "providers.openai-codex.codeMode": {
-  "label": "Codex 代码模式",
-  "desc": "让 Codex 的 code_mode_only 模型（GPT-5.6）通过 eval 运行。直接可用的工具是 eval、ask、todo、yield、think、checkpoint 和 rewind。其他会话工具请使用 eval 单元。与 codex-rs 的 Code Mode 保持一致。'auto' 跟随模型目录中的标志。"
- },
- "providers.openai-codex.codeModeDirectTools": {
-  "label": "Codex 代码模式直接工具",
-  "desc": "Codex 代码模式的额外直接工具。标准直接工具是 eval、ask、todo、yield、think、checkpoint 和 rewind。"
- },
  "images.describeForTextModels": {
   "label": "为文本模型描述图片",
   "desc": "当图片被附加到不支持视觉的模型时，将其保存到 local:// 下，并注入一个来自具备视觉能力模型的描述，而不是直接丢弃"
@@ -410,6 +550,10 @@
  "hideThinkingBlock": {
   "label": "隐藏思维块",
   "desc": "隐藏 assistant 回复中的思维块"
+ },
+ "expandThinkingBlocks": {
+  "label": "展开思考区块",
+  "desc": "回合结束时保持已完成的思考区块展开，不自动折叠。"
  },
  "proseOnlyThinking": {
   "label": "仅散文思维",
@@ -455,9 +599,17 @@
   "label": "在提示词中包含模型",
   "desc": "在系统提示词中显示当前模型标识，让 agent 知道自己用的是哪个模型"
  },
+ "systemPromptTemplates": {
+  "label": null,
+  "desc": "按模型标识的子串匹配系统提示模板路径，忽略大小写；路径须为绝对路径或 ~/ 路径。仅在显式自定义 prompt 与已发现的 SYSTEM.md、SYSTEM_TEMPLATE.md 均未接管时替换内置默认提示。模板缺失、空白或渲染无效时警告并使用内置提示；空对象不覆盖。"
+ },
  "includeWorkspaceTree": {
   "label": "包含工作区目录树",
   "desc": "在系统提示词中渲染工作区目录树。警告：文件被修改时，这会破坏跨会话的提示词缓存。"
+ },
+ "encourageEdits": {
+  "label": "要求使用 Edit 工具",
+  "desc": "要求 agent 使用 edit 工具编辑文件，并禁止通过 sed、perl 或 Python 编辑。"
  },
  "skillful": {
   "label": "在提示词中列出技能",
@@ -507,6 +659,10 @@
   "label": "服务层级 — Google",
   "desc": "Gemini（Google AI Studio + Vertex）请求以及经 OpenRouter 路由的 Google 系模型的处理层级（none = 不发送）。以顶层 `serviceTier` 字段发送。"
  },
+ "tier.devin": {
+  "label": "服务层级 — Devin",
+  "desc": "Devin 请求的处理层级。可选值 none / priority（默认 none）：设为 priority 时，在支持快速通道的模型上走快速通道（使用 -fast、-priority、-lightning 等传输标识），与在 Devin 模型上执行 /fast 开关的效果相同。"
+ },
  "tier.subagent": {
   "label": "服务层级 — 子代理",
   "desc": "派生的 task/eval 子代理的服务层级。Inherit = 跟随主代理当前按系列设置的层级（跟踪 /fast）；选择一个值则应用到子代理模型所属的那个系列。"
@@ -535,10 +691,18 @@
   "label": "等待用量重置",
   "desc": "当 provider 报告用量上限耗尽并给出重置时间时（任何 provider 的 5 小时或每周配额窗口），睡眠到重置时刻，而不是超过 retry.maxDelayMs 后快速失败。等待可按 Esc 中止，但也会拖住子代理，因此无人值守运行请保持关闭。"
  },
-"retry.modelFallback": {
- "label": "重试模型回退",
- "desc": "允许通过重试恢复在 provider 报错后切换到 retry.fallbackChains 里配置的模型；独立于「自动升级上下文」。"
-},
+ "retry.modelFallback": {
+  "label": "重试模型回退",
+  "desc": "允许通过重试恢复在 provider 报错后切换到 retry.fallbackChains 里配置的模型；独立于「自动升级上下文」。"
+ },
+ "retry.fallbackOn": {
+  "label": "回退触发条件",
+  "desc": "指定哪些失败请求可以切换到已配置的回退模型：所有失败、用量限制，或除用量限制以外的失败。"
+ },
+ "retry.rateLimitWalksChain": {
+  "label": "限流时继续模型回退链",
+  "desc": "当前回合包含失败模型签名的 thinking 时，允许限流后继续 retry.fallbackChains。关闭时先持续重试该模型，耗尽 retry.maxRetries 后才进入回退链。"
+ },
  "retry.usageAwareFallback": {
   "label": "用量感知回退",
   "desc": "使用可靠的编码套餐配额报告，在触及硬性用量上限前优先使用同 provider 的账号，其次使用已配置的回退模型。普通配置的 API key 不在此列。"
@@ -575,10 +739,6 @@
   "label": "网页搜索超时",
   "desc": "web_search 切换到下一个回退前，每个 provider 搜索传输的硬超时秒数（最大 300）"
  },
- "providers.antigravityEndpoint": {
-  "label": "Antigravity 端点模式",
-  "desc": "google-antigravity provider 的端点路由策略（chat、search、image、discovery）"
- },
  "providers.fireworksTier": {
   "label": "Fireworks 层级",
   "desc": "Fireworks 请求的服务路径。Priority 会发送 `service_tier: \"priority\"`，在高峰流量时以更高价格获得更高可靠性；Standard 则不发送。Fast（`-fast`）模型忽略此项——Fast 本身就是独立的服务路径。"
@@ -607,17 +767,41 @@
   "label": "OpenAI WebSockets",
   "desc": "仅控制 OpenAI Codex 模型的 WebSocket 策略：auto 使用模型默认值，on 强制启用，off 禁用。标准 OpenAI Responses 模型另由 providers.openaiResponsesWebsockets 控制。"
  },
+ "providers.openaiResponsesWebsockets": {
+  "label": "OpenAI Responses WebSocket",
+  "desc": "为模型目录中支持此传输的标准 OpenAI Responses 模型启用 WebSocket；模型级或请求级显式 false 会禁用。"
+ },
  "providers.openaiLiveSteering": {
   "label": "OpenAI 实时引导",
   "desc": "在 GPT-6 响应流式输出期间输入的消息，通过 Codex WebSocket 直接送入该响应，而不是等到下一个工具边界"
  },
- "providers.cacheWarming": {
-  "label": "缓存预热",
-  "desc": "提示词缓存条目即将过期前，用一个 token 的输出预算重发上一个请求，把缓存续上以省下一次完整前缀的费用（off/streaming/idle，默认 idle）。off 关闭；streaming 只在长工具执行期间保护昂贵前缀、agent 空闲即停；idle 还会在两次运行间续 5 分钟缓存条目，只要预期节省仍高于成本地板。想省提示词缓存重建开销时设"
+ "providers.muse-code.storeResponses": {
+  "label": "保存 Muse Code 响应",
+  "desc": "将 Muse Code 结果保存到 Meta 服务器，使连接中断的回合可以恢复而无需重新运行；保存的运行记录会把提示词和输出保留在 Meta 一侧。"
+ },
+ "providers.openai-codex.daybreak": {
+  "label": "Codex Daybreak Blue",
+  "desc": "为符合条件的 ChatGPT 账号自动请求 Daybreak Blue 网络安全访问计划。OpenAI 可能使用该计划会话的内容改进模型。此设置不控制专用 gpt-daybreak-blue-* 模型；这些模型仍可能以 Daybreak 会话运行。"
  },
  "providers.cacheRetention": {
   "label": "提示词缓存保留",
   "desc": "转发给支持该功能的 provider 的提示词缓存保留设置（Anthropic、Bedrock、OpenRouter、OpenAI）"
+ },
+ "providers.cacheWarming": {
+  "label": "缓存预热",
+  "desc": "在提示词缓存条目即将过期前刷新最近一次请求以延长缓存寿命（支持 off、streaming、idle，默认 idle；支持预热的 Anthropic 模型发送 max_tokens 为 0 的预热请求，其余通过重放 1 个输出 token 的请求刷新，且仅针对声明了缓存保留期生命周期的模型）。off 关闭预热；streaming 仅在长工具调用等活动运行期间保护前缀，agent 空闲即停止；idle 还会在两次运行间隔最多 30 分钟窗口内继续刷新 5 分钟缓存条目，前提是预计节省费用高于刷新成本且未超过当前会话的 cacheWarming 上限。"
+ },
+ "providers.cacheWarmingStrategy": {
+  "label": "缓存预热策略",
+  "desc": "当继续刷新缓存不再划算时，如何桥接长工具调用：在缓存过期前压缩对话历史，或听任缓存过期。可选值 auto / keepalive / compact，默认 auto。"
+ },
+ "providers.cacheWarmingCompactPercent": {
+  "label": "缓存桥接压缩窗口百分比",
+  "desc": "在长工具调用触发历史压缩桥接前，提示词必须达到的上下文窗口占比阈值（默认 60）；实际阈值取本百分比与 Token 数上限二者中的较小值。"
+ },
+ "providers.cacheWarmingCompactTokens": {
+  "label": "缓存桥接压缩 Token 数",
+  "desc": "在长工具调用期间允许触发历史压缩桥接的起始提示词 Token 数（默认 150000）；实际阈值取本数值与上下文窗口百分比二者中的较小值。"
  },
  "providers.streamFirstEventTimeoutSeconds": {
   "label": "流首事件超时",
@@ -635,13 +819,29 @@
   "label": "实时语音",
   "desc": "Codex 支持的实时语音会话使用的语音"
  },
+ "live.endpoint": {
+  "label": "Live 服务端点",
+  "desc": "用于实时语音的 OpenAI Realtime WebRTC 兼容服务器基础 URL（必须为 http 或 https 地址，例如 http://127.0.0.1:8080/v1），用以替代 Codex（默认 null）；留空时默认使用 Codex。"
+ },
+ "live.apiKey": {
+  "label": "Live 端点 API 密钥",
+  "desc": "仅发送给 live 端点的 Bearer 密钥（按敏感凭据处理，默认 null），支持直接填写字面量、环境变量名或 !command 命令。"
+ },
  "tts.localVoice": {
   "label": "本地 TTS 语音",
   "desc": "本地 TTS 后端使用的 Kokoro 语音（美式/英式，女/男）"
  },
+ "tts.localSpeed": {
+  "label": "本地 TTS 语速",
+  "desc": "本地 TTS backend（`tts` 工具、`omp say`）的朗读速度。1 表示正常速度，范围限制为 0.5–2.5。"
+ },
  "speech.enabled": {
   "label": "语音朗读",
   "desc": "在助手输出流式产生的同时通过扬声器朗读出来"
+ },
+ "speech.cloud": {
+  "label": "云端语音合成",
+  "desc": "通过 modelRoles.speech 及其回退列表里配置的云端语音模型（openai-speech / xai-tts）进行语音合成，并将每段播报文本发送至对应端点（默认 false）；设为 false 时使用本地 Phonon 进行语音合成。"
  },
  "speech.mode": {
   "label": "语音朗读模式",
@@ -655,14 +855,26 @@
   "label": "语音朗读音色",
   "desc": "朗读助手输出时使用的 Kokoro 语音"
  },
+ "speech.speed": {
+  "label": "语音朗读速度",
+  "desc": "朗读 assistant 输出时的语速。1 表示正常速度，范围限制为 0.5–2.5。"
+ },
  "providers.fetch": {
   "label": "抓取 Provider",
   "desc": "fetch/read URL 工具的读取后端优先级"
  },
-"codexResets.autoRedeem": {
- "label": "Codex 自动兑换已存重置",
- "desc": "自动花费已存的 Codex 限流重置：当某回合卡住且没有其他账号能接手时，恢复因 5 小时或每周窗口耗尽而被封锁的账号，并抢救即将过期的额度。unset 在首次花费前询问（没有询问界面时，仅花费 5 分钟内过期的重置）；yes 直接花费不提示；no 同时禁用两项检查。"
-},
+ "providers.webKeyless": {
+  "label": "无密钥 Web 服务",
+  "desc": "允许网页搜索与 URL 读取在未配置个人凭据的情况下使用第三方服务（默认 true），涵盖无密钥的 Parallel、Exa、Firecrawl、Keenable、Perplexity、Jina 读取器，以及网页抓取引擎（Startpage、DuckDuckGo、Ecosia、Google、Mojeek、Hacker News）。设为 false 后仅运行用户已配置凭据的服务。"
+ },
+ "codexResets.autoRedeem5h": {
+  "label": "Codex 五小时重置自动兑换",
+  "desc": "将已保存的 Codex 重置用于仅五小时窗口耗尽的封锁，以及覆盖窗口中用量最高者为五小时的即将过期额度。unset 在花费前询问且无人回答时不花费；yes 自动花费；no 禁用。"
+ },
+ "codexResets.autoRedeemWeekly": {
+  "label": "Codex 每周重置自动兑换",
+  "desc": "将已保存的 Codex 重置用于每周窗口封锁，以及覆盖窗口中用量最高者为每周的即将过期额度。仅从短暂 429 等待获知的封锁需要同时满足两个 Codex 窗口的条件。unset 在花费前询问且无人回答时不花费；yes 自动花费；no 禁用。"
+ },
  "codexResets.minBlockedMinutes": {
   "label": "Codex 自动兑换最小封锁时长",
   "desc": "只有当自然解封——耗尽的 5 小时/每周窗口中最晚的重置——距今至少还有这么多分钟时才自动兑换（不要为省去短暂等待而花费稀缺的额度）。调高它（如 360）可忽略仅 5 小时的封锁。"
@@ -671,13 +883,25 @@
   "label": "Codex 自动兑换保留额度",
   "desc": "已存重置永远不低于这个数才自动花费（0 = 最后一笔额度也可自动花费）。即将过期的额度除外——被保留的额度一旦过期什么也保不住。"
  },
-"codexResets.salvageHorizonHours": {
- "label": "Codex 重置抢救时限",
- "desc": "启用自动兑换时，在距过期不超过此小时数、且任一对话窗口（5 小时或每周）有值得恢复的用量时，花费一笔已存重置。0 禁用提前抢救；5 分钟内过期的额度无论用量如何都会尝试。"
-},
- "claudeResets.autoRedeem": {
-  "label": "Claude 自动兑换重置",
- "desc": "自动花费符合条件的 Claude Cedar 或 Juniper 重置。Cedar 只用于其覆盖的限额；Juniper 只能恢复单独的 5 小时封锁。unset 在首次花费前询问；没有询问界面时，仅花费 5 分钟内过期的重置；yes 直接花费不提示，no 禁用封锁恢复和过期抢救。"
+ "codexResets.salvageHorizonHours": {
+  "label": "Codex 重置抢救时限",
+  "desc": "启用自动兑换时，在距过期不超过此小时数、且任一对话窗口（5 小时或每周）有值得恢复的用量时，花费一笔已存重置。0 禁用提前抢救；5 分钟内过期的额度无论用量如何都会尝试。"
+ },
+ "codexResets.expirySalvage": {
+  "label": "Codex 临期重置额度抢救",
+  "desc": "即使当前没有聊天窗口耗尽，也使用即将过期的已保存 Codex 重置额度（一次完整重置会放弃当前每周剩余可用额度并重新开始计窗；默认 true）。设为 false 时，自动兑换仅恢复已耗尽并受阻的账号，即将过期的额度（包括最后 5 分钟的最后机会）都会听任过期失效。"
+ },
+ "claudeResets.autoRedeem5h": {
+  "label": "Claude 五小时重置自动兑换",
+  "desc": "将 Claude Cedar 或 Juniper 重置用于仅五小时窗口耗尽的封锁，以及覆盖限额中用量最高者为五小时的即将过期额度。unset 在花费前询问且无人回答时不花费；yes 自动花费；no 禁用。"
+ },
+ "claudeResets.autoRedeemWeekly": {
+  "label": "Claude 每周重置自动兑换",
+  "desc": "将 Claude Cedar 重置用于每周或按模型区分的封锁，以及覆盖限额中用量最高者为每周的即将过期额度。unset 在花费前询问且无人回答时不花费；yes 自动花费；no 禁用。"
+ },
+ "claudeResets.autoRedeemFable": {
+  "label": "Claude Fable 重置自动兑换",
+  "desc": "控制 Claude Fable 上线重置的使用，该重置同时恢复 Fable 每周用量和五小时窗口，仅受此设置控制。unset 在花费前询问且无人回答时不花费；yes 自动花费；no 禁用。"
  },
  "claudeResets.minBlockedMinutes": {
   "label": "Claude 自动兑换最小封锁时长",
@@ -685,11 +909,11 @@
  },
  "claudeResets.keepCredits": {
   "label": "Claude 自动兑换保留额度",
- "desc": "至少保留这么多笔 Claude 重置（0 允许最后一笔符合条件的重置被自动花费）。该保留额度适用于提前抢救，但不适用于 5 分钟内过期的符合条件重置。"
+  "desc": "至少保留这么多笔 Claude 重置（0 允许最后一笔符合条件的重置被自动花费）。该保留额度适用于提前抢救，但不适用于 5 分钟内过期的符合条件重置。"
  },
  "claudeResets.salvageHorizonHours": {
   "label": "Claude 重置抢救时限",
- "desc": "启用自动兑换时，在距过期不超过此小时数、且 Cedar 覆盖的窗口有值得恢复的用量时，使用服务端选定的 Cedar 重置。0 禁用提前抢救；符合条件的 Cedar 或 Juniper 重置若在 5 分钟内过期，仍会尝试使用，不受用量或保留额度影响；provider 限额要求仍然有效。"
+  "desc": "启用自动兑换时，在距过期不超过此小时数、且 Cedar 覆盖的窗口有值得恢复的用量时，使用服务端选定的 Cedar 重置。0 禁用提前抢救；符合条件的 Cedar 或 Juniper 重置若在 5 分钟内过期，仍会尝试使用，不受用量或保留额度影响；provider 限额要求仍然有效。"
  },
  "provider.appendOnlyContext": {
   "label": "仅追加上下文",
@@ -719,38 +943,62 @@
   "label": null,
   "desc": "max 思考档位每次请求发给 provider 的 thinking token 预算（默认 32768）。调大让该档位模型想得更久，调小降低延迟和费用。"
  },
+ "session.warnCost": {
+  "label": null,
+  "desc": "会话树累计模型费用达到此美元金额时警告一次；根会话、子 agent 与相关辅助请求共用费用统计，按响应完成后累计。未设置时不警告，恢复时已经超过阈值不会重复警告；--warn-cost 可在单次运行中覆盖。"
+ },
+ "session.maxCost": {
+  "label": null,
+  "desc": "会话树累计模型费用达到此美元上限后，阻止发送后续模型请求。根会话、子 agent 与辅助请求共用额度；当前请求完成计费后影响后续请求。未设置时不限制，--max-cost 可在单次运行中覆盖。"
+ },
+ "telemetry.otlpExportEnabled": {
+  "label": "OTLP 遥测导出",
+  "desc": "允许 OMP 通过环境变量配置的 OTEL_* 端点导出 trace、日志与指标（默认 true）。设为 false 时，即使环境已配置 OTEL_* 变量也不会注册全局 OTLP exporter；设了 OTEL_SDK_DISABLED=true 或未配置任何信号端点时同样跳过注册。改动在下次启动时生效。"
+ },
  "advisor.enabled": {
   "label": "启用 Advisor",
   "desc": "搭配第二个模型（分配到 'advisor' 角色），被动审查每个回合并注入备注。"
  },
-"advisor.syncBacklog": {
- "label": "Advisor 同步积压",
- "desc": "advisor 积压时暂停主代理：数字值最多等待 30 秒；strict 无墙钟上限，等待所有已安排的评审追平；off 关闭追平延迟；中止、失败和释放资源都会解除等待。"
-},
+ "advisor.syncBacklog": {
+  "label": "Advisor 同步积压",
+  "desc": "advisor 积压时暂停主代理：数字值最多等待 30 秒；strict 无墙钟上限，等待所有已安排的评审追平；off 关闭追平延迟；中止、失败和释放资源都会解除等待。"
+ },
  "advisor.immuneTurns": {
   "label": "Advisor 免疫回合数",
- "desc": "advisor 的 concern 或 blocker 造成中断后，在接下来的这么多个主回合内，将后续 concern 作为不中断的附带提示发送；blocker 不受此冷却期限制。"
+  "desc": "advisor 的 concern 或 blocker 造成中断后，在接下来的这么多个主回合内，将后续 concern 作为不中断的附带提示发送；blocker 不受此冷却期限制。"
+ },
+ "advisor.continueSeverity": {
+  "label": "Advisor 唤醒严重级别",
+  "desc": "advisor 备注的最低严重级别，达到该级别的备注会在 agent 给出最终答案后把它唤醒。低于此级别的备注只作为会话记录末尾的卡片保留，随你的下一条消息再送达 agent。"
+ },
+ "advisor.reviewMode": {
+  "label": "Advisor 评审模式",
+  "desc": "没有 WATCHDOG.yml 代理名单时的默认 Advisor 评审频率：`turn` 评审每个主回合，`agent-end` 只在最终交付时评审。"
+ },
+ "advisor.reviewInterval": {
+  "label": "Advisor 评审间隔",
+  "desc": "没有 WATCHDOG.yml 代理名单时，Advisor 每隔多少个符合条件的主更新进行一次评审。1 表示每次更新都评审；跳过的更新会在下一次计划评审时一并发送。"
  },
  "advisor.maxNotesPerUpdate": {
   "label": "Advisor 每次更新最大备注数",
   "desc": "每次 advisor 提示词更新可接受的非 blocker 建议备注上限（1–32；UI 提供 1–5 快捷选项）。Blocker 不受此限制。"
  },
-"advisor.evictStaleResults": {
- "label": "Advisor 清理过期工具输出",
- "desc": "每次 advisor 评审前，把 advisor 自己在更早评审中产生的 read/grep/glob 工具输出替换成短占位符，只保留最近一次的完整输出。advisor 评审的增量 diff 和它写下的备注不动。用于控制 advisor 自身上下文体积，在压缩判定之前运行。"
-},
-"advisor.continueSeverity": {
-"label": "Advisor 唤醒严重级别",
-"desc": "advisor 备注的最低严重级别，达到该级别的备注会在 agent 给出最终答案后把它唤醒。低于此级别的备注只作为会话记录末尾的卡片保留，随你的下一条消息再送达 agent。"
-},
+ "advisor.evictStaleResults": {
+  "label": "Advisor 清理过期工具输出",
+  "desc": "每次 advisor 评审前，把 advisor 自己在更早评审中产生的 read/grep/glob 工具输出替换成短占位符，只保留最近一次的完整输出。advisor 评审的增量 diff 和它写下的备注不动。用于控制 advisor 自身上下文体积，在压缩判定之前运行。"
+ },
  "workspace.additionalDirectories": {
   "label": "额外工作区目录",
   "desc": "作为附加根目录加入每个会话的额外工作区目录（多根工作区）。通过 /add-dir 和 /remove-dir 实时管理。路径相对于 cwd 解析；建议使用绝对路径。Agent 会被告知这些根目录存在，可对其 read/grep/glob。"
  },
-"contextPromotion.enabled": {
- "label": "自动升级上下文",
- "desc": "上下文溢出时改用该模型的 contextPromotionTarget；重试模型回退由「重试模型回退」单独控制。"
-},
+ "contextFiles.extra": {
+  "label": "额外上下文文件",
+  "desc": "在 AGENTS.md 旁边加载的额外指令文件名。使用 JSON 文件名列表而非路径，例如 `[\"AGENTS.local.md\"]`；`[]` 表示禁用额外文件。需要新建会话才会加载。"
+ },
+ "contextPromotion.enabled": {
+  "label": "自动升级上下文",
+  "desc": "上下文溢出时改用该模型的 contextPromotionTarget；重试模型回退由「重试模型回退」单独控制。"
+ },
  "extendedContext": {
   "label": "扩展上下文",
   "desc": "在支持时使用更大的上下文窗口；可能产生溢价。关闭则保持默认或标准价格窗口"
@@ -779,9 +1027,21 @@
   "label": "压缩 Token 上限",
   "desc": "上下文维护的固定 token 上限；设置后覆盖百分比阈值"
  },
+ "compaction.modelThresholds": {
+  "label": null,
+  "desc": "按 provider/model-id 或带 `*` 的模型前缀设置每个模型的自动压缩触发点；可使用 token 数、百分比或固定 token 触发值。精确模型匹配优先于最长匹配前缀。"
+ },
+ "compaction.modelThresholdsEnabled": {
+  "label": null,
+  "desc": "是否启用 `compaction.modelThresholds`。关闭后按模型设置的压缩触发点不生效；子 agent 的专用阈值也会使用这一开关所确定的根设置。"
+ },
  "compaction.handoffSaveToDisk": {
   "label": "保存交接文档",
   "desc": "将生成的交接文档保存为 markdown 文件，供自动交接流程使用"
+ },
+ "compaction.handoffTimeoutSeconds": {
+  "label": "交接文档生成超时",
+  "desc": "生成交接文档（handoff）允许耗时的秒数上限（默认 0）；超时后判定生成失败，自动压缩会继续尝试下一种方式。设为 0 表示不限制耗时。"
  },
  "compaction.remoteStreamingV2Enabled": {
   "label": "远程压缩 V2",
@@ -794,6 +1054,10 @@
  "compaction.reserveTokens": {
   "label": null,
   "desc": "压缩时为摘要输出预留的 token 数，生效预留为 max(上下文窗口×15%, 配置值或默认 16384)，并作为判断剩余 prompt 是否还放得进窗口的预算扣减项。默认不设置（null）：小上下文窗口场景会自动改用 15% 比例预留，避免默认绝对值把整个窗口占满；一旦显式配置（哪怕等于默认值）就永远按配置值生效。"
+ },
+ "compaction.summaryMaxTokens": {
+  "label": null,
+  "desc": "控制常规历史压缩（compaction）生成摘要时的输出 token 预算上限（未设置时为 undefined）。未设置或设为非正数时，默认预算为 min(floor(0.8 * reserveTokens), 16384)；设为正数时取整作为摘要输出上限，同时不超过所用摘要模型自身的 model.maxTokens 上限，并参与计算单轮可送入摘要的输入上下文预算。"
  },
  "compaction.keepRecentTokens": {
   "label": null,
@@ -819,10 +1083,10 @@
   "label": "空闲压缩阈值",
   "desc": "触发空闲压缩的 token 数"
  },
-"compaction.idleTimeoutSeconds": {
- "label": "空闲压缩延迟",
- "desc": "空闲后等待多少秒再进行压缩；配合 1 小时提示词缓存时，压缩改在缓存过期前一刻执行。"
-},
+ "compaction.idleTimeoutSeconds": {
+  "label": "空闲压缩延迟",
+  "desc": "空闲后等待多少秒再进行压缩；配合 1 小时提示词缓存时，压缩改在缓存过期前一刻执行。"
+ },
  "compaction.supersedeReads": {
   "label": "替换过期读取",
   "desc": "同一文件被再次读取时修剪较旧的读取结果（缓存感知，每回合运行）"
@@ -835,10 +1099,10 @@
   "label": "Snapcompact 系统提示词",
   "desc": "实验性：把选定的系统提示词文本渲染为高密度 PNG 图片并附加到第一条用户消息（仅限视觉模型）。节省 token；但图片化文本会失去提示词缓存。"
  },
-"snapcompact.toolResults": {
- "label": "Snapcompact 工具结果",
- "desc": "实验性：把大型历史工具结果渲染为高密度 PNG 图片而非文本（含最新的那条；仅限视觉模型）。在累积的搜索和命令输出上节省 token；读取结果保持文本，除非已知该模型能完全按图片编辑。"
-},
+ "snapcompact.toolResults": {
+  "label": "Snapcompact 工具结果",
+  "desc": "实验性：把大型历史工具结果渲染为高密度 PNG 图片而非文本（含最新的那条；仅限视觉模型）。在累积的搜索和命令输出上节省 token；读取结果保持文本，除非已知该模型能完全按图片编辑。"
+ },
  "tools.format": {
   "label": "工具调用模式",
   "desc": "控制工具如何暴露给模型。Auto 使用 provider 原生工具调用，除非所选模型被标记为不支持，此时回退到 GLM 自有方言。Native 强制使用 provider 原生工具；其他值强制使用对应的自有方言。"
@@ -927,6 +1191,10 @@
   "label": "Sharpshooter 模型",
   "desc": "用于提取/合并的模型选择器，留空则使用 smol 角色"
  },
+ "sharpshooter.minPromptLength": {
+  "label": null,
+  "desc": "触发 sharpshooter 抽取的用户 prompt 最短长度（按用户感知字符计数，一个 emoji 算 1 个字符，低于此数的短 prompt 跳过）。以 '/' 开头的命令始终跳过抽取。"
+ },
  "sharpshooter.intervalMinutes": {
   "label": null,
   "desc": "sharpshooter 后台调度器的合并间隔：距上次合并满 N 分钟、或存在待处理队列时，才触发一次记忆合并（consolidation）。"
@@ -934,10 +1202,6 @@
  "sharpshooter.injectionTokenLimit": {
   "label": null,
   "desc": "注入到系统提示的 sharpshooter 项目决策记忆（各 memory 文件拼接）的总 token 截断上限，超出部分被截掉。"
- },
- "sharpshooter.minPromptLength": {
-  "label": null,
-  "desc": "触发 sharpshooter 抽取的用户 prompt 最短长度（按用户感知字符计数，一个 emoji 算 1 个字符，低于此数的短 prompt 跳过）。以 '/' 开头的命令始终跳过抽取。"
  },
  "autolearn.enabled": {
   "label": "自动学习（实验性）",
@@ -971,17 +1235,21 @@
   "label": "Mnemopi 自动召回",
   "desc": "是否在每个会话的首个回合召回本地记忆"
  },
+ "mnemopi.recallRelevance": {
+  "label": "Mnemopi 召回相关性检查",
+  "desc": "自动召回记忆的相关性过滤：off 不过滤；auto 仅在存在原生 judge 时过滤，否则直接注入；on 使用 judge 角色可解析的模型过滤，包括本地 judge。本地 judge 仅及时回答部分候选时，未回答项会被丢弃；过滤失败可能跳过本次自动召回。"
+ },
  "mnemopi.autoRetain": {
   "label": "Mnemopi 自动保留",
   "desc": "是否将已完成的对话回合保留到本地 Mnemopi 记忆中"
  },
  "mnemopi.polyphonicRecall": {
   "label": "Mnemopi 多声部召回",
- "desc": "融合 graph、fact、vector 和 temporal 四路召回，让关联记忆即使没有关键词匹配也能浮现。"
+  "desc": "融合 graph、fact、vector 和 temporal 四路召回，让关联记忆即使没有关键词匹配也能浮现。"
  },
  "mnemopi.enhancedRecall": {
   "label": "Mnemopi 增强召回",
- "desc": "为选项完全相同的重复及相似召回查询缓存结果；任何记忆写入都会清除此缓存。"
+  "desc": "为选项完全相同的重复及相似召回查询缓存结果；任何记忆写入都会清除此缓存。"
  },
  "mnemopi.proactiveLinking": {
   "label": "Mnemopi 主动链接",
@@ -1002,6 +1270,14 @@
  "mnemopi.embeddingApiKey": {
   "label": "Mnemopi Embedding API Key",
   "desc": "可选的 embedding API key，传给 Mnemopi"
+ },
+ "mnemopi.embeddingQueryPrefix": {
+  "label": "Mnemopi 查询 Embedding 前缀",
+  "desc": "在召回查询生成 embedding 之前添加的文本，适用于 Qwen3-Embedding、E5 等需要指令的模型；写入记忆时不添加此前缀。"
+ },
+ "mnemopi.embeddingInputType": {
+  "label": "Mnemopi Embedding 输入类型",
+  "desc": "向 embedding API 发送 input_type：召回查询使用 query，保存的记忆使用 passage；NVIDIA NIM 的非对称 embedding 模型需要此字段。"
  },
  "mnemopi.llmMode": {
   "label": "Mnemopi LLM 模式",
@@ -1062,6 +1338,10 @@
  "hindsight.scoping": {
   "label": "Hindsight 作用域",
   "desc": "global = 一个共享 bank；per-project = 每个工作目录一个隔离 bank；per-project-tagged = 带项目标签的共享 bank，全局记忆与项目记忆在召回时合并"
+ },
+ "hindsight.globalScope": {
+  "label": "Hindsight 全局记忆作用域",
+  "desc": "允许 retain 和 learn 使用 scope: global，保存不带项目标签、可由全部项目召回的记忆；需要 global 或 per-project-tagged scoping。"
  },
  "hindsight.bankMission": {
   "label": null,
@@ -1143,6 +1423,10 @@
   "label": "Hindsight 心智模型自动播种",
   "desc": "会话开始时，在 bank 上创建尚不存在的内置心智模型（project-conventions、project-decisions、user-preferences）。"
  },
+ "hindsight.mentalModelMaxTokens": {
+  "label": null,
+  "desc": "控制自动初始化内置 Hindsight 心智模型（mental models）时服务端 reflect/refresh 的最大生成 token 预算，允许范围为 256 到 8192 的整数（未设置时为 undefined，可用环境变量 HINDSIGHT_MENTAL_MODEL_MAX_TOKENS 覆盖）。设置后会覆盖内置种子配置中的默认 max_tokens（4096）；仅在会话启动首次创建缺失模型时生效，不会修改服务端已存在的模型。"
+ },
  "hindsight.mentalModelMaxRenderChars": {
   "label": null,
   "desc": "加载 mental model（心智模型）块时渲染内容的最大字符数，超出截断，防止该块占用过多上下文。"
@@ -1182,6 +1466,10 @@
  "edit.mode": {
   "label": "编辑模式",
   "desc": "选择 edit 工具的变体：replace、patch、hashline 或 apply_patch；none 移除 edit 工具并保留 bash。"
+ },
+ "edit.magic.model": {
+  "label": "Magic 编辑模型",
+  "desc": "用于执行 magic 模式文件修改的模型选择器或角色别名（如 @slow），默认 null；留空时使用 smol 角色。"
  },
  "edit.modelVariants": {
   "label": null,
@@ -1239,6 +1527,10 @@
   "label": "Artifact 尾部行数",
   "desc": "输出溢出为 artifact 时，保留在行内的尾部内容最大行数"
  },
+ "tools.artifactMaxBytes": {
+  "label": "Artifact 文件上限（MB）",
+  "desc": "为流式工具输出（bash、Python、JS eval）保存的 artifact 文件最大大小。超出时保留开头最多 3 MB 和最近的结尾，中间插入截断提示；设为 0 表示不限制。"
+ },
  "readLineNumbers": {
   "label": "行号",
   "desc": "是否默认在 read 工具输出前加上行号"
@@ -1287,10 +1579,22 @@
   "label": "工具审批策略",
   "desc": "按工具配置审批策略。设为 'allow' 表示自动批准，'prompt' 表示需要确认，'deny' 表示阻止。这些覆盖项在任何审批模式下都生效。"
  },
-"tools.approvalMode": {
- "label": "工具审批",
- "desc": "工具调用的默认审批行为。'Always ask' 只对只读工具自动批准。'Ask and remember' 对文件读取也要询问，并能记住某个文件或文件夹。'Write' 对读取和工作区写入工具自动批准。'Yolo' 对所有层级自动批准；用户策略仍可能要求确认或阻止。"
-},
+ "tools.approvalMode": {
+  "label": "工具审批",
+  "desc": "工具调用的默认审批行为。'Always ask' 只对只读工具自动批准。'Ask and remember' 对文件读取也要询问，并能记住某个文件或文件夹。'Write' 对读取和工作区写入工具自动批准。'Yolo' 对所有层级自动批准；用户策略仍可能要求确认或阻止。"
+ },
+ "tools.restrictedFolders": {
+  "label": "受限制文件夹",
+  "desc": "这些文件夹及其子目录中的读取、写入、编辑、搜索与命令均须显式批准，不受当前审批模式或已记住的授权影响。命令按执行目录匹配；值为路径组成的 JSON 数组，例如 [\"~/secrets\"]。"
+ },
+ "toolInterceptor.enabled": {
+  "label": "工具拦截器",
+  "desc": "在弹出审批提示之前，先行拦截匹配拦截规则模式或 judge 判定的工具调用（默认 false）。"
+ },
+ "toolInterceptor.rules": {
+  "label": null,
+  "desc": "工具调用拦截规则列表（仅在 toolInterceptor.enabled 为 true 时生效；默认内置 6 条针对 eval 的规则，多层级配置按 prepend 合并，并支持按 path/paths/pathPrefix/pathPrefixes 限定作用域）。每条规则可指定 tools（工具名或 * 通配）、可选的 suggestedTool（仅当该替代工具在当前会话可用时触发）、whenPolicy（\"prompt\" 或 \"allow\"）、正则 pattern/flags、交由 judge 角色评估的是非问题 question、拦截概率阈值 threshold（默认 0.7）以及拦截提示 message；仅有 pattern 时匹配即拦截，同时配置 pattern 与 question 时先用正则预过滤再调用 judge（无可用 judge 或判定超时失败时默认放行）。"
+ },
  "todo.enabled": {
   "label": "Todos",
   "desc": "是否启用 todo 工具进行任务跟踪"
@@ -1303,9 +1607,17 @@
   "label": "Todo 提醒上限",
   "desc": "放弃提醒前的最大 todo 提醒次数"
  },
+ "todo.midRunNudges": {
+  "label": "回合中的 Todo 提醒",
+  "desc": "控制长回合持续修改内容时更新 todo 的提醒频率：off 关闭，capped 限定次数，backoff 逐步增加提醒间隔。"
+ },
  "todo.eager": {
   "label": "自动创建 Todos",
   "desc": "在第一条消息后推动自动创建 todo 列表的力度"
+ },
+ "todo.backend": {
+  "label": "Todo 存储后端",
+  "desc": "用于同步镜像 todo 列表的扩展名称（默认 native）；设为 native 时仅保存在当前会话内部。"
  },
  "tasks.todoClearDelay": {
   "label": "Todo 自动清除延迟",
@@ -1335,9 +1647,25 @@
   "label": "AST Edit",
   "desc": "是否启用 ast_edit 工具进行结构化 AST 重写"
  },
+ "find.verifyModel": {
+  "label": "Find 片段核验模型",
+  "desc": "指定 find 核验候选片段时优先尝试的模型 selector，例如 openrouter/liquid/d1-ultra；文件名与概要排序仍使用 judge 角色。未设置时片段核验也使用 judge 角色。"
+ },
  "find.enabled": {
   "label": "Find（语义 grep）",
   "desc": "是否启用 find 工具：自然语言搜索文件和行范围，由 judge 模型角色评判。仅当 judge 角色解析为原生 TypeSafe jev 模型时才自动启用"
+ },
+ "act.enabled": {
+  "label": "Act（Judge 选点点击）",
+  "desc": "在浏览器操作中启用 tab.act/tab.expect，并在电脑操作中启用 win.act/win.expect：由 judge 模型角色选取操作意图对应的界面元素，或检查屏幕状态。可选值 auto / on / off（默认 auto）；设为 auto 时，只要首个可用的 judge 模型为原生模型即自动启用。"
+ },
+ "find.hitThreshold": {
+  "label": null,
+  "desc": "find 仅在已核验片段的相关概率达到此阈值时报告文件命中，并仅列出达到阈值的行区间。未设置时使用内部阈值 0.2；取值必须大于 0 且不超过 1。"
+ },
+ "find.timeoutMs": {
+  "label": "Find 超时时间",
+  "desc": "单次 find 工具调用的挂钟超时预算，单位毫秒，允许范围 1000 到 600000（默认 20000）。若使用的 judge 模型较慢或需串行评审可调高此值；超时后 find 会返回截至当时已核验的命中结果。"
  },
  "debug.enabled": {
   "label": "Debug",
@@ -1346,6 +1674,10 @@
  "launch.enabled": {
   "label": "Services",
   "desc": "是否启用命名 bash 服务和 proc:// 监管，用于共享的长时运行项目进程"
+ },
+ "launch.persist": {
+  "label": null,
+  "desc": "控制新启动的命名服务是否在最后一个 OMP 项目客户端退出后继续运行；false 随最后客户端退出停止，true 保留服务。非交互启动会将此值临时覆盖为 true。"
  },
  "speechgen.enabled": {
   "label": "语音生成",
@@ -1359,25 +1691,41 @@
   "label": "Computer",
   "desc": "是否启用可编程的宿主桌面 eval 前置环境（截图、输入、无障碍）"
  },
+ "ratchet.enabled": {
+  "label": "Ratchet",
+  "desc": "启用 ratchet eval/hillclimb 前置内容；`/ratchet` 可在当前会话中开启。"
+ },
+ "archive.enabled": {
+  "label": "Archive",
+  "desc": "启用只读 archive eval 前置内容：提供提示词历史、最近项目、过往会话和回顾记录的查询工具。它按需查询历史，不会自动把整段历史注入当前上下文，也不负责上下文压缩或记忆召回。"
+ },
+ "commit.enabled": {
+  "label": "选择性提交",
+  "desc": "启用 commit eval 前置代码与 /commit，仅提交当前 agent 及其子 agent 编写的修改行。"
+ },
  "computer.display": {
   "label": "Computer 显示",
- "desc": "活动窗口所在的显示器（active）、所有显示器（all），或指定的原生显示 id。"
+  "desc": "活动窗口所在的显示器（active）、所有显示器（all），或指定的原生显示 id。"
  },
  "computer.maxWidth": {
   "label": "Computer 截图宽度",
- "desc": "截图的最大宽度（像素）。"
+  "desc": "截图的最大宽度（像素）。"
  },
  "computer.maxHeight": {
   "label": "Computer 截图高度",
- "desc": "截图的最大高度（像素）。"
+  "desc": "截图的最大高度（像素）。"
  },
- "computer.backgroundFallback": {
-  "label": "Computer 后台回退策略",
-  "desc": "窗口输入的后台路由不可用时如何处理：在 takeover 中重跑并把焦点交还你的应用（macOS；其他平台为普通 takeover），或拒绝执行（同时也会阻止 agent 自己抢占前台或打开 macOS 菜单）。"
+ "computer.takeover": {
+  "label": "接管桌面输入时机",
+  "desc": "控制窗口输入何时接管前台（直接使用真实鼠标指针与键盘，按下 Escape 可停止）以替代后台运行。可选值 fallback / foreground / always / refuse，默认 fallback。"
  },
  "images.questionTimeoutMs": {
   "label": "图像提问超时",
   "desc": "read 的 ?q= 图像提问背后视觉模型调用的单请求超时（毫秒）。卡住的上游会快速以超时错误失败，而不是阻塞到手动中止。设为 0 表示禁用该超时。"
+ },
+ "images.questionRouting": {
+  "label": "图像提问模型路由",
+  "desc": "指定由哪个模型回答 read 工具的 ?q= 图像提问。可选值 auto / active（默认 auto）：auto 依次尝试 vision 角色、default 角色和当前活跃模型，若仍无果则尝试任意可用的视觉模型（可能跨越其他 provider）；active 仅使用当前活跃模型，若其不支持看图则直接失败。"
  },
  "checkpoint.enabled": {
   "label": "Checkpoint/Rewind",
@@ -1394,6 +1742,10 @@
  "github.enabled": {
   "label": "GitHub CLI",
   "desc": "是否启用 github 工具（基于 op 的分发，覆盖仓库、issue、pull request、diff、搜索、checkout、push 和 Actions watch 工作流）"
+ },
+ "gitlab.enabled": {
+  "label": "GitLab CLI 工具",
+  "desc": "启用 gitlab 工具（基于 op 分发项目、文件、议题、合并请求、讨论、搜索、签出、推送与 CI 流水线等工作流操作），默认 false。"
  },
  "github.cache.enabled": {
   "label": "GitHub 视图缓存",
@@ -1419,6 +1771,10 @@
   "label": "Ask",
   "desc": "是否启用 ask 工具进行交互式用户提问"
  },
+ "out.enabled": {
+  "label": "任务中途回复",
+  "desc": "允许 agent 向 out:// 写入回复，在继续执行任务的同时向用户显示消息。未显式配置时，交互式 TUI 默认开启，print、RPC 和 ACP 模式默认关闭。"
+ },
  "tools.intentTracing": {
   "label": "意图追踪",
   "desc": "是否要求 agent 在执行每个工具调用前描述其意图"
@@ -1426,14 +1782,6 @@
  "tools.abortOnFabricatedResult": {
   "label": "发现伪造工具结果时中止",
   "desc": "带内工具调用时，当模型开始在一轮中途幻觉出工具结果时立即停止它。禁用则让模型完成生成并丢弃伪造的后续内容。"
- },
- "tools.speculativeExecution.enabled": {
-  "label": "实验性推测执行",
-  "desc": "是否启用可安全丢弃的首段执行：通过直接 read 调用和嵌套 eval 验证本地读取。网络请求、provider 补全和实时文件系统写入不属于此基线。"
- },
- "tools.speculativeExecution.maxInFlight": {
-  "label": "推测执行并发数",
-  "desc": "在正常分发之前允许同时运行的已验证本地读取的最大数量"
  },
  "tools.maxTimeout": {
   "label": "最大工具超时",
@@ -1447,21 +1795,33 @@
   "label": null,
   "desc": "后台异步任务（如后台 bash 作业）允许同时运行的最大数量，运行时实时读取可调，实现端再封顶到 100。调低限制并发、减轻机器负载。"
  },
+ "async.printWake": {
+  "label": "后台结果唤醒 Print 模式",
+  "desc": "在 print 模式（-p、--mode json）处理完最后一条提示后，继续等待本次运行的后台任务；每个结果会在同一会话中启动新回合，直到没有任务与待处理结果。关闭时处理完提示即退出，并取消仍在运行的任务。"
+ },
  "async.widgets": {
   "label": "实时作业小部件",
   "desc": "为每个运行中的后台作业绘制实时小部件（由作业输出派生的图表、进度条、状态网格），显示在等待卡片、作业徽标和作业面板中。由 'widget' 模型角色（默认 'smol'）为每个作业写一份规格，之后的更新不需要额外的模型调用。"
  },
- "tools.xdev": {
-  "label": "xd:// 工具",
- "desc": "把很少使用的（可发现的）工具挂载到 xd:// 设备 URL 下，通过 read/write 驱动，不在每次请求中下发它们的 schema。会话的显式工具列表授予 read 但省略 write 时，通过仅设备写传输方式挂载设备；除设备外，只有 local:// scratch 保持可写。禁用则把所有已启用的工具直接暴露在顶层。"
+ "wait.idleTimeout": {
+  "label": "等待空闲超时",
+  "desc": "当 agent 自有的后台任务与服务没有任何新进展时，wait 工具阻塞等待多长时间后返回仍在运行的状态快照（默认 \"ladder\"）。设为 ladder 时采用阶梯超时（首次 5s，连续等待则转为 4m）；设为具体时长字符串则每次固定使用该时间窗口；设为 none 时仅在任务或服务完成、收到消息、出现引导或被中断后才结束等待。等待用户回复的场景仍保留阶梯超时策略。"
  },
- "tools.xdevDocs": {
-  "label": "xd:// 提示文档",
-  "desc": "选择哪些已挂载设备的文档和 schema 内联到系统提示。Built-ins 保持核心工具内联，MCP 和扩展工具保持按需加载。"
+ "tools.commands": {
+  "label": "工具命令挂载",
+  "desc": "将不常用的（可发现）工具挂载为带 schema 生成 `--help` 说明的 bash 命令，省去每次请求都随附完整 schema（默认 true）。依赖 bash 工具：未启用 bash 的会话仍将全部已启用工具保留在顶层；关闭本选项则将全部已启用工具直接暴露在顶层。"
  },
- "tools.xdevInlineDevices": {
-  "label": "xd:// 内联设备",
-  "desc": "当 xd:// 提示文档为 Built-ins Only 时，内联名称匹配这些 glob 模式的动态设备（例如 mcp__context_mode_*）。Catalog Only 时忽略此设置。"
+ "tools.commandDocs": {
+  "label": "工具命令提示文档",
+  "desc": "选择哪些已挂载命令的 `--help` 说明文本会内联进系统提示词。可选值 inline / builtins / catalog，默认 catalog；其中 builtins 会保持核心工具内联，MCP 与扩展工具则按需读取。"
+ },
+ "tools.commandInline": {
+  "label": "工具命令内联帮助",
+  "desc": "当「工具命令提示文档」设为 Built-ins Only（builtins）时，同时把名称匹配这些 glob 模式（例如 mcp__context_mode_*）的动态命令内联到系统提示词（默认空数组 []）。设为 Catalog Only（catalog）时忽略本配置。"
+ },
+ "tools.commandNotices": {
+  "label": "工具命令挂载通知",
+  "desc": "当 MCP 或扩展工具以命令形式挂载或卸载时显示提示通知（默认 false）；无论是否开启，模型都会在下一条提示中获知挂载变化。"
  },
  "dev.autoqa": {
   "label": "Auto QA",
@@ -1479,18 +1839,22 @@
   "label": null,
   "desc": "Auto-QA（工具问题自动上报）的用户授权状态：unset 表示还没问过（首次会弹 Yes/No 对话框并持久化结果），granted 允许上报并自动推送，denied 则完全关闭上报注入。改它的效果与在授权弹窗里作答一致。"
  },
+ "ssh.multiplexing": {
+  "label": "SSH 连接复用",
+  "desc": "针对 ssh:// 协议的读取、写入与探测操作，为每台主机共享一条 OpenSSH ControlMaster 连接（默认 true）。关闭后不再传入 ControlMaster、ControlPath 与 ControlPersist 参数，从而使 ssh_config（或自定义 ssh 包装脚本）按原样生效，每次调用都会打开独立连接。"
+ },
  "lsp.enabled": {
   "label": "LSP",
   "desc": "启用 language server 集成，包括 lsp 工具、write/edit 后的诊断和写入时格式化；命令行 --no-lsp 可在当前运行中关闭。"
  },
  "lsp.lazy": {
   "label": "LSP 懒启动",
-  "desc": "在首次使用时（lsp 工具或编辑匹配的文件类型）才启动语言服务器，而不是在会话启动时"
+  "desc": "在首次使用时（调用 lsp 工具或编辑、写入匹配的文件类型时）才启动语言服务器（默认 true）。开启时，交互式会话启动阶段仅发现服务器并标记为 available，跳过后台预热；设为 false 时（含会话中途关闭）会立即触发一次后台预热。无 UI 的非交互会话始终跳过启动预热。"
  },
-"lsp.shared": {
- "label": "共享语言服务器",
- "desc": "通过按项目的 daemon broker 启动语言服务器。每个连接有独立服务器；同项目另一个 omp 实例运行期间，已释放的服务器保持热备，下一个连接直接复用而无需冷启动（broker 不可用时回退到私有服务器）。"
-},
+ "lsp.shared": {
+  "label": "共享语言服务器",
+  "desc": "通过按项目的 daemon broker 启动语言服务器。每个连接有独立服务器；同项目另一个 omp 实例运行期间，已释放的服务器保持热备，下一个连接直接复用而无需冷启动（broker 不可用时回退到私有服务器）。"
+ },
  "lsp.formatOnWrite": {
   "label": "写入时格式化",
   "desc": "写入后使用 LSP 自动格式化代码文件"
@@ -1507,10 +1871,10 @@
   "label": "诊断去重",
   "desc": "抑制已对该文件展示过的编辑后 LSP 诊断；只显示新的或有变化的诊断"
  },
-"lsp.requestTimeout": {
-"label": "请求超时（秒）",
-"desc": "agent 未单独设置超时时，等待语言服务器返回诊断、悬停等应答的秒数；编辑后迟到的诊断至少等待这么久。对冷启动慢的服务器可调大。lsp 工具的 timeout 参数仍可按次调用调高或调低。"
-},
+ "lsp.requestTimeout": {
+  "label": "请求超时（秒）",
+  "desc": "agent 未单独设置超时时，等待语言服务器返回诊断、悬停等应答的秒数；编辑后迟到的诊断至少等待这么久。对冷启动慢的服务器可调大。lsp 工具的 timeout 参数仍可按次调用调高或调低。"
+ },
  "shellPath": {
   "label": null,
   "desc": "指定 bash 工具及所有派生 shell 进程使用的 shell 可执行文件路径。设置后 OMP 直接用它 spawn 命令（路径不存在会启动时报错并提示修改此键）；不设则按平台自动探测（Windows 解析默认 shell，Unix 优先 $SHELL 中的 bash/zsh，兜底 sh）。影响 bash 执行、交互终端、launch 托管服务和 eval Python 内核的环境解析。"
@@ -1531,9 +1895,21 @@
   "label": "Bash 自动后台化",
   "desc": "是否自动将长时间运行的 bash 命令转入后台并稍后交付结果"
  },
+ "bash.reapBackground": {
+  "label": "清理后台进程",
+  "desc": "当 agent 停止工作时，提醒其仍有通过 bash 调用留在后台运行的进程（`cmd &`、`nohup`），并在会话结束时终止其中以 `&` 启动的进程（已注册为服务的进程除外）；默认值 true。在非交互式运行模式（print、RPC、ACP）下关闭。"
+ },
+ "bash.gitGuard": {
+  "label": "Git 防护",
+  "desc": "拒绝 bash 工具中会丢弃或移动共享工作的 Git 命令：stash、`reset --hard` 或重置到其他提交，以及合并或变基冲突之外的 checkout、switch、restore。"
+ },
  "bash.patterns": {
   "label": "Bash 审批模式",
   "desc": "有序的 bash 命令审批规则。每项都有 match 和 approval 字段；只支持 '*' 通配符。"
+ },
+ "bash.allowedEnvVars": {
+  "label": "Bash 允许的环境变量",
+  "desc": "bash.patterns 的 allow 规则允许出现在命令开头 KEY=VALUE 中的环境变量全名，不支持通配符，变量值不受限制。仅添加无害的构建或测试变量；PATH、LD_PRELOAD、BASH_ENV、*_RUNNER、*_WRAPPER 等可改变执行行为的变量会允许任意命令执行。"
  },
  "bashInterceptor.enabled": {
   "label": "Bash 拦截器",
@@ -1619,10 +1995,10 @@
   "label": "Python 解释器",
   "desc": "指向某个精确 Python 可执行文件的可选路径。设置后将跳过自动 Python 运行时探测。"
  },
-"task.isolation.enabled": {
- "label": "隔离子代理",
- "desc": "允许用 isolated: true 按任务启用隔离；未加标记的任务继续在共享检出内容里运行。"
-},
+ "task.isolation.enabled": {
+  "label": "隔离子代理",
+  "desc": "允许用 isolated: true 按任务启用隔离；未加标记的任务继续在共享检出内容里运行。"
+ },
  "isolation.backend": {
   "label": "隔离后端",
   "desc": "用于子代理隔离和 worktree 克隆的后端"
@@ -1635,9 +2011,21 @@
   "label": "/wt 时清理源检出",
   "desc": "用 `/wt` 创建 worktree 时，在把改动带过去之后，重置原检出内容的已跟踪改动并移除未跟踪文件"
  },
+ "worktree.onStart": {
+  "label": "启动时创建 Worktree",
+  "desc": "新的交互会话是否在独立的关联 worktree 中启动：关闭、询问或创建。"
+ },
+ "worktree.onExit": {
+  "label": "退出时处理 Worktree",
+  "desc": "退出时如何处理自 OMP 启动后创建的 worktree（启动时创建或通过 `/wt` 创建）：保留、询问或移除。"
+ },
  "task.isolation.apply": {
   "label": "应用隔离改动",
   "desc": "自动把成功的隔离任务改动应用到父检出；禁用以保留 patch 或分支产物"
+ },
+ "ovnfs.path": {
+  "label": "ovnfs 可执行文件",
+  "desc": "指定 ovnfs 可执行文件；未设置时从 PATH 查找。找到后，系统提示会引导 agent 使用写时复制 checkout 创建目录副本；允许隔离且 isolation.backend 为 auto 时，隔离子 agent 也使用 ovnfs checkout。"
  },
  "task.isolation.merge": {
   "label": "隔离合并策略",
@@ -1655,21 +2043,53 @@
   "label": "优先任务委派",
   "desc": "推动主 agent 委派工作的力度；子 agent 保留其模型自身的委派策略。"
  },
+ "task.autoParallel": {
+  "label": "自动识别并行任务",
+  "desc": "请通过 judge 角色解析出的原生 judge 判断每条顶层用户提示中可并行的部分。需要原生 judge 和 task 工具；off 关闭，suggest 提出建议，on 启用自动并行指引。缺少任一条件时不执行判断。"
+ },
  "task.batch": {
   "label": "批量任务调用",
   "desc": "把 task 工具切换为批量形态：一次调用携带 { context, tasks[] }——每项一个子代理，可带逐项 agent（默认为会话 spawn-policy 的 agent）、逐项隔离，以及一个必需的共享 context 前置到每个任务。async.enabled=true 时，每个 spawn 作为独立的后台代理运行，拥有正常的 idle/parked 生命周期；否则该调用阻塞直到合并结果。禁用则恢复扁平的单 spawn 形态。"
+ },
+ "task.steps": {
+  "label": "子 Agent 有序步骤",
+  "desc": "将子 agent 输入从单个 task 改为有序 steps：完成当前步骤后才收到下一步；超过四个步骤时，较早的消息会合并多个步骤。最后一个步骤的结果作为整个任务结果。"
+ },
+ "task.structured": {
+  "label": "结构化任务结果",
+  "desc": "在 task 工具上开放 outputSchema/schemaMode，并让子代理结果通过 yield 工具返回、按调用方或代理的 output schema 校验。关闭时 task 子代理没有 yield 工具，最终结果以纯文本返回（其定义里设了 structured: true 的代理除外）。eval 的 agent()/workpool 派生始终使用结构化结果。"
+ },
+ "task.speculativeLaunch": {
+  "label": "提前启动子任务",
+  "desc": "批量 task 中某个 `tasks[]` 项开始流式完成后立即启动对应子 agent，无需等待整个 task 调用结束；如果完成调用未通过验证、被阻塞或参数发生变化，已启动的 agent 会被中止。需要自动允许 task 批准，且不能有扩展工具生命周期处理器。"
  },
  "task.enableEffort": {
   "label": "按任务设置 Effort",
   "desc": "是否在 task spawn 上暴露可选的 effort 参数，允许调用者覆盖每个子代理的思考层级"
  },
+ "task.perCallModel": {
+  "label": "按次指定子 Agent 模型",
+  "desc": "控制子 agent 调用是否可通过单个精确 provider/model-id[@upstream][:level] selector 指定模型。@upstream 属于模型身份，仅聚合服务支持；仅接受配置已经许可的模型。项目配置可关闭此能力，无法启用或批准模型；eval 模式仅向 eval 调用开放。"
+ },
+ "task.perCallModelAllow": {
+  "label": "按次模型许可列表",
+  "desc": "进一步限制按次可用的精确 provider/model-id selector；只有指定 OpenRouter 或 Vercel 上游时才包含 @upstream，例如 openrouter/x@y。空列表允许配置已经许可的全部模型；项目列表只能进一步收窄范围。"
+ },
  "task.maxConcurrency": {
   "label": "最大并发任务数",
   "desc": "同时运行的子代理最大数量"
  },
+ "task.workerThreads": {
+  "label": "子 Agent Worker 线程上限",
+  "desc": "限制子 agent 使用的 worker 线程数量。并发数不超过 8 时使用主线程，达到 9 时增加首个 worker，之后在 18、36、72 等阈值增加。worker 内没有运行中的子 agent 达一分钟后停止；0 让全部子 agent 留在主线程。"
+ },
  "task.enableLsp": {
   "label": "子代理中的 LSP",
   "desc": "是否允许 task 工具生成的子代理使用 lsp 工具。默认关闭以保持子代理轻量；当值得为 LSP 感知委派付出额外 token 时开启。"
+ },
+ "task.crossInstance": {
+  "label": "跨实例 Agent 通信",
+  "desc": "允许本机上的其他 omp 实例读取 agent 输出并发送可唤醒 agent 的消息（默认 true）。"
  },
  "task.maxRecursionDepth": {
   "label": "最大任务递归深度",
@@ -1679,14 +2099,22 @@
   "label": "子代理最大运行时长",
   "desc": "每个子代理的硬墙钟时间限制（毫秒）。0 表示禁用。这是对逃脱推理层看门狗的上游流挂起的纵深防御；触发时以 'timed out' 原因正常中止子代理。"
  },
+ "task.completionProbe": {
+  "label": "子 agent 完成度探测",
+  "desc": "通过类似 `/btw` 的缓存旁路请求，让运行中的子 agent 估计任务完成度；探测时间为再过 2、5、10、30 分钟，之后每小时一次。估计值显示在 wait 和 task 视图中的子 agent 旁边；只探测交互会话主 agent 创建的子 agent。"
+ },
  "task.agentIdleTtlMs": {
   "label": "代理空闲 TTL",
   "desc": "空闲子代理在内存中保持存活多久后被转储到磁盘（毫秒）。被转储的代理在被发消息或恢复时自动唤醒。0 表示让空闲代理一直存活到退出。"
  },
-"task.softRequestBudget": {
- "label": "子代理软请求预算",
- "desc": "每轮运行中每个子代理的软请求预算（assistant 请求次数）。超过后注入一条收尾引导提示（见 task.softRequestBudgetNotice）；达到预算的 1.5 倍时运行被强制停止，agent 必须交出其部分发现。0 表示禁用该保护。内置的 scout/sonic 代理有更低的内置预算上限，低于该上限的值对它们仍然生效。task.agentSoftRequestBudget 的条目会取代此预算（针对其点名的代理）。"
-},
+ "task.softRequestBudget": {
+  "label": "子代理软请求预算",
+  "desc": "每轮运行中每个子代理的软请求预算（assistant 请求次数）。超过后注入一条收尾引导提示（见 task.softRequestBudgetNotice）；达到预算的 1.5 倍时运行被强制停止，agent 必须交出其部分发现。0 表示禁用该保护。内置的 scout/sonic 代理有更低的内置预算上限，低于该上限的值对它们仍然生效。task.agentSoftRequestBudget 的条目会取代此预算（针对其点名的代理）。"
+ },
+ "task.agentSoftRequestBudget": {
+  "label": null,
+  "desc": "精确代理名 → 软请求预算（每轮运行的 assistant 请求数）的映射表。某代理的条目会同时取代 task.softRequestBudget 和该代理的内置预算上限；0 表示关闭该代理的这道防护；条目设为 null 可清除从低优先级配置层继承的值。"
+ },
  "task.softRequestBudgetNotice": {
   "label": "软请求预算提示",
   "desc": "当子代理超过其软请求预算时注入一条引导提示，要求它在 1.5 倍强制交出结果之前收尾。"
@@ -1711,9 +2139,17 @@
   "label": null,
   "desc": "按 agent 名覆盖其自动压缩阈值，值为正整数 token 数（如 90000）或百分比字符串（如 \"80%\"）；null 清除从低优先级设置层继承的同名条目。只影响被点名的 agent，子代理链上其他后代仍按根会话的 compaction.threshold* 解析。"
  },
+ "task.agentAccountPools": {
+  "label": null,
+  "desc": "限制指定子 agent 可使用的 OAuth 账户：按 agent 名称映射到 provider，再映射到 OAuth identity key 列表。空映射表示不限制；格式错误会拒绝加载，避免限制意外失效。"
+ },
  "task.agentPrewalk": {
   "label": null,
   "desc": "按 agent 配置 prewalk：值为 \"on\"、\"off\" 或目标模型 pattern。开启后该 subagent 在首次 edit/write 时把工作交接给便宜的 prewalk 目标模型（与 --prewalk 同一机制），可覆盖 agent 定义 frontmatter 中的 prewalk。"
+ },
+ "task.agentPrewalkAuto": {
+  "label": null,
+  "desc": "按子 agent 名称配置自动 prewalk 判定规则的映射表（默认空对象 {}），值支持 \"on\"、\"off\"、布尔值（自动规范化为 \"on\"/\"off\"）或目标模型/角色模式。当子 agent 未通过 task.agentPrewalk 或自身 prewalk 定义无条件启用 prewalk、且未使用单次模型授权或受限工具集时生效；\"on\" 使用 prewalk.autoTarget 指定的目标模型（若为 @initial 则回退到 @smol）。启动子 agent 前先用原生 System One judge 评估当前任务指派是否适合先规划后交接（需判为 prewalk 且概率不低于 0.7），满足条件且目标模型可用时才在首次 edit/write 切换模型。"
  },
  "task.agentAdvisor": {
   "label": null,
@@ -1726,14 +2162,6 @@
  "task.showResolvedModelBadge": {
   "label": "显示解析后的模型徽标",
   "desc": "在任务小部件的状态行中显示每个子代理实际使用的模型 ID"
- },
- "task.structured": {
-  "label": "结构化任务结果",
-  "desc": "在 task 工具上开放 outputSchema/schemaMode，并让子代理结果通过 yield 工具返回、按调用方或代理的 output schema 校验。关闭时 task 子代理没有 yield 工具，最终结果以纯文本返回（其定义里设了 structured: true 的代理除外）。eval 的 agent()/workpool 派生始终使用结构化结果。"
- },
- "task.agentSoftRequestBudget": {
-  "label": null,
-  "desc": "精确代理名 → 软请求预算（每轮运行的 assistant 请求数）的映射表。某代理的条目会同时取代 task.softRequestBudget 和该代理的内置预算上限；0 表示关闭该代理的这道防护；条目设为 null 可清除从低优先级配置层继承的值。"
  },
  "plan.enabled": {
   "label": "计划模式",
@@ -1761,11 +2189,23 @@
  },
  "goal.continuationModes": {
   "label": "目标延续模式",
- "desc": "启用目标后可以在回合之间自动延续的运行模式（`interactive`、`rpc`）。"
+  "desc": "启用目标后可以在回合之间自动延续的运行模式（`interactive`、`rpc`）。"
+ },
+ "title.icons": {
+  "label": "标题图标",
+  "desc": "新生成的会话标题或通过 `/rename` 设置的标题开头使用的图标和短代码：字体图标加 emoji、仅 emoji，或简洁模式。"
+ },
+ "title.generator": {
+  "label": "标题生成器",
+  "desc": "根据用户消息为尚未命名的会话生成标题。`fork` 从当前回复分叉临时侧回合，使用当前模型和提示缓存生成标题；`tiny` 直接使用专门的标题模型（TINY 角色或本地 tiny 模型）。"
  },
  "title.refreshOnReplan": {
   "label": "重新规划时刷新标题",
   "desc": "todo init 重新规划后刷新生成的会话标题，除非标题是用户手动设置的"
+ },
+ "title.refreshAfterPrompts": {
+  "label": "按提示次数复查标题",
+  "desc": "自动生成的标题在累计指定数量的有效用户提示后，请 judge 检查是否仍符合对话，需要时重新生成；0 关闭该周期检查。首次自动命名和 title.refreshOnReplan 控制的刷新独立生效；用户手动设置的标题不会被替换。"
  },
  "extensions": {
   "label": null,
@@ -1786,14 +2226,6 @@
  "skills.enableSkillCommands": {
   "label": "Skill 命令",
   "desc": "是否将 skill 注册为 /skill:name 命令"
- },
- "skills.enableCodexUser": {
-  "label": null,
-  "desc": "是否加载 ~/.codex 下的用户级 Codex skills。默认关闭，需显式设为 true（或启用 codex 用户源）才会扫描该目录。"
- },
- "skills.enableClaudeUser": {
-  "label": null,
-  "desc": "是否加载 ~/.claude/skills 下的用户级 Claude Code skills。默认关闭，防止第三方 CLI 的目录在用户未选择时静默进入会话。"
  },
  "skills.enableClaudeProject": {
   "label": null,
@@ -1823,21 +2255,17 @@
   "label": null,
   "desc": "按 Glob 模式排除 skill：skill 发现阶段会用这些模式逐个匹配 skill 名称，命中的 skill 不再加载。与 skills.includeSkills 的命中规则相同，留空表示不排除任何 skill。"
  },
+ "skills.manualSkills": {
+  "label": null,
+  "desc": "按 skill 原始名称或规范名称匹配的 glob 列表。匹配的 skill 仍会加载，但从模型可见的 skill 提示列表中隐藏；用户可通过 skill:// 或 /skill:<name> 显式调用。空列表不隐藏任何 skill。"
+ },
  "skills.includeSkills": {
   "label": null,
   "desc": "skill 白名单过滤器：非空时，只有名称匹配其中至少一个 Glob 模式的 skill 会被发现和加载；留空则加载全部 skill。可用 CLI 的 --skills 参数在单次会话中覆盖。"
  },
- "commands.enableClaudeUser": {
-  "label": "Claude 用户命令",
-  "desc": "是否从 ~/.claude/commands/ 加载命令"
- },
  "commands.enableClaudeProject": {
   "label": "Claude 项目命令",
   "desc": "是否从 .claude/commands/ 加载命令"
- },
- "commands.enableOpencodeUser": {
-  "label": "OpenCode 用户命令",
-  "desc": "是否从 ~/.config/opencode/commands/ 加载命令"
  },
  "commands.enableOpencodeProject": {
   "label": "OpenCode 项目命令",
@@ -1846,6 +2274,18 @@
  "extensionHandlers.toolCallTimeoutMs": {
   "label": "工具调用处理器超时（毫秒）",
   "desc": "扩展 tool_call 处理器的正数有限活动超时；无效值使用 30000ms；等待 OMP 自有对话框的时间不计入"
+ },
+ "extensionHandlers.modeControl": {
+  "label": "扩展模式控制",
+  "desc": "允许扩展通过 ctx.sessionModes.set() 进入或退出 plan、vibe、goal 和 loop 模式；关闭后仍可读取模式状态。"
+ },
+ "extensionRenderers.assistantText": {
+  "label": "扩展回答渲染",
+  "desc": "允许扩展改变 assistant 回答的显示方式、原位置重绘回答，并接收扩展链接的点击；会话记录、导出内容和模型上下文保留原始回答。"
+ },
+ "extensionRenderers.transcriptPresenters": {
+  "label": "扩展会话块渲染",
+  "desc": "允许扩展将工具调用等会话块显示为完整内容、紧凑单行或隐藏；会话记录、导出内容和模型上下文保持不变。"
  },
  "exa.enabled": {
   "label": "Exa",
@@ -1911,21 +2351,41 @@
   "label": "cmux 浏览器",
   "desc": "有 cmux socket 可用时，使用 cmux WKWebView 界面进行浏览器自动化。设置 PI_BROWSER_CMUX=0 或 PI_BROWSER_CMUX=1 可覆盖。"
  },
+ "browser.tern": {
+  "label": "Tern 浏览器",
+  "desc": "在 Tern pane 中打开浏览器标签页时，使用覆盖在 OMP pane 上的原生画中画网页视图；没有可承载标签页的 Tern 窗口时使用 OMP 自有浏览器。显式 app、relay 和 Browser CDP URL 优先；app 设为 own 可让单次打开使用自有浏览器。环境变量 PI_BROWSER_TERN=0 或 PI_BROWSER_TERN=1 可覆盖此设置。"
+ },
+ "browser.webkit": {
+  "label": "WebKit 浏览器",
+  "desc": "安装引擎后优先使用 OMP 自有的无头 WebKit；缺少浏览器时，OMP 优先将 ABKit 下载到 ~/.o2/lib/abkit。需要可见窗口但引擎没有 viewer，或引擎启动失败时使用 Chromium。显式 app、relay、Browser CDP URL、Tern 和 cmux 优先；app 设为 chromium 可让单次打开使用 Chromium。PI_BROWSER_WEBKIT=0 或 1 可覆盖。"
+ },
+ "browser.webkitPath": {
+  "label": "WebKit 引擎路径",
+  "desc": "指定 OMP WebKit 的 host 可执行文件，或包含 ABHost 的 ABKit 目录；Windows 使用 ABHost.exe。未设置时使用 ~/.o2/lib/abkit 中的已安装引擎，支持 ~；PI_BROWSER_WEBKIT_PATH 环境变量优先。"
+ },
  "browser.freezeOnTurnEnd": {
   "label": "回合结束时冻结浏览器标签页",
   "desc": "回合结束时冻结 OMP 管理的无头 Chromium 标签页，减少动画页面空闲时的 CPU/GPU 消耗；WebKit 只在收到请求时绘制。下次使用时自动恢复；打开标签页时传入 persist:true 可让该标签页保持运行。"
  },
-"browser.idleCloseSec": {
- "label": "浏览器空闲关闭超时",
- "desc": "关闭空闲超过这么多秒的 OMP 拥有的无头浏览器标签页和 Tern 浏览器画中画（0 = 永不关闭；会话销毁仍会回收）。从不处理 relay、CDP、外部启动的浏览器或其他会话的标签页。"
-},
+ "browser.idleCloseSec": {
+  "label": "浏览器空闲关闭超时",
+  "desc": "关闭空闲超过这么多秒的 OMP 拥有的无头浏览器标签页和 Tern 浏览器画中画（0 = 永不关闭；会话销毁仍会回收）。从不处理 relay、CDP、外部启动的浏览器或其他会话的标签页。"
+ },
  "browser.screenshotDir": {
   "label": "截图目录",
   "desc": "保存截图的目录。未设置时截图会保存到临时文件。支持 ~。例如：~/Downloads、~/Desktop、/sdcard/Download（Android）"
  },
- "ida.enabled": {
-  "label": "IDA Pro",
-  "desc": "在 IDA Pro（idalib）中打开通过 `read` 读取的可执行文件，并启用 `ida` 工具；找不到 IDA 安装时不生效"
+ "disassembler.backend": {
+  "label": "反汇编后端",
+  "desc": "read 与 eval 的 dsm 命名空间中分析选择器使用的反汇编后端；直接对可执行文件调用 read 时仅显示元数据。可选值 auto / ghidra / ida / binja / none（默认 auto）。设为 auto 时优先使用已安装的 IDA Pro，否则使用 Ghidra（首次分析时自动下载）；仅在显式选择 binja 时才使用 Binary Ninja。"
+ },
+ "disassembler.maxOpen": {
+  "label": "最大打开数据库数",
+  "desc": "每个项目同时允许打开的最多反汇编数据库数量（默认 4；每个数据库在 omp ps 中显示为一个 disasm 单元，并标注所用后端与二进制文件）。打开新数据库超出上限时，会驱逐一个未被引用的空闲数据库；使用完毕后请关闭持有的 dsm 句柄。"
+ },
+ "disassembler.idleCloseSec": {
+  "label": "空闲关闭超时",
+  "desc": "保存并关闭空闲时间超过该秒数的未引用反汇编数据库（默认 900；设为 0 表示永不关闭）；仍被持有的 dsm 句柄会继续保持打开。数据库重新打开后，exec 命名空间会被重置。"
  },
  "ida.python": {
   "label": "IDA Python",
@@ -1935,13 +2395,21 @@
   "label": "IDA 安装目录",
   "desc": "包含 libidalib 的目录，会导出为 IDADIR；留空则自动检测（$IDADIR、ida-config.json、标准安装路径）"
  },
- "ida.maxOpen": {
-  "label": "IDA 最大打开数据库数",
-  "desc": "每个项目同时打开的 IDA 数据库（omp ps 中的 omp.ida.* 守护进程）的最大数量；再打开一个时会保存并关闭最近最少使用的空闲数据库"
+ "ghidra.installDir": {
+  "label": "Ghidra 安装目录",
+  "desc": "Ghidra 12+ 的安装目录（其中应包含 Ghidra/application.properties，默认空字符串）；留空时依次查找 $GHIDRA_INSTALL_DIR、Homebrew 安装路径，否则使用 ~/.omp/ghidra 下由 omp 托管下载的版本。"
  },
- "ida.idleCloseSec": {
-  "label": "IDA 空闲关闭超时",
-  "desc": "保存并关闭空闲超过这么多秒的 IDA 数据库（0 = 永不关闭）；重新打开后 exec 命名空间会被重置"
+ "ghidra.python": {
+  "label": "Ghidra Python 路径",
+  "desc": "能够导入 pyghidra 的 Python 解释器路径（默认空字符串）；留空时自动使用基于安装目录自带 wheels 构建的托管虚拟环境（venv）。"
+ },
+ "binja.installDir": {
+  "label": "Binary Ninja 安装目录",
+  "desc": "包含 Binary Ninja 核心库或 macOS .app 应用包的目录（默认空字符串）。留空时依次使用环境变量 $BN_INSTALL_DIR、Binary Ninja 用户目录中的 lastrun 文件，以及默认安装路径。"
+ },
+ "binja.python": {
+  "label": "Binary Ninja Python 路径",
+  "desc": "能够从 Binary Ninja 安装目录的 python 子目录加载 Binary Ninja API 的 Python 3 解释器路径（默认空字符串）；留空时自动检测。"
  },
  "mcp.enableProjectConfig": {
   "label": "MCP 项目配置",
@@ -1950,6 +2418,22 @@
  "mcp.startupTimeoutMs": {
   "label": "MCP 启动窗口",
   "desc": "初始 MCP 工具发现等待这么多毫秒；0 表示等待连接全部稳定"
+ },
+ "mcp.shared": {
+  "label": "共享 MCP 服务器",
+  "desc": "通过守护进程运行 MCP 服务器，使所有 omp 实例共享同一份服务进程与缓存的工具目录；需要保持独立会话的服务器仍按实例各自维护进程（守护进程不可用时自动回退为私有服务器），默认 true。"
+ },
+ "mcp.idleStopMinutes": {
+  "label": "MCP 空闲停止时间",
+  "desc": "共享 MCP 服务器在无请求使用超过该分钟数后自动停止（默认 5）；收到下一次请求时会重新启动。"
+ },
+ "mcp.evalNamespaces": {
+  "label": "MCP Eval 命名空间",
+  "desc": "将每个 MCP 服务器暴露为 eval 中的全局对象（例如 github.create_issue(...)），以取代顶层工具或工具命令的暴露方式，默认 false。"
+ },
+ "mcp.builtinTransforms": {
+  "label": "MCP 内置工具替换",
+  "desc": "跳过已被 omp 自带工具替代的已识别 MCP 服务器（例如当 eval 可运行 JavaScript 时跳过 Codex 的 node_repl），默认 true。"
  },
  "mcp.renderMarkdownResults": {
   "label": "MCP Markdown 结果",
@@ -2103,365 +2587,25 @@
   "label": null,
   "desc": "归档阶段按工作目录保留条数：每个 cwd 下最新的一批非活跃会话（默认 10 个）不被归档，其余超龄的才移入 archive。"
  },
-"gc.compress": {
-"label": null,
-"desc": "gc 命令是否执行原地压缩阶段：通过文件系统的透明压缩（APFS、NTFS）把冷会话文件原地重写。属于 opt-in，因为与其他阶段不同它会改写到用户可见的文件。"
-},
-"gc.compressAfterDays": {
-"label": null,
-"desc": "压缩阶段的冷却期（天数，默认 7）：会话 transcript 超过该天数且没有运行中的进程持有其归属租约时才被原地压缩；比该期限新的文件不动。中断的最后一轮不会排除会话（路径、字节、mtime 不变，history/stats 记录也不变）。"
-},
-"modelPresets": {
- "label": null,
- "desc": "保存命名的模型预设；每个预设记录角色分配和默认思考档位，可由 `/modelpreset` 或模型选择器整体保存与切换。"
-},
-"terminal.programStatus": {
- "label": "程序状态（OSC 7501）",
- "desc": "通过 OSC 7501 报告 agent 当前正在工作、等待你、已完成或失败，供终端标签页指示器和 agent 收件箱使用。"
-},
-"tui.renderSvg": {
- "label": "渲染 SVG 图形",
- "desc": "邀请 agent 使用 SVG 绘制图表和示意图，并在支持图形显示的终端中以内嵌图片渲染。"
-},
-"tui.autoGraph": {
- "label": "自动绘制表格图表",
- "desc": "在支持图形显示的终端中，根据数值表格在回答下方绘制图表，并使用当前主题的颜色。"
-},
-"display.subagentLivePreview": {
- "label": "子 agent 实时预览",
- "desc": "在每个固定子 agent 的条目下显示它当前或最近一次的工具调用。"
-},
-"input.bareExitOnEmptySession": {
- "label": "空会话直接退出",
- "desc": "在发送第一条消息前，单独提交 `exit`、`quit` 或 `q`（不区分大小写）时直接退出，不向模型发送提示。"
-},
-"input.bareSlashCommands": {
- "label": "省略斜杠的命令",
- "desc": "单独提交不带前导 `/` 的命令名（例如 `model`、`compact`）时运行对应的斜杠命令；会话已有消息后需要连续按两次 Enter 确认。"
-},
-"composer.predictions": {
- "label": "输入框预测",
- "desc": "每轮完成后，请当前模型预测你的下一条消息，并在空输入框中显示为幽灵文字；按 Tab 或右方向键插入但不发送。每轮会话都会额外产生一次计费请求，计入 `/stats`。"
-},
-"expandThinkingBlocks": {
- "label": "展开思考区块",
- "desc": "回合结束时保持已完成的思考区块展开，不自动折叠。"
-},
-"retry.fallbackOn": {
- "label": "回退触发条件",
- "desc": "指定哪些失败请求可以切换到已配置的回退模型：所有失败、用量限制，或除用量限制以外的失败。"
-},
-"providers.muse-code.storeResponses": {
- "label": "保存 Muse Code 响应",
- "desc": "将 Muse Code 结果保存到 Meta 服务器，使连接中断的回合可以恢复而无需重新运行；保存的运行记录会把提示词和输出保留在 Meta 一侧。"
-},
-"tts.localSpeed": {
- "label": "本地 TTS 语速",
- "desc": "本地 TTS backend（`tts` 工具、`omp say`）的朗读速度。1 表示正常速度，范围限制为 0.5–2.5。"
-},
-"speech.speed": {
- "label": "语音朗读速度",
- "desc": "朗读 assistant 输出时的语速。1 表示正常速度，范围限制为 0.5–2.5。"
-},
-"advisor.reviewMode": {
- "label": "Advisor 评审模式",
- "desc": "没有 WATCHDOG.yml 代理名单时的默认 Advisor 评审频率：`turn` 评审每个主回合，`agent-end` 只在最终交付时评审。"
-},
-"advisor.reviewInterval": {
- "label": "Advisor 评审间隔",
- "desc": "没有 WATCHDOG.yml 代理名单时，Advisor 每隔多少个符合条件的主更新进行一次评审。1 表示每次更新都评审；跳过的更新会在下一次计划评审时一并发送。"
-},
-"contextFiles.extra": {
- "label": "额外上下文文件",
- "desc": "在 AGENTS.md 旁边加载的额外指令文件名。使用 JSON 文件名列表而非路径，例如 `[\"AGENTS.local.md\"]`；`[]` 表示禁用额外文件。需要新建会话才会加载。"
-},
-"compaction.modelThresholds": {
- "label": null,
- "desc": "按 provider/model-id 或带 `*` 的模型前缀设置每个模型的自动压缩触发点；可使用 token 数、百分比或固定 token 触发值。精确模型匹配优先于最长匹配前缀。"
-},
-"compaction.modelThresholdsEnabled": {
- "label": null,
- "desc": "是否启用 `compaction.modelThresholds`。关闭后按模型设置的压缩触发点不生效；子 agent 的专用阈值也会使用这一开关所确定的根设置。"
-},
-"tools.artifactMaxBytes": {
- "label": "Artifact 文件上限（MB）",
- "desc": "为流式工具输出（bash、Python、JS eval）保存的 artifact 文件最大大小。超出时保留开头最多 3 MB 和最近的结尾，中间插入截断提示；设为 0 表示不限制。"
-},
-"ratchet.enabled": {
- "label": "Ratchet",
- "desc": "启用 ratchet eval/hillclimb 前置内容；`/ratchet` 可在当前会话中开启。"
-},
-"archive.enabled": {
- "label": "Archive",
- "desc": "启用只读 archive eval 前置内容：提供提示词历史、最近项目、过往会话和回顾记录的查询工具。它按需查询历史，不会自动把整段历史注入当前上下文，也不负责上下文压缩或记忆召回。"
-},
-"bash.gitGuard": {
- "label": "Git 防护",
- "desc": "拒绝 bash 工具中会丢弃或移动共享工作的 Git 命令：stash、`reset --hard` 或重置到其他提交，以及合并或变基冲突之外的 checkout、switch、restore。"
-},
-"worktree.onStart": {
- "label": "启动时创建 Worktree",
- "desc": "新的交互会话是否在独立的关联 worktree 中启动：关闭、询问或创建。"
-},
-"worktree.onExit": {
- "label": "退出时处理 Worktree",
- "desc": "退出时如何处理自 OMP 启动后创建的 worktree（启动时创建或通过 `/wt` 创建）：保留、询问或移除。"
-},
-"task.speculativeLaunch": {
- "label": "提前启动子任务",
- "desc": "批量 task 中某个 `tasks[]` 项开始流式完成后立即启动对应子 agent，无需等待整个 task 调用结束；如果完成调用未通过验证、被阻塞或参数发生变化，已启动的 agent 会被中止。需要自动允许 task 批准，且不能有扩展工具生命周期处理器。"
-},
-"task.completionProbe": {
- "label": "子 agent 完成度探测",
- "desc": "通过类似 `/btw` 的缓存旁路请求，让运行中的子 agent 估计任务完成度；探测时间为再过 2、5、10、30 分钟，之后每小时一次。估计值显示在 wait 和 task 视图中的子 agent 旁边；只探测交互会话主 agent 创建的子 agent。"
-},
-"task.agentAccountPools": {
- "label": null,
- "desc": "限制指定子 agent 可使用的 OAuth 账户：按 agent 名称映射到 provider，再映射到 OAuth identity key 列表。空映射表示不限制；格式错误会拒绝加载，避免限制意外失效。"
-},
-"title.icons": {
- "label": "标题图标",
- "desc": "新生成的会话标题或通过 `/rename` 设置的标题开头使用的图标和短代码：字体图标加 emoji、仅 emoji，或简洁模式。"
-},
-"title.generator": {
- "label": "标题生成器",
- "desc": "根据用户消息为尚未命名的会话生成标题。`fork` 从当前回复分叉临时侧回合，使用当前模型和提示缓存生成标题；`tiny` 直接使用专门的标题模型（TINY 角色或本地 tiny 模型）。"
-},
-"browser.tern": {
- "label": "Tern 浏览器",
- "desc": "在 Tern pane 中打开浏览器标签页时，使用覆盖在 OMP pane 上的原生画中画网页视图；没有可承载标签页的 Tern 窗口时使用 OMP 自有浏览器。显式 app、relay 和 Browser CDP URL 优先；app 设为 own 可让单次打开使用自有浏览器。环境变量 PI_BROWSER_TERN=0 或 PI_BROWSER_TERN=1 可覆盖此设置。"
-},
-"gc.stale": {
- "label": null,
- "desc": "是否启用 `omp gc --apply --stale` 的过期文件清理阶段；该阶段会删除用户可见的调试报告和协作副本，因此默认的 `omp gc --apply` 不会执行它。"
-},
-"gc.staleRetainNewest": {
- "label": null,
- "desc": "过期文件清理阶段无论年龄如何都保留的最新文件数量，默认保留 20 个。"
-},
-"gc.staleRetainDays": {
- "label": null,
- "desc": "过期文件清理阶段保留文件的天数，默认保留最近 30 天的文件；超过期限且不在最新文件保留数量内的文件才会被清理。"
-},
- "auth.unpausedProviders": {
-  "label": "恢复暂停的 Provider",
-  "desc": "恢复被 OMP 暂停的 provider，使登录、token 刷新与已保存凭据重新可用。每个暂停说明都会列出恢复时接受的账号风险；项目配置无法设置此项。"
- },
- "tui.colorfulMarkdown": {
-  "label": "彩色 Markdown",
-  "desc": "使用主题的 ANSI 色板为各级标题、粗体、斜体、行内代码和表头着色；关闭后标题使用统一颜色，粗体与斜体保留普通样式。"
- },
- "tui.spinnerInterval": {
-  "label": "Spinner 帧间隔（毫秒）",
-  "desc": "设置全部 spinner 的帧间隔，包括终端标题中的 spinner；0 显示静态符号。未设置时跟随 tui.motion。"
- },
- "tui.maxFps": {
-  "label": "界面最高帧率",
-  "desc": "限制 TUI 重绘频率，包括流式文本。键盘输入回显保持 30 fps，以维持当前输入 pane 的响应。"
- },
- "tui.motion": {
-  "label": "界面动画",
-  "desc": "统一控制 spinner、微光以及装饰性的闪烁和淡入淡出，full 为完整动画、reduced 为减少动画、none 为关闭动画。流式文本另由最高帧率设置控制；显式设置的 spinner 帧间隔优先。"
- },
- "display.shellVisualization": {
-  "label": "Shell 执行可视化",
-  "desc": "将 bash 命令显示为可交互的执行可视化界面；关闭后显示普通 shell 命令。"
- },
- "display.advisorCollapsedLines": {
-  "label": "Advisor 折叠预览行数",
-  "desc": "限制已折叠 Advisor 卡片在标题下方显示的笔记行数；0 保留完整预览。可使用工具输出展开快捷键展开卡片。"
- },
- "btw.inject": {
-  "label": "/btw 转向提示",
-  "desc": "请求 /btw 起草转向提示时，让它使用 <inject> 标签，并在回答中高亮显示。按 Alt+I（app.btw.inject）可把提示发送给主会话。"
- },
- "composer.predictionAlternatives": {
-  "label": "多个输入预测",
-  "desc": "单次请求最多生成四个不同的输入预测，按可能性排序。内联预览显示与当前草稿匹配的首项；插入后再次按 Tab 可选择其他预测。请求次数不变，输出 token 略有增加。"
- },
- "update.auto": {
-  "label": "自动更新 OMP",
-  "desc": "启动时在后台安装 OMP 更新；下次启动运行新版本。"
- },
- "magicKeywords.chillax": {
-  "label": "Chillax 关键词",
-  "desc": "允许单独使用的 chillax 将 thinking 降到模型最低 effort，并附加隐藏提示。支持按消息调整 effort 的模型可在回合中途应用。"
- },
- "session.worktreeScope": {
-  "label": "恢复列表的 Worktree 范围",
-  "desc": "控制恢复会话选择器的当前目录范围：directory 仅包含当前目录，repo 包含同一仓库其他 worktree 中的会话。"
- },
- "prewalk.from": {
-  "label": "Prewalk 规划模型",
-  "desc": "指定 /prewalk restart 返回的规划模型或角色，默认 @default。"
- },
- "prewalk.into": {
-  "label": "Prewalk 目标模型",
-  "desc": "指定首次 edit/write 时接手的模型或角色，默认 @smol；适用于 /prewalk、/prewalk restart、Enable Prewalk 和 --prewalk。自动 Prewalk 使用独立目标设置。"
- },
- "encourageEdits": {
-  "label": "要求使用 Edit 工具",
-  "desc": "要求 agent 使用 edit 工具编辑文件，并禁止通过 sed、perl 或 Python 编辑。"
- },
- "retry.rateLimitWalksChain": {
-  "label": "限流时继续模型回退链",
-  "desc": "当前回合包含失败模型签名的 thinking 时，允许限流后继续 retry.fallbackChains。关闭时先持续重试该模型，耗尽 retry.maxRetries 后才进入回退链。"
- },
- "providers.openaiResponsesWebsockets": {
-  "label": "OpenAI Responses WebSocket",
-  "desc": "为模型目录中支持此传输的标准 OpenAI Responses 模型启用 WebSocket；模型级或请求级显式 false 会禁用。"
- },
- "providers.openai-codex.daybreak": {
-  "label": "Codex Daybreak Blue",
-  "desc": "为符合条件的 ChatGPT 账号自动请求 Daybreak Blue 网络安全访问计划。OpenAI 可能使用该计划会话的内容改进模型。此设置不控制专用 gpt-daybreak-blue-* 模型；这些模型仍可能以 Daybreak 会话运行。"
- },
- "codexResets.autoRedeem5h": {
-  "label": "Codex 五小时重置自动兑换",
-  "desc": "将已保存的 Codex 重置用于仅五小时窗口耗尽的封锁，以及覆盖窗口中用量最高者为五小时的即将过期额度。unset 在花费前询问且无人回答时不花费；yes 自动花费；no 禁用。"
- },
- "codexResets.autoRedeemWeekly": {
-  "label": "Codex 每周重置自动兑换",
-  "desc": "将已保存的 Codex 重置用于每周窗口封锁，以及覆盖窗口中用量最高者为每周的即将过期额度。仅从短暂 429 等待获知的封锁需要同时满足两个 Codex 窗口的条件。unset 在花费前询问且无人回答时不花费；yes 自动花费；no 禁用。"
- },
- "claudeResets.autoRedeem5h": {
-  "label": "Claude 五小时重置自动兑换",
-  "desc": "将 Claude Cedar 或 Juniper 重置用于仅五小时窗口耗尽的封锁，以及覆盖限额中用量最高者为五小时的即将过期额度。unset 在花费前询问且无人回答时不花费；yes 自动花费；no 禁用。"
- },
- "claudeResets.autoRedeemWeekly": {
-  "label": "Claude 每周重置自动兑换",
-  "desc": "将 Claude Cedar 重置用于每周或按模型区分的封锁，以及覆盖限额中用量最高者为每周的即将过期额度。unset 在花费前询问且无人回答时不花费；yes 自动花费；no 禁用。"
- },
- "claudeResets.autoRedeemFable": {
-  "label": "Claude Fable 重置自动兑换",
-  "desc": "控制 Claude Fable 上线重置的使用，该重置同时恢复 Fable 每周用量和五小时窗口，仅受此设置控制。unset 在花费前询问且无人回答时不花费；yes 自动花费；no 禁用。"
- },
- "mnemopi.recallRelevance": {
-  "label": "Mnemopi 召回相关性检查",
-  "desc": "自动召回记忆的相关性过滤：off 不过滤；auto 仅在存在原生 judge 时过滤，否则直接注入；on 使用 judge 角色可解析的模型过滤，包括本地 judge。本地 judge 仅及时回答部分候选时，未回答项会被丢弃；过滤失败可能跳过本次自动召回。"
- },
- "mnemopi.embeddingQueryPrefix": {
-  "label": "Mnemopi 查询 Embedding 前缀",
-  "desc": "在召回查询生成 embedding 之前添加的文本，适用于 Qwen3-Embedding、E5 等需要指令的模型；写入记忆时不添加此前缀。"
- },
- "mnemopi.embeddingInputType": {
-  "label": "Mnemopi Embedding 输入类型",
-  "desc": "向 embedding API 发送 input_type：召回查询使用 query，保存的记忆使用 passage；NVIDIA NIM 的非对称 embedding 模型需要此字段。"
- },
- "hindsight.globalScope": {
-  "label": "Hindsight 全局记忆作用域",
-  "desc": "允许 retain 和 learn 使用 scope: global，保存不带项目标签、可由全部项目召回的记忆；需要 global 或 per-project-tagged scoping。"
- },
- "tools.restrictedFolders": {
-  "label": "受限制文件夹",
-  "desc": "这些文件夹及其子目录中的读取、写入、编辑、搜索与命令均须显式批准，不受当前审批模式或已记住的授权影响。命令按执行目录匹配；值为路径组成的 JSON 数组，例如 [\"~/secrets\"]。"
- },
- "todo.midRunNudges": {
-  "label": "回合中的 Todo 提醒",
-  "desc": "控制长回合持续修改内容时更新 todo 的提醒频率：off 关闭，capped 限定次数，backoff 逐步增加提醒间隔。"
- },
- "find.verifyModel": {
-  "label": "Find 片段核验模型",
-  "desc": "指定 find 核验候选片段时优先尝试的模型 selector，例如 openrouter/liquid/d1-ultra；文件名与概要排序仍使用 judge 角色。未设置时片段核验也使用 judge 角色。"
- },
- "commit.enabled": {
-  "label": "选择性提交",
-  "desc": "启用 commit eval 前置代码与 /commit，仅提交当前 agent 及其子 agent 编写的修改行。"
- },
- "out.enabled": {
-  "label": "任务中途回复",
-  "desc": "允许 agent 向 out:// 写入回复，在继续执行任务的同时向用户显示消息。未显式配置时，交互式 TUI 默认开启，print、RPC 和 ACP 模式默认关闭。"
- },
- "async.printWake": {
-  "label": "后台结果唤醒 Print 模式",
-  "desc": "在 print 模式（-p、--mode json）处理完最后一条提示后，继续等待本次运行的后台任务；每个结果会在同一会话中启动新回合，直到没有任务与待处理结果。关闭时处理完提示即退出，并取消仍在运行的任务。"
- },
- "tools.xdevNotices": {
-  "label": "xd:// 挂载提示",
-  "desc": "MCP 或扩展工具挂载、卸载时显示 xd://: mounted 等通知；关闭通知后，模型仍会在下一条提示中获知变化。"
- },
- "bash.allowedEnvVars": {
-  "label": "Bash 允许的环境变量",
-  "desc": "bash.patterns 的 allow 规则允许出现在命令开头 KEY=VALUE 中的环境变量全名，不支持通配符，变量值不受限制。仅添加无害的构建或测试变量；PATH、LD_PRELOAD、BASH_ENV、*_RUNNER、*_WRAPPER 等可改变执行行为的变量会允许任意命令执行。"
- },
- "ovnfs.path": {
-  "label": "ovnfs 可执行文件",
-  "desc": "指定 ovnfs 可执行文件；未设置时从 PATH 查找。找到后，系统提示会引导 agent 使用写时复制 checkout 创建目录副本；允许隔离且 isolation.backend 为 auto 时，隔离子 agent 也使用 ovnfs checkout。"
- },
- "task.autoParallel": {
-  "label": "自动识别并行任务",
-  "desc": "请通过 judge 角色解析出的原生 judge 判断每条顶层用户提示中可并行的部分。需要原生 judge 和 task 工具；off 关闭，suggest 提出建议，on 启用自动并行指引。缺少任一条件时不执行判断。"
- },
- "task.steps": {
-  "label": "子 Agent 有序步骤",
-  "desc": "将子 agent 输入从单个 task 改为有序 steps：完成当前步骤后才收到下一步；超过四个步骤时，较早的消息会合并多个步骤。最后一个步骤的结果作为整个任务结果。"
- },
- "task.perCallModel": {
-  "label": "按次指定子 Agent 模型",
-  "desc": "控制子 agent 调用是否可通过单个精确 provider/model-id[@upstream][:level] selector 指定模型。@upstream 属于模型身份，仅聚合服务支持；仅接受配置已经许可的模型。项目配置可关闭此能力，无法启用或批准模型；eval 模式仅向 eval 调用开放。"
- },
- "task.perCallModelAllow": {
-  "label": "按次模型许可列表",
-  "desc": "进一步限制按次可用的精确 provider/model-id selector；只有指定 OpenRouter 或 Vercel 上游时才包含 @upstream，例如 openrouter/x@y。空列表允许配置已经许可的全部模型；项目列表只能进一步收窄范围。"
- },
- "task.workerThreads": {
-  "label": "子 Agent Worker 线程上限",
-  "desc": "限制子 agent 使用的 worker 线程数量。并发数不超过 8 时使用主线程，达到 9 时增加首个 worker，之后在 18、36、72 等阈值增加。worker 内没有运行中的子 agent 达一分钟后停止；0 让全部子 agent 留在主线程。"
- },
- "title.refreshAfterPrompts": {
-  "label": "按提示次数复查标题",
-  "desc": "自动生成的标题在累计指定数量的有效用户提示后，请 judge 检查是否仍符合对话，需要时重新生成；0 关闭该周期检查。首次自动命名和 title.refreshOnReplan 控制的刷新独立生效；用户手动设置的标题不会被替换。"
- },
- "extensionHandlers.modeControl": {
-  "label": "扩展模式控制",
-  "desc": "允许扩展通过 ctx.sessionModes.set() 进入或退出 plan、vibe、goal 和 loop 模式；关闭后仍可读取模式状态。"
- },
- "extensionRenderers.assistantText": {
-  "label": "扩展回答渲染",
-  "desc": "允许扩展改变 assistant 回答的显示方式、原位置重绘回答，并接收扩展链接的点击；会话记录、导出内容和模型上下文保留原始回答。"
- },
- "extensionRenderers.transcriptPresenters": {
-  "label": "扩展会话块渲染",
-  "desc": "允许扩展将工具调用等会话块显示为完整内容、紧凑单行或隐藏；会话记录、导出内容和模型上下文保持不变。"
- },
- "browser.webkit": {
-  "label": "WebKit 浏览器",
-  "desc": "安装引擎后优先使用 OMP 自有的无头 WebKit；缺少浏览器时，OMP 优先将 ABKit 下载到 ~/.o2/lib/abkit。需要可见窗口但引擎没有 viewer，或引擎启动失败时使用 Chromium。显式 app、relay、Browser CDP URL、Tern 和 cmux 优先；app 设为 chromium 可让单次打开使用 Chromium。PI_BROWSER_WEBKIT=0 或 1 可覆盖。"
- },
- "browser.webkitPath": {
-  "label": "WebKit 引擎路径",
-  "desc": "指定 OMP WebKit 的 host 可执行文件，或包含 ABHost 的 ABKit 目录；Windows 使用 ABHost.exe。未设置时使用 ~/.o2/lib/abkit 中的已安装引擎，支持 ~；PI_BROWSER_WEBKIT_PATH 环境变量优先。"
- },
- "spotlight.experiment.enabled": {
-  "label": "Spotlight 实验",
-  "desc": "使用 Stencil Spotlight 整理工具输出并为 find 结果排序，将每次整理结果记录到会话中。"
- },
- "judgment.attemptTimeoutMs": {
+ "gc.stale": {
   "label": null,
-  "desc": "每个原生 judge 候选的超时预算，单位为毫秒。仅当前候选为原生 judge 且后面仍有显式配置的候选可回退时生效；本地图片准备不计入。超时后跳过后续隐式候选，继续显式回退。必须是正安全整数。"
+  "desc": "是否启用 `omp gc --apply --stale` 的过期文件清理阶段；该阶段会删除用户可见的调试报告和协作副本，因此默认的 `omp gc --apply` 不会执行它。"
  },
- "systemPromptTemplates": {
+ "gc.staleRetainNewest": {
   "label": null,
-  "desc": "按模型标识的子串匹配系统提示模板路径，忽略大小写；路径须为绝对路径或 ~/ 路径。仅在显式自定义 prompt 与已发现的 SYSTEM.md、SYSTEM_TEMPLATE.md 均未接管时替换内置默认提示。模板缺失、空白或渲染无效时警告并使用内置提示；空对象不覆盖。"
+  "desc": "过期文件清理阶段无论年龄如何都保留的最新文件数量，默认保留 20 个。"
  },
- "session.warnCost": {
+ "gc.staleRetainDays": {
   "label": null,
-  "desc": "会话树累计模型费用达到此美元金额时警告一次；根会话、子 agent 与相关辅助请求共用费用统计，按响应完成后累计。未设置时不警告，恢复时已经超过阈值不会重复警告；--warn-cost 可在单次运行中覆盖。"
+  "desc": "过期文件清理阶段保留文件的天数，默认保留最近 30 天的文件；超过期限且不在最新文件保留数量内的文件才会被清理。"
  },
- "session.maxCost": {
+ "gc.compress": {
   "label": null,
-  "desc": "会话树累计模型费用达到此美元上限后，阻止发送后续模型请求。根会话、子 agent 与辅助请求共用额度；当前请求完成计费后影响后续请求。未设置时不限制，--max-cost 可在单次运行中覆盖。"
+  "desc": "gc 命令是否执行原地压缩阶段：通过文件系统的透明压缩（APFS、NTFS）把冷会话文件原地重写。属于 opt-in，因为与其他阶段不同它会改写到用户可见的文件。"
  },
- "find.hitThreshold": {
+ "gc.compressAfterDays": {
   "label": null,
-  "desc": "find 仅在已核验片段的相关概率达到此阈值时报告文件命中，并仅列出达到阈值的行区间。未设置时使用内部阈值 0.2；取值必须大于 0 且不超过 1。"
- },
- "launch.persist": {
-  "label": null,
-  "desc": "控制新启动的命名服务是否在最后一个 OMP 项目客户端退出后继续运行；false 随最后客户端退出停止，true 保留服务。非交互启动会将此值临时覆盖为 true。"
- },
- "skills.manualSkills": {
-  "label": null,
-  "desc": "按 skill 原始名称或规范名称匹配的 glob 列表。匹配的 skill 仍会加载，但从模型可见的 skill 提示列表中隐藏；用户可通过 skill:// 或 /skill:<name> 显式调用。空列表不隐藏任何 skill。"
+  "desc": "压缩阶段的冷却期（天数，默认 7）：会话 transcript 超过该天数且没有运行中的进程持有其归属租约时才被原地压缩；比该期限新的文件不动。中断的最后一轮不会排除会话（路径、字节、mtime 不变，history/stats 记录也不变）。"
  },
  "gc.strip": {
   "label": null,
@@ -2474,6 +2618,10 @@
  "gc.autoCompress": {
   "label": null,
   "desc": "交互式启动时在后台调度 omp gc --compress --apply，最多每天一次；仅在支持文件系统透明压缩的卷上启动，子进程以低优先级运行。"
+ },
+ "spotlight.experiment.enabled": {
+  "label": "Spotlight 实验",
+  "desc": "使用 Stencil Spotlight 整理工具输出并为 find 结果排序，将每次整理结果记录到会话中。"
  },
  "spotlight.experiment.holdout": {
   "label": null,
@@ -2516,65 +2664,68 @@
   "desc": "将模型与辅助模型请求限制到当前会话 provider，拒绝不同 provider 的模型请求，并应用 judge 与 Spotlight 的辅助模型限制。当前 provider 自身仍可通过网络提供服务。"
  },
  "_groups": {
-  "Find": "查找",
-  "Prompt": "提示词",
-  "Startup & Updates": "启动与更新",
-  "Git": "Git",
-  "Theme": "主题",
+  "Advisor": "Advisor",
+  "Agent": "Agent",
+  "Approvals": "批准",
+  "Auto-Learn": "自动学习",
+  "Available Tools": "可用工具",
+  "Bash": "Bash",
+  "Binary Ninja": "Binary Ninja",
+  "Collab": "协作",
+  "Commands & Skills": "命令与技能",
+  "Compaction": "压缩",
   "Composer": "Composer",
-  "Status Line": "状态栏",
-  "Images": "图像",
+  "Computer": "计算机",
+  "Developer": "开发者",
+  "Disassembler": "反汇编器",
+  "Discovery & MCP": "发现与 MCP",
   "Display": "显示",
+  "Editing": "编辑",
+  "Eval & Runtimes": "Eval 与运行时",
+  "Execution": "执行",
+  "Experimental": "实验性",
+  "Extensions": "扩展",
+  "Find": "查找",
+  "Fireworks": "Fireworks",
+  "General": "通用",
+  "Ghidra": "Ghidra",
+  "Git": "Git",
+  "GitHub": "GitHub",
+  "Grep & Browser": "Grep 与浏览器",
+  "Hindsight": "Hindsight",
+  "IDA Pro": "IDA Pro",
+  "Images": "图像",
   "Input": "输入",
+  "Isolation": "隔离",
+  "LSP": "LSP",
   "Magic Keywords": "魔法关键词",
+  "Mnemopi": "Mnemopi",
+  "Modes": "模式",
   "Notifications": "通知",
+  "Output Limits": "输出限制",
   "Power": "电量",
   "Prewalk": "Prewalk",
-  "Services": "服务",
-  "Vision": "视觉",
-  "Thinking": "思考",
-  "Sampling": "采样",
-  "Retry & Fallback": "重试与回退",
-  "Fireworks": "Fireworks",
-  "Tiny Model": "小模型",
-  "Agent": "Agent",
-  "Protocol": "协议",
-  "Timeouts": "超时",
-  "Advisor": "Advisor",
-  "General": "通用",
-  "Compaction": "压缩",
-  "Experimental": "实验性",
-  "Sharpshooter": "Sharpshooter",
-  "Auto-Learn": "自动学习",
-  "Mnemopi": "Mnemopi",
-  "Hindsight": "Hindsight",
-  "Rules (TTSR)": "规则 (TTSR)",
-  "Editing": "编辑",
-  "Output Limits": "输出限制",
-  "Reading": "阅读",
-  "Read Summaries": "阅读摘要",
-  "Approvals": "批准",
-  "Available Tools": "可用工具",
-  "Todos": "待办",
-  "Grep & Browser": "Grep 与浏览器",
-  "Computer": "计算机",
-  "Execution": "执行",
-  "GitHub": "GitHub",
-  "Discovery & MCP": "发现与 MCP",
-  "Developer": "开发者",
-  "LSP": "LSP",
-  "Bash": "Bash",
-  "Eval & Runtimes": "Eval 与运行时",
-  "Isolation": "隔离",
-  "Subagents": "子代理",
-  "Modes": "模式",
-  "Skills": "技能",
-  "Commands & Skills": "命令与技能",
-  "Extensions": "扩展",
-  "IDA Pro": "IDA Pro",
   "Privacy": "隐私",
+  "Prompt": "提示词",
+  "Protocol": "协议",
+  "Read Summaries": "阅读摘要",
+  "Reading": "阅读",
+  "Retry & Fallback": "重试与回退",
+  "Rules (TTSR)": "规则 (TTSR)",
+  "Sampling": "采样",
+  "Services": "服务",
+  "Sharpshooter": "Sharpshooter",
+  "Skills": "技能",
   "Speech": "语音",
-  "Collab": "协作",
-  "Stream": "Stream"
+  "Startup & Updates": "启动与更新",
+  "Status Line": "状态栏",
+  "Stream": "Stream",
+  "Subagents": "子代理",
+  "Theme": "主题",
+  "Thinking": "思考",
+  "Timeouts": "超时",
+  "Tiny Model": "小模型",
+  "Todos": "待办",
+  "Vision": "视觉"
  }
 }

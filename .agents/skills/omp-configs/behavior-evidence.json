@@ -1,30 +1,238 @@
 {
-  "version": "18.20.3",
+  "schemaVersion": 2,
   "source": "@oh-my-pi/pi-coding-agent/src",
   "descriptionSource": "translations.json 的同名键 desc",
-  "review": "描述符指纹变化时复查描述符；OMP 版本变化时还须复查所用键的消费方，即使描述符指纹未变。源码行号仅为定位线索。",
+  "review": "描述符指纹变化时复查描述符；OMP 版本变化或证据版本落后于快照时，针对所用键重新核对消费方；源码行号仅为定位线索。",
   "settings": {
-    "judgment.attemptTimeoutMs": ["config/model-settings.ts:142-153", "judgment/index.ts:541-560,582-610"],
-    "systemPromptTemplates": ["session/settings.ts:425-475", "session/session-tools.ts:1143-1148", "system-prompt.ts:793-813,1091-1092,1149-1158"],
-    "session.warnCost": ["session/settings.ts:1679-1684", "session/cost-gate.ts:56-72,106-116", "main.ts:2002-2004"],
-    "session.maxCost": ["session/settings.ts:1686-1692", "session/cost-gate.ts:56-58,79-103,130-143", "main.ts:2002-2004"],
-    "find.hitThreshold": ["tools/settings.ts:613-630", "tools/jfind/index.ts:130-144", "tools/jfind/cascade.ts:58-60,123-125,486-498"],
-    "launch.persist": ["tools/settings.ts:657-665", "launch/services.ts:262-263", "launch/broker.ts:1554-1561", "main.ts:2068-2069"],
-    "skills.manualSkills": ["extensibility/settings.ts:77-81", "extensibility/skills.ts:611-618", "capability/skill.ts:12-24", "session/session-tools.ts:2137-2143"],
-    "gc.strip": ["cli/gc-settings.ts:31-35", "cli/gc-cli.ts:339-340,2131-2142", "cli/gc-strip.ts:14-18,179-181,229-250"],
-    "gc.stripAfterDays": ["cli/gc-settings.ts:37", "cli/gc-cli.ts:73-74,296-299,323-327,367,2131-2142"],
-    "gc.autoCompress": ["cli/gc-settings.ts:39-41", "main.ts:2750-2774", "cli/gc-auto-compress.ts:1-33,39-77"],
-    "spotlight.experiment.holdout": ["spotlight/settings.ts:25-32", "spotlight/session.ts:137-144", "spotlight/index.ts:122-128,208-237"],
-    "spotlight.experiment.scoreFree": ["spotlight/settings.ts:37-44", "spotlight/session.ts:137-144", "spotlight/scorer.ts:17-18"],
-    "spotlight.experiment.tools": ["spotlight/settings.ts:49-55", "spotlight/session.ts:112-124", "spotlight/index.ts:146-149,380-382", "tools/jfind/index.ts:130-144"],
-    "spotlight.url": ["spotlight/settings.ts:79-84", "spotlight/types.ts:19-20", "spotlight/client.ts:89-92", "spotlight/session.ts:232-239"],
-    "spotlight.model": ["spotlight/settings.ts:86-90", "spotlight/types.ts:21-22", "spotlight/client.ts:89-92"],
-    "spotlight.thinking": ["spotlight/settings.ts:92-97", "spotlight/session.ts:202-212,223-227"],
-    "spotlight.timeoutMs": ["spotlight/settings.ts:99-104", "spotlight/client.ts:105-118,138-154"],
-    "models.noJudge": ["config/auxiliary-model-policy.ts:3-4", "judgment/index.ts:400-408,701-706"],
-    "models.noSpotlight": ["config/auxiliary-model-policy.ts:6-7", "spotlight/session.ts:223-239"],
-    "models.offline": ["config/auxiliary-model-policy.ts:9-10", "sdk.ts:4895-4898", "judgment/index.ts:400-408", "spotlight/session.ts:223-239"],
-    "title.refreshAfterPrompts": ["utils/title-settings.ts:69-90", "session/agent-session.ts:11663-11677,11703-11732"],
-    "mnemopi.recallRelevance": ["mnemopi/settings.ts:107-121", "mnemopi/state.ts:708-746", "mnemopi/relevance.ts:17-21,40-67"]
+    "judgment.attemptTimeoutMs": {
+      "version": "18.20.3",
+      "paths": [
+        "config/model-settings.ts:142-153",
+        "judgment/index.ts:541-560,582-610"
+      ]
+    },
+    "systemPromptTemplates": {
+      "version": "18.20.3",
+      "paths": [
+        "session/settings.ts:425-475",
+        "session/session-tools.ts:1143-1148",
+        "system-prompt.ts:793-813,1091-1092,1149-1158"
+      ]
+    },
+    "session.warnCost": {
+      "version": "18.20.3",
+      "paths": [
+        "session/settings.ts:1679-1684",
+        "session/cost-gate.ts:56-72,106-116",
+        "main.ts:2002-2004"
+      ]
+    },
+    "session.maxCost": {
+      "version": "18.20.3",
+      "paths": [
+        "session/settings.ts:1686-1692",
+        "session/cost-gate.ts:56-58,79-103,130-143",
+        "main.ts:2002-2004"
+      ]
+    },
+    "find.hitThreshold": {
+      "version": "18.20.3",
+      "paths": [
+        "tools/settings.ts:613-630",
+        "tools/jfind/index.ts:130-144",
+        "tools/jfind/cascade.ts:58-60,123-125,486-498"
+      ]
+    },
+    "launch.persist": {
+      "version": "18.20.3",
+      "paths": [
+        "tools/settings.ts:657-665",
+        "launch/services.ts:262-263",
+        "launch/broker.ts:1554-1561",
+        "main.ts:2068-2069"
+      ]
+    },
+    "skills.manualSkills": {
+      "version": "18.20.3",
+      "paths": [
+        "extensibility/settings.ts:77-81",
+        "extensibility/skills.ts:611-618",
+        "capability/skill.ts:12-24",
+        "session/session-tools.ts:2137-2143"
+      ]
+    },
+    "gc.strip": {
+      "version": "18.20.3",
+      "paths": [
+        "cli/gc-settings.ts:31-35",
+        "cli/gc-cli.ts:339-340,2131-2142",
+        "cli/gc-strip.ts:14-18,179-181,229-250"
+      ]
+    },
+    "gc.stripAfterDays": {
+      "version": "18.20.3",
+      "paths": [
+        "cli/gc-settings.ts:37",
+        "cli/gc-cli.ts:73-74,296-299,323-327,367,2131-2142"
+      ]
+    },
+    "gc.autoCompress": {
+      "version": "18.20.3",
+      "paths": [
+        "cli/gc-settings.ts:39-41",
+        "main.ts:2750-2774",
+        "cli/gc-auto-compress.ts:1-33,39-77"
+      ]
+    },
+    "spotlight.experiment.holdout": {
+      "version": "18.20.3",
+      "paths": [
+        "spotlight/settings.ts:25-32",
+        "spotlight/session.ts:137-144",
+        "spotlight/index.ts:122-128,208-237"
+      ]
+    },
+    "spotlight.experiment.scoreFree": {
+      "version": "18.20.3",
+      "paths": [
+        "spotlight/settings.ts:37-44",
+        "spotlight/session.ts:137-144",
+        "spotlight/scorer.ts:17-18"
+      ]
+    },
+    "spotlight.experiment.tools": {
+      "version": "18.20.3",
+      "paths": [
+        "spotlight/settings.ts:49-55",
+        "spotlight/session.ts:112-124",
+        "spotlight/index.ts:146-149,380-382",
+        "tools/jfind/index.ts:130-144"
+      ]
+    },
+    "spotlight.url": {
+      "version": "18.20.3",
+      "paths": [
+        "spotlight/settings.ts:79-84",
+        "spotlight/types.ts:19-20",
+        "spotlight/client.ts:89-92",
+        "spotlight/session.ts:232-239"
+      ]
+    },
+    "spotlight.model": {
+      "version": "18.20.3",
+      "paths": [
+        "spotlight/settings.ts:86-90",
+        "spotlight/types.ts:21-22",
+        "spotlight/client.ts:89-92"
+      ]
+    },
+    "spotlight.thinking": {
+      "version": "18.20.3",
+      "paths": [
+        "spotlight/settings.ts:92-97",
+        "spotlight/session.ts:202-212,223-227"
+      ]
+    },
+    "spotlight.timeoutMs": {
+      "version": "18.20.3",
+      "paths": [
+        "spotlight/settings.ts:99-104",
+        "spotlight/client.ts:105-118,138-154"
+      ]
+    },
+    "models.noJudge": {
+      "version": "18.20.3",
+      "paths": [
+        "config/auxiliary-model-policy.ts:3-4",
+        "judgment/index.ts:400-408,701-706"
+      ]
+    },
+    "models.noSpotlight": {
+      "version": "18.20.3",
+      "paths": [
+        "config/auxiliary-model-policy.ts:6-7",
+        "spotlight/session.ts:223-239"
+      ]
+    },
+    "models.offline": {
+      "version": "18.20.3",
+      "paths": [
+        "config/auxiliary-model-policy.ts:9-10",
+        "sdk.ts:4895-4898",
+        "judgment/index.ts:400-408",
+        "spotlight/session.ts:223-239"
+      ]
+    },
+    "title.refreshAfterPrompts": {
+      "version": "18.20.3",
+      "paths": [
+        "utils/title-settings.ts:69-90",
+        "session/agent-session.ts:11663-11677,11703-11732"
+      ]
+    },
+    "mnemopi.recallRelevance": {
+      "version": "18.20.3",
+      "paths": [
+        "mnemopi/settings.ts:107-121",
+        "mnemopi/state.ts:708-746",
+        "mnemopi/relevance.ts:17-21,40-67"
+      ]
+    },
+    "auth.encrypt": {
+      "version": "19.4.1",
+      "paths": [
+        "config/model-settings.ts:59-71",
+        "session/auth-broker-config.ts:76-79",
+        "session/auth-broker-config.ts:384-401"
+      ]
+    },
+    "compaction.summaryMaxTokens": {
+      "version": "19.4.1",
+      "paths": [
+        "session/context-settings.ts:305-311",
+        "session/context-settings.ts:416-438",
+        "session/model-compaction-threshold.ts:26-34",
+        "session/compaction-methods.ts:93-102",
+        "session/session-maintenance.ts:4200-4208",
+        "session/session-maintenance.ts:6388-6399"
+      ]
+    },
+    "hindsight.mentalModelMaxTokens": {
+      "version": "19.4.1",
+      "paths": [
+        "hindsight/settings.ts:287-320",
+        "hindsight/config.ts:83-85",
+        "hindsight/config.ts:132-133",
+        "hindsight/mental-models.ts:90-111",
+        "hindsight/mental-models.ts:164-172",
+        "hindsight/seeds.json:1-31"
+      ]
+    },
+    "task.agentPrewalkAuto": {
+      "version": "19.4.1",
+      "paths": [
+        "task/settings.ts:711-716",
+        "config/settings.ts:3708-3720",
+        "task/executor.ts:1609-1635",
+        "task/executor.ts:5462-5529",
+        "auto-prewalk/classifier.ts:19-20",
+        "auto-prewalk/classifier.ts:90-118"
+      ]
+    },
+    "toolInterceptor.rules": {
+      "version": "19.4.1",
+      "paths": [
+        "tools/settings.ts:16-56",
+        "tools/settings.ts:69-148",
+        "tools/settings.ts:525-541",
+        "tools/tool-interceptor.ts:87-118",
+        "tools/tool-interceptor.ts:223-311",
+        "session/session-tools.ts:1382-1411",
+        "speculation/host.ts:76-86",
+        "cursor.ts:508-527",
+        "cursor.ts:1314-1328",
+        "extensibility/extensions/wrapper.ts:417-450"
+      ]
+    }
   }
 }

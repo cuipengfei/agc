@@ -1,14 +1,55 @@
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { parseArgs } from "node:util";
+
+const HELP = `Usage: bun dump-settings.mjs [--out <path>] [outPath]
+
+Dump all OMP settings descriptors and redacted effective values to JSON.
+
+Options:
+  --out <path>   Output JSON path (default: ../cache/settings.json)
+  -h, --help     Show this help message and exit
+
+Environment:
+  OMP_SRC        OMP source root (default: ~/.bun/install/global/node_modules/@oh-my-pi/pi-coding-agent/src)
+  OMP_AGENT_DIR  OMP agent config dir (default: ~/.omp/agent)
+  OMP_PROBE_CWD  Probe working directory for project-level overrides (default: /tmp)
+`;
+
+const { values, positionals } = parseArgs({
+	args: process.argv.slice(2),
+	options: {
+		out: { type: "string" },
+		help: { type: "boolean", short: "h" },
+	},
+	allowPositionals: true,
+	strict: true,
+});
+
+if (values.help) {
+	console.log(HELP.trimEnd());
+	process.exit(0);
+}
+
+if (positionals.length > 1) {
+	throw new Error(`Expected at most 1 positional argument [outPath], got ${positionals.length}`);
+}
+
+if (values.out && positionals.length > 0) {
+	throw new Error("Specify either --out <path> or positional [outPath], not both");
+}
+
+const outPath = values.out ?? positionals[0] ?? join(import.meta.dir, "../cache/settings.json");
 
 // Resolve the installed OMP source root (holds config/all-settings.ts).
 // Override with OMP_SRC when the global install lives elsewhere.
 function resolveOmpSrc() {
 	const candidates = [
 		process.env.OMP_SRC,
-		"/home/cpf/.bun/install/global/node_modules/@oh-my-pi/pi-coding-agent/src",
+		join(homedir(), ".bun/install/global/node_modules/@oh-my-pi/pi-coding-agent/src"),
 	].filter(Boolean);
 	for (const c of candidates) {
 		if (existsSync(join(c, "config/all-settings.ts"))) return c;
@@ -23,7 +64,7 @@ const { orderedSettings } = await import(join(SRC, "config/all-settings.ts"));
 const { settingValuesEqual } = await import(join(SRC, "config/registry.ts"));
 const { Settings } = await import(join(SRC, "config/settings.ts"));
 
-const agentDir = process.env.OMP_AGENT_DIR ?? "/home/cpf/.omp/agent";
+const agentDir = process.env.OMP_AGENT_DIR ?? join(homedir(), ".omp/agent");
 const cwd = process.env.OMP_PROBE_CWD ?? "/tmp";
 const settings = await Settings.loadReadOnly({ agentDir, cwd });
 
@@ -74,7 +115,7 @@ function isRemoteUrl(value) {
 function looksLikeSecret(value) {
 	if (typeof value !== "string" || value.length < 20) return false;
 	return (
- 		/^(sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{20,}|AKIA[0-9A-Z]{16}|hf_[A-Za-z0-9]{16,})$/.test(value)
+		/^(sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{20,}|AKIA[0-9A-Z]{16}|hf_[A-Za-z0-9]{16,})$/.test(value)
 	);
 }
 
@@ -137,6 +178,7 @@ const out = {
 	version,
 	generatedAt: new Date().toISOString(),
 	agentDir,
+	probeCwd: cwd,
 	counts: {
 		total: rows.length,
 		effectiveDefault,
@@ -146,7 +188,6 @@ const out = {
 	settings: rows,
 };
 
-const outPath = process.argv[2] ?? join(import.meta.dir, "../cache/settings.json");
 await mkdir(dirname(outPath), { recursive: true });
 await writeFile(outPath, JSON.stringify(out, null, 2));
 console.log(

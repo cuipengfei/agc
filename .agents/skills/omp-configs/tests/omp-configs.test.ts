@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import {
 	cpSync,
 	existsSync,
-	mkdirSync,
 	mkdtempSync,
 	readFileSync,
 	rmSync,
@@ -33,7 +32,7 @@ function makeAgent(values: Record<string, unknown>): string {
 	return dir;
 }
 
-function runScript(script: string, args: string[], env: Record<string, string>) {
+function runScript(script: string, args: string[], env: Record<string, string> = {}) {
 	return Bun.spawnSync(["bun", join(SCRIPTS, script), ...args], {
 		env: { ...process.env, OMP_SRC: MOCK_SRC, ...env },
 		cwd: SCRIPTS,
@@ -57,6 +56,16 @@ function rowOf(data: { settings: { id: string }[] }, id: string) {
 	return row as Record<string, unknown>;
 }
 
+describe("CLI --help", () => {
+	test("all three scripts support --help and exit 0", () => {
+		for (const script of ["dump-settings.mjs", "report-gaps.mjs", "render-html.mjs"]) {
+			const res = runScript(script, ["--help"]);
+			expect(res.exitCode).toBe(0);
+			expect(res.stdout.toString()).toContain("Usage:");
+		}
+	});
+});
+
 describe("dump-settings", () => {
 	test("exports items element rules and keeps default/enum/label metadata", () => {
 		const out = join(tmp, "meta.json");
@@ -74,6 +83,17 @@ describe("dump-settings", () => {
 		expect(rowOf(data, "app.trim").normalize).toContain("trim()");
 		expect(rowOf(data, "app.mode").validate).toBeNull();
 		expect(typeof rowOf(data, "app.title").fingerprint).toBe("string");
+	});
+
+	test("supports --out flag in addition to positional output path", () => {
+		const out = join(tmp, "flag-out.json");
+		const res = runScript("dump-settings.mjs", ["--out", out], {
+			OMP_AGENT_DIR: makeAgent({ "app.title": "Flag Title" }),
+			OMP_PROBE_CWD: tmp,
+		});
+		expect(res.exitCode).toBe(0);
+		const data = JSON.parse(readFileSync(out, "utf8"));
+		expect(rowOf(data, "app.title").effective).toBe("Flag Title");
 	});
 
 	test("fingerprint flips when validate source changes, stays put otherwise", () => {
@@ -124,60 +144,110 @@ describe("dump-settings", () => {
 
 describe("report-gaps", () => {
 	let fresh: string;
-	beforeAll(() => { fresh = join(tmp, "fresh.json"); });
-
-	test("fails when --old points at a missing file", () => {
-		dump(makeAgent({}), fresh);
-		const res = runScript(
-			"report-gaps.mjs",
-			["--old", join(tmp, "does-not-exist.json"), fresh],
-			{},
-		);
-		expect(res.exitCode).not.toBe(0);
-		expect(res.stderr.toString()).toContain("--old");
+	beforeAll(() => {
+		fresh = join(tmp, "fresh.json");
 	});
 
-	test("without --old the version comparison is unknown, not fabricated", () => {
+	test("fails when --old, --evidence, or --tr points at a missing file", () => {
 		dump(makeAgent({}), fresh);
-		const res = runScript("report-gaps.mjs", [fresh], {});
+		for (const flag of ["--old", "--evidence", "--tr"]) {
+			const res = runScript("report-gaps.mjs", [flag, join(tmp, "does-not-exist.json"), fresh]);
+			expect(res.exitCode).not.toBe(0);
+			expect(res.stderr.toString()).toContain(flag);
+		}
+	});
+
+	test("without --old the version comparison is unknown and added/removed stay empty", () => {
+		dump(makeAgent({}), fresh);
+		const emptyEv = join(tmp, "empty-ev.json");
+		writeFileSync(emptyEv, JSON.stringify({ schemaVersion: 2, settings: {} }));
+		const res = runScript("report-gaps.mjs", [fresh, "--evidence", emptyEv, "--tr", TR_FULL]);
 		expect(res.exitCode).toBe(0);
 		const report = JSON.parse(res.stdout.toString());
 		expect(report.previousVersion).toBeNull();
 		expect(report.versionComparison).toBe("unknown");
 		expect(report.versionBumped).toBe(false);
+		expect(report.baselineKind).toBe("none");
+		expect(report.added).toEqual([]);
+		expect(report.removed).toEqual([]);
+		expect(report.counts.missingTranslations).toBe(0);
+		expect(report.counts.staleTranslations).toBe(0);
 	});
 
 	test("with --old at the same version the comparison is unchanged", () => {
 		dump(makeAgent({}), fresh);
-		const res = runScript("report-gaps.mjs", ["--old", fresh, fresh], {});
+		const res = runScript("report-gaps.mjs", ["--old", fresh, fresh, "--tr", TR_FULL]);
 		expect(res.exitCode).toBe(0);
 		const report = JSON.parse(res.stdout.toString());
 		expect(report.versionComparison).toBe("unchanged");
 		expect(report.fingerprintChanged).toEqual([]);
 	});
 
-	test("version change identifies existing explanations needing review", () => {
+	test("detects stale per-key evidence, missing/stale translations, and accepts --out after positional", () => {
 		const snapshot = dump(makeAgent({}), fresh);
 		const previous = join(tmp, "previous.json");
-		const explanations = join(tmp, "explanations");
-		mkdirSync(explanations, { recursive: true });
-		writeFileSync(join(explanations, "app.title.md"), "Known behavior");
-		writeFileSync(join(explanations, "removed.md"), "Old behavior");
 		writeFileSync(previous, JSON.stringify({ ...snapshot, version: "0.0.0-previous" }));
-		const res = runScript("report-gaps.mjs", ["--old", previous, "--expl", explanations, fresh], {});
+
+		const evPath = join(tmp, "ev-v2.json");
+		writeFileSync(
+			evPath,
+			JSON.stringify({
+				schemaVersion: 2,
+				settings: {
+					"app.title": { version: "0.0.0-previous", paths: ["config/all-settings.ts:4-15"] },
+					"app.mode": { version: "0.0.0-mock", paths: ["config/all-settings.ts:17-22"] },
+					"removed.key": { version: "0.0.0-previous", paths: ["old.ts:1-2"] },
+				},
+			}),
+		);
+
+		const trDrift = join(tmp, "tr-drift.json");
+		writeFileSync(
+			trDrift,
+			JSON.stringify({
+				"app.title": { label: "标题", desc: "标题" },
+				"legacy.removed": { label: "旧项", desc: "已移除" },
+				_groups: { general: "常规" },
+			}),
+		);
+
+		const reportOut = join(tmp, "gaps-report.json");
+		const res = runScript("report-gaps.mjs", [
+			"--old",
+			previous,
+			"--evidence",
+			evPath,
+			"--tr",
+			trDrift,
+			fresh,
+			"--out",
+			reportOut,
+		]);
 		expect(res.exitCode).toBe(0);
-		const report = JSON.parse(res.stdout.toString());
+		const report = JSON.parse(readFileSync(reportOut, "utf8"));
+		expect(report.versionComparison).toBe("upgraded");
+		expect(report.staleEvidence).toEqual([
+			{
+				id: "app.title",
+				evidenceVersion: "0.0.0-previous",
+				paths: ["config/all-settings.ts:4-15"],
+			},
+		]);
 		expect(report.needsReviewOnVersionBump).toEqual(["app.title"]);
-		expect(report.counts.needsReviewOnVersionBump).toBe(1);
+		expect(report.staleTranslations).toEqual(["legacy.removed"]);
+		expect(report.missingGroups).toEqual(["network"]);
+		expect(report.missingTranslations).toContain("app.mode");
 	});
 });
 
 describe("render-html", () => {
 	let settingsJson: string;
-	beforeAll(() => { settingsJson = join(tmp, "html-src.json"); });
+	beforeAll(() => {
+		settingsJson = join(tmp, "html-src.json");
+	});
 
 	function render(args: string[]) {
-		return runScript("render-html.mjs", args, {});
+		return runScript("render-html.mjs", args);
 	}
 
 	test("aborts when a translation is missing, listing the gap", () => {
@@ -190,8 +260,38 @@ describe("render-html", () => {
 		expect(existsSync(join(tmp, "x.html"))).toBe(false);
 	});
 
-	test("escapes </script> injection from settings values and translations", () => {
-		const injection = '</script><script>alert(1)</script>';
+	test("supports --tr / --evidence / --out flags without positional confusion", async () => {
+		dump(makeAgent({ "app.title": "Flag Render" }), settingsJson);
+		const evPath = join(tmp, "render-ev.json");
+		writeFileSync(
+			evPath,
+			JSON.stringify({
+				schemaVersion: 2,
+				settings: {
+					"app.title": { version: "0.0.0-old", paths: ["config/all-settings.ts:4-15"] },
+				},
+			}),
+		);
+		const outHtml = join(tmp, "flags-only.html");
+		const res = render(["--tr", TR_FULL, "--evidence", evPath, "--out", outHtml, settingsJson]);
+		expect(res.exitCode).toBe(0);
+		const html = readFileSync(outHtml, "utf8");
+		let embeddedEv = "";
+		await new HTMLRewriter()
+			.on("script#evidence", {
+				text(chunk) {
+					embeddedEv += chunk.text;
+				},
+			})
+			.transform(new Response(html))
+			.text();
+		expect(JSON.parse(embeddedEv)).toEqual({
+			"app.title": { version: "0.0.0-old", paths: ["config/all-settings.ts:4-15"] },
+		});
+	});
+
+	test("escapes </script> injection from settings values, translations, and evidence", () => {
+		const injection = "</script><script>alert(1)</script>";
 		const agent = makeAgent({ "app.title": injection });
 		dump(agent, settingsJson);
 		const trPath = join(tmp, "tr-injection.json");
@@ -208,8 +308,16 @@ describe("render-html", () => {
 				_groups: { general: "常规", network: "网络" },
 			}),
 		);
+		const evPath = join(tmp, "ev-injection.json");
+		writeFileSync(
+			evPath,
+			JSON.stringify({
+				schemaVersion: 2,
+				settings: { "app.title": { version: "0.0.0-mock", paths: [injection] } },
+			}),
+		);
 		const outHtml = join(tmp, "injection.html");
-		const res = render([settingsJson, outHtml, "--tr", trPath]);
+		const res = render([settingsJson, outHtml, "--tr", trPath, "--evidence", evPath]);
 		expect(res.exitCode).toBe(0);
 		const html = readFileSync(outHtml, "utf8");
 		expect(html).not.toContain("</script><script>alert(1)</script>");
@@ -225,10 +333,31 @@ describe("render-html", () => {
 		const html = readFileSync(outHtml, "utf8");
 		let embedded = "";
 		await new HTMLRewriter()
-			.on("script#data", { text(chunk) { embedded += chunk.text; } })
-			.transform(new Response(html)).text();
+			.on("script#data", {
+				text(chunk) {
+					embedded += chunk.text;
+				},
+			})
+			.transform(new Response(html))
+			.text();
 		expect(JSON.parse(embedded)).toEqual(data);
 		expect(data.counts.total).toBe(7);
 		expect(rowOf(data, "app.title").effective).toBe("Snapshot App");
+	});
+});
+
+describe("repository assets integrity", () => {
+	test("behavior-evidence.json conforms to v2 per-key versioned schema", () => {
+		const ev = JSON.parse(readFileSync(join(SKILL_ROOT, "behavior-evidence.json"), "utf8"));
+		expect(ev.schemaVersion).toBe(2);
+		expect(ev.version).toBeUndefined();
+		const entries = Object.entries(ev.settings) as [string, { version: string; paths: string[] }][];
+		expect(entries.length).toBeGreaterThan(0);
+		for (const [, item] of entries) {
+			expect(typeof item.version).toBe("string");
+			expect(item.version.length).toBeGreaterThan(0);
+			expect(Array.isArray(item.paths)).toBe(true);
+			expect(item.paths.length).toBeGreaterThan(0);
+		}
 	});
 });
