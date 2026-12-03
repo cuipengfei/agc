@@ -10,3 +10,4 @@ advisors:
       - recall
       - reflect
     enabled: true
+    reviewInterval: 2

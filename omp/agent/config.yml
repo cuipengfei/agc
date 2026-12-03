@@ -6,11 +6,11 @@ advisor:
   enabled: true
   syncBacklog: "off"
   immuneTurns: 3
-  maxNotesPerUpdate: 4
+  maxNotesPerUpdate: 5
   evictStaleResults: true
   continueSeverity: concern
   reviewMode: turn
-  reviewInterval: 1
+  reviewInterval: 2
 prewalk:
   enabled: false
   into: "@task"
@@ -164,10 +164,11 @@ tui:
   reactions: true
   mouse: false
   autoGraph: auto
-  titleSpinner: braille
-  screen: fullscreen
+  titleSpinner: centered
+  screen: inline
   colorfulMarkdown: true
   showLinkUrl: true
+  copyOnSelect: false
 display:
   shimmer: kitt
   smoothStreaming: true

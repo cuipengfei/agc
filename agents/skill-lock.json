@@ -20,6 +20,16 @@
     "claude-code"
   ],
   "skills": {
+    "agy-delegate": {
+      "commit": "70b879e291da96ec10feb1840aafdc214c45609c",
+      "installedAt": "2026-12-03T12:36:47.422Z",
+      "skillFolderHash": "08edff0d512473d49857f1117cdd0f629710a17d",
+      "skillPath": "skills/agy-delegate/SKILL.md",
+      "source": "amElnagdy/delegate-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/amElnagdy/delegate-skills.git",
+      "updatedAt": "2026-12-03T12:36:47.422Z"
+    },
     "archify": {
       "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b",
       "installedAt": "2026-07-11T15:33:28.854Z",
