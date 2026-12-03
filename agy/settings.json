@@ -4,7 +4,7 @@
   "allowNonWorkspaceAccess": true,
   "artifactReviewPolicy": "always-proceed",
   "colorScheme": "solarized dark",
-  "model": "Orchestrator (Neon)",
+  "model": "Gemini 4 Hydrogen (Medium)",
   "notifications": true,
   "showFeedbackSurvey": false,
   "showTips": false,
