@@ -1,8 +1,8 @@
 # Gemini 网页池反代项目对照与工具调用机制
 
-> Sources: GitHub API 仓库元数据（stars/forks/language/pushed_at），2026-12-02 快照；各仓库 README 与源码直读——HanaokaYuzu/Gemini-API、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、Sophomoresty/gemini-web2api、zexadev/gemini-web2api-go、Nativu5/Gemini-FastAPI、ntthanh2603/gemini-web-to-api、foxhui/WebAI2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/AIStudio2API，2026-12-02；最终选型只读压力测试（issue/PR/release 直读），2026-12-03；本机部署、OMP 端到端实测与 AI Studio 设备验证门槛调研，2026-12-03
-> Raw: [Gemini 网页池反代项目对照：星标、认证方式与工具调用实现](../../raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-ecosystem.md); [Gemini 网页池反代第二轮扫描](../../raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-better-options-scan.md); [AI Pro 四池额度与模型](../../raw/ai-coding-agents/2026-11-28-ai-pro-neon-channels-and-quota-pools.md); [Google AI Pro 权益目录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md); [反代项目协议与模型表](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [最终选型压力测试](../../raw/ai-coding-agents/2026-12-03-gemini-proxy-final-picks-stress-test.md); [AI Studio Prepay 账单与 Spend Cap](../../raw/ai-coding-agents/2026-12-02-ai-studio-prepay-billing-spend-cap-and-omp-google.md); [本机部署、OMP 实测与设备验证门槛](../../raw/ai-coding-agents/2026-12-03-gemini-proxy-local-deploy-omp-and-verify-account.md)
-> Updated: 2026-12-03
+> Sources: GitHub API 仓库元数据（stars/forks/language/pushed_at），2026-12-02 快照；各仓库 README 与源码直读——HanaokaYuzu/Gemini-API、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、Sophomoresty/gemini-web2api、zexadev/gemini-web2api-go、Nativu5/Gemini-FastAPI、ntthanh2603/gemini-web-to-api、foxhui/WebAI2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/AIStudio2API，2026-12-02；最终选型只读压力测试（issue/PR/release 直读），2026-12-03；本机部署、OMP 端到端实测与 AI Studio 设备验证门槛调研，2026-12-03; gemini-web2api-go v4.33.1 模型清单、BotGuard 思考档根因与 OMP v19.4.1 自动折叠实测，2026-12-04
+> Raw: [Gemini 网页池反代项目对照：星标、认证方式与工具调用实现](../../raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-ecosystem.md); [Gemini 网页池反代第二轮扫描](../../raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-better-options-scan.md); [AI Pro 四池额度与模型](../../raw/ai-coding-agents/2026-11-28-ai-pro-neon-channels-and-quota-pools.md); [Google AI Pro 权益目录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md); [反代项目协议与模型表](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [最终选型压力测试](../../raw/ai-coding-agents/2026-12-03-gemini-proxy-final-picks-stress-test.md); [AI Studio Prepay 账单与 Spend Cap](../../raw/ai-coding-agents/2026-12-02-ai-studio-prepay-billing-spend-cap-and-omp-google.md); [本机部署、OMP 实测与设备验证门槛](../../raw/ai-coding-agents/2026-12-03-gemini-proxy-local-deploy-omp-and-verify-account.md); [gemini-web2api-go v4.33.1 模型清单、BotGuard 思考档根因与 OMP 自动折叠实测](../../raw/ai-coding-agents/2026-12-04-gemini-web2api-go-thinking-tiers-and-omp-collapse.md)
+> Updated: 2026-12-04
 
 ## Overview
 
@@ -83,6 +83,40 @@ AI Studio 池是例外：`GenerateContent` 的 RPC 原文包含「文本、思�
 OMP 端到端实测结果：`gemini-web-local/gemini-4-neon` 直测单工具调用耗时 17.8 秒返回有效 `tool_calls`；精简工具闭环（`omp --no-session --tools read`）总耗时 66.2 秒，经 `data/gemini.db` 核实走了完整两轮（第 1 轮输入 `155138` 字符、正文 `0` 字符、耗时 23.5 秒，第 2 轮输入 `155838` 字符、正文 `19` 字符、耗时 20.4 秒）。全量 OMP 请求体积达 `222 KB`，超过 `128 KB` 内联上限触发打包 `message.txt` 附件上传，首轮耗时 56.9 秒，第 2 轮被 60 秒超时截断；连续多步工具链（`#91`）尚未测试。`aistudio-local/gemini-4-neon` 首次真实 `streamGenerateContent` 请求即收到上游 `HTTP 503`，要求访问 `aistudio.google.com/verify-account` 完成验证，未跑通真实推理与工具调用。
 
 AI Studio 设备验证门槛（`aistudio.google.com/docs/verification` 及 Google AI Developers Forum topic 198840、201176、201446）：账号触发验证后，仅接受实体 Android 手机（未 root、bootloader 锁定、已更新 Google Play Services）或 `iOS 16.4` 及以上且开启 `App Clips` 的 iPhone 扫码完成 `Verify device`，不支持短信、语音电话或安全密钥（hardware security keys），且同一未验证项目内新建 API key 无法绕过。无原生 GMS / `Play Integrity` 的华为手机扫码跳转通用 reCAPTCHA 帮助页，手动安装 Google Play Services 后仍报 `doesn't meet device security requirements`。无兼容手机时，官方给出的替代路径是绑定账单改用付费层 API key。
+
+## gemini-web2api-go 模型档位、BotGuard 根因与 OMP 第 4 代配置边界（2026-12-04）
+
+### 22 个模型归并与思考档控制
+
+`gemini-web2api-go v4.33.1`（commit `0eafbdb`）的 `GET /v1/models` 返回 22 个条目，但在 `internal/app/gemini.go:152-204` 的 `Models` 表中，独立对话路由只有 5 个（`gemini-3.6-flash`、`gemini-3.5-flash-lite`、`gemini-4-hydrogen`、`gemini-4-neon`、`gemini-4-carbon`），其余为旧名别名（如 `gemini-3.1-pro` 指向 `gemini-4-neon`、`gemini-3.8-flash` 与 `gemini-3.7-flash` 指向 `gemini-4-hydrogen`、`gemini-4-argon` 指向 `gemini-4-carbon`）、`-thinking` 变体与 4 个媒体模型（`gemini-image`、`gemini-music`、`gemini-video`、`gemini-canvas`）。
+
+在 `internal/` 目录检索 `reasoning_effort` 与 `reasoningEffort` 退出码为 1（无匹配），服务端不解析客户端的 `reasoning_effort`，思考档仅由模型名决定。`internal/app/gemini.go:137-146` 的 `thinkWire()` 按模型配置输出 `thinkingNormal`（1）、`thinkingExtended`（2）或 `thinkingMedium`（4，仅 `gemini-4-argon-thinking-medium`，服务端内部思考且不返回 `reasoning_content`）。三个第 4 代 bare 名称（`:165`、`:171`、`:173`）均未启用 `Thinking: true`，固定按普通档回答。
+
+### BotGuard 校验与 `inner[49]=40` 根因
+
+网页 `StreamGenerate` 请求在 header `x-goog-ext-525001261-jspb`（下标 14 为模型 mode、下标 15 为思考档 1 或 2）与 payload（`inner[79]`、`inner[80]`）双处携带模型与思考档，服务端以 header 为准（`internal/app/gemini.go:1102-1122`、`CHANGELOG.md:607-613`）。浏览器发送请求时会在 `inner[3]` 放入 BotGuard token、`inner[4]` 放入配对 nonce；HTTP 代理缺少浏览器 BotGuard JS VM，代码刻意不发 `[3,4]`（`CHANGELOG.md:9`、`:619-620`、`gemini.go:234-237`）。
+
+付费号缺失 `[3,4]` 时，高价值请求会挂起超时；代理通过 `applyMode8Slots`（`gemini.go:243`）与 `applyNoHangSlots`（`:253-273`）补入 `inner[49]=40` 绕过挂起，代价是服务端忽略 High 思考档并按普通档返回：
+
+| mode | 模型 | 不带 `inner[49]=40` | 带 `inner[49]=40` | 思考档结果 |
+|---|---|---|---|---|
+| 3 | 4 Neon | 付费号普通 0/5、thinking 0/3 全部超时 | 普通 5/5、thinking 3/3 成功 | High 被关闭，仅回报普通 4 Neon（`gemini.go:186`、`:271`） |
+| 8 | 4 Carbon / Argon | 什么都不带 9/27 成功（只带另外 7 个槽 0/3） | 15/15 成功 | High 被关闭，仅回报普通 4 Carbon（`gemini.go:190-192`、`:236-237`、`:243`） |
+| 1 | 4 Hydrogen | 普通档偶发 48 秒；High 档 5/5、3/3 稳定 | 普通档稳定 5-9 秒 | `:263` 仅对 `thinkingNormal` 补 49，思考档不补，付费号保留 4 Hydrogen High 并返回 `reasoning_content`（`:183-184`） |
+
+`applyNoHangSlots`（`gemini.go:253-273`）按 mode 分别限定补槽条件：
+
+- **mode 8（4 Carbon / Argon）**：`mode == 8` 时无条件调用 `applyMode8Slots`（补入 `inner[49]=40` 与另外 7 个抓包槽位），不检查登录态、付费档位或思考档。
+- **mode 3（4 Neon）**：`mode == 3 && signedIn` 时补 `inner[49]=40`（只检查登录态，不查付费档位也不区分思考档；匿名带 `49=40` 会 0.2 秒回空响应）。
+- **mode 1（4 Hydrogen）与 mode 6（Auto）**：`signedIn && paid && (mode == 1 || mode == 6) && tw == thinkingNormal` 时才补 `inner[49]=40`，其中 `paid` 由 `internal/app/tier.go:17` 通过 `jSf9Qc` 查询账号档位（免费号返回 1、Ultra 返回 6，大于 1 判定为付费号）；思考档不补以保留 High，免费号及档位查不到时不补，避免临时对话 `inner[45]` 失效。
+
+### OMP v19.4.1 自动折叠、`requiresEffort` 钳位与第 4 代配置
+
+OMP 的 `models.yml`（`models-config-schema-bundle.ts`）不支持手写 `thinking.effortRouting`，但 `model-registry.ts:2259` 会对合并后的配置模型调用 `collapseBuiltVariants(combined)`。`pi-catalog/src/compat/collapse.ts:516-566`、`:1117-1139` 的 `deriveThinkingPairFamilies` 按 `spec.provider` 分组，把同 provider 下定价兼容的 `X` 与 `X-thinking` 折叠为单个逻辑模型 `X`，生成 `effortRouting: { off: X, <efforts>: X-thinking }`（`:556-558`）；跨 provider 不会合并。
+
+Gemini 4 模型 id 命中 OMP 内置身份后会被回填 `requiresEffort: true`（即使成员显式写 `requiresEffort: false`，探针确认仍回填），`pi-catalog/src/model-thinking.ts:60`（`clampThinkingLevelForModel`）与 `pi-ai/src/stream.ts:1430`（`normalizeMandatoryReasoningOptions`）会将 `off` 钳位到最低支持档位。实测向折叠后的 `gemini-4-hydrogen`（配 `efforts: [high]`）发 `--thinking off` 请求，`data/gemini.db` `requests` 表（`id=41`）记录 `model=gemini-4-hydrogen-thinking`、`upstream_model=4 Hydrogen High`；对照 bare 请求（`id=40`）记录 `model=gemini-4-neon`、`upstream_model=4 Neon`。因此同 provider 成对配置 `X` 与 `X-thinking` 会使普通档不可达。
+
+2026-12-04 本机 `~/.omp/agent/models.yml` 的 `gemini-web-local` 调整为仅保留 `gemini-4-hydrogen`、`gemini-4-neon`、`gemini-4-carbon` 三个 bare 第 4 代条目并运行 `./pull.sh` 同步（`updated=1 would_update=0 unchanged=100 missing=0 protected_slots=45`）。该配置下 `omp models --json`（`models-cli.ts:78`）显示五档选择器 `[minimal,low,medium,high,xhigh]`，但服务端固定按普通档回答；隔离配置实测将 `reasoning` 改为 `false` 会输出 `{"reasoning":false,"thinking":null}` 以隐藏选择器。Neon 与 Carbon 的 thinking 变体当前无 High 收益；需要 Hydrogen High 时，可单独替换为 `gemini-4-hydrogen-thinking`，或新增独立 provider 分开挂载以避开同 provider 自动折叠。
 
 ## 负结果与边界
 

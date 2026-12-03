@@ -3211,3 +3211,8 @@
 - Disposition: New; Update
 - Raw: raw/ai-coding-agents/2026-12-03-agy-503-capacity-exhaustion-and-model-fallback.md
 - 要点：503 报错原文与端点、报错按模型变体点名、重试首次 4 秒其后 5 到 29 秒最多 8 次、4 次执行器错误、9 次流式 EOF、12 个 goroutine 先后报错、切换 Medium 后三分钟再命中；论坛与 Reddit 仅存标题与摘要，Reddit 帖子 1ybxb7m 为 1 分 0 评论仅图片；Hydrogen 未实测
+
+## [2026-12-04] ingest | Gemini 网页池反代项目对照与工具调用机制
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-04-gemini-web2api-go-thinking-tiers-and-omp-collapse.md
+- 要点：补 `gemini-web2api-go v4.33.1`（`0eafbdb`）22 模型归并（5 个独立对话路由）与服务端不解析 `reasoning_effort`；补网页端 header/payload 双槽、BotGuard `[3,4]` 缺失与 `inner[49]=40` 导致 Neon/Carbon High 关闭而 Hydrogen High 保留的根因；补 OMP `v19.4.1` `collapseBuiltVariants` 同 provider 自动折叠、`requiresEffort` 钳位 `off` 实测（`id=41` vs `id=40`）、`reasoning: false` 实测与 `gemini-web-local` 仅留三个第 4 代 bare 条目的同步状态。
