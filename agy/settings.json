@@ -4,7 +4,7 @@
   "allowNonWorkspaceAccess": true,
   "artifactReviewPolicy": "always-proceed",
   "colorScheme": "solarized dark",
-  "model": "Gemini 4 Hydrogen (Medium)",
+  "model": "Gemini 4 Neon (High)",
   "notifications": true,
   "showFeedbackSurvey": false,
   "showTips": false,

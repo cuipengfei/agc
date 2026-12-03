@@ -363,3 +363,13 @@ providers:
           - image
         contextWindow: 1048576
         maxTokens: 65536
+      - id: gemini-4-carbon
+        compactionModel: c8787/gpt-6.1-terra
+        name: Gemini 4 Carbon (Web)
+        reasoning: true
+        input:
+          - text
+          - image
+        contextWindow: 1048576
+        maxTokens: 65536
+

@@ -676,6 +676,7 @@ composer:
   tokenRate: true
   predictions: false
   predictionAlternatives: false
+  providerIcon: true
 externalThinking: false
 skillful: true
 out:
