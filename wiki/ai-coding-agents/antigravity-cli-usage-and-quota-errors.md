@@ -1,12 +1,12 @@
 # Antigravity CLI 用量查询与配额/许可证错误分层
 
-> Sources: 本机 Antigravity CLI 1.5.10 会话与日志，2026-11-17/18；Google Antigravity CLI `/usage`、`/credits` 文档；官方 plans 文档与支持论坛表述
-> Raw: [2026-11-18 实测摘录](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [2026-11-18 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 会话证据](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [2026-11-18 窗口锚点实测](../../raw/ai-coding-agents/2026-11-18-antigravity-quota-window-anchoring.md); [2026-11-29 节点地区探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [2026-11-29 交错稳定性探测与 5 秒 EOF 排查](../../raw/proxy-ops/2026-11-29-agy-interleaved-stability-and-eof-timeout.md)
-> Updated: 2026-11-29
+> Sources: 本机 Antigravity CLI 1.5.10 会话与日志，2026-11-17/18；Google Antigravity CLI `/usage`、`/credits` 文档；官方 plans 文档与支持论坛表述；本机 `agy` 会话日志，2026-12-03/04；Google AI Developers Forum 与 Reddit 检索，2026-12-04
+> Raw: [2026-11-18 实测摘录](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [2026-11-18 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 会话证据](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [2026-11-18 窗口锚点实测](../../raw/ai-coding-agents/2026-11-18-antigravity-quota-window-anchoring.md); [2026-11-29 节点地区探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [2026-11-29 交错稳定性探测与 5 秒 EOF 排查](../../raw/proxy-ops/2026-11-29-agy-interleaved-stability-and-eof-timeout.md); [2026-12-03 503 容量耗尽日志与检索](../../raw/ai-coding-agents/2026-12-03-agy-503-capacity-exhaustion-and-model-fallback.md)
+> Updated: 2026-12-04
 
 ## Overview
 
-用量、配额与 credits 是三条查询路径，对应三套后端记录。错误按层分：1008 是地区资格，1001 是订阅许可证，no credits 是 credits 记录缺失，404 是请求方法不匹配。规则命中只证明路由，不证明出口被服务端接受；旧 TUI 会话可能保留失败状态。
+用量、配额与 credits 是三条查询路径，对应三套后端记录。错误按层分：1008 是地区资格，1001 是订阅许可证，no credits 是 credits 记录缺失，404 是请求方法不匹配。503 是模型容量耗尽，属于服务端算力层。规则命中只证明路由，不证明出口被服务端接受；旧 TUI 会话可能保留失败状态。
 
 ## 用量入口
 
@@ -60,6 +60,14 @@ Pro 档为双层结构：5 小时池按会话首个请求滚动（支持社区�
 
 生成接口 `daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent` 的地区拒绝表现为 HTTP `400`，`status` 为 `FAILED_PRECONDITION`，`message` 为 `User location is not supported for the API use.`。这与 `cloudaicompanion.googleapis.com` 上的 `403` / `1008` 是不同接口的不同形态，两处都可能出现，排查时按接口区分。
 
+### 503：模型容量耗尽
+
+`streamGenerateContent` 返回 `HTTP 503`，正文形如 `UNAVAILABLE (code 503): No capacity available for model <变体名> on the server`。变体名带强度后缀（如 `gemini-4-neon-high`）。官方回复把高峰期的 503 描述为 High 档存在队列等待，服务端是否按变体划分独立容量池没有日志证据。
+
+`agy` 对这种错误自动重试：首次等待 4 秒，其后等待值在 5 到 29 秒之间带抖动，最多观察到 8 次；仍失败时由 `errorreport.go:282` 报 `agent executor error`。本机 2026-12-03 23:42 起的窗口内，`gemini-4-neon-high` 反复命中，报错来自 12 个不同的 goroutine；切到 `gemini-4-neon-medium` 三分钟后又开始命中，4 次重试耗尽，另有 9 次 `stream reading error: unexpected EOF` 与 503 交替出现。
+
+客户端可做的是换基础模型族、降低并发、等待退避。官方回复把这类 503 归因于高峰时段的需求尖峰，建议把思考等级降到 `Medium` 或 `Low` 以绕开 High 档的队列等待；社区反馈该建议不能让付费账号在高峰时段稳定可用。改动客户端文件或端点不属于受支持做法。
+
 ### 传输层 EOF：不触发重试
 
 02:17–02:23 的 `agy -p '/usage'` 实测中，四次失败运行（`cli-20261129_021930.log`、`021945.log`、`022137.log`、`022154.log`）在 `applyAuthResult` 后 `+5.02s–+5.04s`，并发访问 `www.googleapis.com/oauth2/v2/userinfo`、`daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist` 和 `play.googleapis.com/log` 时遇到 `EOF`；随后 `doRefreshQuota` 又在 `+5.02s` 遇到 `EOF`。`server_oauth.go:112` 直接以 `Eligibility check failed: Post "https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist": EOF` 退出，没有重试。
@@ -89,6 +97,9 @@ Pro 档为双层结构：5 小时池按会话首个请求滚动（支持社区�
 - 02:18–02:22 的 `EOF`：mihomo 的 5 秒拨号超时与源码行为及日志中的 `+5.02s–+5.04s` 时间均吻合，但这些运行期间没有连接级拨号日志或 `/connections` 抓取，无法在连接日志层面将事件与具体节点或超时一一对应；`server_oauth.go` 的重试差异来自运行日志观察，未对二进制反汇编。
 - Antigravity 使用 Code Assist 后端由请求契约、错误域与社区协议确认；Google 未公开架构文档。
 - 窗口结论来自单个账号、单台机器、2026-11-17/18；不推广到其他套餐、地区或节点稳定性。
+- 503 的条数与时刻绑定日志快照（2026-12-04T00:31:17）；日志在持续追加，快照之后的事件未收录。
+- 论坛与 Reddit 只保留标题、日期与摘要，官方原话未逐字存档。
+- 本机未向 Hydrogen 发起生成请求，Hydrogen 的可用性未实测。
 
 
 ## See Also
@@ -96,3 +107,4 @@ Pro 档为双层结构：5 小时池按会话首个请求滚动（支持社区�
 - [Google Antigravity：套餐、模型、额度与地区](google-antigravity-plans-and-regions.md)
 - [OMP Antigravity 认证与社区 API](../omp-auth/google-antigravity-auth-and-api.md)
 - [域名定向代理规则：把指定域名固定到代理组](../proxy-ops/domain-targeted-proxy-rules.md)
+- [Antigravity CLI 模型标识与推理强度](../agy-config/model-variants-and-effort.md) — 强度后缀与变体切换

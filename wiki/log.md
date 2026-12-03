@@ -3206,3 +3206,8 @@
 - Raw: raw/omp-auth/2026-12-03-omp-antigravity-acp-status-and-pr21239.md; raw/omp-auth/2026-12-03-pi-pr12614-google-interactions-oauth.md
 - Updated: 在任意 coding agent 里调用完整 agy：三种通用委派方案
 - 要点：补充 #21519 无官方裁决评论事实、2026-12-01 违规仅限 AGY 访问与申诉说明、#21554／#21562 登录新故障、#21352 维护者暂不改代码表态；补 PR 21239 源码机制（`task.agySubagents`／`task.agyBinary`、路由守卫、`stream-json` 长驻会话、`SIGINT` 500ms 插话续接、固定 `--dangerously-skip-permissions`）及与 `agy-delegate` 的对照；补 `earendil-works/pi#12614` 的 Desktop OAuth 单独审批、P-256 DPoP、`createPerUserQuota` 端点、`disabled_client` 阻断与非 Antigravity 边界。
+
+## [2026-12-04] ingest | Antigravity CLI 用量查询与配额/许可证错误分层
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-03-agy-503-capacity-exhaustion-and-model-fallback.md
+- 要点：503 报错原文与端点、报错按模型变体点名、重试首次 4 秒其后 5 到 29 秒最多 8 次、4 次执行器错误、9 次流式 EOF、12 个 goroutine 先后报错、切换 Medium 后三分钟再命中；论坛与 Reddit 仅存标题与摘要，Reddit 帖子 1ybxb7m 为 1 分 0 评论仅图片；Hydrogen 未实测
