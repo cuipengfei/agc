@@ -4,7 +4,7 @@
   "allowNonWorkspaceAccess": true,
   "artifactReviewPolicy": "always-proceed",
   "colorScheme": "tokyo night",
-  "model": "Gemini 4 Neon (Medium)",
+  "model": "Gemini 4 Hydrogen (High)",
   "notifications": true,
   "queuedMessages": "send-immediately",
   "showFeedbackSurvey": false,
