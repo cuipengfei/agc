@@ -20,10 +20,10 @@ extensions:
   - /home/cpf/.omp/.pi/extensions/rtk.ts
   - /home/cpf/.omp/agent/extensions/herdr-omp-agent-state.ts
   - /home/cpf/.omp/agent/extensions/sys-sticky-footer.ts
-  - /home/cpf/.omp/agent/extensions/c8787-cache-warming.ts
+  - /home/cpf/.omp/agent/extensions/copilot-api-cache-warming.ts
 enabledModels:
-  - c8787/*
-  - c8787-chat/*
+  - copilot-api/*
+  - copilot-api-chat/*
   - opencode-zen/*
   - opencode-go/*
   - kimi-code/*
@@ -80,10 +80,10 @@ disabledExtensions:
   - extension-module:kit-model-activity
 modelRoleStorage: global
 modelRoles:
-  plan: c8787/gpt-6.1-sol:high
-  slow: c8787/gpt-6.1-sol:high
-  commit: c8787/gpt-6-luna:low
-  smol: c8787/gpt-6.1-terra:low
+  plan: copilot-api/gpt-6.1-sol:high
+  slow: copilot-api/gpt-6.1-sol:high
+  commit: copilot-api/gpt-6-luna:low
+  smol: copilot-api/gpt-6.1-terra:low
   task: opencode-go/glm-5.3:max
   vision: opencode-go/deepseek-v4.1-flash:max
   tiny: sensenova/glm-5.3:max
@@ -91,11 +91,11 @@ modelRoles:
   default: opencode-go/deepseek-v4.1-flash:max
   web: web/firecrawl
   memory: sensenova/glm-5.3:max
-  judge: c8787/microsoft-decision-1-1
+  judge: copilot-api/microsoft-decision-1-1
   widget: sensenova/glm-5.3:max
-  architect: c8787/gpt-6.1-sol:high
+  architect: copilot-api/gpt-6.1-sol:high
   designer: opencode-go/glm-5.3:max
-  balanced: c8787/gpt-6.1-terra:high
+  balanced: copilot-api/gpt-6.1-terra:high
 modelTags: {}
 modelProviderOrder: []
 cycleOrder:
@@ -225,11 +225,11 @@ retry:
   usageReservePolicy: confirm
   fallbackChains:
     advisor:
-      - c8787/gpt-6.1-terra
+      - copilot-api/gpt-6.1-terra
     web:
       - web/tavily
       - web/exa
-      - c8787/gpt-6-luna
+      - copilot-api/gpt-6-luna
       - web/duckduckgo
       - web/jina
       - web/kimi
@@ -247,7 +247,7 @@ retry:
       - web/synthetic
       - web/ollama
     judge:
-      - c8787/gpt-6-luna-decisions
+      - copilot-api/gpt-6-luna-decisions
       - typesafe-zen/jev-1.13-free
       - "@tiny"
       - "@smol"

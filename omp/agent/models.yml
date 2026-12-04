@@ -1,5 +1,5 @@
 providers:
-  c8787:
+  copilot-api:
     baseUrl: http://localhost:4140/v1
     apiKey: <REDACTED>
     api: openai-responses
@@ -11,7 +11,7 @@ providers:
       statefulResponses: false
     models:
       - id: gpt-5.3-codex
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: GPT-5.3 Codex
         reasoning: true
         input:
@@ -22,7 +22,7 @@ providers:
           short: 1500
           long: 1500
       - id: gpt-6-luna
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: GPT-6 Luna
         reasoning: true
         input:
@@ -33,7 +33,7 @@ providers:
           short: 1500
           long: 1500
       - id: gpt-6.1-sol
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: GPT-6.1 Sol
         reasoning: true
         input:
@@ -44,7 +44,7 @@ providers:
           short: 1500
           long: 1500
       - id: gpt-6.1-terra
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: GPT-6.1 Terra
         reasoning: true
         input:
@@ -55,7 +55,7 @@ providers:
           short: 1500
           long: 1500
       - id: gpt-6-astra
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: GPT-6 Astra
         reasoning: true
         input:
@@ -90,7 +90,7 @@ providers:
           output: 0
           cacheRead: 0
           cacheWrite: 0
-  c8787-chat:
+  copilot-api-chat:
     baseUrl: http://localhost:4140/v1
     apiKey: <REDACTED>
     api: openai-completions
@@ -99,11 +99,16 @@ providers:
       supportsStrictMode: true
       supportsImageDetailOriginal: false
       supportsLongPromptCacheRetention: true
+      thinkingFormat: openai
+      supportsReasoningEffort: true
     models:
       - id: gemini-3.8-flash
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: Gemini 3.8 Flash
         reasoning: true
+        thinking:
+          mode: effort
+          efforts: [low, medium, high]
         input:
           - text
         contextWindow: 1048576
@@ -112,12 +117,12 @@ providers:
           short: 267
           long: 267
       - id: gemini-4-argon
-        compat:
-          extraBody:
-            tool_choice: validated
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: Gemini 4 Argon
         reasoning: true
+        thinking:
+          mode: effort
+          efforts: [low, medium, high]
         input:
           - text
         contextWindow: 1048576
@@ -131,7 +136,7 @@ providers:
     apiKey: <REDACTED>
     models:
       - id: k3d1-agent
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: K3.1 Pro
         reasoning: true
         input:
@@ -139,7 +144,7 @@ providers:
           - image
         contextWindow: 262144
       - id: k3-agent
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: K3
         reasoning: true
         input:
@@ -147,7 +152,7 @@ providers:
           - image
         contextWindow: 262144
       - id: k2d8-preview
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: K2.8 Preview
         reasoning: true
         input:
@@ -157,26 +162,26 @@ providers:
   kimi-code:
     modelOverrides:
       k3:
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
       k3-256k:
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
       kimi-for-coding:
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
       kimi-for-coding-highspeed:
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
       kimi-k2:
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
       kimi-k2-turbo-preview:
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
       kimi-k2.5:
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
   sensenova:
     api: openai-completions
     baseUrl: https://token.sensenova.cn/v1
     apiKey: <REDACTED>
     models:
       - id: deepseek-v4-flash
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: DeepSeek V4 Flash
         reasoning: true
         input:
@@ -189,7 +194,7 @@ providers:
           cacheRead: 0
           cacheWrite: 0
       - id: deepseek-flash
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: DeepSeek V4.1 Flash
         reasoning: true
         input:
@@ -202,7 +207,7 @@ providers:
           cacheRead: 0
           cacheWrite: 0
       - id: deepseek-v4.1-flash
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: DeepSeek V4.1 Flash
         reasoning: true
         input:
@@ -215,7 +220,7 @@ providers:
           cacheRead: 0
           cacheWrite: 0
       - id: glm-5.2
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: GLM-5.2
         reasoning: true
         input:
@@ -228,7 +233,7 @@ providers:
           cacheRead: 0
           cacheWrite: 0
       - id: glm-5.3
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: GLM-5.3
         reasoning: true
         input:
@@ -241,7 +246,7 @@ providers:
           cacheRead: 0
           cacheWrite: 0
       - id: kimi-k3
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: Kimi K3
         reasoning: true
         input:
@@ -254,7 +259,7 @@ providers:
           cacheRead: 0
           cacheWrite: 0
       - id: sensenova-6.8-flash
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: SenseNova 6.8 Flash
         reasoning: true
         input:
@@ -268,7 +273,7 @@ providers:
           cacheRead: 0
           cacheWrite: 0
       - id: sensenova-6.8-flash-lite
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: SenseNova 6.8 Flash Lite
         reasoning: true
         input:
@@ -282,7 +287,7 @@ providers:
           cacheRead: 0
           cacheWrite: 0
       - id: sensenova-u1.5-lite
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: SenseNova U1.5 Lite
         reasoning: true
         input:
@@ -297,11 +302,11 @@ providers:
   deepseek:
     modelOverrides:
       deepseek-v4-flash:
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
       deepseek-v4-flash-vision-exp:
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
       deepseek-v4-pro:
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
   typesafe-zen:
     api: typesafe
     baseUrl: https://opencode.ai/zen
@@ -323,7 +328,7 @@ providers:
     apiKey: AISTUDIO2API_KEY
     models:
       - id: gemini-4-neon
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: Gemini 4 Neon (AI Studio)
         reasoning: true
         input:
@@ -332,7 +337,7 @@ providers:
         contextWindow: 1048576
         maxTokens: 65536
       - id: gemini-4-hydrogen
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: Gemini 4 Hydrogen (AI Studio)
         reasoning: true
         input:
@@ -346,7 +351,7 @@ providers:
     apiKey: GEMINI_WEB2API_KEY
     models:
       - id: gemini-4-neon
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: Gemini 4 Neon (Web)
         reasoning: true
         input:
@@ -355,7 +360,7 @@ providers:
         contextWindow: 1048576
         maxTokens: 65536
       - id: gemini-4-hydrogen
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: Gemini 4 Hydrogen (Web)
         reasoning: true
         input:
@@ -364,7 +369,7 @@ providers:
         contextWindow: 1048576
         maxTokens: 65536
       - id: gemini-4-carbon
-        compactionModel: c8787/gpt-6.1-terra
+        compactionModel: copilot-api/gpt-6.1-terra
         name: Gemini 4 Carbon (Web)
         reasoning: true
         input:
