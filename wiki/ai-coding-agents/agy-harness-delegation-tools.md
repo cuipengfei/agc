@@ -1,8 +1,8 @@
 # 在任意 coding agent 里调用完整 agy：三种通用委派方案
 
-> Sources: GitHub API 仓库元数据，2026-12-02 快照；amElnagdy/delegate-skills（README、skills/agy-delegate/SKILL.md、references/dispatch-and-poll.md、Issue 149）、scarletkc/agents（skills/antigravity-cli/SKILL.md、references/client.md）、andreilungeanu/agy-delegate-mcp（README、TECHNICAL.md、SECURITY.md、src/spawn.js、src/acp-client.js），2026-12-02 直读；can1357/oh-my-pi PR 21239；本机 `agy-delegate` 0.5.0 冒烟测试，2026-12-03（`agy` 1.5.22 与 1.5.23）；can1357/oh-my-pi PR 21239 源码，2026-12-03 直读；`simplybychris/antigravity-plugin-cc` 与 `Besty0728/sub-agy` 仓库 README，2026-12-04 抓取
-> Raw: [在任意 coding agent 里调用完整 agy：三种通用委派方案](../../raw/ai-coding-agents/2026-12-02-agy-harness-delegation-tools.md); [条款改写：允许跨 harness 调用 AGY](../../raw/ai-coding-agents/2026-12-01-antigravity-terms-harness-update.md); [agy-delegate 冒烟测试与 Headroom MCP 卡住回合](../../raw/ai-coding-agents/2026-12-03-agy-delegate-smoke-test-and-mcp-stall.md); [OMP Antigravity ACP 现状、近期故障与 PR 21239 源码摘录](../../raw/omp-auth/2026-12-03-omp-antigravity-acp-status-and-pr21239.md); [官方 FAQ、ACP 文档与第三方客户端机制](../../raw/ai-coding-agents/2026-12-03-antigravity-faq-acp-docs-and-third-party-clients.md)
-> Updated: 2026-12-04
+> Sources: GitHub API 仓库元数据，2026-12-02 快照；amElnagdy/delegate-skills（README、skills/agy-delegate/SKILL.md、references/dispatch-and-poll.md、Issue 149）、scarletkc/agents（skills/antigravity-cli/SKILL.md、references/client.md）、andreilungeanu/agy-delegate-mcp（README、TECHNICAL.md、SECURITY.md、src/spawn.js、src/acp-client.js），2026-12-02 直读；can1357/oh-my-pi PR 21239；本机 `agy-delegate` 0.5.0 冒烟测试，2026-12-03（`agy` 1.5.22 与 1.5.23）；can1357/oh-my-pi PR 21239 源码，2026-12-03 直读；`simplybychris/antigravity-plugin-cc` 与 `Besty0728/sub-agy` 仓库 README，2026-12-04 抓取；`can1357/oh-my-pi` PR #21239 与 #21240 只读状态与评审记录，2026-12-05 采集
+> Raw: [在任意 coding agent 里调用完整 agy：三种通用委派方案](../../raw/ai-coding-agents/2026-12-02-agy-harness-delegation-tools.md); [条款改写：允许跨 harness 调用 AGY](../../raw/ai-coding-agents/2026-12-01-antigravity-terms-harness-update.md); [agy-delegate 冒烟测试与 Headroom MCP 卡住回合](../../raw/ai-coding-agents/2026-12-03-agy-delegate-smoke-test-and-mcp-stall.md); [OMP Antigravity ACP 现状、近期故障与 PR 21239 源码摘录](../../raw/omp-auth/2026-12-03-omp-antigravity-acp-status-and-pr21239.md); [官方 FAQ、ACP 文档与第三方客户端机制](../../raw/ai-coding-agents/2026-12-03-antigravity-faq-acp-docs-and-third-party-clients.md); [OMP PR #21239 与配套 PR #21240 状态快照（2026-12-05）](../../raw/omp-auth/2026-12-05-omp-pr21239-and-21240-status.md)
+> Updated: 2026-12-05
 
 ## Overview
 
@@ -34,11 +34,13 @@
 
 OMP 的 PR 21239 做同一件事：把子任务交给官方 `agy` 的 `stream-json` 会话，`agy` 使用自己的工具与循环。差别是它额外提供子代理界面、进度、取消、会话恢复与结果校验，并绑定 OMP 的子代理机制。上面三种方案可用于任何能执行命令或接 MCP 的宿主。按 PR 21239 源码（`agy-cli-runner.ts`），两者在协议、干预方式与权限上存在差异：`agy-delegate` 以阻塞方式运行 `agy --print` 处理单次 brief，结束后靠 `--resume-last` 续聊，默认请求 `auto` 模式而不自动跳过确认；PR 21239 通过 `task.agySubagents` 与 `task.agyBinary` 启用（默认关闭），启动 detached 的 `agy --input-format stream-json --output-format stream-json --dangerously-skip-permissions` 长驻会话，解析 `init`、`step_update`、`result` 事件，支持中途写 stdin 追加消息以及发 `SIGINT`（`STEER_INTERRUPT_GRACE_MS = 500` ms 宽限）后以 `--conversation <id>` 原地续接，并提供 `cancel_subagent` 与进程树清理；路由守卫会把 `vibe` worker、只读、离线、设成本上限及依赖 OMP 专属工具的派发留在原生 OMP，但进入 `agy` 的子代理会固定携带 `--dangerously-skip-permissions` 自动批准全部工具请求。
 
+截至 2026-12-05，PR `#21239` 仍处于 `OPEN` 状态（`Draft: false`），总计 1 个 commit、涉及 12 个文件；作者 `@jerryfane` 于 `2026-12-01 05:57` 将分支由 `0663041` 强推至 `2edbc72` 后再无新提交，最后更新时间为 `2026-12-02T13:41:22Z`。页面显示无评审（`No reviews`）、无标签、无负责人，参与者仅有 `@jerryfane` 一人，`@chatgpt-codex-connector` 自动评审因额度用尽失败；2026-12-02 第三方 fork `eggpeat/oh-my-pi` 的两个 open PR（`#277` 与 `#278`）引用了 `#21239`。与之形成对照的是配套统计 PR `#21240`（`feat(stats): ingest Antigravity CLI (agy) usage into omp stats`，同于 `2026-12-02T13:41:22Z` 更新）：`#21240` 已挂 6 个标签（含 `triaged` 与 `review:p3`），并由维护者 `@roboomp` 于 `2026-12-01T05:59:50Z` 给出 `P3` 级评审，指出 `db.ts` 里的定价策略应迁入 KDL 规则且依赖 `#21239` 的 `agy_session` 镜像去重在 `main` 上尚无调用方；作者于 `2026-12-01T06:59:52Z` 回复清理计划并向维护者询问定价口径（`pricing-status "included"` 还是 KDL `pricing-peer`）及默认开启还是 opt-in。维护者已评审配套统计 PR，但尚未对 `#21239` 本身表态。
+
 选型上，宿主已有后台命令与审查流程时，`agy-delegate` 的接入成本最低；需要按任务 ID 管理多任务时用 `scarletkc`；需要跨多个 MCP 客户端复用时才考虑 MCP 版本，同时接受它的默认放权。面向 Claude Code 与 Codex 的同类开源方案还有 `simplybychris/antigravity-plugin-cc`（Bash 封装 `agy -p` 与 `agy:runner` 子代理）以及 `Besty0728/sub-agy`（Python CLI 编排官方 `agy` 并在隔离 git worktree 中以 `--dangerously-skip-permissions` 运行）。
 
 ## 证据边界
 
-星标为实时 API 值；机制来自各仓库文档与源码直读。`agy-delegate` 已在本机完成一次真实派发与验收，另外两种方案未运行。本次只观察到一个 MCP 阻塞案例，未排查 Headroom 服务端为何没有完成握手。
+星标为实时 API 值；机制来自各仓库文档与源码直读。`agy-delegate` 已在本机完成一次真实派发与验收，另外两种方案未运行。本次只观察到一个 MCP 阻塞案例，未排查 Headroom 服务端为何没有完成握手。2026-12-05 补充的 PR `#21239` 与 `#21240` 状态来自页面与只读详情抓取，未在本地检出分支运行，`eggpeat/oh-my-pi` `#277` 与 `#278` 仅核对标题与状态。
 
 ## See Also
 

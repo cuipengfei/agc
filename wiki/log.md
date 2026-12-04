@@ -3223,3 +3223,25 @@
 - Created: wiki/ai-coding-agents/antigravity-third-party-clients-and-acp-bridges.md
 - Updated: wiki/ai-coding-agents/antigravity-third-party-policy.md; wiki/ai-coding-agents/agy-harness-delegation-tools.md
 - 要点：核对官方 `docs/faq.md` 12-01 口径同步与 `docs/ide/extensions/acp.md` 5 种认证及模型白名单，补充论坛 `204308/22` 员工区分 `GOOGLE_GEMINI_BASE_URL` 代理重定向与单设 `GEMINI_API_KEY`；整理 T3 Code（`#43026`/`#43955`）、Orca（`#50137`/`#54404`）、Paseo（`runAcpProvider`）、Pi（`thin-client-policy.ts`）、OpenCode（`JoseGalRe`/`system1970`）、Goose（`#13578`）/OpenHands（`#17713`）及 OAuth 抽取项目；厘清 Magpie 两代插件与 `NoeFabris` 关系，记录 `agy-cli` 关闭内置工具、私有 `nc` 接管 MCP、`cloak.mjs` 与超 `128 KiB` 分段取消重放机制，以及 11 月末和 12-02/12-03（无后台轮询、单对话连续运行约 6 小时）一手 403 报告。
+
+## [2026-12-05] ingest | Antigravity 第三方客户端与 ACP 桥接对照
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-05-omp-antigravity-acp-provider-extensions.md
+- Updated: wiki/ai-coding-agents/antigravity-third-party-policy.md; wiki/omp-auth/antigravity-cli-acp-provider.md
+- 要点：补充 `SenCha930511/omp-antigravity-acp-provider`（建于 2026-10-19，0.3.7，12 星，11 fork，月下载 `6,848/mo`）与 `alphastorm/omp-antigravity`（建于 2026-11-10，0.1.0，11 星，#5 保留名冲突）的机制、回环 MCP 桥方向与交互流程、Issue #34 对照实验与 `CLOAK_RULES` 改写、平台验证边界，确认两者均早于 2026-12-01 条款改写。
+
+## [2026-12-05] ingest | Antigravity 第三方客户端政策、执行范围与计费边界
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-05-antigravity-acp-adapter-stars-and-ban-reports.md
+- Updated: wiki/ai-coding-agents/antigravity-third-party-clients-and-acp-bridges.md; wiki/omp-auth/antigravity-cli-acp-provider.md
+- 要点：记录 2026-12-04 GitHub API 星标快照；补充两款 OMP 社区插件仓库 Issue 零封号扫描（未认证评论拉取受限流影响，结合全部 Issue 标题核对）、论坛 `199753` 2026-11-12 员工点名否定摘录（直读 404，取自 Tavily 缓存）及 OMP 内置 provider 邻近 403 报告（#19343、#19526、#19303、#19222、`omp-antigravity-fix`）。
+
+## [2026-12-05] ingest | Antigravity 第三方客户端与 ACP 桥接对照
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-05-pi-and-ide-antigravity-acp-projects.md
+- 要点：补充 `zacbemis/pi-antigravity-acp-provider`（134 星、月下载约 4,552、Ed25519 校验 `agy_acp_server.par` 与回环 MCP 桥）、`@estebanforge/pi-antigravity-bridge`（月下载约 10.6k–11.7k、ACP/`stream-json` 双后端）及 `jiridanek/agy-acp`（0 星、Python 封装 `google-antigravity` SDK、仅 `GEMINI_API_KEY`）。
+
+## [2026-12-05] ingest | 在任意 coding agent 里调用完整 agy：三种通用委派方案
+- Disposition: Update
+- Raw: raw/omp-auth/2026-12-05-omp-pr21239-and-21240-status.md
+- 要点：记录 `can1357/oh-my-pi` PR `#21239` 2026-12-05 状态（open、1 commit、12-01 05:57 强推至 `2edbc72`、无评审无标签、Codex 额度用尽失败、最后更新 `2026-12-02T13:41:22Z`、`eggpeat/oh-my-pi` `#277`/`#278` 引用），并对照已获维护者 `@roboomp` P3 评审与 6 个标签的配套统计 PR `#21240`。
