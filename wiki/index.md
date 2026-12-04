@@ -295,6 +295,7 @@ OMP 配置项的源码级行为边界。
 | [OpenAI Responses instructions 缓存与 GPT-6.2 绕过规则](omp-config/openai-responses-instructions-cache.md) | openai-responses 的 instructions 与 developer 两种形状；GPT-6.2 uncached-instructions；复现数据与官方根因未知 | 2026-11-23 |
 | [OMP 18.12.1–18.10.1 配置项增量](omp-config/release-config-changes-18-12-1-to-18-10-1.md) | 十个 release 的九个新增键、九个既有键行为变化、模型与 agent 字段、快捷键与环境变量、已移除项；含按注册表交叉匹配的增量调查方法与去重教训 | 2026-11-16 |
 | [OMP retry 预算与 fallback 链语义](omp-config/retry-budget-and-fallback-chain-semantics.md) | maxRetries 共享计数器与三种耗尽条件；fallback 每次失败先查链、耗尽时切换重置为 1；1+x/2x+1 只是示例；web/judge/advisor 各读 fallbackChains 子集；本机 maxRetries 5、主模型无 default 链 | 2026-12-01 |
+| [长驻 OMP 进程的模型注册表陈旧](omp-config/model-registry-staleness.md) | 推断：Provider 改名后旧进程备用链候选查找失败（现场无候选日志）；构造期读取 models.yml、refreshIfStale 按 mtime 重载、连续三次失败丢批次；隔离注册表探针复现改名→刷新 | 2026-12-05 |
 
 ## omp-context-files
 

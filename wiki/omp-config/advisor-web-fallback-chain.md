@@ -50,4 +50,5 @@ commit `5f012e314d`（修 #13789），v18.4.5 起携带。安装版 18.6.3 = 本
 
 ## See Also
 
+- [长驻 OMP 进程的模型注册表陈旧：Provider 改名后备用链失效](model-registry-staleness.md)
 - [OMP retry 预算与 fallback 链语义](retry-budget-and-fallback-chain-semantics.md)

@@ -3245,3 +3245,9 @@
 - Disposition: Update
 - Raw: raw/omp-auth/2026-12-05-omp-pr21239-and-21240-status.md
 - 要点：记录 `can1357/oh-my-pi` PR `#21239` 2026-12-05 状态（open、1 commit、12-01 05:57 强推至 `2edbc72`、无评审无标签、Codex 额度用尽失败、最后更新 `2026-12-02T13:41:22Z`、`eggpeat/oh-my-pi` `#277`/`#278` 引用），并对照已获维护者 `@roboomp` P3 评审与 6 个标签的配套统计 PR `#21240`。
+
+## [2026-12-05] ingest | 长驻 OMP 进程的模型注册表陈旧：Provider 改名后备用链失效
+- Disposition: New
+- Raw: raw/omp-config/2026-12-05-advisor-fallback-stale-registry.md
+- Updated: wiki/omp-config/advisor-web-fallback-chain.md
+- 要点：核实三份 Advisor 记录的切换差异（c8787 与 copilot-api 均成功、ACP 会话全程无 Terra）；定位 config.yml/models.yml 于 23:41:56 同刻更新后旧进程记录 `No models match pattern "copilot-api/*"`；源码确认构造期 `#loadModels()`、`refreshIfStale()` 的 mtime 判断、候选 `find()` 失败即 `continue`、三次失败丢批次；用真实 `ModelRegistry` 隔离探针复现改名→刷新行为（零网络）。
