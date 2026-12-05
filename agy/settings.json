@@ -4,8 +4,12 @@
   "allowNonWorkspaceAccess": true,
   "artifactReviewPolicy": "always-proceed",
   "colorScheme": "tokyo night",
-  "model": "Gemini 4 Neon (High)",
+  "model": "Orchestrator (Neon)",
   "notifications": true,
+  "orchestrator": {
+    "planner": "Gemini 4 Neon (Medium)",
+    "executor": "Gemini 4 Neon (High)"
+  },
   "queuedMessages": "send-immediately",
   "showFeedbackSurvey": false,
   "showTips": false,
