@@ -31,14 +31,14 @@
       "updatedAt": "2026-12-03T12:36:47.422Z"
     },
     "archify": {
-      "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b",
+      "commit": "a6bc02e150bc12c9394433d16fb063d03a046769",
       "installedAt": "2026-07-11T15:33:28.854Z",
-      "skillFolderHash": "17e3b5bf3bbccad96e2baf9c71791b02e8ca1734",
+      "skillFolderHash": "48419617bce9205af70cd726a120f682407cab5d",
       "skillPath": "archify/SKILL.md",
       "source": "tt-a1i/archify",
       "sourceType": "github",
       "sourceUrl": "https://github.com/tt-a1i/archify.git",
-      "updatedAt": "2026-12-01T16:35:08.296Z"
+      "updatedAt": "2026-12-05T14:38:26.747Z"
     },
     "architect": {
       "commit": "9dd340887a043aa1da07a0d5c4e6918bbb3a02a0",
@@ -316,13 +316,14 @@
       "updatedAt": "2026-09-03T14:44:44.992Z"
     },
     "elon-musk-perspective": {
+      "commit": "e4b285c02a864acbcc2fd86e85545206e5370747",
       "installedAt": "2026-06-30T13:29:59.533Z",
-      "skillFolderHash": "44bb5ec2c6d10377174b6763153b188d05f1d04f",
+      "skillFolderHash": "e4b285c02a864acbcc2fd86e85545206e5370747",
       "skillPath": "SKILL.md",
       "source": "alchaincyf/elon-musk-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/alchaincyf/elon-musk-skill.git",
-      "updatedAt": "2026-11-15T09:09:00.126Z"
+      "updatedAt": "2026-12-05T14:38:27.101Z"
     },
     "evolutionary-architecture": {
       "installedAt": "2026-07-08T15:32:08.792Z",
@@ -402,26 +403,26 @@
       "updatedAt": "2026-11-23T16:37:12.712Z"
     },
     "grilling": {
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+      "commit": "72188b29f453b07d5759c56e303e1542cb1cea92",
       "installedAt": "2026-06-18T23:46:40.484Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "f551b6e0d219fdda0b6abf277f8f915b3127d1e9",
+      "skillFolderHash": "cc8ff87b358cf0330007c7538574bc274154869a",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-11-23T16:37:12.713Z"
+      "updatedAt": "2026-12-05T01:43:00.649Z"
     },
     "handoff": {
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "installedAt": "2026-05-17T05:49:15.500Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "ce24892bd2d4b9e7fd5ac9b95c03175e18bef388",
+      "skillFolderHash": "44fecd2acde867438e5373f50921487af6313a83",
       "skillPath": "skills/productivity/handoff/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-11-23T16:37:12.714Z"
+      "updatedAt": "2026-12-05T14:38:26.834Z"
     },
     "help-me-read": {
       "installedAt": "2026-05-04T12:48:23.091Z",
@@ -483,15 +484,15 @@
       "updatedAt": "2026-12-04T15:36:13.377Z"
     },
     "implement-spec": {
-      "commit": "64dedfb8f9e7fa11ecdac4d0a3d11f26feabb390",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "installedAt": "2026-10-06T14:14:17.615Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "0066df73ee805c8ad696a46c5ea0f6d373068b06",
+      "skillFolderHash": "6f66ee87766755135eb224aa763bfdd1ab8d6474",
       "skillPath": "skills/engineering/implement-spec/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-04T15:36:14.641Z"
+      "updatedAt": "2026-12-05T14:38:26.909Z"
     },
     "improve-claude-md": {
       "installedAt": "2026-09-05T12:18:45.967Z",
