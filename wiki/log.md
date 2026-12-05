@@ -3251,3 +3251,23 @@
 - Raw: raw/omp-config/2026-12-05-advisor-fallback-stale-registry.md
 - Updated: wiki/omp-config/advisor-web-fallback-chain.md
 - 要点：核实三份 Advisor 记录的切换差异（c8787 与 copilot-api 均成功、ACP 会话全程无 Terra）；定位 config.yml/models.yml 于 23:41:56 同刻更新后旧进程记录 `No models match pattern "copilot-api/*"`；源码确认构造期 `#loadModels()`、`refreshIfStale()` 的 mtime 判断、候选 `find()` 失败即 `continue`、三次失败丢批次；用真实 `ModelRegistry` 隔离探针复现改名→刷新行为（零网络）。
+
+## [2026-12-06] ingest | 专家级 AI 协作、介入规律与问题专用 Harness
+- Disposition: New
+- Raw: raw/harness-engineering/2026-12-05-martin-fowler-fragments-engineering-excerpts.md; raw/harness-engineering/2026-12-06-openai-science-at-the-frontier-summary.md
+- 要点：整合 Martin Fowler 2026-12-05 工程摘录（Interrogatory LLM 与 Ubiquitous Language、测试安全网、软件退相干 decoherence、问题专用 harness 与 harness templates）与刘小排二手转述的 OpenAI 76 页科研论文数据（1,819 学者、580,186 消息、概念问答 89.7%、端到端全自动 0.4%、介入率 31.8%、专家门槛 +6.5pp vs 耗时 +2.6pp、两阶段交接、写代码提速 2.83 倍与屏幕外瓶颈），提炼 coding agent 五条实践边界并注明二手转述边界。
+
+## [2026-12-06] ingest | 文档、测验与 AI 代码库的认知债务
+- Disposition: Update
+- Raw: raw/harness-engineering/2026-12-03-pragmatic-engineer-amazon-writing-culture-ai.md
+- 要点：补充 Gergely Orosz 2026-12-03 引述前 Amazon 18 年 Principal Engineer Steve Huynh 的六页纸写作文化受 AI 冲击案例（“AI;DR” 标签、决策草率/信任流失/思考外包三项隐患）及 Gergely 关于 Day 2 文化下业务影响有限的反面评估。
+
+## [2026-12-06] ingest | OpenUI：流式生成式界面框架与 Coding Agent 适配边界
+- Disposition: New
+- Raw: raw/agent-interaction/2026-12-06-thesysdev-openui-readme-and-pi-harness.md
+- 要点：记录 `thesysdev/openui`（MIT、17,877 stars）的 OpenUI Lang 流式渲染流程、七场景 token 评测自报数据（总计 4800 vs 10180 / 9948，contact-form -67.1%）、延迟自评对比（4.9s vs 14.2s @ 60 tok/s）、Pi Harness / Grok Build / OpenClaw OS 集成案例以及面向终端 coding agent 用户的适用边界。
+
+## [2026-12-06] ingest | NVIDIA Auto Ontology：企业数据语义层自动起草与查数架构
+- Disposition: New
+- Raw: raw/agent-data-semantics/2026-12-06-nvidia-auto-ontology-readme.md
+- 要点：新建 `agent-data-semantics/` 主题，记录 `NVIDIA/auto-ontology`（Apache-2.0、19,310 stars，BIRD-Interact 与 BEAVER 第一）的两阶段自动起草与专家认证机制、六要素本体、Apache Ossie 兼容、11 数据引擎、MCP 拒答机制、默认 NIM/Nemotron 绑定、适用条件及与 Palantir Ontology 的市场与商业动机对照。

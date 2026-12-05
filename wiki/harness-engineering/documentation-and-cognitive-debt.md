@@ -1,8 +1,8 @@
 # 文档、测验与 AI 代码库的认知债务
 
-> Sources: VONNG, 2026-08-29; Martin Alderson, 2026-08-31
-> Raw: [文档驱动 AI 软件工程](../../raw/harness-engineering/2026-08-29-document-driven-ai-engineering.md); [代码库认知债务测验](../../raw/harness-engineering/2026-08-31-codebase-cognitive-debt-quizzes.md)
-> Updated: 2026-09-01
+> Sources: VONNG, 2026-08-29; Martin Alderson, 2026-08-31; Gergely Orosz / Steve Huynh (The Pragmatic Engineer), 2026-12-03
+> Raw: [文档驱动 AI 软件工程](../../raw/harness-engineering/2026-08-29-document-driven-ai-engineering.md); [代码库认知债务测验](../../raw/harness-engineering/2026-08-31-codebase-cognitive-debt-quizzes.md); [The Pulse: Is Amazon’s writing culture collapsing because of AI?](../../raw/harness-engineering/2026-12-03-pragmatic-engineer-amazon-writing-culture-ai.md)
+> Updated: 2026-12-06
 
 ## Overview
 
@@ -50,8 +50,23 @@ PRD / design note
 → 将新决策回写稳定文档
 ```
 
+## 文档由 AI 生成时的过滤器失效（Amazon 六页纸与 AI;DR）
+
+当文档本身从“人写、人读”退化为“AI 写、AI 读”，文档驱动工作流原有的思考过滤作用会反向失效。Gergely Orosz 在 2026-12-03 的 *The Pragmatic Engineer* 中引述在职 18 年的前 Amazon Principal Engineer Steve Huynh 的观察：Amazon 传统的六页纸（six-pager）会议以半小时静默阅读批注开场，逼迫作者把想法写到足够连贯才开会；该文化撑过了疫情的线上化转型，却在 AI 生成文本普及后出现松动。
+
+据 Huynh 从社区听到的反馈，一旦模型能生成近似人工撰写的六页纸，不少人便不再亲自动笔；有资深工程师开始给这类文档打上 **“AI;DR”（AI; Didn’t Read）** 标签，理由是 “If a model wrote it, a model can summarize it.”。Huynh 归结出三项后果：
+
+- **决策草率（Sloppy decision-making）**：写作过程原本在动笔阶段就能暴露薄弱想法的漏洞，而 AI 能把糟糕点子包装成看似严密的六页纸。
+- **同事信任流失（Loss of trust among colleagues）**：文档不再代表作者投入了真实心血与思考时间。
+- **批判性思考外包（Outsourced thinking）**：写与读两端都交给模型，团队的独立推敲能力随之萎缩。
+
+Gergely Orosz 同时给出反面评估：Amazon 现为成熟巨头，自 Bezos 离任专注 Blue Origin 后，1997 年股东信代表的 “Day 1 culture” 已转向追求稳健的 “Day 2 culture”。在强制保留流程但不再依赖激进豪赌的成熟组织里，六页纸掺入 AI 对日常运转的实际业务冲击未必剧烈。
+
+**证据边界**：Amazon 内部 “AI;DR” 与六页纸由 AI 生成的描述出自前员工 Steve Huynh 基于个人社区听闻的二手转述，无公司级统计；Day 2 文化下影响有限属于 Gergely Orosz 的个人推断。
+
 ## See Also
 
+- [专家级 AI 协作、介入规律与问题专用 Harness](expert-ai-collaboration-and-intervention-patterns.md) — 高门槛工作中的人工介入率、两阶段交接与软件退相干。
 - [Harness 格式与上下文载体](harness-formats-and-context-carriers.md) — 长会话中如何保存和压缩上下文。
 - [Better Harness](../better-harness/better-harness.md) — 从会话与配置中诊断工作流缺口。
 - [四 AI Coding Agent 对比](../ai-coding-agents/4-agent-comparison.md) — 不同 harness 如何分配规划、执行与审查职责。

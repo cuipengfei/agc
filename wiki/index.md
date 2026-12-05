@@ -32,6 +32,7 @@ Agent 与画布、结构化产物及可持续编辑界面的交互方式。
 | [mcp_excalidraw：给 Agent 一块活画布](agent-interaction/mcp-excalidraw.md) | MCP server、画布工具与 draw → look → adjust 迭代闭环；本地设置、字体枚举、遥测审计 | 2026-09-06 |
 | [产物可持续编辑 Genre](agent-interaction/sustainable-artifact-editing.md) | 稳定语义身份、增量操作和可验证反馈的判定标准 | 2026-08-30 |
 | [视觉人机交互全景](agent-interaction/visual-canvas-interaction-landscape.md) | 共享视觉工作面的分级分类、工具地图与场景选择 | 2026-08-30 |
+| [OpenUI：流式生成式界面框架与 Coding Agent 适配边界](agent-interaction/openui-generative-ui.md) | OpenUI Lang 流式渲染四步流程、七场景 token 自测（省 51.7%–52.8%，contact-form 省 67.1%）与延迟对比、Pi Harness/Grok Build/OpenClaw OS 集成案例、面向终端 coding agent 用户的适用边界 | 2026-12-06 |
 
 ## agent-tooling
 
@@ -168,7 +169,7 @@ Harness 的编辑格式、上下文载体与人类理解闭环。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
-| [文档、测验与 AI 代码库的认知债务](harness-engineering/documentation-and-cognitive-debt.md) | 用文档保存意图与决策，用 Quiz 暴露理解偏差，用测试验证行为 | 2026-09-01 |
+| [文档、测验与 AI 代码库的认知债务](harness-engineering/documentation-and-cognitive-debt.md) | 用文档保存意图与决策，用 Quiz 暴露理解偏差，用测试验证行为；2026-12-06 补 Amazon 六页纸 AI;DR 过滤器失效案例与 Day 2 文化反面评估 | 2026-12-06 |
 | [Jev 语义回归检查方法](harness-engineering/jev-semantic-regression-testing.md) | 原子 question、可引用 criteria、基线复用、重复调用与完整输入输出记录；jevify 批量分类工作流（冻结 rubric、升级规则、人工复核、双通道验证） | 2026-09-26 |
 | [Harness 格式与上下文载体](harness-engineering/harness-formats-and-context-carriers.md) | Hashline 单发编辑 benchmark 与 Magic apply loop 的适用边界；Snapcompact 图片上下文与 Reverify handoff 对照 | 2026-11-23 |
 | [Reviewer Blind Spots](harness-engineering/reviewer-blind-spots.md) | 审查架构的可见性缺口：截断输入、升级语气与判决材料充分性 | 2026-09-20 |
@@ -182,6 +183,7 @@ Harness 的编辑格式、上下文载体与人类理解闭环。
 | [backpass：把会话证据回灌到指令文件](harness-engineering/backpass-instruction-backward-pass.md) | 输入会话与执行分析的 harness 相互独立；`--harness pi` 读 OMP 存储但 `--analysis-agent pi` 启动上游 pi；acpx 可注册 `omp acp` 自定义 agent，backpass 0.1.36 的覆盖允许清单只含 pi/grok/claude/codex/opencode，故 OMP 暂不能当分析工人；OMP ACP 公布 882 个模型，`openai/gpt-5.6-*` 不在其中；近期加权抽样与 seed 语义；缓存不含模型须 `--force` | 2026-10-19 |
 | [Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册](harness-engineering/agent-expression-coherence-and-claude-md-rules.md) | 8 类表达问题与外部多轮退化研究；`~/.claude/CLAUDE.md` 351 行定稿与复刻路径；第 7 条重述范围收窄到 advisor 打断与自身答错；新增表格单元格与 `<br>` 禁令、排版留白两条规则；2026-12-02 补并列候选值必须收敛为单一值 | 2026-12-02 |
 | [Harness² 递归 agent harness 框架](harness-engineering/harness2-recursive-harnessing.md) | 8 组件与两级递归；parallel/sequential 均以 k 次参考执行开始；模型调用全在外部 CLI 子进程（OpenCode/Codex 执行器、OpenCode/Claude CLI 改进器）；判分走基准上游脚本；自报 WorkBuddy +11.5 / JobBench +4.5 / LAB +11.8；网络与费用边界 | 2026-11-12 |
+| [专家级 AI 协作、介入规律与问题专用 Harness](harness-engineering/expert-ai-collaboration-and-intervention-patterns.md) | OpenAI 1,819 位学者 580,186 条消息二手转述实证（概念问答 89.7%、端到端全自动 0.4%、介入率 31.8%、专家门槛 +6.5pp vs 耗时 +2.6pp、两阶段交接、写代码提速 2.83 倍与屏幕外瓶颈）；Martin Fowler 2026-12-05 工程摘录（Interrogatory LLM 词汇表、测试安全网、软件退相干 decoherence、问题专用 harness 与 harness templates）；coding agent 五条实践映射 | 2026-12-06 |
 
 
 ## grok2api
@@ -797,3 +799,11 @@ Karpathy LLM Wiki 模式的结构、论证与标准化（OKF），以及沿该�
 |---------|---------|---------|
 | [Karpathy LLM Wiki 模式](llm-wiki/karpathy-llm-wiki-pattern.md) | raw/wiki/schema 三层与 ingest/query/lint 三操作；index.md 与 log.md 两个特殊文件；论证围绕维护成本展开；Google OKF v0.1（2026-06-13）形式化与两个参考实现 | 2026-11-26 |
 | [Karpathy LLM Wiki 生态排名与选型](llm-wiki/ecosystem-ranking.md) | 60 余项衍生项目 L0–L5 分档与 star 快照（2026-11-25）；WeKnora、TencentDB-Agent-Memory、agents-flex 的同名能力边界；本仓 Astro-Han 分支位置；描述字段未署名不等于 README 未署名的方法论教训 | 2026-11-26 |
+
+## agent-data-semantics
+
+面向 Agent 的企业数据语义层、本体治理与结构化查数方案。
+
+| Article | Summary | Updated |
+|---------|---------|---------|
+| [NVIDIA Auto Ontology：企业数据语义层自动起草与查数架构](agent-data-semantics/nvidia-auto-ontology.md) | Apache-2.0（19,310 stars，BIRD-Interact 与 BEAVER 第一）；自动起草加专家认证两阶段、六要素本体、Apache Ossie 兼容、11 引擎与 MCP 拒答机制、默认 NIM/Nemotron 角色绑定、适用边界及与 Palantir Ontology 的市场重叠与动机对照 | 2026-12-06 |
