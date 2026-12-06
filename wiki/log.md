@@ -3283,3 +3283,15 @@
 - Raw: raw/ai-coding-agents/2026-12-06-ai-studio-verification-official-and-forum.md; raw/ai-coding-agents/2026-12-06-huawei-gspace-ai-studio-verify-session.md
 - Updated: Google AI Studio Prepay 账单、月度 Credits 与 Spend Cap 边界
 - 要点：记录 AI Studio `verify-account` 官方门槛（GMS `25.41.30+`、无 visual/audio 按钮）与 `assetlinks.json` 唯一绑定 `com.google.android.gms`；华为 GSpace 内更新 GMS 至 `26.46.65` 并用 `App Inspector` 核验，`Binary Eye` 发起应用跳转（跳转目标未确认）；第二次尝试后桌面提示检查连接或浏览器扩展，用户随后确认 Playground 恢复对话，中间执行的操作与成功原因未记录。
+
+## [2026-12-06] ingest | OMP 19.4.1–19.4.5：近期五版变更汇总
+- Disposition: New
+- Raw: raw/omp/2026-12-06-omp-19-4-1-to-19-4-5-release-notes.md
+
+## [2026-12-06] ingest | OMP `antigravity-cli`：Antigravity CLI 的 ACP provider
+- Disposition: Update
+- Raw: raw/omp-auth/2026-12-06-omp-antigravity-issues-bans-and-main-state.md; raw/omp/2026-12-06-omp-19-4-1-to-19-4-5-release-notes.md
+
+## [2026-12-06] ingest | Antigravity 第三方客户端政策、执行范围与计费边界
+- Disposition: Update
+- Raw: raw/omp-auth/2026-12-06-omp-antigravity-issues-bans-and-main-state.md
