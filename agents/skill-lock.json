@@ -31,14 +31,14 @@
       "updatedAt": "2026-12-03T12:36:47.422Z"
     },
     "archify": {
-      "commit": "a6bc02e150bc12c9394433d16fb063d03a046769",
+      "commit": "0c968f643e96cba83a6e60c7d36a3235b8e1157f",
       "installedAt": "2026-07-11T15:33:28.854Z",
-      "skillFolderHash": "48419617bce9205af70cd726a120f682407cab5d",
+      "skillFolderHash": "daf4c4b8f234956f3fe267b5063780040e1e1c00",
       "skillPath": "archify/SKILL.md",
       "source": "tt-a1i/archify",
       "sourceType": "github",
       "sourceUrl": "https://github.com/tt-a1i/archify.git",
-      "updatedAt": "2026-12-05T14:38:26.747Z"
+      "updatedAt": "2026-12-06T13:54:08.451Z"
     },
     "architect": {
       "commit": "078ec1c5ded3cb9cf14923e2353443af352ba733",
