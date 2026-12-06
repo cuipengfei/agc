@@ -1,8 +1,8 @@
 # OMP /tan：后台 fork 分身命令
 
-> Sources: can1357/oh-my-pi 源码（GitHub main + 本机 @oh-my-pi/pi-coding-agent@18.1.10 复核）, 2026-09-04; OpenAI Prompt Caching 官方文档, 2026-09-04
-> Raw: [OMP /tan 命令源码验证摘录](../../raw/omp-background-agents/2026-09-04-tan-command-verification.md); [OpenAI Prompt Caching 官方文档摘录](../../raw/prompt-caching/2026-09-04-openai-prompt-caching-docs.md)
-> Updated: 2026-09-05
+> Sources: can1357/oh-my-pi 源码（GitHub main + 本机 @oh-my-pi/pi-coding-agent@18.1.10 复核）, 2026-09-04; OpenAI Prompt Caching 官方文档, 2026-09-04; oh-my-pi v19.4.6 release notes, 2026-12-06
+> Raw: [OMP /tan 命令源码验证摘录](../../raw/omp-background-agents/2026-09-04-tan-command-verification.md); [OpenAI Prompt Caching 官方文档摘录](../../raw/prompt-caching/2026-09-04-openai-prompt-caching-docs.md); [OMP v19.4.6 Release Notes 摘录](../../raw/omp/2026-12-06-omp-19-4-6-release-notes.md)
+> Updated: 2026-12-06
 
 ## Overview
 
@@ -45,6 +45,7 @@ providerPromptCacheKey: parentPromptCacheKey,
 - extensions 继承曾不完全：PR #10390 修复过 /tan 子会话的 extension 转发；"继承 extensions"不宜理解为历来完整。
 - tan 克隆体 `hasUI: false`、`enableMCP: false`（有 mcpManager 时走代理工具）。
 - 佐证 issue：#6193（/tan fork 与 one-shot 生命周期）、#7218（side turns 与 effective cache key）。
+- v19.4.6 修复：完成的 `/tan` 现在向 `agent://` 发布报告；此前 `agent://` 只显示进度与 "No final output yet"，拿不到报告（#21946）。
 
 ## See Also
 

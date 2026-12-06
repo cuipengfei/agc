@@ -3347,3 +3347,8 @@
 - Disposition: New
 - Raw: raw/llm-wiki/2026-12-06-karpathy-llm-wiki-skill-protocol.md; raw/agent-tooling/2026-12-06-icm-architect-repo-and-paper.md
 - Updated: ICM Architect：用文件夹结构组织 agent 工作的 skill; Karpathy LLM Wiki 模式
+
+## [2026-12-06] ingest | OMP v19.4.6 release notes：压缩切换、agent.db 写锁、分支图与 /tan 报告
+- Disposition: Update
+- Raw: raw/omp/2026-12-06-omp-19-4-6-release-notes.md
+- Updated: OMP Compaction Methods & History URI Tool Support; OMP agent.db 与 history.db：存储职责、表归属与索引级损坏修复; OMP 会话内导航：/branch 与 /tree; OMP /tan：后台 fork 分身命令

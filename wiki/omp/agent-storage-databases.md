@@ -1,8 +1,8 @@
 # OMP agent.db 与 history.db：存储职责、表归属与索引级损坏修复
 
-> Sources: 本会话只读检查与代码核对, 2026-11-03; 本会话排障与修复实录, 2026-11-03; 扩展拦截范围核对与实测, 2026-12-01
-> Raw: [2026-11-03-agent-db-schema-and-cache-owners](../../raw/omp/2026-11-03-agent-db-schema-and-cache-owners.md); [2026-11-03-history-and-agent-db-index-repair](../../raw/omp/2026-11-03-history-and-agent-db-index-repair.md); [2026-12-01 护栏异步路径解析接口漂移](../../raw/omp-extensibility/2026-12-01-omp-guard-async-path-resolution-drift.md)
-> Updated: 2026-12-01
+> Sources: 本会话只读检查与代码核对, 2026-11-03; 本会话排障与修复实录, 2026-11-03; 扩展拦截范围核对与实测, 2026-12-01; oh-my-pi v19.4.6 release notes, 2026-12-06
+> Raw: [2026-11-03-agent-db-schema-and-cache-owners](../../raw/omp/2026-11-03-agent-db-schema-and-cache-owners.md); [2026-11-03-history-and-agent-db-index-repair](../../raw/omp/2026-11-03-history-and-agent-db-index-repair.md); [2026-12-01 护栏异步路径解析接口漂移](../../raw/omp-extensibility/2026-12-01-omp-guard-async-path-resolution-drift.md); [OMP v19.4.6 Release Notes 摘录](../../raw/omp/2026-12-06-omp-19-4-6-release-notes.md)
+> Updated: 2026-12-06
 
 ## Overview
 
@@ -23,6 +23,12 @@
 `memories/storage.ts` 只导出 `openMemoryDb(dbPath)`，路径由 `src/memories/index.ts` 以 `getAgentDbPath(agentDir)` 传入，因此记忆流水线的三张表也落在 `agent.db`。
 
 `usage_cost_history` 在已安装 TS 源码中检索命中 0 个文件，来路未定。
+
+## 写锁与凭据解锁（19.4.6）
+
+19.4.6 之前，等待系统凭据库的会话（例如未应答的 Secret Service 解锁弹窗）会持有 `agent.db` 的写锁，弹窗开着多久就锁多久，其他 `omp` 启动一律失败并报 `database is locked`；该报错自 19.4.6 起会提示关闭较旧的 omp 会话。
+
+同版修复 `SqliteAuthCredentialStore.unlock()` 与 `rekey()` 在等待 OS credential vault 期间持有数据库写锁的问题；此前一个挂起的 keyring 提示可以把持锁时间无限拉长（#21953，v19.4.6 release notes）。
 
 ## cache 表是三方共用的键值缓存
 

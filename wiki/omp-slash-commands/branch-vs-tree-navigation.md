@@ -1,8 +1,8 @@
 # OMP 会话内导航：/branch 与 /tree
 
-> Sources: `@oh-my-pi/pi-coding-agent` 18.16.0 随包文档 `omp://tree.md` 与 `dist/cli.js` 摘录, 2026-11-03
-> Raw: [tree 命令参考](../../raw/omp-slash-commands/omp-tree-command-reference.md)
-> Updated: 2026-11-03
+> Sources: `@oh-my-pi/pi-coding-agent` 18.16.0 随包文档 `omp://tree.md` 与 `dist/cli.js` 摘录, 2026-11-03; oh-my-pi v19.4.6 release notes, 2026-12-06
+> Raw: [tree 命令参考](../../raw/omp-slash-commands/omp-tree-command-reference.md); [OMP v19.4.6 Release Notes 摘录](../../raw/omp/2026-12-06-omp-19-4-6-release-notes.md)
+> Updated: 2026-12-06
 
 ## 共同的数据模型
 
@@ -82,9 +82,13 @@
 - 草稿写入条件不同：`/branch` 用用户请求草稿覆盖编辑器文本；`/tree` 只在编辑器为空时回填。
 - 摘要条件不同：`/branch` 固定不摘要；`/tree` 受 `branchSummary.enabled` 控制，默认关闭。
 
+## 19.4.6 起的分支图口径
+
+`/tree` 的 Branches 图与 rewind 页面的 branch map 自 19.4.6 起不再把 usage 记录、sampling 变更与 extension state（subagent 花费、会话退出）计作分支；此前一个会话的真实分支会被几十条空的 "nothing new yet" 车道淹没。rewind 页面的 sibling column 同版修复：回复之后才记入的 usage 记录不再让兄弟栏在该 prompt 处提前截断。
+
 ## 证据边界
 
-本文事实来自 18.16.0 随包文档 `omp://tree.md` 与同版本 `dist/cli.js` 的简短实现摘录，未在 TUI 中逐项实操。条目类型、快捷键与默认值随版本可能变化。
+本文事实来自 18.16.0 随包文档 `omp://tree.md` 与同版本 `dist/cli.js` 的简短实现摘录，未在 TUI 中逐项实操。条目类型、快捷键与默认值随版本可能变化。19.4.6 分支图口径来自 v19.4.6 release notes 摘录。
 
 ## See Also
 
