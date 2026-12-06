@@ -179,33 +179,21 @@
       ]
     },
     "auth.encrypt": {
-      "version": "19.4.1",
+      "version": "19.4.5",
       "paths": [
-        "config/model-settings.ts:59-71",
-        "session/auth-broker-config.ts:76-79",
-        "session/auth-broker-config.ts:384-401"
+        "src/config/model-settings.ts:66-71"
       ]
     },
     "compaction.summaryMaxTokens": {
-      "version": "19.4.1",
+      "version": "19.4.5",
       "paths": [
-        "session/context-settings.ts:305-311",
-        "session/context-settings.ts:416-438",
-        "session/model-compaction-threshold.ts:26-34",
-        "session/compaction-methods.ts:93-102",
-        "session/session-maintenance.ts:4200-4208",
-        "session/session-maintenance.ts:6388-6399"
+        "src/session/context-settings.ts:305-311"
       ]
     },
     "hindsight.mentalModelMaxTokens": {
-      "version": "19.4.1",
+      "version": "19.4.5",
       "paths": [
-        "hindsight/settings.ts:287-320",
-        "hindsight/config.ts:83-85",
-        "hindsight/config.ts:132-133",
-        "hindsight/mental-models.ts:90-111",
-        "hindsight/mental-models.ts:164-172",
-        "hindsight/seeds.json:1-31"
+        "src/hindsight/settings.ts:286-320"
       ]
     },
     "task.agentPrewalkAuto": {
@@ -232,6 +220,53 @@
         "cursor.ts:508-527",
         "cursor.ts:1314-1328",
         "extensibility/extensions/wrapper.ts:417-450"
+      ]
+    },
+    "wait.idleTimeout": {
+      "version": "19.4.5",
+      "paths": [
+        "src/tools/settings.ts:1410-1452"
+      ]
+    },
+    "task.maxEffortByModel": {
+      "version": "19.4.5",
+      "paths": [
+        "src/task/settings.ts:682-706"
+      ]
+    },
+    "launch.ownerNotifications": {
+      "version": "19.4.5",
+      "paths": [
+        "src/tools/settings.ts:945-952",
+        "src/launch/services.ts:74-137"
+      ]
+    },
+    "mcp.allowedServers": {
+      "version": "19.4.5",
+      "paths": [
+        "src/mcp/settings.ts:27",
+        "src/mcp/config.ts:34-174"
+      ]
+    },
+    "mcp.acpServers": {
+      "version": "19.4.5",
+      "paths": [
+        "src/mcp/settings.ts:38",
+        "src/modes/acp/acp-agent.ts:3412-3415"
+      ]
+    },
+    "eval.envPassthrough.names": {
+      "version": "19.4.5",
+      "paths": [
+        "src/eval/settings.ts:97",
+        "src/eval/py/runtime.ts:134-194"
+      ]
+    },
+    "eval.envPassthrough.prefixes": {
+      "version": "19.4.5",
+      "paths": [
+        "src/eval/settings.ts:104",
+        "src/eval/py/runtime.ts:134-194"
       ]
     }
   }

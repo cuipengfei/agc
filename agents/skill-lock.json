@@ -286,14 +286,14 @@
       "updatedAt": "2026-12-05T16:47:20.098Z"
     },
     "diagram-design": {
-      "commit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6",
+      "commit": "d493a68c765801dc4dd656f023d30534df41f51a",
       "installedAt": "2026-09-07T13:20:44.395Z",
-      "skillFolderHash": "45eb5f65eac61c65ca28af4eff26e36f863562df",
+      "skillFolderHash": "f769500ddd559f580f35557c23f62a74224f321a",
       "skillPath": "skills/diagram-design/SKILL.md",
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "updatedAt": "2026-12-02T14:02:47.808Z"
+      "updatedAt": "2026-12-06T03:34:56.131Z"
     },
     "domain-modeling": {
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
@@ -464,13 +464,14 @@
       "updatedAt": "2026-11-20T11:46:15.297Z"
     },
     "i-have-adhd": {
+      "commit": "cac5dd3efd9edbc241056c5059e0d7cf6da89311",
       "installedAt": "2026-07-22T15:38:18.875Z",
-      "skillFolderHash": "759f1e56d0d2fdd3819d2a53b81e72767c08d914",
+      "skillFolderHash": "e7eccf21fb5f410ad08e5ae2c04838b21530f0ba",
       "skillPath": "skills/i-have-adhd/SKILL.md",
       "source": "ayghri/i-have-adhd",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ayghri/i-have-adhd.git",
-      "updatedAt": "2026-10-07T12:06:16.780Z"
+      "updatedAt": "2026-12-06T09:53:34.845Z"
     },
     "implement": {
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
@@ -881,14 +882,14 @@
       "updatedAt": "2026-12-05T16:48:04.839Z"
     },
     "poteto-mode": {
-      "commit": "078ec1c5ded3cb9cf14923e2353443af352ba733",
+      "commit": "c872a7f5db12af0988112dcf3388a783e5c8033a",
       "installedAt": "2026-10-08T15:21:21.094Z",
-      "skillFolderHash": "8c1f2b970f070d8d5d82ded9e95f932f1c086e23",
+      "skillFolderHash": "99ee86294bac621b5d256acdecf14edaeffce20b",
       "skillPath": "skills/poteto-mode/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-05T16:48:04.841Z"
+      "updatedAt": "2026-12-06T03:34:52.867Z"
     },
     "pr": {
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",

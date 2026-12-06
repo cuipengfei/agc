@@ -179,7 +179,7 @@ display:
   pinnedAgents: full
   subagentLivePreview: true
   advisorCollapsedLines: 0
-  toolActivity: detailed
+  toolActivity: concise
 showHardwareCursor: true
 defaultThinkingLevel: high
 hideThinkingBlock: false

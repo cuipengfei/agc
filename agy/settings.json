@@ -4,7 +4,7 @@
   "allowNonWorkspaceAccess": true,
   "artifactReviewPolicy": "always-proceed",
   "colorScheme": "tokyo night",
-  "model": "Orchestrator (Neon)",
+  "model": "Gemini 4 Hydrogen (Medium)",
   "notifications": true,
   "orchestrator": {
     "planner": "Gemini 4 Neon (Medium)",
@@ -21,6 +21,7 @@
   "toolPermission": "always-proceed",
   "trustedWorkspaces": [
     "/home/cpf/code-inside/agc",
-    "/home/cpf/code-inside/copilot-api"
+    "/home/cpf/code-inside/copilot-api",
+    "/home/cpf/code-inside/win-ntf"
   ]
 }
