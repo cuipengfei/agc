@@ -27,7 +27,8 @@ interface StickyStatusPayload {
 }
 
 interface QuotaWindow {
-  pct: number;
+  pct: number | null;
+  status?: string;
   resetAt: number;
 }
 
@@ -162,13 +163,25 @@ function computePipMetrics(payload: StickyStatusPayload): {
 function parseResetMs(raw: string): number {
   const trimmed = raw.trim();
   if (!trimmed) return 0;
-  const iso = Date.parse(trimmed);
-  if (Number.isFinite(iso)) return iso > 0 ? iso : 0;
+  if (/^\d{4}-\d{2}-\d{2}T/.test(trimmed)) {
+    const iso = Date.parse(trimmed);
+    return Number.isFinite(iso) && iso > 0 ? iso : 0;
+  }
   const m = /^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/.exec(trimmed);
   if (!m) return 0;
   const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
   const ms = dt.getTime();
   return Number.isFinite(ms) && ms > 86_400_000 ? ms : 0;
+}
+
+function parseWindowEntry(valRaw: string, resetRaw: string): QuotaWindow | null {
+  const val = valRaw.trim();
+  if (!val) return null;
+  const pctMatch = /^(\d+)%$/.exec(val);
+  if (pctMatch) {
+    return { pct: Number(pctMatch[1]), resetAt: parseResetMs(resetRaw) };
+  }
+  return { pct: null, status: val.toLowerCase(), resetAt: parseResetMs(resetRaw) };
 }
 
 function parseAgyUsage(output: string): AgyQuotaCache | null {
@@ -178,15 +191,39 @@ function parseAgyUsage(output: string): AgyQuotaCache | null {
   let c7d: QuotaWindow | null = null;
 
   for (const rawLine of output.split("\n")) {
-    const line = rawLine.trim();
-    if (!line) continue;
-    const m = /^(Gemini Models|Claude and GPT models)\s+(Weekly|Five Hour) Limit Remaining\s+(\d+)%\s+(.+)$/i.exec(
-      line,
-    );
-    if (!m) continue;
-    const [, family, windowKind, pctStr, resetStr] = m;
-    const win: QuotaWindow = { pct: Number(pctStr), resetAt: parseResetMs(resetStr) };
-    const isGemini = family.toLowerCase().startsWith("gemini");
+    const cleaned = rawLine.replace(/\r$/, "");
+    if (!cleaned.trim()) continue;
+
+    let family = "";
+    let windowKind = "";
+    let valStr = "";
+    let resetStr = "";
+
+    if (cleaned.includes("\t")) {
+      const cols = cleaned.split("\t");
+      if (cols.length < 3) continue;
+      family = cols[0].trim();
+      const labelMatch = /^(Weekly|Five Hour) Limit Remaining$/i.exec(cols[1].trim());
+      if (!labelMatch) continue;
+      windowKind = labelMatch[1];
+      valStr = cols[2].trim();
+      resetStr = (cols[3] ?? "").trim();
+    } else {
+      const m =
+        /^(Gemini Models|Claude and GPT models)\s+(Weekly|Five Hour) Limit Remaining\s+(\d+%|[a-zA-Z_-]+)(?:\s+(.+))?$/i.exec(
+          cleaned.trim(),
+        );
+      if (!m) continue;
+      [, family, windowKind, valStr, resetStr = ""] = m;
+    }
+
+    const famLower = family.toLowerCase();
+    const isGemini = famLower === "gemini models";
+    const isClaude = famLower === "claude and gpt models";
+    if (!isGemini && !isClaude) continue;
+
+    const win = parseWindowEntry(valStr, resetStr);
+    if (!win) continue;
     const isWeekly = windowKind.toLowerCase() === "weekly";
     if (isGemini) {
       if (isWeekly) g7d = win;
@@ -210,6 +247,10 @@ function pad2(n: number): string {
 }
 
 function formatWindowText(win: QuotaWindow, kind: "5h" | "7d"): string {
+  if (win.pct === null) {
+    const label = win.status === "disabled" ? "off" : (win.status ?? "--");
+    return `${kind}:${label}`;
+  }
   let out = `${kind}:${win.pct}`;
   if (win.pct <= LOW_PCT_THRESHOLD && win.resetAt > 0) {
     const d = new Date(win.resetAt);
@@ -222,7 +263,8 @@ function formatWindowText(win: QuotaWindow, kind: "5h" | "7d"): string {
   return out;
 }
 
-function quotaColor(pct: number): "success" | "warning" | "error" {
+function quotaColor(pct: number | null): "success" | "warning" | "error" | "muted" {
+  if (pct === null) return "muted";
   if (pct < 20) return "error";
   if (pct <= 40) return "warning";
   return "success";
@@ -310,7 +352,7 @@ export default function sysStickyFooter(pi: ExtensionAPI) {
     prevCpuTotal = initCpu.total;
 
     type FlashKey = "left" | "used" | "g5h" | "g7d" | "c5h" | "c7d" | "cpu" | "ram";
-    type Metric = { text: string; color: "success" | "warning" | "error" };
+    type Metric = { text: string; color: "success" | "warning" | "error" | "muted" };
     const FLASH_PHASES = 8;
     const FLASH_MS = 250;
     const lastText: Partial<Record<FlashKey, string>> = {};
