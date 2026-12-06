@@ -1,9 +1,16 @@
 import fs from "node:fs";
+import { mkdir, rename, unlink } from "node:fs/promises";
+import { homedir, tmpdir } from "node:os";
+import { join } from "node:path";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 
 const STATUS_URL = "http://127.0.0.1:4139/api/status";
 const POLL_MS = 5_000;
 const STATUS_KEY = "sys-sticky-footer";
+const AGY_TTL_MS = 180_000; // 3 minutes
+const AGY_STALE_MS = 900_000; // 15 minutes
+const AGY_LOCK_STALE_MS = 60_000; // 60 seconds
+const LOW_PCT_THRESHOLD = 20;
 
 interface StickyInstance {
   headerSnapshot?: {
@@ -19,8 +26,27 @@ interface StickyStatusPayload {
   totalNanoAiuSinceStart?: number;
 }
 
+interface QuotaWindow {
+  pct: number;
+  resetAt: number;
+}
+
+interface AgyQuotaCache {
+  fetchedAt: number;
+  gemini: { fiveHour: QuotaWindow; weekly: QuotaWindow };
+  claude: { fiveHour: QuotaWindow; weekly: QuotaWindow };
+}
+
 let prevCpuBusy = 0;
 let prevCpuTotal = 0;
+let agyRefreshInFlight = false;
+
+function runtimeDir(): string {
+  return join(
+    process.env.XDG_RUNTIME_DIR || join(tmpdir(), `herdr-${process.getuid!()}`),
+    "herdr-sys-status",
+  );
+}
 
 function readCpuSnapshot(): { busy: number; total: number } {
   const stat = fs.readFileSync("/proc/stat", "utf8");
@@ -73,7 +99,7 @@ async function readCpuRamText(): Promise<{ cpuPct: number; ramPct: number; ramTe
   return {
     cpuPct,
     ramPct,
-    ramText: `${usedGb}/${totalGb}G(${ramPct}%)`,
+    ramText: `${usedGb}/${totalGb}G`,
   };
 }
 
@@ -126,11 +152,153 @@ function computePipMetrics(payload: StickyStatusPayload): {
   const todayUsedUsd = histUsd;
 
   return {
-    todayLeft: todayBudgetUsd === null ? "-" : fmtUsd(todayBudgetUsd),
+    todayLeft: todayBudgetUsd === null ? "--" : fmtUsd(todayBudgetUsd),
     todayUsed: fmtUsd(todayUsedUsd),
     leftVal: todayBudgetUsd,
     usedVal: todayUsedUsd,
   };
+}
+
+function parseResetMs(raw: string): number {
+  const trimmed = raw.trim();
+  if (!trimmed) return 0;
+  const iso = Date.parse(trimmed);
+  if (Number.isFinite(iso)) return iso > 0 ? iso : 0;
+  const m = /^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/.exec(trimmed);
+  if (!m) return 0;
+  const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
+  const ms = dt.getTime();
+  return Number.isFinite(ms) && ms > 86_400_000 ? ms : 0;
+}
+
+function parseAgyUsage(output: string): AgyQuotaCache | null {
+  let g5h: QuotaWindow | null = null;
+  let g7d: QuotaWindow | null = null;
+  let c5h: QuotaWindow | null = null;
+  let c7d: QuotaWindow | null = null;
+
+  for (const rawLine of output.split("\n")) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const m = /^(Gemini Models|Claude and GPT models)\s+(Weekly|Five Hour) Limit Remaining\s+(\d+)%\s+(.+)$/i.exec(
+      line,
+    );
+    if (!m) continue;
+    const [, family, windowKind, pctStr, resetStr] = m;
+    const win: QuotaWindow = { pct: Number(pctStr), resetAt: parseResetMs(resetStr) };
+    const isGemini = family.toLowerCase().startsWith("gemini");
+    const isWeekly = windowKind.toLowerCase() === "weekly";
+    if (isGemini) {
+      if (isWeekly) g7d = win;
+      else g5h = win;
+    } else {
+      if (isWeekly) c7d = win;
+      else c5h = win;
+    }
+  }
+
+  if (!g5h || !g7d || !c5h || !c7d) return null;
+  return {
+    fetchedAt: Date.now(),
+    gemini: { fiveHour: g5h, weekly: g7d },
+    claude: { fiveHour: c5h, weekly: c7d },
+  };
+}
+
+function pad2(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+function formatWindowText(win: QuotaWindow, kind: "5h" | "7d"): string {
+  let out = `${kind}:${win.pct}`;
+  if (win.pct <= LOW_PCT_THRESHOLD && win.resetAt > 0) {
+    const d = new Date(win.resetAt);
+    const suffix =
+      kind === "5h"
+        ? `${pad2(d.getHours())}:${pad2(d.getMinutes())}`
+        : `${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    out += `(${suffix})`;
+  }
+  return out;
+}
+
+function quotaColor(pct: number): "success" | "warning" | "error" {
+  if (pct < 20) return "error";
+  if (pct <= 40) return "warning";
+  return "success";
+}
+
+async function triggerAgyRefreshBackground(dir: string): Promise<void> {
+  if (agyRefreshInFlight) return;
+  const cachePath = join(dir, "agy-quota.json");
+  const lockPath = join(dir, "agy-quota.lock");
+  try {
+    const st = fs.statSync(lockPath);
+    if (Date.now() - st.mtimeMs < AGY_LOCK_STALE_MS) return;
+  } catch {
+    // lock does not exist
+  }
+
+  agyRefreshInFlight = true;
+  try {
+    await mkdir(dir, { recursive: true, mode: 0o700 });
+    fs.writeFileSync(lockPath, String(process.pid), { mode: 0o600 });
+    const agyBin = Bun.which("agy") ?? join(homedir(), ".local/bin/agy");
+    const proc = Bun.spawn([agyBin, "usage"], {
+      stdout: "pipe",
+      stderr: "ignore",
+      stdin: "ignore",
+    });
+    const timer = setTimeout(() => {
+      try {
+        proc.kill();
+      } catch {
+        // ignore
+      }
+    }, 20_000);
+    const stdout = await new Response(proc.stdout).text();
+    const exitCode = await proc.exited;
+    clearTimeout(timer);
+    if (exitCode !== 0) return;
+    const parsed = parseAgyUsage(stdout);
+    if (!parsed) return;
+    const tmp = `${cachePath}.${process.pid}.tmp`;
+    await Bun.write(tmp, JSON.stringify(parsed));
+    await rename(tmp, cachePath);
+  } catch {
+    // keep existing cache
+  } finally {
+    agyRefreshInFlight = false;
+    await unlink(lockPath).catch(() => {});
+  }
+}
+
+async function readAgyQuota(): Promise<AgyQuotaCache | null> {
+  const dir = runtimeDir();
+  const cachePath = join(dir, "agy-quota.json");
+  let cached: AgyQuotaCache | null = null;
+  try {
+    const file = Bun.file(cachePath);
+    if (await file.exists()) {
+      const data = (await file.json()) as AgyQuotaCache;
+      if (
+        typeof data?.fetchedAt === "number" &&
+        data?.gemini?.fiveHour &&
+        data?.gemini?.weekly &&
+        data?.claude?.fiveHour &&
+        data?.claude?.weekly
+      ) {
+        cached = data;
+      }
+    }
+  } catch {
+    cached = null;
+  }
+
+  if (!cached || Date.now() - cached.fetchedAt >= AGY_TTL_MS) {
+    void triggerAgyRefreshBackground(dir);
+  }
+  return cached;
 }
 
 export default function sysStickyFooter(pi: ExtensionAPI) {
@@ -141,13 +309,14 @@ export default function sysStickyFooter(pi: ExtensionAPI) {
     prevCpuBusy = initCpu.busy;
     prevCpuTotal = initCpu.total;
 
-    type FlashKey = "left" | "used" | "cpu" | "ram";
+    type FlashKey = "left" | "used" | "g5h" | "g7d" | "c5h" | "c7d" | "cpu" | "ram";
     type Metric = { text: string; color: "success" | "warning" | "error" };
     const FLASH_PHASES = 8;
     const FLASH_MS = 250;
     const lastText: Partial<Record<FlashKey, string>> = {};
     const latest: Partial<Record<FlashKey, Metric>> = {};
     const flashTicks = new Map<FlashKey, number>();
+    let agyStale = false;
     let flashTimer: Timer | undefined;
 
     function renderLine(highlighted: ReadonlySet<FlashKey>): string {
@@ -157,17 +326,24 @@ export default function sysStickyFooter(pi: ExtensionAPI) {
         const value = theme.bold(theme.fg(metric.color, metric.text));
         return highlighted.has(key) ? theme.bg("selectedBg", value) : value;
       };
+
+      const budgetPart =
+        latest.used && latest.left
+          ? `${theme.fg("muted", "󰈸")} ${styled("used")}${theme.fg("muted", "/")}${styled("left")}`
+          : theme.fg("muted", "󰈸 --/--");
+
+      const agyPart =
+        latest.g5h && latest.g7d && latest.c5h && latest.c7d
+          ? `${theme.fg("muted", "✦")} ${styled("g5h")} ${styled("g7d")} ` +
+            `${theme.fg("muted", "✳")} ${styled("c5h")} ${styled("c7d")}` +
+            (agyStale ? theme.fg("warning", "?") : "")
+          : theme.fg("muted", "✦ -- ✳ --");
+
       const sysPart =
-        `${theme.fg("muted", "CPU")} ${styled("cpu")}` +
-        ` ${theme.fg("muted", "RAM")} ${styled("ram")}`;
-      if (!latest.left || !latest.used) {
-        return `󰓅 Left -- · 󰈸 Used -- · ${sysPart}`;
-      }
-      return (
-        `${theme.fg("muted", "󰓅 Left")} ${styled("left")}` +
-        ` ${theme.fg("muted", "· 󰈸 Used")} ${styled("used")}` +
-        ` ${theme.fg("muted", "·")} ${sysPart}`
-      );
+        `${theme.fg("muted", "󰍛")} ${styled("cpu")}` +
+        ` ${theme.fg("muted", "󰘚")} ${styled("ram")}`;
+
+      return `${budgetPart} ${theme.fg("muted", "·")} ${agyPart} ${theme.fg("muted", "·")} ${sysPart}`;
     }
 
     function paint() {
@@ -229,6 +405,34 @@ export default function sysStickyFooter(pi: ExtensionAPI) {
         delete latest.left;
         delete latest.used;
       }
+
+      const agy = await readAgyQuota();
+      if (agy) {
+        agyStale = Date.now() - agy.fetchedAt > AGY_STALE_MS;
+        track("g5h", {
+          text: formatWindowText(agy.gemini.fiveHour, "5h"),
+          color: quotaColor(agy.gemini.fiveHour.pct),
+        });
+        track("g7d", {
+          text: formatWindowText(agy.gemini.weekly, "7d"),
+          color: quotaColor(agy.gemini.weekly.pct),
+        });
+        track("c5h", {
+          text: formatWindowText(agy.claude.fiveHour, "5h"),
+          color: quotaColor(agy.claude.fiveHour.pct),
+        });
+        track("c7d", {
+          text: formatWindowText(agy.claude.weekly, "7d"),
+          color: quotaColor(agy.claude.weekly.pct),
+        });
+      } else {
+        agyStale = false;
+        delete latest.g5h;
+        delete latest.g7d;
+        delete latest.c5h;
+        delete latest.c7d;
+      }
+
       ensureFlashTimer();
       paint();
     }

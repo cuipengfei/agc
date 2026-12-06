@@ -1,8 +1,8 @@
 # Antigravity CLI 用量查询与配额/许可证错误分层
 
-> Sources: 本机 Antigravity CLI 1.5.10 会话与日志，2026-11-17/18；Google Antigravity CLI `/usage`、`/credits` 文档；官方 plans 文档与支持论坛表述；本机 `agy` 会话日志，2026-12-03/04；Google AI Developers Forum 与 Reddit 检索，2026-12-04
-> Raw: [2026-11-18 实测摘录](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [2026-11-18 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 会话证据](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [2026-11-18 窗口锚点实测](../../raw/ai-coding-agents/2026-11-18-antigravity-quota-window-anchoring.md); [2026-11-29 节点地区探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [2026-11-29 交错稳定性探测与 5 秒 EOF 排查](../../raw/proxy-ops/2026-11-29-agy-interleaved-stability-and-eof-timeout.md); [2026-12-03 503 容量耗尽日志与检索](../../raw/ai-coding-agents/2026-12-03-agy-503-capacity-exhaustion-and-model-fallback.md)
-> Updated: 2026-12-04
+> Sources: 本机 Antigravity CLI 1.5.10 会话与日志，2026-11-17/18；Google Antigravity CLI `/usage`、`/credits` 文档；官方 plans 文档与支持论坛表述；本机 `agy` 会话日志，2026-12-03/04；Google AI Developers Forum 与 Reddit 检索，2026-12-04；本机 `agy usage` 管道输出实测与用户 TTY 输出对照，2026-12-06
+> Raw: [2026-11-18 实测摘录](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [2026-11-18 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 会话证据](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [2026-11-18 窗口锚点实测](../../raw/ai-coding-agents/2026-11-18-antigravity-quota-window-anchoring.md); [2026-11-29 节点地区探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [2026-11-29 交错稳定性探测与 5 秒 EOF 排查](../../raw/proxy-ops/2026-11-29-agy-interleaved-stability-and-eof-timeout.md); [2026-12-03 503 容量耗尽日志与检索](../../raw/ai-coding-agents/2026-12-03-agy-503-capacity-exhaustion-and-model-fallback.md); [agy usage TTY 与管道双输出格式实测](../../raw/ai-coding-agents/2026-12-06-agy-usage-tty-vs-pipe-format.md)
+> Updated: 2026-12-06
 
 ## Overview
 
@@ -18,6 +18,13 @@
 | `/credits` | 打开 credits 面板，打印模式 `agy -p "/credits"` |
 
 打印模式默认展开 slash 命令，`--disable-slash-commands` 关闭。`/usage` 与 `/credits` 在打印模式下都能执行。
+
+### `agy usage` 子命令输出格式与未激活窗口哨兵（2026-12-06 实测）
+
+直接执行 `agy usage` 时，TTY 与非 TTY 管道输出采用不同格式（单次执行实测耗时约 10 秒）：
+
+- **TTY 交互输出**：带 `Quota:` 表头，使用空格对齐与系统本地时区（本机 `UTC+8` 显示为 `CST`）。当某组 5 小时窗口尚未开始计时（`Five Hour Limit Remaining` 为 `100%`）时，重置时间显示 `1970-01-01 08:00 CST`（即 Unix 时间戳 `0` 加上本地时区 `+08:00` 偏移）。
+- **非 TTY 管道输出**（`agy usage 2>&1 | cat -A`）：省去 `Quota:` 表头，每行以单个制表符 `\t` 分隔为 4 列，时间戳转为带 `Z` 的 UTC ISO-8601 字符串（如 `Gemini Models\tWeekly Limit Remaining\t90%\t2026-12-13T04:04:31Z`，未激活窗口为 `1970-01-01T00:00:00Z`）。脚本解析优先接管道模式可直接用标准 `Date.parse()` 解析，无需处理本地缩写时区。
 
 ## 周额度窗口机制
 

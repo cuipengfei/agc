@@ -1,8 +1,8 @@
 # OMP 内置 slash 命令全表（v18.1.10 快照 82 条；2026-10-10 当前 blob core registry 85 条）
 
-> Sources: 本机 @oh-my-pi/pi-coding-agent v18.1.10 随包源码直读 + dist/cli.js bundle 对账；DeepWiki/Context7/官方 docs 补设计意图, 2026-09-05；oh-my-pi 当前源码 code search 核实，2026-10-10
-> Raw: [注册表定位与枚举](../../raw/omp-slash-commands/2026-09-05-registry-enumeration.md), [modes](../../raw/omp-slash-commands/2026-09-05-scout-modes.md), [collaboration](../../raw/omp-slash-commands/2026-09-05-scout-collaboration.md), [session](../../raw/omp-slash-commands/2026-09-05-scout-session.md), [lifecycle](../../raw/omp-slash-commands/2026-09-05-scout-lifecycle.md), [marketplace+control](../../raw/omp-slash-commands/2026-09-05-scout-marketplace-control.md), [bundled 三条](../../raw/omp-slash-commands/2026-09-05-scout-bundled.md), [外部信源](../../raw/omp-slash-commands/2026-09-05-external-intent.md), [补查 lifecycle](../../raw/omp-slash-commands/2026-09-05-followup-lifecycle.md), [补查 modes](../../raw/omp-slash-commands/2026-09-05-followup-modes.md), [补查 collab](../../raw/omp-slash-commands/2026-09-05-followup-collab.md), [压缩模型解析机制](../../raw/omp-slash-commands/2026-09-06-compaction-model-resolution.md), [ratchet 机制源码摘录](../../raw/omp/2026-10-10-ratchet-mechanics.md), [builtin-modes 注册项增补摘录](../../raw/omp-slash-commands/2026-10-10-builtin-modes-registry-additions.md); [/schedule 存储与投递源码摘录](../../raw/omp-slash-commands/2026-11-30-schedule-lifecycle.md); [OMP v19.4.0 发布说明摘录](../../raw/omp/2026-11-30-omp-19-4-0-release-notes.md)
-> Updated: 2026-12-01
+> Sources: 本机 @oh-my-pi/pi-coding-agent v18.1.10 随包源码直读 + dist/cli.js bundle 对账；DeepWiki/Context7/官方 docs 补设计意图, 2026-09-05；oh-my-pi 当前源码 code search 核实，2026-10-10；can1357/oh-my-pi v19.4.0 至 v19.4.5 发布说明，2026-11-30 至 2026-12-06
+> Raw: [注册表定位与枚举](../../raw/omp-slash-commands/2026-09-05-registry-enumeration.md), [modes](../../raw/omp-slash-commands/2026-09-05-scout-modes.md), [collaboration](../../raw/omp-slash-commands/2026-09-05-scout-collaboration.md), [session](../../raw/omp-slash-commands/2026-09-05-scout-session.md), [lifecycle](../../raw/omp-slash-commands/2026-09-05-scout-lifecycle.md), [marketplace+control](../../raw/omp-slash-commands/2026-09-05-scout-marketplace-control.md), [bundled 三条](../../raw/omp-slash-commands/2026-09-05-scout-bundled.md), [外部信源](../../raw/omp-slash-commands/2026-09-05-external-intent.md), [补查 lifecycle](../../raw/omp-slash-commands/2026-09-05-followup-lifecycle.md), [补查 modes](../../raw/omp-slash-commands/2026-09-05-followup-modes.md), [补查 collab](../../raw/omp-slash-commands/2026-09-05-followup-collab.md), [压缩模型解析机制](../../raw/omp-slash-commands/2026-09-06-compaction-model-resolution.md), [ratchet 机制源码摘录](../../raw/omp/2026-10-10-ratchet-mechanics.md), [builtin-modes 注册项增补摘录](../../raw/omp-slash-commands/2026-10-10-builtin-modes-registry-additions.md); [/schedule 存储与投递源码摘录](../../raw/omp-slash-commands/2026-11-30-schedule-lifecycle.md); [OMP v19.4.0 发布说明摘录](../../raw/omp/2026-11-30-omp-19-4-0-release-notes.md); [OMP v19.4.1–v19.4.5 发布说明摘录](../../raw/omp/2026-12-06-omp-19-4-1-to-19-4-5-release-notes.md)
+> Updated: 2026-12-06
 
 ## 一句话
 
@@ -144,6 +144,10 @@
 - **不计入内置的通道**：用户/项目 `commands/` 目录的 .md 命令、marketplace 插件命令、skill 命令（`skillsSettings.enableSkillCommands` 门控）、extension/hook 的 `registerCommand`。
 - **当前源码增补（2026-10-10）**：Mode 表新增 `/ratchet` `/slow` `/modelpreset` `/effort` 四条，来自 oh-my-pi 当前仓库源码（`packages/coding-agent/src/slash-commands/builtin-modes.ts`，blob `d485860`），均为 v18.1.10 快照之后的注册；82 条口径不变。四条均经 search_code 命中 + file_read 逐字核实注册名与描述。
 - **19.4.0 增补**：新增 `/schedule`，属于随会话保存的一次性延迟投递，机制与边界见 [schedule 生命周期](schedule-lifecycle.md)。
+- **19.4.1–19.4.5 增补**（来自发布说明）：
+  - **新增入口**：`/sampling temperature|top_p|top_k <value>`（v19.4.2，按会话覆盖采样参数，`default` 清除）、`/secrets`（v19.4.2，管理粘贴凭据）、`/skills learned` 与 `/skills forget <name>`（v19.4.1，查看与移除自动学习 skill）、`/session unpin`（v19.4.3，解除账号固定）、`/switch`（v19.4.2，与 `/model` 共用带服务档位后缀与思考强度的选择器）。
+  - **破坏性变更**：`/slow` 自 v19.4.2 起移除 `/slow status`，无参数直接切换开关并接受 `on`/`off`，查看慢速模式改用 `/session info`。
+  - **行为变化**：`v19.4.1` 起 `/tools`、`/context`、`/stats`、`/fast` 在聚焦子代理时直接作用于该子代理（无头子代理不消耗模型轮次），`/fast` 可切换 Devin 快速通道，`/move` 与 `/wt` 直接中断当前轮次并通知新工作目录；`v19.4.2` 起 `/resume` 支持按最后回复提供商/模型搜索且全项目列表改按最近或相关度排序；`v19.4.5` 起 `/resume` 折叠同一对话分叉（`Alt+E` 展开树）、`/tree` 新增 Branches 图（`Alt+B` 切换）、Tern 中 `/rewind` 停靠可点击分叉图、`/` 自动补全按 frecency 排序。`Esc` 可在不中断流式输出的前提下收起编辑器上方预览的斜杠命令输出（v19.4.1）。
 
 ## 十问补遗（用户追问的源码实证答案）
 

@@ -1,6 +1,6 @@
 import fs from "node:fs";
-import { mkdir, rename } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, rename, unlink } from "node:fs/promises";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 interface CpuSnapshot {
@@ -13,12 +13,35 @@ interface StatusPayload {
   totalNanoAiuSinceStart?: number;
 }
 
+export interface QuotaWindow {
+  pct: number;
+  resetAt: number; // unix ms, <= 0 means inactive
+}
+
+export interface AgyQuotaCache {
+  fetchedAt: number;
+  gemini: { fiveHour: QuotaWindow; weekly: QuotaWindow };
+  claude: { fiveHour: QuotaWindow; weekly: QuotaWindow };
+}
+
+const AGY_TTL_MS = 180_000; // 3 minutes
+const AGY_STALE_MS = 900_000; // 15 minutes
+const AGY_LOCK_STALE_MS = 60_000; // 60 seconds
+const LOW_PCT_THRESHOLD = 20;
+
 const dollars = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
+
+function runtimeDir(): string {
+  return join(
+    process.env.XDG_RUNTIME_DIR || join(tmpdir(), `herdr-${process.getuid!()}`),
+    "herdr-sys-status",
+  );
+}
 
 function readCpuSnapshot(): CpuSnapshot {
   const line = fs.readFileSync("/proc/stat", "utf8").split("\n", 1)[0];
@@ -29,7 +52,7 @@ function readCpuSnapshot(): CpuSnapshot {
   return { busy, total };
 }
 
-export function formatUsage(payload: StatusPayload, now = new Date()) {
+export function formatUsage(payload: StatusPayload, now = new Date()): string {
   const nano = payload.totalNanoAiuSinceStart;
   if (typeof nano !== "number" || !Number.isFinite(nano) || nano < 0) {
     throw new Error("invalid cumulative usage");
@@ -42,8 +65,14 @@ export function formatUsage(payload: StatusPayload, now = new Date()) {
     let complete = true;
     for (const instance of instances) {
       const usage = instance?.headerSnapshot?.premiumUsage;
-      if (typeof usage?.used !== "number" || !Number.isFinite(usage.used) || usage.used < 0 ||
-          typeof usage.total !== "number" || !Number.isFinite(usage.total) || usage.total < 0) {
+      if (
+        typeof usage?.used !== "number" ||
+        !Number.isFinite(usage.used) ||
+        usage.used < 0 ||
+        typeof usage?.total !== "number" ||
+        !Number.isFinite(usage.total) ||
+        usage.total < 0
+      ) {
         complete = false;
         break;
       }
@@ -57,14 +86,172 @@ export function formatUsage(payload: StatusPayload, now = new Date()) {
         const weekday = new Date(now.getFullYear(), now.getMonth(), day).getDay();
         if (weekday !== 0 && weekday !== 6) workdays++;
       }
-      left = dollars.format(Math.max(0, cap - used) * 0.01 / Math.max(1, workdays));
+      left = dollars.format((Math.max(0, cap - used) * 0.01) / Math.max(1, workdays));
     }
   }
-  return `Left ${left} · Used ${dollars.format(nano / 100_000_000_000)}`;
+  return `󰈸 ${dollars.format(nano / 100_000_000_000)}/${left}`;
+}
+
+function parseResetMs(raw: string): number {
+  const trimmed = raw.trim();
+  if (!trimmed) return 0;
+  const iso = Date.parse(trimmed);
+  if (Number.isFinite(iso)) return iso > 0 ? iso : 0;
+  // Fallback for TTY format like "2026-12-06 23:00 CST"
+  const m = /^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/.exec(trimmed);
+  if (!m) return 0;
+  const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
+  const ms = dt.getTime();
+  return Number.isFinite(ms) && ms > 86_400_000 ? ms : 0;
+}
+
+export function parseAgyUsage(output: string): AgyQuotaCache | null {
+  let g5h: QuotaWindow | null = null;
+  let g7d: QuotaWindow | null = null;
+  let c5h: QuotaWindow | null = null;
+  let c7d: QuotaWindow | null = null;
+
+  for (const rawLine of output.split("\n")) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const m = /^(Gemini Models|Claude and GPT models)\s+(Weekly|Five Hour) Limit Remaining\s+(\d+)%\s+(.+)$/i.exec(
+      line,
+    );
+    if (!m) continue;
+    const [, family, windowKind, pctStr, resetStr] = m;
+    const win: QuotaWindow = { pct: Number(pctStr), resetAt: parseResetMs(resetStr) };
+    const isGemini = family.toLowerCase().startsWith("gemini");
+    const isWeekly = windowKind.toLowerCase() === "weekly";
+    if (isGemini) {
+      if (isWeekly) g7d = win;
+      else g5h = win;
+    } else {
+      if (isWeekly) c7d = win;
+      else c5h = win;
+    }
+  }
+
+  if (!g5h || !g7d || !c5h || !c7d) return null;
+  return {
+    fetchedAt: Date.now(),
+    gemini: { fiveHour: g5h, weekly: g7d },
+    claude: { fiveHour: c5h, weekly: c7d },
+  };
+}
+
+function pad2(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+function formatWindowValue(win: QuotaWindow, kind: "5h" | "7d"): string {
+  let out = `${kind}:${win.pct}`;
+  if (win.pct <= LOW_PCT_THRESHOLD && win.resetAt > 0) {
+    const d = new Date(win.resetAt);
+    const suffix =
+      kind === "5h"
+        ? `${pad2(d.getHours())}:${pad2(d.getMinutes())}`
+        : `${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    out += `(${suffix})`;
+  }
+  return out;
+}
+
+export function formatAgyQuota(cache: AgyQuotaCache | null, nowMs = Date.now()): string {
+  if (!cache) return "✦ -- ✳ --";
+  const staleMark = nowMs - cache.fetchedAt > AGY_STALE_MS ? "?" : "";
+  const g = `✦ ${formatWindowValue(cache.gemini.fiveHour, "5h")} ${formatWindowValue(cache.gemini.weekly, "7d")}`;
+  const c = `✳ ${formatWindowValue(cache.claude.fiveHour, "5h")} ${formatWindowValue(cache.claude.weekly, "7d")}`;
+  return `${g} ${c}${staleMark}`;
+}
+
+async function refreshAgyQuotaNow(): Promise<void> {
+  const dir = runtimeDir();
+  await mkdir(dir, { recursive: true, mode: 0o700 });
+  const cachePath = join(dir, "agy-quota.json");
+  const lockPath = join(dir, "agy-quota.lock");
+  try {
+    const agyBin = Bun.which("agy") ?? join(homedir(), ".local/bin/agy");
+    const proc = Bun.spawn([agyBin, "usage"], {
+      stdout: "pipe",
+      stderr: "ignore",
+      stdin: "ignore",
+    });
+    const timer = setTimeout(() => {
+      try {
+        proc.kill();
+      } catch {
+        // ignore
+      }
+    }, 20_000);
+    const stdout = await new Response(proc.stdout).text();
+    const exitCode = await proc.exited;
+    clearTimeout(timer);
+    if (exitCode !== 0) return;
+    const parsed = parseAgyUsage(stdout);
+    if (!parsed) return;
+    const tmp = `${cachePath}.${process.pid}.tmp`;
+    await Bun.write(tmp, JSON.stringify(parsed));
+    await rename(tmp, cachePath);
+  } catch {
+    // keep previous cache on error
+  } finally {
+    await unlink(lockPath).catch(() => {});
+  }
+}
+
+async function readAgyQuotaAndMaybeTriggerRefresh(dir: string): Promise<AgyQuotaCache | null> {
+  const cachePath = join(dir, "agy-quota.json");
+  const lockPath = join(dir, "agy-quota.lock");
+  let cached: AgyQuotaCache | null = null;
+  try {
+    const file = Bun.file(cachePath);
+    if (await file.exists()) {
+      const data = (await file.json()) as AgyQuotaCache;
+      if (
+        typeof data?.fetchedAt === "number" &&
+        data?.gemini?.fiveHour &&
+        data?.gemini?.weekly &&
+        data?.claude?.fiveHour &&
+        data?.claude?.weekly
+      ) {
+        cached = data;
+      }
+    }
+  } catch {
+    cached = null;
+  }
+
+  const needsRefresh = !cached || Date.now() - cached.fetchedAt >= AGY_TTL_MS;
+  if (needsRefresh) {
+    let locked = false;
+    try {
+      const st = fs.statSync(lockPath);
+      if (Date.now() - st.mtimeMs < AGY_LOCK_STALE_MS) {
+        locked = true;
+      }
+    } catch {
+      locked = false;
+    }
+    if (!locked) {
+      try {
+        fs.writeFileSync(lockPath, String(process.pid), { mode: 0o600 });
+        const child = Bun.spawn([process.execPath, import.meta.path, "--refresh-agy"], {
+          stdin: "ignore",
+          stdout: "ignore",
+          stderr: "ignore",
+        });
+        child.unref();
+      } catch {
+        // ignore spawn errors
+      }
+    }
+  }
+
+  return cached;
 }
 
 export async function collectStatus() {
-  const directory = join(process.env.XDG_RUNTIME_DIR || join(tmpdir(), `herdr-${process.getuid!()}`), "herdr-sys-status");
+  const directory = runtimeDir();
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const cache = Bun.file(join(directory, "cpu.json"));
   let current = readCpuSnapshot();
@@ -81,7 +268,7 @@ export async function collectStatus() {
     current = readCpuSnapshot();
   }
   const elapsed = current.total - previous.total;
-  const cpu = elapsed > 0 ? Math.round((current.busy - previous.busy) * 100 / elapsed) : 0;
+  const cpu = elapsed > 0 ? Math.round(((current.busy - previous.busy) * 100) / elapsed) : 0;
   const temporary = `${cache.name}.${process.pid}.tmp`;
   await Bun.write(temporary, JSON.stringify(current));
   await rename(temporary, cache.name!);
@@ -93,17 +280,27 @@ export async function collectStatus() {
     throw new Error("invalid /proc/meminfo memory counters");
   }
   const used = Math.max(0, total - available);
-  const ram = `${(used / 1048576).toFixed(1)}/${(total / 1048576).toFixed(0)}G(${Math.trunc(used * 100 / total)}%)`;
+  const ram = `${(used / 1048576).toFixed(1)}/${(total / 1048576).toFixed(0)}G`;
 
-  let usage = "Left -- · Used --";
+  let usage = "󰈸 --/--";
   try {
     const response = await fetch("http://127.0.0.1:4139/api/status", { signal: AbortSignal.timeout(3_000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     usage = formatUsage(await response.json());
   } catch {
-    // 额度接口不可用时仍显示本机 CPU 和 RAM。
+    // 额度接口不可用时仍显示本机 CPU、RAM 与 AGY 缓存。
   }
-  return `${usage} · CPU ${cpu}% · RAM ${ram}`;
+
+  const agyQuota = await readAgyQuotaAndMaybeTriggerRefresh(directory);
+  const agy = formatAgyQuota(agyQuota);
+
+  return `${usage} · ${agy} · 󰍛 ${cpu}% · 󰘚 ${ram}`;
 }
 
-if (import.meta.main) console.log(await collectStatus());
+if (import.meta.main) {
+  if (process.argv.includes("--refresh-agy")) {
+    await refreshAgyQuotaNow();
+  } else {
+    console.log(await collectStatus());
+  }
+}

@@ -1,8 +1,8 @@
 # Antigravity CLI 配置文件地图与调优项
 
-> Sources: Google Antigravity Docs（Settings, Agent settings, MCP, Hooks, Custom subagents, Migrate from Gemini CLI）, undated; `agy` 1.5.20 changelog; 本机 `~/.gemini` 文件清点与 `mcp-status` 实测, 2026-12-02；`tools/agy-acp-diagnose/status.ts` 与 `cli.ts` 直读，2026-12-03
-> Raw: [配置文件地图与权限模式摘录](../../raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md); [全局规则加载路径与尺寸上限摘录](../../raw/ai-coding-agents/2026-12-02-agy-global-rules-loading-and-budget.md); [Antigravity CLI 模型标识、推理强度与 Argon 移除](../../raw/ai-coding-agents/2026-12-03-agy-model-variants-and-argon-removal.md)
-> Updated: 2026-12-03
+> Sources: Google Antigravity Docs（Settings, Agent settings, MCP, Hooks, Custom subagents, Migrate from Gemini CLI）, undated; `agy` 1.5.20 changelog; 本机 `~/.gemini` 文件清点与 `mcp-status` 实测, 2026-12-02；`tools/agy-acp-diagnose/status.ts` 与 `cli.ts` 直读，2026-12-03；`plannotator 0.29.20` 与 `backnotprop/plannotator` `apps/gemini` 核对，2026-12-06
+> Raw: [配置文件地图与权限模式摘录](../../raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md); [全局规则加载路径与尺寸上限摘录](../../raw/ai-coding-agents/2026-12-02-agy-global-rules-loading-and-budget.md); [Antigravity CLI 模型标识、推理强度与 Argon 移除](../../raw/ai-coding-agents/2026-12-03-agy-model-variants-and-argon-removal.md); [Plannotator 0.29.20 与 agy 兼容性核查](../../raw/herdr-plannotator/2026-12-06-plannotator-0-29-20-agy-compatibility.md)
+> Updated: 2026-12-06
 
 ## Overview
 
@@ -63,7 +63,7 @@ OMP 的 `mcp.json` 与这份格式不兼容：OMP 用 `type` 与 `url`，靠顶�
 
 `~/.gemini/config/mcp_config.json` 以 0600 写入，含三个真实 API Key，经仓库 manifest 的 `protected: true` 条目 `pull` 出脱敏副本 `agy/mcp_config.json`，`protected_slots=3` 命中 `context7` 的 `--api-key`、`search-exa` 的 `exaApiKey`、`search-tavily` 的 `tavilyApiKey`，仓库内三处均为 `<REDACTED>`。2026-12-03 移除 `headroom` 后执行 `./pull.sh`，报告为 `protected_slots=45`，计数方式未核实，不要把这个数字固定为某个服务器数量。同目录的 `config.json` 当前只启用内置 `swarm` 插件。
 
-`~/.gemini/settings.json` 是旧版 Gemini CLI 的遗留文件，内含 `plannotator` 的 `BeforeTool` hook 与 `experimental.plan`，`agy` 不读其中的 hooks 键。
+`~/.gemini/settings.json` 是旧版 Gemini CLI 的遗留文件，内含 `plannotator` 的 `BeforeTool` hook 与 `experimental.plan`，`agy` 不读其中的 hooks 键。在 `agy` 中使用 `plannotator` 的原生方式是通过已安装的 `plannotator-annotate` 等 skill 直接调用 `plannotator` CLI（由后台命令唤醒接收批注），或在 `mcp_config.json` 中配置 `plannotator inbox mcp`，详见 [Herdr + Plannotator 工具链全量 Reference](../herdr-plannotator/toolchain-reference.md)。
 
 ## See Also
 

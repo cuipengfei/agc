@@ -229,7 +229,7 @@ retry:
     web:
       - web/tavily
       - web/exa
-      - copilot-api/gpt-6-luna
+      - copilot-api/gpt-6.1-terra
       - web/duckduckgo
       - web/jina
       - web/kimi
@@ -580,6 +580,8 @@ task:
   enableLsp: true
   maxRecursionDepth: 1
   maxRuntimeMs: 3600000
+  peerMessaging: true
+  crossInstance: true
   agentIdleTtlMs: 420000
   softRequestBudget: 200
   softRequestBudgetNotice: true

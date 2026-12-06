@@ -4,7 +4,7 @@
   "allowNonWorkspaceAccess": true,
   "artifactReviewPolicy": "always-proceed",
   "colorScheme": "tokyo night",
-  "model": "Gemini 4 Hydrogen (Medium)",
+  "model": "Gemini 4 Hydrogen (XHigh)",
   "notifications": true,
   "orchestrator": {
     "planner": "Gemini 4 Neon (Medium)",

@@ -3295,3 +3295,20 @@
 ## [2026-12-06] ingest | Antigravity 第三方客户端政策、执行范围与计费边界
 - Disposition: Update
 - Raw: raw/omp-auth/2026-12-06-omp-antigravity-issues-bans-and-main-state.md
+
+## [2026-12-06] ingest | OMP 19.4.1–19.4.5 配置项增量与源码行为核查
+- Disposition: New
+- Raw: raw/omp/2026-12-06-omp-19-4-1-to-19-4-5-release-notes.md; raw/omp-config/2026-12-06-omp-19-4-5-config-audit-and-sources.md
+
+## [2026-12-06] ingest | OMP 内置 slash 命令全表（v18.1.10 快照 82 条；当前 core registry 85 条）
+- Disposition: Update
+- Raw: raw/omp/2026-12-06-omp-19-4-1-to-19-4-5-release-notes.md
+
+## [2026-12-06] ingest | Antigravity CLI 用量查询与配额/许可证错误分层
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-06-agy-usage-tty-vs-pipe-format.md
+
+## [2026-12-06] ingest | Herdr + Plannotator 工具链全量 Reference
+- Disposition: Update
+- Raw: raw/herdr-plannotator/2026-12-06-plannotator-0-29-20-agy-compatibility.md
+- Updated: Antigravity CLI 配置文件地图与调优项
