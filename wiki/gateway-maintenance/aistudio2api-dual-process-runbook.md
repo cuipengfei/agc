@@ -48,7 +48,7 @@ curl -s http://127.0.0.1:2048/api/accounts
 | 现象 | 原因 | 动作 |
 |---|---|---|
 | `Verify` 报无法启动验证浏览器 | WSL2 的 `/tmp/.X11-unix` 只读，程序自建 Xvfb 失败 | 单元加 `Environment=DISPLAY=:0`，`systemctl --user daemon-reload` 后 `restart` |
-| 远程添加返回 409 `account_exists` | 同邮箱账户已存在且带续签令牌 | 备份 `auth/` 后删除旧账户再配对 |
+| 远程添加返回 409 `account_exists` | 同邮箱账户已存在且带续签令牌 | 取得删除授权后按「删除账户前的准备」停服备份，再删除旧账户重配 |
 | 账户长期 `restricted` | 受限状态持久化，刷新与重启都保留 | 走账户行 `Verify` 扫码，或换符合要求的手机 |
 | `paired=false` | 未完成配对，或记录被删 | 运行桌面快捷方式 `connect.ps1` 重新配对 |
 | `renewal.log` 出现 401 | `pairing_renewal_invalid`，令牌失效 | 重新配对 |
@@ -77,11 +77,20 @@ uv-bun --gemini-up
 
 完成判据：`runtime/remote-renewals.json` 出现该账户，管理页 `pairing_renewed_at` 更新。
 
-删除已有账户前先备份：
+### 删除账户前的准备
+
+删除会连带清除该账户的 Cookie、指纹、资源绑定与模型资格记录，属于不可逆操作，须先取得明确授权。
+
+获授权后先停服，再一次性备份 `auth`、`runtime` 与 `.env`：
 
 ```bash
-cp -a /home/cpf/code-inside/aistudio2api/auth ~/aistudio2api-auth-backup
+systemctl --user stop aistudio2api.service
+d=$(mktemp -d /home/cpf/code-inside/aistudio2api/.pairing-migration-XXXXXX) && chmod 700 "$d"
+cp -a /home/cpf/code-inside/aistudio2api/{auth,runtime,.env} "$d/"
+systemctl --user start aistudio2api.service
 ```
+
+核对备份目录内有 `auth/`、`runtime/`、`.env` 后再执行删除。
 
 ## 续签客户端内部逻辑
 

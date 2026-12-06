@@ -68,7 +68,7 @@ Windows 侧：
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | 管理页点 `Verify` 报无法启动验证浏览器 | WSL2 的 `/tmp/.X11-unix` 是只读挂载，程序回退自建 Xvfb 失败 | 服务加 `Environment=DISPLAY=:0`，`daemon-reload` 后重启 |
-| 远程添加返回 409 `account_exists` | 同邮箱账户已存在且带续签令牌 | 备份 `auth/` 后删除旧账户再配对，或改用账户行 `Verify` |
+| 远程添加返回 409 `account_exists` | 同邮箱账户已存在且带续签令牌 | 取得删除授权后停服备份 `auth`、`runtime`、`.env`，再删除旧账户重配，或改用账户行 `Verify` |
 | 账户一直 `restricted` | 受限状态持久化，普通刷新与重启都保留 | 走 `Verify` 扫码，或换一台符合要求的手机；不要手工改 Ready |
 | Windows 侧 `paired=false` | 尚未完成配对，或记录被删 | 运行桌面快捷方式 `connect.ps1` 重新配对 |
 | 续签日志出现 401 / 404 | 令牌失效或账户已删除 | 重新配对；401 为 `pairing_renewal_invalid`，404 为 `account_not_found` |
@@ -91,11 +91,16 @@ uv-bun --check / --up   # 连同其它工具
 2. 令牌可用对话框的「换一个令牌」作废重发。
 3. 完成标志：`runtime/remote-renewals.json` 出现该账户，管理页 `pairing_renewed_at` 更新。
 
-已有同邮箱账户时先备份再删除：
+删除账户属不可逆操作，须先取得明确授权；获授权后先停服，再一次性备份三项：
 
 ```bash
-cp -a /home/cpf/code-inside/aistudio2api/auth ~/aistudio2api-auth-backup
+systemctl --user stop aistudio2api.service
+d=$(mktemp -d /home/cpf/code-inside/aistudio2api/.pairing-migration-XXXXXX) && chmod 700 "$d"
+cp -a /home/cpf/code-inside/aistudio2api/{auth,runtime,.env} "$d/"
+systemctl --user start aistudio2api.service
 ```
+
+核对 `auth/`、`runtime/`、`.env` 都在备份目录后，再执行删除。
 
 ## 8. 已知未解决项
 
