@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { mkdir, rename, unlink } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
@@ -27,7 +28,9 @@ export interface AgyQuotaCache {
 
 const AGY_TTL_MS = 180_000; // 3 minutes
 const AGY_STALE_MS = 900_000; // 15 minutes
-const AGY_LOCK_STALE_MS = 60_000; // 60 seconds
+const AGY_LOCK_STALE_MS = 90_000; // 90 seconds
+const AGY_CMD_TIMEOUT_MS = 45_000; // 45 seconds (agy usage can take 15-30s)
+const AGY_FAIL_BACKOFF_MS = 30_000; // 30 seconds after failure
 const LOW_PCT_THRESHOLD = 20;
 
 const dollars = new Intl.NumberFormat("en-US", {
@@ -168,11 +171,12 @@ export function parseAgyUsage(output: string): AgyQuotaCache | null {
     }
   }
 
-  if (!g5h || !g7d || !c5h || !c7d) return null;
+  if (!g5h && !g7d && !c5h && !c7d) return null;
+  const missing: QuotaWindow = { pct: null, status: "--", resetAt: 0 };
   return {
     fetchedAt: Date.now(),
-    gemini: { fiveHour: g5h, weekly: g7d },
-    claude: { fiveHour: c5h, weekly: c7d },
+    gemini: { fiveHour: g5h ?? missing, weekly: g7d ?? missing },
+    claude: { fiveHour: c5h ?? missing, weekly: c7d ?? missing },
   };
 }
 
@@ -205,11 +209,49 @@ export function formatAgyQuota(cache: AgyQuotaCache | null, nowMs = Date.now()):
   return `${g} ${c}${staleMark}`;
 }
 
+function isPidAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 1) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err: unknown) {
+    return (err as NodeJS.ErrnoException)?.code === "EPERM";
+  }
+}
+
+function isLockActive(lockPath: string): boolean {
+  try {
+    const st = fs.statSync(lockPath);
+    if (Date.now() - st.mtimeMs >= AGY_LOCK_STALE_MS) return false;
+    const pid = Number(fs.readFileSync(lockPath, "utf8").trim());
+    return isPidAlive(pid);
+  } catch {
+    return false;
+  }
+}
+
+function isInFailBackoff(failPath: string): boolean {
+  try {
+    const st = fs.statSync(failPath);
+    return Date.now() - st.mtimeMs < AGY_FAIL_BACKOFF_MS;
+  } catch {
+    return false;
+  }
+}
+
 async function refreshAgyQuotaNow(): Promise<void> {
   const dir = runtimeDir();
   await mkdir(dir, { recursive: true, mode: 0o700 });
   const cachePath = join(dir, "agy-quota.json");
   const lockPath = join(dir, "agy-quota.lock");
+  const failPath = join(dir, "agy-quota.fail");
+  const myPid = String(process.pid);
+  try {
+    fs.writeFileSync(lockPath, myPid, { mode: 0o600 });
+  } catch {
+    // ignore
+  }
+  let ok = false;
   try {
     const agyBin = Bun.which("agy") ?? join(homedir(), ".local/bin/agy");
     const proc = Bun.spawn([agyBin, "usage"], {
@@ -219,11 +261,11 @@ async function refreshAgyQuotaNow(): Promise<void> {
     });
     const timer = setTimeout(() => {
       try {
-        proc.kill();
+        proc.kill("SIGKILL");
       } catch {
         // ignore
       }
-    }, 20_000);
+    }, AGY_CMD_TIMEOUT_MS);
     const stdout = await new Response(proc.stdout).text();
     const exitCode = await proc.exited;
     clearTimeout(timer);
@@ -233,16 +275,32 @@ async function refreshAgyQuotaNow(): Promise<void> {
     const tmp = `${cachePath}.${process.pid}.tmp`;
     await Bun.write(tmp, JSON.stringify(parsed));
     await rename(tmp, cachePath);
+    await unlink(failPath).catch(() => {});
+    ok = true;
   } catch {
     // keep previous cache on error
   } finally {
-    await unlink(lockPath).catch(() => {});
+    if (!ok) {
+      try {
+        fs.writeFileSync(failPath, String(Date.now()), { mode: 0o600 });
+      } catch {
+        // ignore
+      }
+    }
+    try {
+      if (fs.readFileSync(lockPath, "utf8").trim() === myPid) {
+        await unlink(lockPath).catch(() => {});
+      }
+    } catch {
+      // ignore
+    }
   }
 }
 
 async function readAgyQuotaAndMaybeTriggerRefresh(dir: string): Promise<AgyQuotaCache | null> {
   const cachePath = join(dir, "agy-quota.json");
   const lockPath = join(dir, "agy-quota.lock");
+  const failPath = join(dir, "agy-quota.fail");
   let cached: AgyQuotaCache | null = null;
   try {
     const file = Bun.file(cachePath);
@@ -263,28 +321,18 @@ async function readAgyQuotaAndMaybeTriggerRefresh(dir: string): Promise<AgyQuota
   }
 
   const needsRefresh = !cached || Date.now() - cached.fetchedAt >= AGY_TTL_MS;
-  if (needsRefresh) {
-    let locked = false;
+  if (needsRefresh && !isLockActive(lockPath) && !isInFailBackoff(failPath)) {
     try {
-      const st = fs.statSync(lockPath);
-      if (Date.now() - st.mtimeMs < AGY_LOCK_STALE_MS) {
-        locked = true;
+      const child = spawn(process.execPath, [import.meta.path, "--refresh-agy"], {
+        detached: true,
+        stdio: "ignore",
+      });
+      if (child.pid) {
+        fs.writeFileSync(lockPath, String(child.pid), { mode: 0o600 });
       }
+      child.unref();
     } catch {
-      locked = false;
-    }
-    if (!locked) {
-      try {
-        fs.writeFileSync(lockPath, String(process.pid), { mode: 0o600 });
-        const child = Bun.spawn([process.execPath, import.meta.path, "--refresh-agy"], {
-          stdin: "ignore",
-          stdout: "ignore",
-          stderr: "ignore",
-        });
-        child.unref();
-      } catch {
-        // ignore spawn errors
-      }
+      // ignore spawn errors
     }
   }
 
@@ -298,9 +346,13 @@ export async function collectStatus() {
   let current = readCpuSnapshot();
   let previous: CpuSnapshot = current;
   if (await cache.exists()) {
-    previous = await cache.json();
-    if (!Number.isFinite(previous.busy) || !Number.isFinite(previous.total)) {
-      throw new Error("invalid cached CPU counters");
+    try {
+      const parsed = (await cache.json()) as Partial<CpuSnapshot>;
+      if (typeof parsed.busy === "number" && Number.isFinite(parsed.busy) && typeof parsed.total === "number" && Number.isFinite(parsed.total)) {
+        previous = { busy: parsed.busy, total: parsed.total };
+      }
+    } catch {
+      // ignore corrupted cpu.json and re-sample below
     }
   }
   if (current.total - previous.total < 5 || current.busy < previous.busy) {

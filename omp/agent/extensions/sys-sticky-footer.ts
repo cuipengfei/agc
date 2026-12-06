@@ -9,7 +9,9 @@ const POLL_MS = 5_000;
 const STATUS_KEY = "sys-sticky-footer";
 const AGY_TTL_MS = 180_000; // 3 minutes
 const AGY_STALE_MS = 900_000; // 15 minutes
-const AGY_LOCK_STALE_MS = 60_000; // 60 seconds
+const AGY_LOCK_STALE_MS = 90_000; // 90 seconds
+const AGY_CMD_TIMEOUT_MS = 45_000; // 45 seconds
+const AGY_FAIL_BACKOFF_MS = 30_000; // 30 seconds
 const LOW_PCT_THRESHOLD = 20;
 
 interface StickyInstance {
@@ -234,11 +236,12 @@ function parseAgyUsage(output: string): AgyQuotaCache | null {
     }
   }
 
-  if (!g5h || !g7d || !c5h || !c7d) return null;
+  if (!g5h && !g7d && !c5h && !c7d) return null;
+  const missing: QuotaWindow = { pct: null, status: "--", resetAt: 0 };
   return {
     fetchedAt: Date.now(),
-    gemini: { fiveHour: g5h, weekly: g7d },
-    claude: { fiveHour: c5h, weekly: c7d },
+    gemini: { fiveHour: g5h ?? missing, weekly: g7d ?? missing },
+    claude: { fiveHour: c5h ?? missing, weekly: c7d ?? missing },
   };
 }
 
@@ -265,26 +268,54 @@ function formatWindowText(win: QuotaWindow, kind: "5h" | "7d"): string {
 
 function quotaColor(pct: number | null): "success" | "warning" | "error" | "muted" {
   if (pct === null) return "muted";
-  if (pct < 20) return "error";
+  if (pct <= LOW_PCT_THRESHOLD) return "error";
   if (pct <= 40) return "warning";
   return "success";
+}
+
+function isPidAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 1) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err: unknown) {
+    return (err as NodeJS.ErrnoException)?.code === "EPERM";
+  }
+}
+
+function isLockActive(lockPath: string): boolean {
+  try {
+    const st = fs.statSync(lockPath);
+    if (Date.now() - st.mtimeMs >= AGY_LOCK_STALE_MS) return false;
+    const pid = Number(fs.readFileSync(lockPath, "utf8").trim());
+    return isPidAlive(pid);
+  } catch {
+    return false;
+  }
+}
+
+function isInFailBackoff(failPath: string): boolean {
+  try {
+    const st = fs.statSync(failPath);
+    return Date.now() - st.mtimeMs < AGY_FAIL_BACKOFF_MS;
+  } catch {
+    return false;
+  }
 }
 
 async function triggerAgyRefreshBackground(dir: string): Promise<void> {
   if (agyRefreshInFlight) return;
   const cachePath = join(dir, "agy-quota.json");
   const lockPath = join(dir, "agy-quota.lock");
-  try {
-    const st = fs.statSync(lockPath);
-    if (Date.now() - st.mtimeMs < AGY_LOCK_STALE_MS) return;
-  } catch {
-    // lock does not exist
-  }
+  const failPath = join(dir, "agy-quota.fail");
+  if (isLockActive(lockPath) || isInFailBackoff(failPath)) return;
 
   agyRefreshInFlight = true;
+  const myPid = String(process.pid);
+  let ok = false;
   try {
     await mkdir(dir, { recursive: true, mode: 0o700 });
-    fs.writeFileSync(lockPath, String(process.pid), { mode: 0o600 });
+    fs.writeFileSync(lockPath, myPid, { mode: 0o600 });
     const agyBin = Bun.which("agy") ?? join(homedir(), ".local/bin/agy");
     const proc = Bun.spawn([agyBin, "usage"], {
       stdout: "pipe",
@@ -293,11 +324,11 @@ async function triggerAgyRefreshBackground(dir: string): Promise<void> {
     });
     const timer = setTimeout(() => {
       try {
-        proc.kill();
+        proc.kill("SIGKILL");
       } catch {
         // ignore
       }
-    }, 20_000);
+    }, AGY_CMD_TIMEOUT_MS);
     const stdout = await new Response(proc.stdout).text();
     const exitCode = await proc.exited;
     clearTimeout(timer);
@@ -307,11 +338,26 @@ async function triggerAgyRefreshBackground(dir: string): Promise<void> {
     const tmp = `${cachePath}.${process.pid}.tmp`;
     await Bun.write(tmp, JSON.stringify(parsed));
     await rename(tmp, cachePath);
+    await unlink(failPath).catch(() => {});
+    ok = true;
   } catch {
     // keep existing cache
   } finally {
     agyRefreshInFlight = false;
-    await unlink(lockPath).catch(() => {});
+    if (!ok) {
+      try {
+        fs.writeFileSync(failPath, String(Date.now()), { mode: 0o600 });
+      } catch {
+        // ignore
+      }
+    }
+    try {
+      if (fs.readFileSync(lockPath, "utf8").trim() === myPid) {
+        await unlink(lockPath).catch(() => {});
+      }
+    } catch {
+      // ignore
+    }
   }
 }
 
@@ -344,8 +390,19 @@ async function readAgyQuota(): Promise<AgyQuotaCache | null> {
 }
 
 export default function sysStickyFooter(pi: ExtensionAPI) {
+  let activeFlashTimer: Timer | undefined;
+  let activePollTimer: Timer | undefined;
+
   pi.on("session_start", (_event, ctx) => {
     if (!ctx.hasUI) return;
+    if (activePollTimer !== undefined) {
+      ctx.clearTimer(activePollTimer);
+      activePollTimer = undefined;
+    }
+    if (activeFlashTimer !== undefined) {
+      ctx.clearTimer(activeFlashTimer);
+      activeFlashTimer = undefined;
+    }
 
     const initCpu = readCpuSnapshot();
     prevCpuBusy = initCpu.busy;
@@ -359,7 +416,6 @@ export default function sysStickyFooter(pi: ExtensionAPI) {
     const latest: Partial<Record<FlashKey, Metric>> = {};
     const flashTicks = new Map<FlashKey, number>();
     let agyStale = false;
-    let flashTimer: Timer | undefined;
 
     function renderLine(highlighted: ReadonlySet<FlashKey>): string {
       const theme = ctx.ui.theme;
@@ -397,15 +453,15 @@ export default function sysStickyFooter(pi: ExtensionAPI) {
     }
 
     function ensureFlashTimer() {
-      if (flashTimer || flashTicks.size === 0) return;
-      flashTimer = ctx.setInterval(() => {
+      if (activeFlashTimer || flashTicks.size === 0) return;
+      activeFlashTimer = ctx.setInterval(() => {
         for (const [key, ticks] of flashTicks) {
           if (ticks <= 1) flashTicks.delete(key);
           else flashTicks.set(key, ticks - 1);
         }
-        if (flashTicks.size === 0 && flashTimer !== undefined) {
-          ctx.clearTimer(flashTimer);
-          flashTimer = undefined;
+        if (flashTicks.size === 0 && activeFlashTimer !== undefined) {
+          ctx.clearTimer(activeFlashTimer);
+          activeFlashTimer = undefined;
         }
         paint();
       }, FLASH_MS);
@@ -480,10 +536,18 @@ export default function sysStickyFooter(pi: ExtensionAPI) {
     }
 
     void refresh();
-    ctx.setInterval(refresh, POLL_MS);
+    activePollTimer = ctx.setInterval(refresh, POLL_MS);
   });
 
   pi.on("session_shutdown", (_event, ctx) => {
+    if (activePollTimer !== undefined) {
+      ctx.clearTimer(activePollTimer);
+      activePollTimer = undefined;
+    }
+    if (activeFlashTimer !== undefined) {
+      ctx.clearTimer(activeFlashTimer);
+      activeFlashTimer = undefined;
+    }
     if (!ctx.hasUI) return;
     ctx.ui.setStatus(STATUS_KEY, undefined);
   });
