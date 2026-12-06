@@ -100,6 +100,7 @@ LLM API 流式调用（SSE）的本质是单条长生命周期的 HTTP 响应流
 
 ## See Also
 
+- [WSL mirrored 模式下的 TUN 栈与 Clash Verge Rev 配置持久化](../proxy-ops/wsl-mirrored-tun-stack-and-config-persistence.md) — WSL 内进程经镜像 TUN 网卡走代理的路径与 TUN 栈选择
 - [代理出口 IP 指纹批量测量与形态分类](../proxy-ops/exit-ip-fingerprint-measurement.md) — 选线应以实测出口为准，不以节点名为准
 - [地区自动选线与测速判定：url-test 组的实测行为](../proxy-ops/regional-url-test-auto-fallback.md) — 本机 url-test 组的实际运行确认与补测触发机制
 - [专有代理客户端迁移到标准 Clash：通用取证方法](../proxy-ops/proprietary-client-to-clash-migration.md) — 本机订阅形态来源（`flag=meta` 标准输出）

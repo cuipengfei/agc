@@ -1,8 +1,8 @@
 # 地区自动选线与测速判定：url-test 组的实测行为
 
 > Sources: 本机实测与 mihomo v1.19.33 源码核对, 2026-11-19
-> Raw: [地区自动选线与测速判定实测](../../raw/proxy-ops/2026-11-19-regional-url-test-auto-fallback.md); [2026-11-29 节点地区可用性探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [2026-11-29 交错稳定性探测与 5 秒 EOF 排查](../../raw/proxy-ops/2026-11-29-agy-interleaved-stability-and-eof-timeout.md)
-> Updated: 2026-11-29
+> Raw: [地区自动选线与测速判定实测](../../raw/proxy-ops/2026-11-19-regional-url-test-auto-fallback.md); [2026-11-29 节点地区可用性探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [2026-11-29 交错稳定性探测与 5 秒 EOF 排查](../../raw/proxy-ops/2026-11-29-agy-interleaved-stability-and-eof-timeout.md); [WSL mirrored 模式下的 TUN 栈与配置持久化实测](../../raw/proxy-ops/2026-12-06-wsl-mirrored-tun-stack-and-config-persistence.md)
+> Updated: 2026-12-06
 
 ## Overview
 
@@ -68,12 +68,17 @@ mihomo v1.19.33（`MetaCubeX/mihomo` 的 `Meta` 分支）中，`component/dialer
 
 规则第三项从节点名换成 url-test 组名后，节点失效不再需要改规则，组内自动换；组名是稳定名称，也避开订阅更新改节点名导致的加载失败。
 
+## Copilot 专用组的 tolerance 与 fallback（2026-12-06）
+
+`香港自动`（`filter: 香港`，探测地址 `https://api.business.githubcopilot.com:443/`）的 `tolerance` 从 0 改为 120。新增 `海外备用`（`filter: 日本|新加坡`，同一探测地址，`tolerance: 120`）和 `Copilot故障转移`（`fallback`，`proxies: [香港自动, 海外备用]`，`interval: 180`），三者都由订阅脚本加入，订阅刷新后保留。`fallback` 组只有被主选择组选中才起作用；`红魔馆网络` 仍选 `香港自动` 时它不生效。详见 [WSL mirrored 模式下的 TUN 栈与配置持久化](wsl-mirrored-tun-stack-and-config-persistence.md)。
+
 ## 证据边界
 
 双地址实测每节点每地址只测一次，是当时快照，节点状态会变；失败原因未做进一步定位。热加载经 `PUT /configs` 核对生效，Clash Verge 后续自行重新生成配置的路径未验证。选点、容忍度、固定、补测的行为来自 v1.19.33 源码直读，非文档转述。
 
 ## See Also
 
+- [WSL mirrored 模式下的 TUN 栈与 Clash Verge Rev 配置持久化](wsl-mirrored-tun-stack-and-config-persistence.md)
 - [域名定向代理规则：把指定域名固定到代理组](domain-targeted-proxy-rules.md) — 规则第三项填组名与节点名的语义，本文补其迁移案例
 - [LLM API SSE 流式调用：Clash Verge/mihomo + 机场链路的机制、影响与配置](../llm-proxy-sse/llm-api-sse-proxy-chain.md) — url-test 只影响新连接的静态源码结论，本文为其实际运行确认
 - [代理出口 IP 指纹批量测量与形态分类](exit-ip-fingerprint-measurement.md) — 选线以实测为准，不以节点名为准

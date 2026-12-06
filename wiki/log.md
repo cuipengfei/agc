@@ -3271,3 +3271,9 @@
 - Disposition: New
 - Raw: raw/agent-data-semantics/2026-12-06-nvidia-auto-ontology-readme.md
 - 要点：新建 `agent-data-semantics/` 主题，记录 `NVIDIA/auto-ontology`（Apache-2.0、19,310 stars，BIRD-Interact 与 BEAVER 第一）的两阶段自动起草与专家认证机制、六要素本体、Apache Ossie 兼容、11 数据引擎、MCP 拒答机制、默认 NIM/Nemotron 绑定、适用条件及与 Palantir Ontology 的市场与商业动机对照。
+
+## [2026-12-06] ingest | WSL mirrored 模式下的 TUN 栈与 Clash Verge Rev 配置持久化
+- Disposition: New; Update
+- Raw: raw/proxy-ops/2026-12-06-wsl-mirrored-tun-stack-and-config-persistence.md
+- Updated: 地区自动选线与测速判定：url-test 组的实测行为
+- 要点：WSL mirrored 下 Mihomo 网卡镜像为 eth0；TUN 与环境变量代理取舍；system/gvisor/mixed 栈；Merge 的 tun.stack 被应用设置覆盖；Copilot 组 tolerance 120 与 fallback 需被主组选中。
