@@ -1350,14 +1350,15 @@
       "updatedAt": "2026-10-25T10:39:23.417Z"
     },
     "tdd": {
-      "commit": "078ec1c5ded3cb9cf14923e2353443af352ba733",
-      "installedAt": "2026-06-18T23:46:40.486Z",
-      "skillFolderHash": "8396eacd300a997047ce604d22f6648cc28768d7",
-      "skillPath": "skills/tdd/SKILL.md",
-      "source": "backnotprop/pstack",
+      "commit": "c31e1691f9d22911b0819d8bf8e4624fdf190a9f",
+      "installedAt": "2026-12-06T14:52:07.797Z",
+      "pluginName": "mattpocock-skills",
+      "skillFolderHash": "667dbdd00c09d0e2189e082986e6a4d61a67c2a6",
+      "skillPath": "skills/engineering/tdd/SKILL.md",
+      "source": "mattpocock/skills",
       "sourceType": "github",
-      "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-05T16:48:04.922Z"
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "updatedAt": "2026-12-06T14:53:03.547Z"
     },
     "teach": {
       "commit": "078ec1c5ded3cb9cf14923e2353443af352ba733",
