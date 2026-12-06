@@ -3277,3 +3277,9 @@
 - Raw: raw/proxy-ops/2026-12-06-wsl-mirrored-tun-stack-and-config-persistence.md
 - Updated: 地区自动选线与测速判定：url-test 组的实测行为
 - 要点：WSL mirrored 下 Mihomo 网卡镜像为 eth0；TUN 与环境变量代理取舍；system/gvisor/mixed 栈；Merge 的 tun.stack 被应用设置覆盖；Copilot 组 tolerance 120 与 fallback 需被主组选中。
+
+## [2026-12-06] ingest | 华为 GSpace 完成 Google AI Studio 账号设备验证
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-06-ai-studio-verification-official-and-forum.md; raw/ai-coding-agents/2026-12-06-huawei-gspace-ai-studio-verify-session.md
+- Updated: Google AI Studio Prepay 账单、月度 Credits 与 Spend Cap 边界
+- 要点：记录 AI Studio `verify-account` 官方门槛（GMS `25.41.30+`、无 visual/audio 按钮）与 `assetlinks.json` 唯一绑定 `com.google.android.gms`；华为 GSpace 内更新 GMS 至 `26.46.65` 并用 `App Inspector` 核验，`Binary Eye` 发起应用跳转（跳转目标未确认）；第二次尝试后桌面提示检查连接或浏览器扩展，用户随后确认 Playground 恢复对话，中间执行的操作与成功原因未记录。

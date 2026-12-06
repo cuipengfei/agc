@@ -80,3 +80,4 @@ Auto-reload 只控制「怎么买余额」，不限制「用多少」。按金�
 - [Google Gemini API CLI 与 AI Pro 四池 Neon 渠道](google-gemini-api-cli-and-neon-channels.md) — 四个额度池、AI Studio 网页池与网页逆向代理
 - [Google AI Pro 下 Claude Opus 5.5 与 Gemini 4 Neon 的渠道及 OMP 接入](google-ai-pro-opus55-neon-omp-channels.md) — OMP 的 `google` provider 启用与运行期端点
 - [Google AI 套餐权益目录：Pro 相对免费与 Plus 解锁什么](google-ai-pro-plan-benefits.md) — AI credits 加购与套餐权益
+- [华为 GSpace 完成 Google AI Studio 账号设备验证](huawei-gspace-ai-studio-verification.md) — 华为手机 GSpace 容器通过 AI Studio 设备验证的实测链路
