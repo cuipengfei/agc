@@ -3356,3 +3356,9 @@
 ## [2026-12-06] ingest | 家庭 Wi-Fi 与光猫诊断手册
 - Disposition: New
 - Raw: raw/home-network/2026-12-06-home-wifi-ont-diagnosis-session.md
+
+
+## [2026-12-06] ingest | pstack 近期新增能力（0.15.43–0.15.51）：Antigravity 适配、/no-prose、/reframe 与开工前三件套
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-06-pstack-0-15-51-additions-and-antigravity.md
+- Updated: pstack 技能地图与行为; pstack 移植版生态全景; pstack 形式化验证工具链：TLA+、TLC 与 statechart

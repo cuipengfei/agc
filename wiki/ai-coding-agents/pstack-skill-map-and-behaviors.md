@@ -1,8 +1,8 @@
 # pstack 技能地图与行为（backnotprop/pstack@25abb38）
 
-> Sources: backnotprop/pstack 仓库树枚举与 SKILL.md 逐个读取（commit 25abb38559ddbabec563646224d09eff9a250eca，2026-10-29）；已安装的 56 个 SKILL.md 与 `~/.agents/.skill-lock.json`（version 3）逐条比对一致，2026-10-29；`teach` 换源为 pstack 版并核对字节，2026-11-07；本机 57 个技能的分层与边表复算（lock 查询 + 23 本 playbook 逐本 grep），2026-11-09；四种口径的可达性闭包（57 个目录、143 个 markdown 文件全量扫描），2026-11-10；上游与本机目录比较，2026-11-15；本机 22 本 playbook 逐本正文读取与 14 组同场景配对 frontmatter，2026-11-20；本机 setup-pstack、poteto-mode、arena、swarm、interrogate 与当前 OMP 配置/会话证据，2026-11-24
-> Raw: [pstack-skill-graph-extraction](../../raw/ai-coding-agents/2026-10-29-pstack-skill-graph-extraction.md); [pstack-skill-behaviors](../../raw/ai-coding-agents/2026-10-29-pstack-skill-behaviors.md); [poteto-mode 原文摘录](../../raw/ai-coding-agents/2026-10-05-pstack-poteto-mode-skill.md); [tdd 与 teach 四份 SKILL.md 全文与换源记录](../../raw/ai-coding-agents/2026-11-07-tdd-teach-dual-repo-versions.md); [本机 57 个技能的分层与边表](../../raw/ai-coding-agents/2026-11-09-pstack-local-graph-57.md); [可达性的四种口径](../../raw/ai-coding-agents/2026-11-10-pstack-reachability-closures.md); [三仓安装与本机清点](../../raw/ai-coding-agents/pstack-matt-ub-installation-and-inventory.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [pstack 与 matt 同场景配对 frontmatter](../../raw/ai-coding-agents/2026-11-20-pstack-matt-same-scenario-pairs.md); [pstack 在 OMP 的角色模型配置与档位边界](../../raw/ai-coding-agents/2026-11-24-pstack-omp-model-settings.md)
-> Updated: 2026-11-24
+> Sources: backnotprop/pstack 仓库树枚举与 SKILL.md 逐个读取（commit 25abb38559ddbabec563646224d09eff9a250eca，2026-10-29）；已安装的 56 个 SKILL.md 与 `~/.agents/.skill-lock.json`（version 3）逐条比对一致，2026-10-29；`teach` 换源为 pstack 版并核对字节，2026-11-07；本机 57 个技能的分层与边表复算（lock 查询 + 23 本 playbook 逐本 grep），2026-11-09；四种口径的可达性闭包（57 个目录、143 个 markdown 文件全量扫描），2026-11-10；上游与本机目录比较，2026-11-15；本机 22 本 playbook 逐本正文读取与 14 组同场景配对 frontmatter，2026-11-20；本机 setup-pstack、poteto-mode、arena、swarm、interrogate 与当前 OMP 配置/会话证据，2026-11-24；backnotprop/pstack 0.15.51（HEAD 0ee0b4e）与本机 lock 清点，2026-12-06
+> Raw: [pstack-skill-graph-extraction](../../raw/ai-coding-agents/2026-10-29-pstack-skill-graph-extraction.md); [pstack-skill-behaviors](../../raw/ai-coding-agents/2026-10-29-pstack-skill-behaviors.md); [poteto-mode 原文摘录](../../raw/ai-coding-agents/2026-10-05-pstack-poteto-mode-skill.md); [tdd 与 teach 四份 SKILL.md 全文与换源记录](../../raw/ai-coding-agents/2026-11-07-tdd-teach-dual-repo-versions.md); [本机 57 个技能的分层与边表](../../raw/ai-coding-agents/2026-11-09-pstack-local-graph-57.md); [可达性的四种口径](../../raw/ai-coding-agents/2026-11-10-pstack-reachability-closures.md); [三仓安装与本机清点](../../raw/ai-coding-agents/pstack-matt-ub-installation-and-inventory.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [pstack 与 matt 同场景配对 frontmatter](../../raw/ai-coding-agents/2026-11-20-pstack-matt-same-scenario-pairs.md); [pstack 在 OMP 的角色模型配置与档位边界](../../raw/ai-coding-agents/2026-11-24-pstack-omp-model-settings.md); [pstack 0.15.43–0.15.51 新增能力、Antigravity 适配与动工前三件套原文摘录](../../raw/ai-coding-agents/2026-12-06-pstack-0-15-51-additions-and-antigravity.md)
+> Updated: 2026-12-06
 
 ## Overview
 
@@ -12,6 +12,9 @@ backnotprop/pstack（cursor/plugins/pstack 的 harness 中立镜像）在 commit
 > 本句「23 份 playbook」为 commit 25abb38 口径。本机 2026-11-20 逐本清点为 22 本（无 orchestrate.md），详见下文「playbook 逐本调用链（2026-11-20 正文口径）」。
 
 2026-11-15 对照上游 commit `f905b88ebdd877e6b36fcc791970d47f44d15a15`：本机 lock 中 pstack 来源的 57 个技能目录与上游对应目录逐目录比较一致。上游 `skills/` 下唯一未安装的 pstack 版本是 `tdd`，本机同名技能来自 mattpocock。此清点范围为 `skills/`，不包括下文单列的 `automations/benny/skills/`。
+
+> **Status: Outdated**（2026-12-06）
+> 截至 2026-12-06，`backnotprop/pstack` 已同步至上游 `0.15.51`（`@ aa9d1df`，镜像 HEAD `0ee0b4e`），`skills/` 增至 60 个（新增 `reframe` 与 `no-prose`），并新增 `poteto-mode/worker.md`、Antigravity harness 映射、Lean 4 `statechart` 与新版 `playbooks/eval.md`；本机经 `tdd` 恢复为 `mattpocock/skills` 后，`backnotprop/pstack` 条目为 59 个（`poteto-mode` 在 `c872a7f`，其余 58 个在 `078ec1c`），`teach` 维持 pstack 版。详见 [pstack 近期新增能力（0.15.43–0.15.51）](pstack-0-15-51-additions-and-prompt-prep-trio.md)。
 
 ## 判定标准
 
@@ -269,6 +272,7 @@ flowchart TD
 
 ## See Also
 
+- [pstack 近期新增能力（0.15.43–0.15.51）：Antigravity 适配、/no-prose、/reframe 与开工前三件套](pstack-0-15-51-additions-and-prompt-prep-trio.md)
 - [pstack 在 OMP 的角色模型配置与档位边界](pstack-omp-model-settings.md)
 - [pstack 移植版生态全景](pstack-ports-landscape.md)
 - [skill 系统的两种组织轴：pstack 与 mattpocock/skills 对照](skill-system-organization-axes.md)

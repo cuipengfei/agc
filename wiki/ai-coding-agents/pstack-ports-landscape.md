@@ -1,8 +1,8 @@
 # pstack 移植版生态全景
 
-> Sources: GitHub Search API / repo_view / Tavily, 2026-10-05; poteto-mode SKILL.md 原文, 2026-10-05; 仓库树枚举与抽取（backnotprop/pstack@25abb38559ddbabec563646224d09eff9a250eca，已安装 56 个 SKILL.md 逐字节比对一致）, 2026-10-29; ub-mode 与 pstack 官方归属资料, 2026-11-12; 本机 22 本 playbook 正文清点, 2026-11-20
-> Raw: [github-pstack-ports-search](../../raw/ai-coding-agents/2026-10-05-github-pstack-ports-search.md); [pstack-poteto-mode-skill](../../raw/ai-coding-agents/2026-10-05-pstack-poteto-mode-skill.md); [pstack-skill-graph-extraction](../../raw/ai-coding-agents/2026-10-29-pstack-skill-graph-extraction.md); [ub-mode 来源、署名与提交记录](../../raw/ai-coding-agents/2026-11-12-ub-mode-origin-and-attribution.md); [pstack 作者、上游与镜像归属](../../raw/ai-coding-agents/2026-11-12-pstack-attribution-and-mirror.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md)
-> Updated: 2026-11-20
+> Sources: GitHub Search API / repo_view / Tavily, 2026-10-05; poteto-mode SKILL.md 原文, 2026-10-05; 仓库树枚举与抽取（backnotprop/pstack@25abb38559ddbabec563646224d09eff9a250eca，已安装 56 个 SKILL.md 逐字节比对一致）, 2026-10-29; ub-mode 与 pstack 官方归属资料, 2026-11-12; 本机 22 本 playbook 正文清点, 2026-11-20; GitHub backnotprop/pstack（HEAD 0ee0b4e，0.15.51）与 PR #29 Antigravity 适配核对, 2026-12-06
+> Raw: [github-pstack-ports-search](../../raw/ai-coding-agents/2026-10-05-github-pstack-ports-search.md); [pstack-poteto-mode-skill](../../raw/ai-coding-agents/2026-10-05-pstack-poteto-mode-skill.md); [pstack-skill-graph-extraction](../../raw/ai-coding-agents/2026-10-29-pstack-skill-graph-extraction.md); [ub-mode 来源、署名与提交记录](../../raw/ai-coding-agents/2026-11-12-ub-mode-origin-and-attribution.md); [pstack 作者、上游与镜像归属](../../raw/ai-coding-agents/2026-11-12-pstack-attribution-and-mirror.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [pstack 0.15.43–0.15.51 新增能力、Antigravity 适配与动工前三件套原文摘录](../../raw/ai-coding-agents/2026-12-06-pstack-0-15-51-additions-and-antigravity.md)
+> Updated: 2026-12-06
 
 ## Overview
 
@@ -55,3 +55,5 @@ pstack 是 Lauren Tan 为 Cursor 编写的工程工作流 skill 插件，原版�
 
 > **Status: Outdated**（2026-11-20）
 > 本句「匹配 23 份 playbook 之一」与「跨日常驻项目路由到 Orchestrate」为 2026-10-05/29 口径。本机 2026-11-20 正文（poteto-mode/SKILL.md:120）对无匹配或大型跨切面任务统一路由到 figure-it-out，无 Orchestrate 条目；playbook 共 22 本。
+
+2026-12-06 补充：`backnotprop/pstack` 已增至 `6157` stars，同步至上游 `0.15.51`（`@ aa9d1df`，镜像 HEAD `0ee0b4e`），`skills/` 下共 60 个 skill（新增 `reframe` 与 `no-prose`）；2026-12-05 合入 PR #29 新增 Antigravity harness 支持（`docs/harness/antigravity.md`、`agy plugin install` 与 `npx skills add` 两种安装方式），详情见 [pstack 近期新增能力（0.15.43–0.15.51）](pstack-0-15-51-additions-and-prompt-prep-trio.md)。

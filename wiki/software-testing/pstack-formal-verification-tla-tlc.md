@@ -1,8 +1,8 @@
 # pstack 形式化验证工具链：TLA+、TLC 与 statechart
 
-> Sources: pstack 已安装技能 create-formal-verification-skill、maintain-formal-verification-skill、statechart 与 statechart 自带测试语料（本机），2026-12-01
-> Raw: [pstack 形式化验证工具链原文摘录](../../raw/software-testing/2026-12-01-pstack-formal-verification-toolchain.md)
-> Updated: 2026-12-01
+> Sources: pstack 已安装技能 create-formal-verification-skill、maintain-formal-verification-skill、statechart 与 statechart 自带测试语料（本机），2026-12-01；GitHub backnotprop/pstack `0.15.49`–`0.15.50` `statechart/SKILL.md` Lean 4 工作流与 `--view` 规则，2026-12-06
+> Raw: [pstack 形式化验证工具链原文摘录](../../raw/software-testing/2026-12-01-pstack-formal-verification-toolchain.md); [pstack 0.15.43–0.15.51 新增能力、Antigravity 适配与动工前三件套原文摘录](../../raw/ai-coding-agents/2026-12-06-pstack-0-15-51-additions-and-antigravity.md)
+> Updated: 2026-12-06
 
 ## Overview
 
@@ -51,6 +51,12 @@ pstack 把形式化验证做成一条可以留在仓库里的流水线。生成�
 | SVG 渲染 | npm 包 `pele@1.9.0`，只在需要出图时安装 | `references/render.md:3` |
 
 TLA+ 首次运行需要网络，用来下载 TLC 与 Java（`statechart/SKILL.md:22-25`）。Lean 一侧的退出码区分结论：`0` 表示封闭证明只依赖 `propext`、`Classical.choice` 与 `Quot.sound`；`1` 表示审计发现，例如 `sorry`、失败步骤、未闭合目标或自定义公理；`2` 表示参数、视图导出、版本或内部不变式校验失败；`130` 与 `143` 表示被信号终止且没有写出文件（`:121-124`）。
+
+### Lean 4 产物与视图可靠性规则（`0.15.49`–`0.15.50`）
+
+运行 `<skill dir>/scripts/statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]` 后，单次求值最多输出四类文件：`lemmas.mmd`（引理依赖 `flowchart TD`，上限 60 节点，实线边跨编译器辅助项，虚线 `via def` 边跨用户定义，粗边追踪最短未证明路径）、`proof.mmd`（证明树 `flowchart TD`，上限 40 块，默认隐藏原始 tactic 脚本，加 `--tactics` 显示原始 Lean tactic 行）、`report.md`（审计结论、最短未证明路径、完整公理表与诊断）以及 `facts.json`（`scripts/lean/Extract.lean` 输出的 `format: 1` JSON）。
+
+`--view FILE` 允许把模块名、引理与分支翻成人话，编译器强制三条可靠性规则：视图不能隐藏目标定理、含 `sorry` 或失败步骤的节点、自定义公理、原生计算节点（如 `native_decide` 或 `Lean.ofReduceBool`）以及依赖未证明缺口或公理的引理（违规直接以退出码 `2` 中止）；视图不能改变信任等级或把未证明分支改为绿色；隐藏干净辅助引理时，编译器跨节点桥接传递依赖边、保留全部公理以保证 `checkAxioms` 与 `Lean.collectAxioms` 一致，并在图例与 `report.md` 记录隐藏数量。Tactic 提取会执行包代码求值，因此 Lean 图用于解释证明，不替代独立构建或公理验证门。
 
 ## 语料证据
 
