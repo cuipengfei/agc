@@ -2,7 +2,7 @@
 
 > Sources: Karpathy（gist，Published Unknown，2026-04 月初）；HN（2026-04-04）；Google Cloud（2026-06-13）
 > Raw: [2026-11-26-karpathy-llm-wiki-gist](../../raw/llm-wiki/2026-11-26-karpathy-llm-wiki-gist.md); [2026-11-26-google-okf-announcement](../../raw/llm-wiki/2026-11-26-google-okf-announcement.md); [2026-11-26-ecosystem-github-snapshot](../../raw/llm-wiki/2026-11-26-ecosystem-github-snapshot.md)
-> Updated: 2026-11-26
+> Updated: 2026-12-06
 
 ## Overview
 
@@ -27,4 +27,5 @@ Google Cloud 于 2026-06-13 发布 [OKF v0.1](../../raw/llm-wiki/2026-11-26-goog
 ## See Also
 
 - [Karpathy LLM Wiki 生态排名与选型](ecosystem-ranking.md)
+- [ICM 工作区与 LLM Wiki 的分工](../agent-tooling/icm-workspace-vs-llm-wiki.md)
 - [Browser History RAG](../personal-knowledge/browser-history-rag.md)

@@ -3338,3 +3338,12 @@
 ## [2026-12-06] ingest | AIStudio2API 双进程运行手册
 - Disposition: New
 - Raw: raw/ai-coding-agents/2026-12-06-aistudio2api-dual-process-runbook.md
+
+## [2026-12-06] ingest | ICM Architect：用文件夹结构组织 agent 工作的 skill
+- Disposition: New
+- Raw: raw/agent-tooling/2026-12-06-icm-architect-repo-and-paper.md
+
+## [2026-12-06] ingest | ICM 工作区与 LLM Wiki 的分工
+- Disposition: New
+- Raw: raw/llm-wiki/2026-12-06-karpathy-llm-wiki-skill-protocol.md; raw/agent-tooling/2026-12-06-icm-architect-repo-and-paper.md
+- Updated: ICM Architect：用文件夹结构组织 agent 工作的 skill; Karpathy LLM Wiki 模式

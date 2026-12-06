@@ -73,6 +73,8 @@ Agent 周边工具、安装配置与工作流 Skill。
 | [Clojure CLI 与 uml-viewer 的运行环境](agent-tooling/clojure-cli-and-uml-viewer-runtime.md) | 官方 CLI 与 Ubuntu clojure 启动器差别（clj、-Sdeps 缺席）；rlwrap 只服务 clj；linux-install.sh 1.12.6.1673 的下载物与 SHA-256；headless Zulu 的 libawt_xawt 缺口与 zulu25-ca-jre 修复；全局入口与 get-uml-viewer 的副作用对照；uv 清单只覆盖 Python 工具；Xvfb 1500×920 窗口证据与未验证项 | 2026-11-17 |
 | [Alibaba Open Code Review（ocr）：六阶段审查管线、双模式边界与本机接入](agent-tooling/alibaba-open-code-review.md) | Go 原生 CLI 与六个运行入口（含本地临时目录脚本 `review_pr.py`）；六阶段审查管线中确定性代码与 LLM 的分界（7 步文件筛选、`<4` 文件分组阈值、`50`/`100` 行规划门禁、滑窗行号定位与跨文件转移、五大保护主题豁免的反思过滤）；本仓 3 个提交实测（`.mjs` 与 `test/smoke.js` 排除范围、`.md` 白名单限制、5 类行号纠偏）；Native 与 Delegate 模式差异；本机安装与 8787/4140 网关 `x-session-id={ocr_session_key}` 修复 `ocr llm test` 跨实例 401 | 2026-11-25 |
 | [配置与代码任务的范围控制、恢复与验证](agent-tooling/scope-control-and-verification-discipline.md) | 边界写进子任务描述；仓库副本作恢复基线（5 个文件、48 处角色引用）；长等待设停止条件；统计字段不等于事实分类；正式提交/推送前按仓库清单全量验证，`e7c29f803c` 全量 5404 项通过；公开 Issue #20904 的窄检查冲突；2026-12-02 补批注确认不等于执行授权 | 2026-12-02 |
+| [ICM Architect：用文件夹结构组织 agent 工作的 skill](agent-tooling/icm-architect.md) | Agent Skill：Build/Restructure 两模式；编号目录、合同、模板与 check.md 组成工作区；三 primitives、五 forms、walk test；仓库 13 个提交、无测试与 CI，9 个 open issue 与 7 个 open PR；quotes.py 非拉丁引语误通过、viz.py 正文打包与 CDN 边界 | 2026-12-06 |
+| [ICM 工作区与 LLM Wiki 的分工](agent-tooling/icm-workspace-vs-llm-wiki.md) | 增量合并知识库与阶段化工作区的五维差异：变化模型、状态记录、上下文边界、校验脚本、旧目录治理；三类选型规则与并用方式；ICM 脚本地界 | 2026-12-06 |
 
 ## gateway-maintenance
 
@@ -811,7 +813,7 @@ Karpathy LLM Wiki 模式的结构、论证与标准化（OKF），以及沿该�
 
 | Article | Summary | Updated |
 |---------|---------|---------|
-| [Karpathy LLM Wiki 模式](llm-wiki/karpathy-llm-wiki-pattern.md) | raw/wiki/schema 三层与 ingest/query/lint 三操作；index.md 与 log.md 两个特殊文件；论证围绕维护成本展开；Google OKF v0.1（2026-06-13）形式化与两个参考实现 | 2026-11-26 |
+| [Karpathy LLM Wiki 模式](llm-wiki/karpathy-llm-wiki-pattern.md) | raw/wiki/schema 三层与 ingest/query/lint 三操作；index.md 与 log.md 两个特殊文件；论证围绕维护成本展开；Google OKF v0.1（2026-06-13）形式化与两个参考实现 | 2026-12-06 |
 | [Karpathy LLM Wiki 生态排名与选型](llm-wiki/ecosystem-ranking.md) | 60 余项衍生项目 L0–L5 分档与 star 快照（2026-11-25）；WeKnora、TencentDB-Agent-Memory、agents-flex 的同名能力边界；本仓 Astro-Han 分支位置；描述字段未署名不等于 README 未署名的方法论教训 | 2026-11-26 |
 
 ## agent-data-semantics
