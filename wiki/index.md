@@ -823,3 +823,12 @@ Karpathy LLM Wiki 模式的结构、论证与标准化（OKF），以及沿该�
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [NVIDIA Auto Ontology：企业数据语义层自动起草与查数架构](agent-data-semantics/nvidia-auto-ontology.md) | Apache-2.0（19,310 stars，BIRD-Interact 与 BEAVER 第一）；自动起草加专家认证两阶段、六要素本体、Apache Ossie 兼容、11 引擎与 MCP 拒答机制、默认 NIM/Nemotron 角色绑定、适用边界及与 Palantir Ontology 的市场重叠与动机对照 | 2026-12-06 |
+
+## home-network
+
+家庭无线与光猫：诊断顺序、代理环境下的测量陷阱，以及本机光猫 Web 接口与字段判据。
+
+| Article | Summary | Updated |
+|---------|---------|---------|
+| [家庭 Wi-Fi 诊断手册](home-network/home-wifi-diagnosis-playbook.md) | 测量顺序（射频→空载延迟→DNS→满载）、Fake-IP 下纯 IP 测量、TUN 折叠 traceroute、本机 2.4G/5G 对照（满载延迟 44.35→2 ms，三流 185.9→223 Mbps）、处置优先级与凭据规范 | 2026-12-06 |
+| [光猫 Web 接口与字段判据](home-network/fiberhome-hg6045f3-web-api.md) | HG6045F3 的 ajaxmethod 登录流程与接口清单、光功率 -25.09 dBm 读数与六次采样稳定性、IPv6 前缀未下发、运营商私网 WAN、area_code 与 ITMS 域名不一致 | 2026-12-06 |

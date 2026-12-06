@@ -3352,3 +3352,7 @@
 - Disposition: Update
 - Raw: raw/omp/2026-12-06-omp-19-4-6-release-notes.md
 - Updated: OMP Compaction Methods & History URI Tool Support; OMP agent.db 与 history.db：存储职责、表归属与索引级损坏修复; OMP 会话内导航：/branch 与 /tree; OMP /tan：后台 fork 分身命令
+
+## [2026-12-06] ingest | 家庭 Wi-Fi 与光猫诊断手册
+- Disposition: New
+- Raw: raw/home-network/2026-12-06-home-wifi-ont-diagnosis-session.md
