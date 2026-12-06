@@ -1,0 +1,92 @@
+# AIStudio2API 的账户状态与 Windows 远程续签
+
+> Sources: Mag1cFall/AIStudio2API v0.3.17 源码直读（internal/app/admin.go、internal/aistudio/accounts.go、internal/aistudio/service.go、internal/chromeauth/、internal/setup/、internal/api/router.go，commit 5deae85ad37f6073cd475d3f5e5b6c77c6da0181）；仓库 docs/development.md；上游 Issue #193；Google AI Studio 验证官方文档；本机 WSL 服务与 Windows 客户端实测，2026-12-06
+> Raw: [AIStudio2API 的 verify-account 状态机与 Windows 远程续签](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-account-state-and-pairing.md); [AIStudio2API 验证完成后的收尾与进程形态](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-completion-and-process-topology.md)
+> Updated: 2026-12-06
+
+## Overview
+
+`AIStudio2API` 的 `Verification required` 不是一个会被刷新或重启自动清掉的提示，而是持久化在本地账户状态里的 `restricted`；只有一次生成核对通过才解除。同时，能自动换新 Cookie 的远程续签只认 Windows 上从 Chrome 导入的账户，换的是 Cookie，与生成调用是否被 Google 放行是两条独立路径。把这两件事混在一起，就会得出「续签成功所以能用了」的错误结论。
+
+## 状态怎么写入、怎么解除
+
+| 位置 | 行为 |
+|---|---|
+| `internal/aistudio/accounts.go` L2390-L2426 | 普通目录同步成功时保留已有 `verificationRestriction`，不会因目录读取成功而清除 |
+| `internal/aistudio/accounts.go` L3163-L3242 | 受限状态持久化为 `runtime.Restricted`；解除条件是生成核对通过 |
+| `internal/aistudio/service.go` L474-L623 | `RefreshAccountState` 刷新时会真发一条生成核对；收到验证类拒绝时 `MarkRestricted` 后返回 nil |
+
+`ClearAccountState` 只清本地标志，不做核对。因此手工把状态改成 Ready 不等于修复：服务会立刻调度这个账户，Google 该拒还是拒。
+
+这也解释了本机实测里最反直觉的一点：管理页 `Refresh now` 返回 HTTP 200、耗时约 7292 ms、档位 Pro 与 52 个模型都没变，账户仍是 `restricted`。HTTP 200 只表示刷新流程走完。
+
+## 受限账户的导入与删除
+
+- `internal/app/admin.go` L512-L525：导入前先检查本地 `restricted`，命中即拒绝，此时还没有检查新 Cookie。
+- `internal/app/admin.go` L702-L707：同邮箱账户且 `RenewalToken` 非空时返回 409 `account_exists`。
+- `internal/app/admin.go` L741-L790：同邮箱原地导入走 `upsertAccount` → `updateImportedAccount`，保留已有运行态资源绑定与模型资格。
+- `internal/app/admin.go` L1073-L1074：删除账户会连带删除账户目录，Cookie、指纹、资源绑定与资格记录一并清除。
+
+## 远程续签的平台边界
+
+仓库 `docs/development.md` L96-L105：只有上传的账户带 Chrome OAuth 材料时，`setup --remote` 才留在前台续签；`--login`、Cookie 导入、文件导入都是上传一次即退出。
+
+`internal/setup/renewal.go` L20-L22：续签间隔 100 分钟，失败后 5 分钟重试，调用 `chromeauth.Refresh` 用 Chrome 的 OAuth 材料签发新会话。
+
+`internal/chromeauth/platform_other.go` L11-L15（`//go:build !windows`）直接返回「Chrome OAuth 导入仅支持 Windows」，`internal/chromeauth/abe_unsupported.go` 中 `Supported = false`。所以把 `runtime/remote-renewals.json` 复制到 WSL 跑 `--renew` 也必然失败。
+
+## 本机实测
+
+安装 Windows 发布包（ZIP 内唯一可执行成员 `aistudio2api-v0.3.17-windows-amd64/aistudio2api.exe`），执行 `setup --remote http://127.0.0.1:2048 --email <ACCOUNT> --proxy <LOCAL_PROXY>`：导入成功，日志显示 52 个模型、档位 Pro，`runtime/remote-renewals.json` 生成，首次续签成功，`pairing_renewed_at` 为 `2026-12-06T10:57Z`。
+
+同日真实请求 `gemini-4-hydrogen:generateContent`：HTTP 503，「Your account must be verified before it can continue using the Gemini API」。续签成功，生成仍被拒。
+
+## Verify 的显示依赖
+
+WSL2 的 `/tmp/.X11-unix` 是 WSLg 的只读 bind mount，程序回退自建 `Xvfb` 时无法建 socket，管理页显示启动验证浏览器失败。`xdpyinfo` 确认 `DISPLAY=:0` 可用（5760x3760）；给服务加 `Environment=DISPLAY=:0` 后 `Verify` 能拉起 Camoufox 并进入 `Waiting for verification`。
+
+本次扫码后 Google 返回「我们无法通过此设备验证您的账号」。官方 `https://aistudio.google.com/docs/verification` 给出的两类原因是手机近期验证次数达上限，或未通过安全检查；Android 要求未 root、未解锁 bootloader，iPhone 要求 iOS 16.4 以上并开启 App Clips。官方同时写明 AI Pro 不豁免这项验证。
+
+## 验证完成后的收尾与进程形态
+
+`Verify` 结束后有两条分支：`账户验证完成`，或 `账户验证窗口已关闭，账户仍需要验证`。窗口关闭不等于通过——扫码取消、超时，或会话仍被判定受限时，窗口同样关闭，只是消息换成后者（`internal/app/admin.go` L1240-L1252）。
+
+写回 Cookie 时保留账户原有的 `AuthExtension`，即 Windows 续签材料不被覆盖；只有 Google 认证签名 Cookie 变化时才重置 Worker（同文件 L1328-L1351 的 syncVerifiedCookies；L1353 起 signingCookiesChanged 比较 `SAPISID`、`__Secure-1PAPISID`、`__Secure-3PAPISID`、`__Secure-1PSID`、`__Secure-3PSID`）。
+
+两个容易混淆的点，分开看：
+
+- **扫码对象**：受限状态持久化在 2048 账户目录里。在 Windows Chrome 里扫码不会写回 2048，反过来在 2048 的 `Verify` 里扫码也不会更新 Windows Chrome 的会话。所以换到能用的手机后，扫的是 2048 那个窗口里的二维码。
+- **浏览器是否常驻**：默认 `spidermonkey` 后端在服务进程内完成 WAA 初始化与 proof 生成，日常请求不依赖常驻浏览器；只有 `WAA_BACKEND=camoufox` 时，这部分与 GenerateContent 才由 Camoufox 官网页面承担（`docs/development.md` L3）。`Verify` 打开的是这一次验证用的一次性窗口。
+
+## 单进程与双进程
+
+服务端本身带续签器 `authRuntimeRefresher`，用账户保存的 Chrome OAuth 材料原地轮换 DBSC 会话（`internal/app/auth_retry.go` L25-L34，绑定 Cookie 的刷新阈值为 2 分钟）。所以只要服务端能读到这些材料，一个进程就够。
+
+| 形态 | 条件 | 进程 |
+|---|---|---|
+| 单进程 | 服务端与 Chrome OAuth 材料在同一台 Windows 机器 | 服务端自己续签 |
+| 双进程 | 服务端在 WSL / Linux / 容器，材料在 Windows Chrome | 服务端 + Windows 侧 `setup --remote ... --renew` |
+
+双进程的由来是平台限制：`internal/chromeauth` 的非 Windows 构建读不到 Chrome OAuth 材料。`--remote` 续签进程每 100 分钟推一次新会话，失败 5 分钟后重试；收到 401 `pairing_renewal_invalid` 或 404 `account_not_found` 时停止该账户续签并删除记录，材料和凭据保存在本机 `runtime/remote-renewals.json`（权限 0600）。
+
+本机现在属于双进程：服务端是 WSL 的 `aistudio2api.service`，Windows 侧由计划任务运行续签进程。两个进程同时常驻是当前部署条件的产物，不是必须。
+
+## 触发原因的证据边界
+
+已核实：Chrome 网页端可用；2048 读取目录可用；2048 生成被拒；账户 `device_bound_session=true`。
+
+未核实：具体是哪一项差异触发校验。候选包括设备绑定会话、请求环境指纹、出口差异。上游 Issue #193 中关于 WAA 的因果说法仍属报告者猜测，其版本回退实验对应的是另一个 403 错误。扫码通过后，下一轮 Windows 推送（间隔 100 分钟）的新 Cookie 是否会让 Google 重新要求验证，本机未跑完一整轮。
+
+## 结论
+
+1. 恢复入口是账户行的 `Verify`，或换一台符合要求的手机扫码；扫的是 2048 那个窗口的码。
+2. `Refresh now` 的 HTTP 200 不能当作恢复完成。
+3. Windows 客户端负责持续换新 Cookie，与生成校验是两条路径。
+4. 想彻底绕开网页设备校验，只能用绑定 Cloud Billing 的付费 API key；官方另有充值后仍提示验证的个案，适用条件未完全确定。
+5. 两个进程不是硬性设计：服务端能读到 Chrome OAuth 材料时单进程即可，双进程只为满足「服务端在 WSL、材料在 Windows」这一组合。
+
+## See Also
+
+- [华为 GSpace 完成 Google AI Studio 账号设备验证](huawei-gspace-ai-studio-verification.md) — 手机侧怎么过设备验证
+- [Gemini 网页池反代项目对照与工具调用机制](gemini-web-reverse-proxy-ecosystem.md) — 十个项目的认证方式与工具调用实现
+- [Google Gemini API CLI 与 AI Pro 四池 Neon 渠道](google-gemini-api-cli-and-neon-channels.md) — 四个额度池与付费 API key 通道

@@ -3312,3 +3312,29 @@
 - Disposition: Update
 - Raw: raw/herdr-plannotator/2026-12-06-plannotator-0-29-20-agy-compatibility.md
 - Updated: Antigravity CLI 配置文件地图与调优项
+
+## [2026-12-06] ingest | AIStudio2API 的账户状态与 Windows 远程续签
+- Disposition: New
+- Raw: raw/ai-coding-agents/2026-12-06-aistudio2api-verify-account-state-and-pairing.md
+- Updated: 华为 GSpace 完成 Google AI Studio 账号设备验证
+- Updated: Gemini 网页池反代项目对照与工具调用机制
+
+## [2026-12-06] ingest | Gemini 网页池反代项目对照与工具调用机制
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-06-gemini-proxy-alternatives-for-real-chrome.md
+
+## [2026-12-06] ingest | Google Gemini API CLI 与 AI Pro 四池 Neon 渠道
+- Disposition: Update; Disputed
+- Raw: raw/ai-coding-agents/2026-12-06-ai-studio-daily-quota-and-rate-limit-page.md
+
+## [2026-12-06] ingest | uv-bun 多目标网关更新器：三服务接入与安全替换
+- Disposition: New
+- Raw: raw/ai-coding-agents/2026-12-06-uv-bun-gateway-updater-implementation.md
+
+## [2026-12-06] ingest | AIStudio2API 验证收尾与进程形态
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-06-aistudio2api-verify-completion-and-process-topology.md
+
+## [2026-12-06] ingest | AIStudio2API 双进程运行手册
+- Disposition: New
+- Raw: raw/ai-coding-agents/2026-12-06-aistudio2api-dual-process-runbook.md

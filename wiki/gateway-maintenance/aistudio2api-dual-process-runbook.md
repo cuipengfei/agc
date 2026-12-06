@@ -1,0 +1,107 @@
+# AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）
+
+> Sources: 本机部署与实测（`aistudio2api.service`、计划任务 `AIStudio2API-Pairing`、`uv-bun` 三目标）；Mag1cFall/AIStudio2API v0.3.17 源码（internal/app/admin.go、internal/app/auth_retry.go、internal/chromeauth/）与 docs/development.md，2026-12-06
+> Raw: [AIStudio2API 双进程部署维护手册](../../raw/ai-coding-agents/2026-12-06-aistudio2api-dual-process-runbook.md)
+> Updated: 2026-12-06
+
+## 这套部署由两部分组成
+
+服务端在 WSL，只做一件事：对外提供 API 并向 Google 发请求。续签客户端在 Windows，只做一件事：用 Windows Chrome 的 OAuth 材料每 100 分钟换一份新 Cookie 推给服务端。
+
+两者都常驻。服务端停则 API 全断；续签客户端停则约两小时后 Cookie 过期、请求被 Google 拒绝。
+
+| 部分 | 位置 | 入口 |
+|---|---|---|
+| 服务端 | WSL 用户级 `aistudio2api.service` | `~/.config/systemd/user/aistudio2api.service` |
+| 续签客户端 | Windows 计划任务 `AIStudio2API-Pairing` | `%LOCALAPPDATA%\AIStudio2API-Pairing\manage.ps1` |
+
+为什么不能只跑一个：`internal/chromeauth` 的非 Windows 构建读不到 Chrome OAuth 材料，而服务端只有在账户里存有 `AuthExtension` 时才能原地续签。服务端直接跑在 Windows 上时一个进程够用；服务端在 WSL 就必须配 Windows 续签进程。
+
+## 第一步：确认两端都在运行
+
+依次执行，每一步有明确的期望值。
+
+```bash
+systemctl --user is-active aistudio2api.service
+```
+期望输出 `active`。
+
+```bash
+curl -s http://127.0.0.1:2048/api/status
+```
+期望 `state` 为 `RUNNING`。
+
+```bash
+curl -s http://127.0.0.1:2048/api/accounts
+```
+读 `pairing_renewed_at`，应在最近 100 分钟内更新过；同时读 `state` 与 `verification_required`。
+
+```powershell
+& "$env:LOCALAPPDATA\AIStudio2API-Pairing\manage.ps1" -Action Status
+```
+期望 `running`、`installed`、`paired` 三个都为 `true`。
+
+四步全部符合才判定这套部署健康。任一步不符，按下表处理。
+
+## 第二步：按现象修复
+
+| 现象 | 原因 | 动作 |
+|---|---|---|
+| `Verify` 报无法启动验证浏览器 | WSL2 的 `/tmp/.X11-unix` 只读，程序自建 Xvfb 失败 | 单元加 `Environment=DISPLAY=:0`，`systemctl --user daemon-reload` 后 `restart` |
+| 远程添加返回 409 `account_exists` | 同邮箱账户已存在且带续签令牌 | 备份 `auth/` 后删除旧账户再配对 |
+| 账户长期 `restricted` | 受限状态持久化，刷新与重启都保留 | 走账户行 `Verify` 扫码，或换符合要求的手机 |
+| `paired=false` | 未完成配对，或记录被删 | 运行桌面快捷方式 `connect.ps1` 重新配对 |
+| `renewal.log` 出现 401 | `pairing_renewal_invalid`，令牌失效 | 重新配对 |
+| `renewal.log` 出现 404 | `account_not_found`，账户已删除 | 重新配对 |
+| 更新后服务未就绪 | systemd 在 exec 前就报 active | 等待窗口内重试 `/proc/<pid>/exe`，不要一次性判断 |
+| PowerShell 读不到自己的脚本 | 子文件被切断 ACL 继承 | 只保护根目录，子项继承 |
+
+## 第三步：升级
+
+```bash
+uv-bun --gemini-check
+uv-bun --gemini-up
+```
+
+这两个命令覆盖三套程序：WSL 的 `gemini-web2api-go`、WSL 的 `AIStudio2API`、Windows 的 `aistudio2api.exe`。升级会停服务、备份、原子替换、启动验收，失败回滚。细节见 [uv-bun 多目标网关更新器](uv-bun-multi-target-updater.md)。
+
+完成判据：命令输出三个目标均为目标版本或 `already latest`，且第一步的四项检查全部通过。
+
+## 第四步：重新配对
+
+只有账户被删除、令牌失效或换电脑时才需要。
+
+1. 打开 `http://127.0.0.1:2048/?tab=accounts`，点「添加账户」→「远程添加」，来源选「该电脑 Chrome 中的账户」。
+2. 运行生成的命令，或双击桌面快捷方式 `AIStudio2API Connect`。
+3. 令牌过期就在对话框点「换一个令牌」，旧令牌立即作废。
+
+完成判据：`runtime/remote-renewals.json` 出现该账户，管理页 `pairing_renewed_at` 更新。
+
+删除已有账户前先备份：
+
+```bash
+cp -a /home/cpf/code-inside/aistudio2api/auth ~/aistudio2api-auth-backup
+```
+
+## 续签客户端内部逻辑
+
+`manage.ps1` 负责任务本身：`Install` 登记登录触发、无限执行时限、失败每分钟重试的计划任务；`Stop` 停任务并结束固定可执行路径下的全部进程；`Start` 启动任务；`Status` 只输出三个布尔值。
+
+`run.ps1` 负责运行期：拉起 WSL 服务、轮询 `api/status`、管理端为 `STOPPED` 时 `POST /api/control/start`、检测到正在人工验证时暂停推送，其余时间每 60 秒执行 `setup --remote ... --renew` 并写入 `runtime/renewal.log`。
+
+## 凭据边界
+
+- WSL `auth/` 存账户 Cookie 与指纹，`runtime/` 存数据库与队列。
+- Windows `runtime/remote-renewals.json`（权限 0600）存 OAuth 材料与续签令牌。
+- 两处都不进版本库；备份同样要限权。
+
+## 当前未解决
+
+2026-12-06 实测：账户 `restricted`、`verification_required=true`、`device_bound_session=true`；`Refresh now` 返回 200 仍受限；Windows 续签成功当天 `generateContent` 仍返回 503；手机扫码被 Google 以设备原因拒绝。
+
+扫码通过后下一轮推送是否再次触发验证，以及 Windows 重启后计划任务能否自动恢复，均未跑完实机验证。
+
+## See Also
+
+- [AIStudio2API 的账户状态与 Windows 远程续签](../ai-coding-agents/aistudio2api-account-state-and-pairing.md) — 状态机、续签条件与单/双进程判定
+- [uv-bun 多目标网关更新器：三服务接入与安全替换](uv-bun-multi-target-updater.md) — 升级、备份与回滚细节

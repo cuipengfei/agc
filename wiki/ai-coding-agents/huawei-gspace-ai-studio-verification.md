@@ -1,7 +1,7 @@
 # 华为 GSpace 完成 Google AI Studio 账号设备验证
 
-> Sources: Google AI Studio 官方文档（verification、available-regions），2026-12-06 采集；Google reCAPTCHA 帮助文档（answer/16609652）与 assetlinks.json，2026-12-06 采集；Google AI 开发者论坛主题 200393、199351、201665、205041 与 GrapheneOS 论坛主题 35332、35428，2026-12-06 采集；华为手机 GSpace 真机实测记录，2026-12-06
-> Raw: [Google AI Studio 官方文档与论坛核查摘录](../../raw/ai-coding-agents/2026-12-06-ai-studio-verification-official-and-forum.md); [华为 GSpace 完成 Google AI Studio 账号设备验证真机记录](../../raw/ai-coding-agents/2026-12-06-huawei-gspace-ai-studio-verify-session.md)
+> Sources: Google AI Studio 官方文档（verification、available-regions），2026-12-06 采集；Google reCAPTCHA 帮助文档（answer/16609652）与 assetlinks.json，2026-12-06 采集；Google AI 开发者论坛主题 200393、199351、201665、205041 与 GrapheneOS 论坛主题 35332、35428，2026-12-06 采集；华为手机 GSpace 真机实测记录，2026-12-06；Mag1cFall/AIStudio2API v0.3.17 源码与本机实测，2026-12-06
+> Raw: [Google AI Studio 官方文档与论坛核查摘录](../../raw/ai-coding-agents/2026-12-06-ai-studio-verification-official-and-forum.md); [华为 GSpace 完成 Google AI Studio 账号设备验证真机记录](../../raw/ai-coding-agents/2026-12-06-huawei-gspace-ai-studio-verify-session.md); [AIStudio2API 的 verify-account 状态机与 Windows 远程续签](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-account-state-and-pairing.md)
 > Updated: 2026-12-06
 
 ## Overview
@@ -45,6 +45,21 @@ GSpace 默认隐藏 Google Play 商店入口，Play 商店页面也不直接展�
 | 第二次 | 改用 `Binary Eye` 扫码并点击「打开」，跳转至另一应用并显示「验证完成」 | 「验证您的设备时出了点问题。请检查您的连接或浏览器扩展程序（例如广告拦截器），然后重试。」 | 官方排障表对该报错给出的原因是网络规则或浏览器扩展拦截 reCAPTCHA 脚本；实际原因未确认 |
 | 后续 | 无新的操作记录 | 用户回传「that worked」，AI Studio Playground 恢复对话 | 第二次报错到成功之间执行的操作未记录，成功原因未确认 |
 
+## 验证通过不等于反代恢复（2026-12-06 实测）
+
+同一账号在用户自己的 Chrome 网页端 Playground 恢复对话之后，WSL 中 `AIStudio2API` 仍返回 `verify-account`：
+
+| 观测 | 结果 |
+|---|---|
+| 账户状态字段 | `state=restricted`、`verification_required=true`、`device_bound_session=true`、`benefit_tier=Pro` |
+| 管理页 `Refresh now` | HTTP 200，耗时约 7292 ms，档位 Pro、模型 52 个不变，仍为 `restricted` |
+| `gemini-4-hydrogen:generateContent` | HTTP 503，「Your account must be verified before it can continue using the Gemini API」 |
+| 管理页 `Verify` 扫码 | 「我们无法通过此设备验证您的账号」，与本文第一次尝试同一文案 |
+
+`Refresh now` 返回 200 与「仍然受限」可以同时成立：刷新流程会真发一条生成核对，收到验证拒绝时标记受限后正常返回，所以管理页的 HTTP 状态不能当作恢复判据。
+
+Windows 客户端已完成配对并成功续签（`pairing_renewed_at` 更新到 2026-12-06），同日生成调用仍被拒。Cookie 续签与生成校验是两条独立路径，机制细节见 [AIStudio2API 的账户状态与 Windows 远程续签](aistudio2api-account-state-and-pairing.md)。
+
 ## 证据边界
 
 - **单次真机通过**：上述操作序列基于 2026-12-06 单台华为设备与 GSpace 的一次端到端通过记录，不能单独代表所有华为机型、HarmonyOS 版本或其他虚拟容器的稳定通过率。第三次成功前用户实际执行的操作（刷新页面、调整扩展、代理或 DNS）没有记录，恢复的具体原因未确认。
@@ -53,3 +68,4 @@ GSpace 默认隐藏 Google Play 商店入口，Play 商店页面也不直接展�
 ## See Also
 
 - [Google AI Studio Prepay 账单、月度 Credits 与 Spend Cap 边界](google-ai-studio-prepay-billing-and-spend-cap.md) — 绑定 Cloud Billing 与付费 API key 的账单规则与额度边界
+- [AIStudio2API 的账户状态与 Windows 远程续签](aistudio2api-account-state-and-pairing.md) — restricted 的持久化、生成核对触发与 Windows-only 续签
