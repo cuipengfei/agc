@@ -358,8 +358,8 @@ OMP 启动提示与交互快捷方式。
 | [OMP 启动提示全表](omp-tips/startup-tips.md) | 28 条提示（27 条 + 1 条条件提示）、加权随机、Agent Hub、yield-queue | 2026-09-09 |
 | [OMP web search 自定义 Responses API 端点](omp-tips/web-search-custom-responses-provider.md) | codex provider 接入兼容 /codex/responses 的端点：路径拼接、请求形状、凭证分支、实测；2026-11-28 标本机实例已撤 | 2026-11-28 |
 | [OMP web search provider 清单与 fallback](omp-tips/web-search-provider-inventory.md) | 25 个 provider 四类分级、串行 fallback、public 并发合并、webSearchOrder 追加语义、Tavily MCP 与原生 `web/tavily` 凭证来源差异 | 2026-09-29 |
-| [OMP 扩展自动加载机制](omp-tips/omp-extension-auto-loading.md) | OMP 四路合并自动扫描扩展、config.yml 声明非加载开关、canary 实测与禁用正确方法；2026-11-22 补 Git 插件按 manifest 禁用扩展的实例；2026-11-30 补替换扩展后需重启宿主才生效、嵌套守卫在宿主 shell 内验证必然 0 请求 | 2026-11-30 |
-| [OMP Git 插件升级与本地筛选](omp-tips/omp-git-plugin-updates.md) | uv-bun 对 Git 插件的检查与刷新路径；omp-kit-companion 按扩展、技能和规则分别筛选；本机 19 条插件规则发现与匹配验证 | 2026-11-22 |
+| [OMP 扩展自动加载机制](omp-tips/omp-extension-auto-loading.md) | OMP 四路合并自动扫描扩展、config.yml 声明非加载开关、canary 实测与禁用正确方法；2026-11-22 补 Git 插件按 manifest 禁用扩展的实例；2026-11-30 补替换扩展后需重启宿主才生效、嵌套守卫在宿主 shell 内验证必然 0 请求；2026-12-07 补 `omp-kit-companion` 升至 `0.2.177` 增至 16 个扩展与黑名单随升级复核 | 2026-12-07 |
+| [OMP Git 插件升级与本地筛选](omp-tips/omp-git-plugin-updates.md) | uv-bun 对 Git 插件的检查与刷新路径；omp-kit-companion 按扩展、技能和规则分别筛选；2026-11-22 19 条插件规则验证标 Outdated，2026-12-07 补 `0.2.177` 黑名单漂移与收紧后 45 条规则中 14 条来自插件（16 扩展全禁、7 技能全忽略） | 2026-12-07 |
 | [Kiro 接入 OMP 设置与验证实录](omp-tips/kiro-omp-setup-via-ns-bridge.md) | OMP 18.22.2 内置 Kiro 与 ns-omp-provider-kiro 0.5.3 的 kiro-api 注册冲突、单插件禁用和 RPC 启动验证；保留 OMP 18.12.5 接入与目录刷新记录 | 2026-11-18 |
 
 ## kimi-claw
@@ -445,7 +445,8 @@ OMP TTSR 流式行为护栏、Extension 分层与上下文处置。
 | [OMP Extension 与 TTSR 分层防护](omp-ttsr/extension-and-ttsr-layering.md) | schema、tool_call extension 与 TTSR 的职责边界；TTSR 两类规则（流式条件 vs `question` 判定）的适用范围 | 2026-10-08 |
 | [TTSR keep vs discard](omp-ttsr/keep-vs-discard.md) | 命中规则后保留或丢弃错误上下文的证据与取舍 | 2026-08-26 |
 | [OMP TTSR 与 /omfg](omp-ttsr/ttsr-and-omfg.md) | TTSR scope、配置、生命周期、规则生成与实测边界；deferred 注入竞态；2026-11-22 补规则级 interrupt/repeat、alwaysApply 分组及插件规则加载 | 2026-11-22 |
-| [OMP 社区 TTSR 规则资源与筛选](omp-ttsr/community-rule-packs-and-selection.md) | 公开 TTSR 规则仓库的 stars、最后 push、规则形态与适用限制；优先阅读来源；omp-kit-companion 的 Git 插件安装与本地筛选 | 2026-11-22 |
+| [OMP 社区 TTSR 规则资源与筛选](omp-ttsr/community-rule-packs-and-selection.md) | 公开 TTSR 规则仓库的 stars、最后 push、规则形态与适用限制；优先阅读来源；omp-kit-companion 的 Git 插件安装与本地筛选（2026-12-07 更新至 `0.2.177` 45/14 并链接全量盘点专文） | 2026-12-07 |
+| [omp-kit-companion 0.2.177 资产清点、筛选清单与禁用依据](omp-ttsr/omp-kit-companion-inventory-and-filtering.md) | 7 类目录资产自动发现边界；浮动 Git 依赖黑名单漂移（`0.2.145`→`0.2.177` 漏网 `install-ancestor-prefix`、`backend-foundations` 与 2 条退役残留）；28 条规则 14 留 14 禁清单；16 个扩展按默认生效 6 个与集群 10 个分层的源码依据；7 个技能忽略依据与验证边界 | 2026-12-07 |
 | [TTSR 规则可靠性与误报案例](omp-ttsr/rule-design-and-false-positive-cases.md) | 文本匹配与实际验证的区别；无效测试提醒；remnic 放弃广泛检测的合法代码案例；验证检查范围与 429 Retry-After 边界 | 2026-11-22 |
 
 ## personal-knowledge

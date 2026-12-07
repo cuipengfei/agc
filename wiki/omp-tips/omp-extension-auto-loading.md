@@ -1,8 +1,8 @@
 # OMP 扩展自动加载机制
 
-> Sources: oh-my-pi 上游源码直读（can1357/oh-my-pi commit 71c5eec）+ 本机 canary 探针实测（2026-09-19）；omp-kit-companion manifest 与本机安装，2026-11-22
-> Raw: [extension-auto-loading-canary](../../raw/omp-tips/2026-09-19-extension-auto-loading-canary.md); [omp-kit-companion 安装与验证](../../raw/omp-extensibility/2026-11-22-omp-kit-companion-plugin-install.md); [跨虚拟桌面的 agent 状态浮窗](../../raw/wsl-windows/2026-11-30-cross-desktop-agent-status-overlay.md)
-> Updated: 2026-11-30
+> Sources: oh-my-pi 上游源码直读（can1357/oh-my-pi commit 71c5eec）+ 本机 canary 探针实测（2026-09-19）；omp-kit-companion 0.2.145 manifest 与本机安装，2026-11-22；omp-kit-companion 0.2.177 盘点与黑名单复核，2026-12-07
+> Raw: [extension-auto-loading-canary](../../raw/omp-tips/2026-09-19-extension-auto-loading-canary.md); [omp-kit-companion 安装与验证](../../raw/omp-extensibility/2026-11-22-omp-kit-companion-plugin-install.md); [跨虚拟桌面的 agent 状态浮窗](../../raw/wsl-windows/2026-11-30-cross-desktop-agent-status-overlay.md); [omp-kit-companion 0.2.177 盘点与筛选](../../raw/omp-extensibility/2026-12-07-omp-kit-companion-0-2-177-audit.md)
+> Updated: 2026-12-07
 
 OMP 会自动扫描扩展目录加载全部 `*.ts`/`*.js` 扩展文件；config.yml 的 `extensions` 列表只是追加/去重，**不是加载开关**。
 
@@ -49,7 +49,7 @@ OMP 会自动扫描扩展目录加载全部 `*.ts`/`*.js` 扩展文件；config.
 2. 加入 `disabledExtensions` 列表
 3. 临时全局关闭：`--no-extensions`
 
-Git 插件同样按 manifest 的扩展入口加载。2026-11-22 安装 `omp-kit-companion@0.2.145` 后，本机将其 manifest 中 15 个扩展入口全部写入 `disabledExtensions`，保留规则资源；仓库里其他扩展文件不能按目录总数算作该插件自动加载项。配置与规则验证见 [OMP Git 插件升级与本地筛选](omp-git-plugin-updates.md)。
+Git 插件同样按 manifest 的扩展入口加载。2026-11-22 安装 `omp-kit-companion@0.2.145` 后，本机将其 manifest 中 15 个扩展入口全部写入 `disabledExtensions`，保留规则资源；仓库里其他扩展文件不能按目录总数算作该插件自动加载项。2026-12-07 浮动依赖升级至 `0.2.177` 后，manifest 增至 16 个扩展（新增默认生效的 `install-ancestor-prefix`），说明采用黑名单模式时每次插件升级后需对照新 manifest 补全 `disabledExtensions`。配置、升级漂移与 16 个扩展源码核查见 [OMP Git 插件升级与本地筛选](omp-git-plugin-updates.md) 与 [omp-kit-companion 0.2.177 资产清点、筛选清单与禁用依据](../omp-ttsr/omp-kit-companion-inventory-and-filtering.md)。
 
 ## 替换已加载扩展后的生效条件
 

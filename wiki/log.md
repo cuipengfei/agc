@@ -3362,3 +3362,9 @@
 - Disposition: New; Update
 - Raw: raw/ai-coding-agents/2026-12-06-pstack-0-15-51-additions-and-antigravity.md
 - Updated: pstack 技能地图与行为; pstack 移植版生态全景; pstack 形式化验证工具链：TLA+、TLC 与 statechart
+
+
+## [2026-12-07] ingest | omp-kit-companion 0.2.177 资产清点、筛选清单与禁用依据
+- Disposition: New; Update
+- Raw: raw/omp-extensibility/2026-12-07-omp-kit-companion-0-2-177-audit.md
+- Updated: OMP Git 插件升级与本地筛选; OMP 社区 TTSR 规则资源与筛选; OMP 扩展自动加载机制

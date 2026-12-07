@@ -1,8 +1,8 @@
 # OMP 社区 TTSR 规则资源与筛选
 
-> Sources: can1357/oh-my-pi 官方规则文档，2026-11-22；各候选公开仓库源码与 GitHub API，2026-11-22
-> Raw: [生态候选与官方规则分类](../../raw/omp-ttsr/2026-11-22-omp-ttsr-ecosystem-survey.md); [omp-kit-companion 安装与验证](../../raw/omp-extensibility/2026-11-22-omp-kit-companion-plugin-install.md)
-> Updated: 2026-11-22
+> Sources: can1357/oh-my-pi 官方规则文档，2026-11-22；各候选公开仓库源码与 GitHub API，2026-11-22；JYeswak/omp-kit-companion 0.2.177 盘点与本机筛选验证，2026-12-07
+> Raw: [生态候选与官方规则分类](../../raw/omp-ttsr/2026-11-22-omp-ttsr-ecosystem-survey.md); [omp-kit-companion 安装与验证](../../raw/omp-extensibility/2026-11-22-omp-kit-companion-plugin-install.md); [omp-kit-companion 0.2.177 盘点与筛选](../../raw/omp-extensibility/2026-12-07-omp-kit-companion-0-2-177-audit.md)
+> Updated: 2026-12-07
 
 ## 先分清规则形态
 
@@ -35,6 +35,9 @@ Git 插件可以整体安装，再用本地配置忽略无关资源。`omp-kit-c
 
 安装后 `omp ttsr list` 报告 50 条规则，其中 19 条来自插件。对 `All tests pass now.` 执行 `omp ttsr test` 命中 `kit-unverified-done`。该命令验证规则发现和正则匹配，尚未覆盖新会话实际中断、其余规则及中文效果。
 
+> **Status: Outdated** (2026-12-07)
+> 本机 `omp-kit-companion` 升至 `0.2.177` 后，经逐项源码复核收紧筛选：16 个 manifest 扩展全禁用、7 个技能全忽略、`rules/*.md` 28 条中保留 14 条与停用 14 条（移除 2 条已退役旧项）。调整后 `omp ttsr list --json` 报告 45 条规则，其中 14 条来自插件。完整清点与 37 项禁用依据见 [omp-kit-companion 0.2.177 资产清点、筛选清单与禁用依据](omp-kit-companion-inventory-and-filtering.md)。
+
 ## 选择时的判断
 
 优先看规则能否独立运行、检查范围是否准确、正常情况会不会误报，以及提醒方式是否符合当前任务。仓库 Stars 常用于排序阅读，不能直接代表规则有效性。
@@ -43,6 +46,7 @@ Git 插件可以整体安装，再用本地配置忽略无关资源。`omp-kit-c
 
 ## See Also
 
+- [omp-kit-companion 0.2.177 资产清点、筛选清单与禁用依据](omp-kit-companion-inventory-and-filtering.md)
 - [OMP TTSR 与 /omfg](ttsr-and-omfg.md)
 - [规则可靠性与误报案例](rule-design-and-false-positive-cases.md)
 - [OMP 扩展自动加载机制](../omp-tips/omp-extension-auto-loading.md)
