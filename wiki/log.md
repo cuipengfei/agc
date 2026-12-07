@@ -3383,3 +3383,8 @@
 - Disposition: New; Update
 - Raw: raw/ai-coding-agents/2026-12-08-pstack-execution-records-and-recovery.md
 - Updated: pstack 技能地图与行为
+
+## [2026-12-08] ingest | OMP Antigravity 兼容扩展与 12-07 上游状态
+- Disposition: Update
+- Raw: raw/omp-auth/2026-12-08-omp-antigravity-dec7-state-and-429-ab-probe.md; raw/ai-coding-agents/2026-12-08-antigravity-acp-bridges-audit-and-adoption.md; raw/omp-extensibility/2026-12-08-antigravity-extensions-implementation-and-babel-fix.md; raw/agent-tooling/2026-12-08-evidence-and-restatement-discipline.md
+- Updated: OMP `antigravity-cli`：把 Google Antigravity CLI 包装成 ACP provider; OMP Hooks vs Extensions; Antigravity 第三方客户端与 ACP 桥接对照; 配置与代码任务的范围控制、恢复与验证

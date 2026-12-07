@@ -1,8 +1,8 @@
 # 配置与代码任务的范围控制、恢复与验证
 
-> Sources: 本机会话记录与仓库状态核对, 2026-11-28；正式提交规则、全量测试与 GitHub Issue can1357/oh-my-pi#20904 公开讨论，2026-11-28
-> Raw: [一次配置任务的范围蔓延与恢复](../../raw/agent-tooling/2026-11-28-scope-control-and-verification-lessons.md); [GPT-6.1 Sol 的命中与请求间隔](../../raw/copilot-gateway/2026-11-28-gpt-sol-cache-interval-from-usage-history.md); [正式提交前的全量验证与宿主窄检查冲突](../../raw/agent-tooling/2026-11-28-full-suite-before-formal-commit.md); [agy 配置文件地图与权限模式摘录](../../raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md)
-> Updated: 2026-12-02
+> Sources: 本机会话记录与仓库状态核对, 2026-11-28；正式提交规则、全量测试与 GitHub Issue can1357/oh-my-pi#20904 公开讨论，2026-11-28；本会话 2026-12-07 至 12-08 的用户批注、advisor 反馈与逐轮回答摘录
+> Raw: [一次配置任务的范围蔓延与恢复](../../raw/agent-tooling/2026-11-28-scope-control-and-verification-lessons.md); [GPT-6.1 Sol 的命中与请求间隔](../../raw/copilot-gateway/2026-11-28-gpt-sol-cache-interval-from-usage-history.md); [正式提交前的全量验证与宿主窄检查冲突](../../raw/agent-tooling/2026-11-28-full-suite-before-formal-commit.md); [agy 配置文件地图与权限模式摘录](../../raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md); [事实与推断的标注、矛盾调查与真机验证优先](../../raw/agent-tooling/2026-12-08-evidence-and-restatement-discipline.md)
+> Updated: 2026-12-08
 
 ## Overview
 
@@ -61,6 +61,16 @@ Plannotator 批注里的「👍 Looks good」表示这段文字本身没问题�
 可复用判据是动作留下的状态：读文件、查命令行帮助、检索文档不改动任何东西，可以直接做；建软链接、写配置文件、`git add`、改 manifest 会在磁盘或索引里留下痕迹，需要用户在同一轮里明确要求执行，或者先问一句。
 
 评审反馈说「这段文字没问题」，执行反馈才说「按这个做」。两种反馈出现在同一个界面上时，按文字内容判断它在评审什么，不从出现位置推断授权。
+
+## 事实标注、矛盾调查与真机验证
+
+结论先给时，证据不足的判断要当场标注推断，不能拿旧材料里的表态强行圆场。2026-12-07 的一次回答把「内置 `antigravity-cli` 大概率已经安全了」「OMP 已放弃淘汰」当作判断交出，并拿 11-27 维护者「停用这批集成」的旧话解释「为什么修 bug」。批注要求逐条读源码后作废了旧判断：`can1357` 在 12-01 之后对该模块只做过一笔提交（`36268ced`，6 个文件、以定价 kdl 为主），`antigravity-cli.kdl` 的登录警告一字未改，合规问题仍 open。维护者继续合入修复只能证明代码仍在维护，不能推出合规或不再停用。
+
+面对「为什么修 bug 不删功能」这类矛盾，查维护者实际动作与时间线，不编动机。逐笔核对的结果是：`#21784`、`#21940` 由外部贡献者 `@koeria`、`@y0usaf` 提交、`can1357` 合并，`d9bc1a2716`、`e81586288c` 由 `@roboomp` 提交，官方登录替代方案 PR `#21383` 仍是 draft。这些是可核对事实，「维护者决定不删」仍属推断。
+
+找证据时先分清对象形态。把「原封不动调 `agy` 的薄壳客户端」与「把 `agy` 掏空、塞自己提示词和 MCP 工具桥」混在一起，会让正面线索失真；收窄到同架构的 `SenCha930511`、`trozzelle`、`alphastorm` 之后，才得到可比较的 star、发版与 Issue 记录。两条「故意不学」的理由被批注推翻后，直接给出更正后的完整解释，不在交付内容里保留被推翻的说法。
+
+真机验证优先于推理，当前会话本身就可以是验证对象。用本机 `omp -p --no-extensions` 三轮 A/B 与 `acp-server` 日志确认 12-07 原始身份句仍触发 429，比引用 11 月实验记录更直接；配置生效与否可以直接读本轮收到的系统提示词。证据口径还要收紧：`#20891` 的 12-02 自述停用未写发生日期，不能记成「12-01 后零封号」；429 之后换中性句得到 `OK`，只记录该次请求时账号仍可完成生成，不能写成「429 不停账号」。
 
 ## See Also
 
