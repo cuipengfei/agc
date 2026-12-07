@@ -1,8 +1,8 @@
 # Antigravity CLI 配置文件地图与调优项
 
-> Sources: Google Antigravity Docs（Settings, Agent settings, MCP, Hooks, Custom subagents, Migrate from Gemini CLI）, undated; `agy` 1.5.20 changelog; 本机 `~/.gemini` 文件清点与 `mcp-status` 实测, 2026-12-02；`tools/agy-acp-diagnose/status.ts` 与 `cli.ts` 直读，2026-12-03；`plannotator 0.29.20` 与 `backnotprop/plannotator` `apps/gemini` 核对，2026-12-06
-> Raw: [配置文件地图与权限模式摘录](../../raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md); [全局规则加载路径与尺寸上限摘录](../../raw/ai-coding-agents/2026-12-02-agy-global-rules-loading-and-budget.md); [Antigravity CLI 模型标识、推理强度与 Argon 移除](../../raw/ai-coding-agents/2026-12-03-agy-model-variants-and-argon-removal.md); [Plannotator 0.29.20 与 agy 兼容性核查](../../raw/herdr-plannotator/2026-12-06-plannotator-0-29-20-agy-compatibility.md)
-> Updated: 2026-12-06
+> Sources: Google Antigravity Docs（Settings, Agent settings, MCP, Hooks, Custom subagents, Migrate from Gemini CLI）, undated; `agy` 1.5.20 changelog; 本机 `~/.gemini` 文件清点与 `mcp-status` 实测, 2026-12-02；`tools/agy-acp-diagnose/status.ts` 与 `cli.ts` 直读，2026-12-03；`plannotator 0.29.20` 与 `backnotprop/plannotator` `apps/gemini` 核对，2026-12-06；本机 `agy 1.5.25` `strace` 发现路径与 `antigravity-web-search.ts` 实测，2026-12-07 至 12-08
+> Raw: [配置文件地图与权限模式摘录](../../raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md); [全局规则加载路径与尺寸上限摘录](../../raw/ai-coding-agents/2026-12-02-agy-global-rules-loading-and-budget.md); [Antigravity CLI 模型标识、推理强度与 Argon 移除](../../raw/ai-coding-agents/2026-12-03-agy-model-variants-and-argon-removal.md); [Plannotator 0.29.20 与 agy 兼容性核查](../../raw/herdr-plannotator/2026-12-06-plannotator-0-29-20-agy-compatibility.md); [`agy 1.5.25` Agent 发现路径与 Hook 实测](../../raw/ai-coding-agents/2026-12-08-agy-1-5-25-agent-hooks-and-bridge-safety.md)
+> Updated: 2026-12-08
 
 ## Overview
 
@@ -20,6 +20,8 @@
 | 全局规则 | `~/.gemini/AGENTS.md` 等五个路径 | `AGENTS.md`、`.agents/rules/*.md` | 启动时自动加载 |
 
 插件在 `~/.gemini/config/plugins/<name>/`，启用状态另存 `config.json`。全局 skills 有三个被扫描的位置：`~/.gemini/skills/`、`~/.gemini/antigravity-cli/skills/`、`~/.agents/skills/`（1.5.16 起，同名冲突时 `~/.gemini` 优先）。
+
+在 `agy 1.5.25` 上用 `strace` 跟踪 `agy agents` 确认：工作区依次探测 `.agents/hooks.json`、`.agents/plugins`（及 `.txt`/`.json`）与 `.agents/agents`（及 `.txt`/`.json`）；全局依次探测 `~/.gemini/antigravity-cli/hooks.json`、`~/.gemini/config/hooks.json`、`~/.gemini/antigravity-cli/agents`、`~/.gemini/agents`、`~/.gemini/config/agents`（及 `.json`/`.txt`）。`agy agents` 只识别平铺的 `~/.gemini/config/agents/<name>.md`，目录形式 `~/.gemini/config/agents/<name>/agent.md` 会被忽略。
 
 ## settings.json 值得调的键
 
@@ -44,6 +46,8 @@
 ## 三个容易写错位置的地方
 
 Hooks 必须写在 `~/.gemini/config/hooks.json` 或 `.agents/hooks.json`。`settings.json` 里保留 `hooks` 键但从不读取，把 hook 写在那里表现为完全静默无效。
+
+自定义 agent 启用 `inheritCustomizations: false` 时，即使工作区存在 `.agents/hooks.json` 也不会自动加载；必须在 agent frontmatter 中显式通过 `hooks:` 指定该 `hooks.json` 路径，否则前置 hook 静默不运行。
 
 MCP 必须写在 `mcp_config.json`，不再像旧版 Gemini CLI 那样内联进 `settings.json`。远程服务器的键是 `serverUrl`，旧键 `url` 与 `httpUrl` 不被识别。
 
