@@ -3393,3 +3393,8 @@
 - Disposition: Update
 - Raw: raw/ai-coding-agents/2026-12-08-agy-1-5-25-agent-hooks-and-bridge-safety.md; raw/omp-auth/2026-12-08-omp-19-4-8-antigravity-host-and-schema-gaps.md; raw/omp-extensibility/2026-12-08-omp-registertool-essential-loadmode.md
 - Updated: Antigravity CLI 配置文件地图与调优项; Antigravity CLI 权限模式与默认免确认配置; OMP `antigravity-cli`：把 Google Antigravity CLI 包装成 ACP provider; Antigravity 第三方客户端与 ACP 桥接对照; OMP Hooks vs Extensions
+
+## [2026-12-08] ingest | /shake 触发 antigravity-cli 账本失配与单条 prompt 64K token 截断
+- Disposition: Update
+- Raw: raw/omp-auth/2026-12-08-omp-shake-antigravity-ledger-reseed-and-truncation.md; raw/ai-coding-agents/2026-12-08-agy-single-prompt-64k-cap-and-channel-gaps.md
+- Updated: OMP Shake 机制; OMP `antigravity-cli`：Antigravity CLI 的 ACP provider; Antigravity CLI 用量查询与配额/许可证错误分层

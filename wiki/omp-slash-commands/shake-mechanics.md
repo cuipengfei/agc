@@ -1,8 +1,8 @@
 # OMP Shake 机制：外科式上下文裁剪
 
-> Sources: OMP upstream source code（本地树 HEAD 73a11421fe，v18.2.11-58）；`@oh-my-pi/pi-coding-agent` 与 `@oh-my-pi/pi-ai` 18.18.3 源码；`copilot-api` 源码；OpenAI Reasoning 指南与 Responses API 参考
-> Raw: [Compaction 阈值与 Shake 机制源码取证](../../raw/omp-config/2026-10-01-compaction-threshold-and-shake-mechanics.md); [OMP /shake thinking 保留提示与 Responses 原生重放取证](../../raw/omp-slash-commands/2026-11-09-omp-shake-thinking-and-responses-replay.md); [Argon 掉点字节级取证（含 shake 与保温器交互）](../../raw/prompt-caching/2026-11-28-argon-cache-drop-byte-forensics.md)
-> Updated: 2026-11-28
+> Sources: OMP upstream source code（本地树 HEAD 73a11421fe，v18.2.11-58）；`@oh-my-pi/pi-coding-agent` 与 `@oh-my-pi/pi-ai` 18.18.3 源码；`copilot-api` 源码；OpenAI Reasoning 指南与 Responses API 参考；OMP 19.4.8 的 `shake.ts`／`reconcile.ts`／`session-maintenance.ts` 直读与 `bun` 合成的 `planTurn` 重现，2026-12-08
+> Raw: [Compaction 阈值与 Shake 机制源码取证](../../raw/omp-config/2026-10-01-compaction-threshold-and-shake-mechanics.md); [OMP /shake thinking 保留提示与 Responses 原生重放取证](../../raw/omp-slash-commands/2026-11-09-omp-shake-thinking-and-responses-replay.md); [Argon 掉点字节级取证（含 shake 与保温器交互）](../../raw/prompt-caching/2026-11-28-argon-cache-drop-byte-forensics.md); [/shake 触发 antigravity-cli 账本失配与截断](../../raw/omp-auth/2026-12-08-omp-shake-antigravity-ledger-reseed-and-truncation.md)
+> Updated: 2026-12-08
 
 ## 结论
 
@@ -21,6 +21,8 @@ shake 不调用 LLM，按区域把重内容替换成占位符（`[shaken ~N toke
 - 最近一次 compaction boundary 之前的 entry 跳过（那些内容已被摘要取代）。
 - XML 检测保守：只认小写标签名的顶层段，大写/混写忽略。
 - 总节省估计低于 `minSavings`（自动档 4000）时整体 no-op。
+
+两类区域的落写方式不同：`toolResult` 区域把占位符写进结果正文并给消息打 `prunedAt`（`shake.ts:445`）；块区域只在文本块内做字符串替换（`shake.ts:448-464`），不设任何标记。以消息指纹对账的有状态 provider 只认前一类改写：OMP `antigravity-cli` 的 `holds()`（`reconcile.ts:117-130`）放行带 `prunedAt` 的 `toolResult` 与图片预算裁剪，块替换或 `thinking` 删除会让它判为历史不符，进而退回全量重放（详见 [OMP antigravity-cli ACP provider](../omp-auth/antigravity-cli-acp-provider.md)）。
 
 ## 三档预设
 

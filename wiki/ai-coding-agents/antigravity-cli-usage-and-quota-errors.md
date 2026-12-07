@@ -1,8 +1,8 @@
 # Antigravity CLI 用量查询与配额/许可证错误分层
 
-> Sources: 本机 Antigravity CLI 1.5.10 会话与日志，2026-11-17/18；Google Antigravity CLI `/usage`、`/credits` 文档；官方 plans 文档与支持论坛表述；本机 `agy` 会话日志，2026-12-03/04；Google AI Developers Forum 与 Reddit 检索，2026-12-04；本机 `agy usage` 管道输出实测与用户 TTY 输出对照，2026-12-06
-> Raw: [2026-11-18 实测摘录](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [2026-11-18 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 会话证据](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [2026-11-18 窗口锚点实测](../../raw/ai-coding-agents/2026-11-18-antigravity-quota-window-anchoring.md); [2026-11-29 节点地区探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [2026-11-29 交错稳定性探测与 5 秒 EOF 排查](../../raw/proxy-ops/2026-11-29-agy-interleaved-stability-and-eof-timeout.md); [2026-12-03 503 容量耗尽日志与检索](../../raw/ai-coding-agents/2026-12-03-agy-503-capacity-exhaustion-and-model-fallback.md); [agy usage TTY 与管道双输出格式实测](../../raw/ai-coding-agents/2026-12-06-agy-usage-tty-vs-pipe-format.md)
-> Updated: 2026-12-06
+> Sources: 本机 Antigravity CLI 1.5.10 会话与日志，2026-11-17/18；Google Antigravity CLI `/usage`、`/credits` 文档；官方 plans 文档与支持论坛表述；本机 `agy` 会话日志，2026-12-03/04；Google AI Developers Forum 与 Reddit 检索，2026-12-04；本机 `agy usage` 管道输出实测与用户 TTY 输出对照，2026-12-06；`google-antigravity/antigravity-cli` Issue #224 维护者评论与 #979 正文、本机 agy 1.5.25 ACP 截断实测与本会话两条评论，2026-12-08
+> Raw: [2026-11-18 实测摘录](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [2026-11-18 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 会话证据](../../raw/omp-auth/2026-11-18-antigravity-cli-session-routing-and-errors.md); [2026-11-18 窗口锚点实测](../../raw/ai-coding-agents/2026-11-18-antigravity-quota-window-anchoring.md); [2026-11-29 节点地区探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [2026-11-29 交错稳定性探测与 5 秒 EOF 排查](../../raw/proxy-ops/2026-11-29-agy-interleaved-stability-and-eof-timeout.md); [2026-12-03 503 容量耗尽日志与检索](../../raw/ai-coding-agents/2026-12-03-agy-503-capacity-exhaustion-and-model-fallback.md); [agy usage TTY 与管道双输出格式实测](../../raw/ai-coding-agents/2026-12-06-agy-usage-tty-vs-pipe-format.md); [agy 单条 prompt 64K token 上限与通道截断差异](../../raw/ai-coding-agents/2026-12-08-agy-single-prompt-64k-cap-and-channel-gaps.md)
+> Updated: 2026-12-08
 
 ## Overview
 
@@ -80,6 +80,18 @@ Pro 档为双层结构：5 小时池按会话首个请求滚动（支持社区�
 02:17–02:23 的 `agy -p '/usage'` 实测中，四次失败运行（`cli-20261129_021930.log`、`021945.log`、`022137.log`、`022154.log`）在 `applyAuthResult` 后 `+5.02s–+5.04s`，并发访问 `www.googleapis.com/oauth2/v2/userinfo`、`daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist` 和 `play.googleapis.com/log` 时遇到 `EOF`；随后 `doRefreshQuota` 又在 `+5.02s` 遇到 `EOF`。`server_oauth.go:112` 直接以 `Eligibility check failed: Post "https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist": EOF` 退出，没有重试。
 
 相比之下，`cli-20261129_022239.log` 在 `02:23:01.07` 遇到 `read tcp 198.18.0.1:43820->198.18.1.214:443: read: connection reset by peer`，`server_oauth.go:350` 在 1 秒后重试并成功。`+5.02s–+5.04s` 的时间与 mihomo `v1.19.33`（`DefaultTCPTimeout = 5 * time.Second`）上游拨号超过 5 秒关闭 TUN 入站连接的机制吻合，历史请求是否由此超时触发因缺少连接级拨号日志仍未确认，参见 [地区自动选线与测速判定：url-test 组的实测行为](../proxy-ops/regional-url-test-auto-fallback.md)。
+
+## 单条 prompt 上限与截断通知的通道差异
+
+官方在 `antigravity-cli#224` 由维护者说明：单条 prompt 上限为 64K token 量级（`v1.0.3` 起从约 48 KB 提高），`v1.2.9` 起 `agy -p` 会给出截断与错误通知。三条入口的实测表现不同：
+
+| 通道 | 通知 | 观测样本 |
+|---|---|---|
+| `agy -p` | `v1.2.9` 起有截断与错误通知 | 1.0.5 约 48 KB 上限 |
+| `stream-json` | 无事件、`result: SUCCESS` | 1.1.27 保留约 19.2 万字节；1.3.5 保留 191,581 字节 |
+| `agy acp` | 无报错 | 1.5.25 步 0 截到 152,227 字符 |
+
+截断从尾部切除，末尾留下 `<truncated N bytes>` 与面向工具输出的 `NOTE: The output was truncated because it was too long...`。各版本保留长度不一致，`152,227` 是本机样本的字符数，不是固定阈值。官方建议把长材料作为工作区文件传入，而不是塞进单条 prompt。实测细节见 raw。
 
 ## 出口路由
 
