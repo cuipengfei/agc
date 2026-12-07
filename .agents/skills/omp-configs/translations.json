@@ -143,10 +143,6 @@
   "label": "显示内联图片",
   "desc": "在终端内内联渲染图片"
  },
- "images.autoResize": {
-  "label": "图片自动缩放",
-  "desc": "将大图缩放到最大 2000x2000，以获得更好的模型兼容性"
- },
  "images.blockImages": {
   "label": "屏蔽图片",
   "desc": "阻止图片被发送给 LLM provider"
@@ -385,7 +381,7 @@
  },
  "treeFilterMode": {
   "label": "会话树过滤",
-  "desc": "打开会话树时使用的默认过滤模式"
+  "desc": "打开会话树时使用的默认过滤模式（默认 branches，可选 branches、default、no-tools、user-only、labeled-only、all）。"
  },
  "autocompleteMaxVisible": {
   "label": "自动补全条目数",
@@ -577,7 +573,7 @@
  },
  "model.loopGuard.toolCallReminder": {
   "label": "Loop Guard 工具调用提醒",
-  "desc": "当 Gemini 推理流连续发出多个规划标题却不调用工具时，中断它并注入一条提醒去发起工具调用（需要 Loop Guard）"
+  "desc": "当 Gemini 推理流连续发出多个规划标题却未调用工具时，截断推理并附带提醒继续执行以发起工具调用（需要启用 Loop Guard）。"
  },
  "model.toolCallLoopGuard.enabled": {
   "label": "工具调用循环防护",
@@ -1601,7 +1597,7 @@
  },
  "todo.reminders": {
   "label": "Todo 提醒",
-  "desc": "是否在停止前提醒 agent 完成 todos"
+  "desc": "在停止前和运行中途提醒 agent 处理未完成的 todos；关闭时同时禁用回合中的提醒。"
  },
  "todo.remindersMax": {
   "label": "Todo 提醒上限",
@@ -1609,7 +1605,7 @@
  },
  "todo.midRunNudges": {
   "label": "回合中的 Todo 提醒",
-  "desc": "控制长回合持续修改内容时更新 todo 的提醒频率：off 关闭，capped 限定次数，backoff 逐步增加提醒间隔。"
+  "desc": "需要启用 Todo 提醒。控制长回合持续修改内容时更新 todo 列表的提醒频率：off 关闭，capped 限定次数，backoff 逐步增加提醒间隔。"
  },
  "todo.eager": {
   "label": "自动创建 Todos",
@@ -2489,7 +2485,7 @@
  },
  "secrets.enabled": {
   "label": "隐藏密钥",
-  "desc": "在发送给 AI 提供方之前对配置的密钥进行混淆，并抹除形似凭据的 token"
+  "desc": "控制密钥混淆模式：auto 仅混淆粘贴内容和 @s: 密钥；on 同时扫描环境变量、secrets.yml 与内置凭据模式；off 禁用。"
  },
  "stt.enabled": {
   "label": "语音转文字",
@@ -2727,5 +2723,105 @@
   "Tiny Model": "小模型",
   "Todos": "待办",
   "Vision": "视觉"
+ },
+ "usage.refreshInterval": {
+  "label": "用量刷新间隔",
+  "desc": "omp 轮询提供方用量接口的频率，用于状态栏配额显示与账号排序。设为 off 时不进行后台轮询，用量仅来自响应头、/usage 命令与重置记录；auth broker 按自身计划轮询。"
+ },
+ "images.noAutoResize": {
+  "label": "保留图片原始尺寸",
+  "desc": "停止将大图缩放至最大 1568px：附件与 @file 图片将保留原始尺寸，提供方可能拒收。扩展在 before_agent_start 载荷与自定义消息中附带的图片仍受尺寸上限约束；扩展上下文 hook 添加的图片不缩放，唯独模型无法解码的 WebP 在开启此项时会按原尺寸重新编码。"
+ },
+ "tui.titlePrefix": {
+  "label": "终端标题前缀",
+  "desc": "显示在 omp 终端标题前的文字（例如按配置文件加表情前缀 '🔵 π > project'）；留空表示不加前缀。扩展自行设置的标题原样显示。"
+ },
+ "input.confirmExit": {
+  "label": "退出确认",
+  "desc": "编辑器为空时按下 Ctrl+D 退出前的行为：off 立即退出，double 需在短时间内再按一次，confirm 弹出确认提示。"
+ },
+ "input.confirmClear": {
+  "label": "清空确认",
+  "desc": "输入框非空时按下 Ctrl+C 清空前的行为：off 立即清空，double 需在短时间内再按一次，confirm 弹出确认提示。"
+ },
+ "input.confirmInterrupt": {
+  "label": "停止回合前确认",
+  "desc": "主 agent 回合运行期间按下 Esc 时先询问确认再停止；点击停止控件仍会立即停止。"
+ },
+ "prewalk.escalateTimeoutMs": {
+  "label": "Escalate 判定超时",
+  "desc": "Auto Prewalk 的 Escalate 模式在准备阶段等待 judge 响应的毫秒数（默认 1000）；超时未返回时任务留在当前模型执行。若 judge 常规响应超过一秒可调高该值。"
+ },
+ "thinkingProgressUpdates": {
+  "label": "显示进度说明代替思考摘要",
+  "desc": "显示模型在工具调用之间输出的简短进度说明，取代思考摘要（适用于 Claude Fable 5、Mythos 5.1+、Opus 5.5、Sonnet 5.5）。"
+ },
+ "providers.anthropic.cacheKeepalive": {
+  "label": "Anthropic 缓存保活",
+  "desc": "活跃期间每 30 秒续期一次 Claude 订阅会话的 1 小时提示词缓存（使用 Anthropic cache-keepalive-2026-09-03 测试特性，需账号支持）。持续续期期间，缓存会在最后一次续期约 5 分钟后过期，不再按最后一次请求后 1 小时计算。"
+ },
+ "providers.openaiExternalWebAccess": {
+  "label": "OpenAI 实时网页搜索",
+  "desc": "允许 OpenAI API 网页搜索抓取实时网页。关闭后仅检索 OpenAI 缓存索引；医疗模型仅检索其临床索引。"
+ },
+ "live.sleepPrevention": {
+  "label": "实时通话防休眠",
+  "desc": "在实时语音通话连接全程阻止设备休眠（含监听与回合间隙），手动锁屏仍可正常生效。可选 off、idle 或 display。"
+ },
+ "autolearn.maxTurns": {
+  "label": null,
+  "desc": "单次独立 auto-learn 捕获运行的最大模型请求次数上限（仅配置文件可设，默认 10），达到上限后自动停止该次捕获。"
+ },
+ "tools.approvalKeys": {
+  "label": "审批快捷键",
+  "desc": "用于响应审批弹窗的按键模式。strict 模式忽略 Enter 并将方向键留给编辑器，防止习惯性回车误批准、误拒绝或发出未写完的草稿；需用点击或批准键（Ctrl+Enter）批准，按 Esc 拒绝。"
+ },
+ "launch.ownerNotifications": {
+  "label": null,
+  "desc": "控制当前会话启动或接管的后台服务是否绑定归属通知。设为 false 时不向会话推送服务退出或通知事件（状态与日志仍保留在 proc:// 中）；显式指定 notify 正则启动的服务仍保留归属以便触发正则通知。"
+ },
+ "lsp.projectConfig": {
+  "label": "项目级 LSP 配置",
+  "desc": "允许加载项目内的语言服务器配置（工作目录中的 lsp.json/.lsp.*、.omp/ 与 .claude/ 等项目配置目录下的 lsp.*，以及项目级插件）。关闭后仅应用用户级配置。项目级配置文件无法覆盖此项。"
+ },
+ "lsp.localBinaries": {
+  "label": "项目本地 LSP 可执行文件",
+  "desc": "优先使用项目目录（node_modules/.bin、.venv/bin、venv/bin、vendor/bundle/bin、bin 等）中的语言服务器可执行文件。关闭后仅从 PATH 解析。项目级配置文件无法覆盖此项。"
+ },
+ "lsp.workspaceDiagnostics": {
+  "label": "工作区级诊断",
+  "desc": "允许 file 参数为 \"*\" 的 lsp 诊断运行项目检查工具（如 cargo check、npx tsc --noEmit、go build、pyright），这些命令会执行项目控制的代码与配置。项目级配置文件无法覆盖此项。"
+ },
+ "eval.envPassthrough.names": {
+  "label": null,
+  "desc": "允许 Python 内核及基于 Python 的工具运行时继承的额外环境变量名列表；模型提供方 API 密钥仍保持屏蔽。"
+ },
+ "eval.envPassthrough.prefixes": {
+  "label": null,
+  "desc": "允许 Python 内核及基于 Python 的工具运行时继承的额外环境变量名前缀列表；空白前缀会被忽略。"
+ },
+ "task.peerMessaging": {
+  "label": "子 agent 互发消息",
+  "desc": "允许子 agent 向同伴子 agent 与主 agent 发送消息。关闭后子 agent 不会获得同伴名册，只能通过最终结果汇报。"
+ },
+ "task.maxEffortByModel": {
+  "label": null,
+  "desc": "按模型子串（不区分大小写）映射子任务思考强度上限的记录表（仅配置文件可设）。派发子任务时按命中 provider/id 的最长模式收紧 task.maxEffort，未知强度项会被忽略。"
+ },
+ "mcp.allowedServers": {
+  "label": null,
+  "desc": "会话级 MCP 服务器白名单：非空时仅加载名单内已配置的服务器，其余发现的服务器全部跳过。可用命令行参数 --only-mcp 按次覆盖。"
+ },
+ "mcp.acpServers": {
+  "label": null,
+  "desc": "在 ACP 会话中额外允许从磁盘配置加载的 MCP 服务器名称列表，与宿主通过 session/new.mcpServers 传入的列表合并（同名时以宿主配置为准），同时仍受 mcp.allowedServers 等过滤规则约束。留空时 ACP 会话仅加载宿主传入的服务器。"
+ },
+ "input.continueShortcuts": {
+  "label": "继续快捷输入",
+  "desc": "提交与列表中完全一致的短文本时直接恢复 agent 运行而不发送消息，并中断正在运行的回合；未入选的字符按普通消息发送。"
+ },
+ "exa.searchMode": {
+  "label": "Exa 搜索模式",
+  "desc": "使用 API 密钥调用 Exa 时的搜索模式（默认 lite，可选 lite 或 full）。"
  }
 }

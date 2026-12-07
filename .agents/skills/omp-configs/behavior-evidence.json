@@ -268,6 +268,39 @@
         "src/eval/settings.ts:104",
         "src/eval/py/runtime.ts:134-194"
       ]
+    },
+    "secrets.enabled": {
+      "version": "19.4.8",
+      "paths": [
+        "secrets/settings.ts:12-38",
+        "config/settings.ts:503-513",
+        "secrets/session-secrets.ts:96-109,176-184",
+        "modes/controllers/input-controller.ts:455,697,3639,3678",
+        "sdk.ts:4893,5308-5335"
+      ]
+    },
+    "todo.reminders": {
+      "version": "19.4.8",
+      "paths": [
+        "tools/settings.ts:590-600",
+        "session/todo-tracker.ts:255-272,351-363"
+      ]
+    },
+    "todo.midRunNudges": {
+      "version": "19.4.8",
+      "paths": [
+        "tools/settings.ts:620-632",
+        "session/todo-tracker.ts:24-40,351-388"
+      ]
+    },
+    "model.loopGuard.toolCallReminder": {
+      "version": "19.4.8",
+      "paths": [
+        "session/settings.ts:368-405",
+        "session/session-provider-boundary.ts:255",
+        "session/settings-stream-fn.ts:186",
+        "../../pi-ai/src/utils/thinking-loop.ts:440-498,543-667,726-760"
+      ]
     }
   }
 }

@@ -67,6 +67,7 @@ disabledExtensions:
   - extension-module:kit-guard-optin
   - extension-module:kit-save-guard
   - extension-module:fleet-guard
+  - extension-module:install-ancestor-prefix
   - extension-module:kit-callback
   - extension-module:kit-flywheel-guard
   - extension-module:kit-loop-guard
@@ -179,7 +180,7 @@ display:
   pinnedAgents: full
   subagentLivePreview: true
   advisorCollapsedLines: 0
-  toolActivity: concise
+  toolActivity: detailed
 showHardwareCursor: true
 defaultThinkingLevel: high
 hideThinkingBlock: false
@@ -407,14 +408,20 @@ ttsr:
   repeatGap: 5
   builtinRules: true
   disabledRules:
-    - kit-solo-review-not-review
     - kit-structure-not-truth
     - kit-commit-preflight
     - kit-frontend-foundations
     - kit-no-gh-poll
     - kit-test-source-runtime
-    - kit-rea-heavy-summary
     - kit-rea-runtime-shipped
+    - kit-probe-readable-facts
+    - kit-settings-mutation
+    - kit-tool-route
+    - kit-tool-route-search
+    - kit-tool-route-edit
+    - kit-tool-route-wait
+    - kit-ast-parsing-engineering
+    - kit-regex-engineering
 edit:
   mode: magic
   fuzzyMatch: true
@@ -611,6 +618,7 @@ skills:
   enableAgentsProject: true
   customDirectories: []
   ignoredSkills:
+    - backend-foundations
     - fleet-restart
     - fleet-round
     - frontend-foundations
