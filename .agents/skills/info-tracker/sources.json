@@ -33,8 +33,7 @@
     "url": "https://opencode.ai/go/"
   },
   "github_copilot_changelog": {
-    "url": "https://github.blog/changelog/?label=copilot&opened-months=11",
-    "api_url": "https://github.blog/wp-json/wp/v2/changelogs",
+    "url": "https://blog.github.com/changelog/",
     "label": "copilot",
     "backfill_days": 28
   }

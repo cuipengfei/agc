@@ -122,4 +122,4 @@ check_wiki
 cd "$root/tools/tern-maintain"
 uv run --with-requirements requirements.txt python -m unittest discover -s python_tests -v
 cd "$root"
-python3 -m unittest discover -s tests -v
+uv run --with-requirements .agents/skills/info-tracker/requirements.txt python -m unittest discover -s tests -v

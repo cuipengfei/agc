@@ -6,84 +6,95 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from bs4 import BeautifulSoup
+
 from release import _write_json
 
 
 SOURCE = "GitHub Copilot changelog"
-FIELDS = "id,date_gmt,modified_gmt,link,title,content"
 
 
 def _timestamp(value: str) -> datetime:
     return datetime.fromisoformat(value.removesuffix("Z")).replace(tzinfo=timezone.utc)
 
 
-def _get_json(url: str):
+def _article_id(url: str) -> str:
+    return urllib.parse.urlsplit(url).path.rstrip("/")
+
+
+def _get_page(url: str) -> BeautifulSoup:
     request = urllib.request.Request(url, headers={"User-Agent": "info-tracker/1.0"})
     with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response), response.headers
+        return BeautifulSoup(response.read(), "html.parser")
 
 
-def _label_id(api_url: str, label: str) -> int:
-    taxonomy_url = api_url.rsplit("/", 1)[0] + "/label"
-    labels, _ = _get_json(taxonomy_url + "?" + urllib.parse.urlencode({"slug": label}))
-    if not isinstance(labels, list) or any(not isinstance(item, dict) for item in labels):
-        raise ValueError("label response must be an array of objects")
-    matches = [item for item in labels if item.get("slug") == label]
-    if len(matches) != 1 or not isinstance(matches[0].get("id"), int):
-        raise ValueError(f"label {label!r} did not resolve to one taxonomy entry")
-    return matches[0]["id"]
-
-
-def _article(item) -> dict:
-    if not isinstance(item, dict):
-        raise ValueError("changelog entry must be an object")
-    title = item.get("title")
-    content = item.get("content")
-    if not isinstance(title, dict) or not isinstance(content, dict):
-        raise ValueError("changelog entry title and content must be objects")
-    title = title.get("rendered")
-    content = content.get("rendered")
-    if not all(
-        isinstance(item.get(field), str) and item[field]
-        for field in ("date_gmt", "modified_gmt", "link")
-    ) or not isinstance(title, str) or not isinstance(content, str):
-        raise ValueError("changelog entry is missing required fields")
-    if isinstance(item.get("id"), bool) or not isinstance(item.get("id"), int):
-        raise ValueError("changelog entry must have an integer id")
-    published_at = _timestamp(item["date_gmt"]).isoformat().replace("+00:00", "Z")
+def _article(page: BeautifulSoup) -> dict:
+    schema = page.select_one('script[type="application/ld+json"]')
+    canonical = page.select_one('link[rel="canonical"][href]')
+    content = page.select_one(".markdown-body--changelog")
+    if schema is None or canonical is None or content is None:
+        raise ValueError("article is missing JSON-LD, canonical URL or changelog body")
+    data = json.loads(schema.get_text())
+    if not isinstance(data, dict) or not isinstance(data.get("@graph"), list):
+        raise ValueError("article JSON-LD must contain an @graph array")
+    posts = [
+        item for item in data["@graph"]
+        if isinstance(item, dict) and item.get("@type") == "BlogPosting"
+    ]
+    if len(posts) != 1 or any(
+        not isinstance(posts[0].get(field), str) or not posts[0][field]
+        for field in ("headline", "datePublished", "dateModified")
+    ):
+        raise ValueError("article must contain one BlogPosting with title and dates")
+    post = posts[0]
+    url = canonical["href"]
+    if not url or not content.get_text(strip=True):
+        raise ValueError("article URL and changelog body must be nonempty")
     return {
-        "id": item["id"],
-        "title": html.unescape(title),
-        "published_at": published_at,
-        "modified_at": _timestamp(item["modified_gmt"]).isoformat().replace("+00:00", "Z"),
-        "url": item["link"],
-        "content": content,
+        "id": _article_id(url),
+        "title": html.unescape(post["headline"]),
+        "published_at": _timestamp(post["datePublished"]).isoformat().replace("+00:00", "Z"),
+        "modified_at": _timestamp(post["dateModified"]).isoformat().replace("+00:00", "Z"),
+        "url": url,
+        "content": content.decode_contents(),
     }
 
 
-def _fetch_articles(api_url: str, label_id: int, cutoff: datetime) -> dict:
-    query = {
-        "label": label_id,
-        "after": cutoff.isoformat(),
-        "modified_after": cutoff.isoformat(),
-        "per_page": 100,
-        "orderby": "date",
-        "order": "desc",
-        "_fields": FIELDS,
-    }
-    items, headers = _get_json(f"{api_url}?{urllib.parse.urlencode({**query, 'page': 1})}")
-    if not isinstance(items, list):
-        raise ValueError("changelog response must be an array")
-    pages = int(headers.get("X-WP-TotalPages", "1"))
-    for page in range(2, pages + 1):
-        more, _ = _get_json(f"{api_url}?{urllib.parse.urlencode({**query, 'page': page})}")
-        if not isinstance(more, list):
-            raise ValueError("changelog response must be an array")
-        items.extend(more)
+def _fetch_articles(url: str, label: str, cutoff: datetime, previous: dict) -> dict:
+    urls = {key: article["url"] for key, article in previous.items()}
+    visited = set()
+    # 列表日期可能比 JSON-LD 的 UTC 发布时间早一天。
+    listing_cutoff = (cutoff - timedelta(days=1)).date()
+    while url:
+        if url in visited:
+            raise ValueError("changelog archive pagination contains a cycle")
+        visited.add(url)
+        page = _get_page(url)
+        entries = page.select("li[data-entry][data-labels]")
+        if not entries:
+            raise ValueError("changelog archive contains no dated entries")
+        dates = []
+        for entry in entries:
+            published = entry.select_one("time[datetime]")
+            if published is None:
+                raise ValueError("changelog archive entry is missing its date")
+            date = _timestamp(published["datetime"]).date()
+            dates.append(date)
+            if label in entry["data-labels"].split() and date >= listing_cutoff:
+                link = entry.select_one('a[href^="/changelog/"]')
+                if link is None:
+                    raise ValueError("Copilot archive entry is missing its article URL")
+                article_url = urllib.parse.urljoin(url, link["href"])
+                urls[_article_id(article_url)] = article_url
+        next_page = page.select_one('a[rel="next"][href]')
+        if min(dates) <= listing_cutoff or next_page is None:
+            break
+        url = urllib.parse.urljoin(url, next_page["href"])
+
     articles = {}
-    for item in items:
-        article = _article(item)
-        key = str(article["id"])
+    for article_url in urls.values():
+        article = _article(_get_page(article_url))
+        key = article["id"]
         if key in articles and articles[key] != article:
             raise ValueError(f"conflicting entries for changelog id {key}")
         articles[key] = article
@@ -109,30 +120,46 @@ def collect(state_dir: Path, config) -> dict:
         else:
             state = {"articles": {}}
             cutoff = datetime.now(timezone.utc) - timedelta(days=days)
-        current = _fetch_articles(
-            config["api_url"], _label_id(config["api_url"], config["label"]), cutoff
-        )
+
+        previous = {}
+        for article in state["articles"].values():
+            if not isinstance(article, dict) or any(
+                not isinstance(article.get(field), str) or not article[field]
+                for field in ("url", "title", "published_at", "modified_at", "content")
+            ):
+                raise ValueError("state.json contains an invalid article")
+            key = _article_id(article["url"])
+            previous[key] = {
+                **article,
+                "id": key,
+                "url": urllib.parse.urljoin(config["url"], key + "/"),
+            }
+
+        current = _fetch_articles(config["url"], config["label"], cutoff, previous)
         current = {
             key: article
             for key, article in current.items()
-            if _timestamp(article["published_at"]) >= cutoff
+            if key in previous
+            or _timestamp(article["published_at"]) >= cutoff
             or _timestamp(article["modified_at"]) >= cutoff
         }
+        changes = []
         for key, article in sorted(
-            current.items(), key=lambda pair: (pair[1]["published_at"], int(pair[0]))
+            current.items(), key=lambda pair: (pair[1]["published_at"], pair[0])
         ):
-            previous = state["articles"].get(key)
-            if previous is None and _timestamp(article["published_at"]) >= cutoff:
-                result["changes"].append({"change_type": "added", **article})
-            elif previous is not None and previous != article:
-                result["changes"].append({"change_type": "modified", **article})
+            old_article = previous.get(key)
+            if old_article is None and _timestamp(article["published_at"]) >= cutoff:
+                changes.append({"change_type": "added", **article})
+            elif old_article is not None and old_article != article:
+                changes.append({"change_type": "modified", **article})
         _write_json(
             state_path,
             {
                 "cutoff": cutoff.isoformat().replace("+00:00", "Z"),
-                "articles": {**state["articles"], **current},
+                "articles": {**previous, **current},
             },
         )
+        result["changes"] = changes
     except (OSError, ValueError, http.client.HTTPException) as error:
         result["status"] = "error"
         result["errors"] = [f"{SOURCE}: {error}"]

@@ -9,10 +9,10 @@ description: Use when 需要汇总上游 agent 工具的发布动态、GitHub Co
 
 ## 运行方式
 
-人工在仓库根目录运行：
+在仓库根目录运行；uv 按技能目录的依赖清单准备 Python 环境：
 
 ```bash
-python3 .agents/skills/info-tracker/scripts/run.py
+uv run --with-requirements .agents/skills/info-tracker/requirements.txt .agents/skills/info-tracker/scripts/run.py
 ```
 
 脚本把一个 JSON 对象打印到 stdout，并同时写入 `state/runs/<UTC 时间戳>.json`（路径见 JSON 的 `result_path` 字段）。从 stdout 或该文件读取结果均可。任何来源有 errors 时退出码为 1，否则为 0。
@@ -32,9 +32,7 @@ JSON 顶层为 `run_at`、`result_path`、`sources`。`sources` 的键与 `scrip
 
 ## GitHub Copilot changelog
 
-`sources.json` 的 `github_copilot_changelog` 保存 GitHub Blog 页面及对应 WordPress JSON API 地址。collector 通过 API 按 Copilot 分类读取文章正文，并依照 `X-WP-TotalPages` 获取全部分页。无需额外 Python 依赖。
-
-首次运行时，以当前 UTC 时间向前回溯 `backfill_days`（当前为 28）天。状态文件保存首次时间起点；后续从该起点重新获取发布或修改的文章，按文章 ID 去重并比较完整内容。只有完整采集成功后才替换状态文件。
+该来源读取 GitHub Blog 的年度文章列表和文章正文。`id` 是 canonical URL 的文章路径；首次成功采集时，已有历史自动迁移到这一标识。来源地址、标签和首次回溯天数见 `sources.json`。已保存的起点用于后续采集。
 
 ## 历史与边界
 

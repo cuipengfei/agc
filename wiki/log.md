@@ -3368,3 +3368,8 @@
 - Disposition: New; Update
 - Raw: raw/omp-extensibility/2026-12-07-omp-kit-companion-0-2-177-audit.md
 - Updated: OMP Git 插件升级与本地筛选; OMP 社区 TTSR 规则资源与筛选; OMP 扩展自动加载机制
+
+## [2026-12-07] ingest | Web 信息源变更后的增量采集设计
+- Disposition: New; Update
+- Raw: raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md
+- Updated: 配置清单类 skill 的证据复用与确定性检查

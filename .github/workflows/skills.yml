@@ -33,5 +33,6 @@ jobs:
         run: bun .agents/skills/herdr-configs/tests/run.mjs
       - name: OMO configuration scripts
         run: bun .agents/skills/omo-configs/scripts/tests/run-tests.mjs
+      - uses: astral-sh/setup-uv@v6
       - name: Release tracker
-        run: python3 -m unittest discover -s tests -p 'test_info_tracker*.py' -v
+        run: uv run --with-requirements .agents/skills/info-tracker/requirements.txt python -m unittest discover -s tests -p 'test_info_tracker*.py' -v

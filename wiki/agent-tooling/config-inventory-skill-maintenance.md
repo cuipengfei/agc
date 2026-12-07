@@ -1,8 +1,8 @@
 # 配置清单类 skill 的证据复用与确定性检查
 
-> Sources: 本仓库 `.agents/skills/{omp-configs,opencode-configs,herdr-configs,omo-configs,info-tracker}` 正文、脚本与测试运行，2026-11-16; `.github/workflows/{skills.yml,tern-maintain.yml}`，2026-11-16
-> Raw: [配置清单类 skill 的证据复用与确定性检查取证](../../raw/agent-tooling/2026-11-16-config-inventory-skill-evidence-and-checks.md)
-> Updated: 2026-11-16
+> Sources: 本仓库 `.agents/skills/{omp-configs,opencode-configs,herdr-configs,omo-configs,info-tracker}` 正文、脚本与测试运行，2026-11-16; `.github/workflows/{skills.yml,tern-maintain.yml}`，2026-11-16; 本仓库 info-tracker 采集器修复与测试运行，2026-12-07
+> Raw: [配置清单类 skill 的证据复用与确定性检查取证](../../raw/agent-tooling/2026-11-16-config-inventory-skill-evidence-and-checks.md); [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md)
+> Updated: 2026-12-07
 
 ## Overview
 
@@ -42,7 +42,7 @@
 | `opencode-configs` | 72 项 |
 | `herdr-configs` | 3 项 |
 | `omo-configs` | 20 项 |
-| `info-tracker` | 23 项 |
+| `info-tracker` | 29 项 |
 
 隔离方式按数据来源分级：`omp-configs` 用假的 OMP 源码树（7 个假设置，覆盖 enum、items、credential、normalize、validate）；`herdr-configs` 在 `PATH` 注入 stub 二进制；`omo-configs` 提供假的 `SettingsManager` 与 `.d.ts`；`opencode-configs` 用临时目录与本地 fixture。
 
@@ -56,11 +56,11 @@
 - `</script>` 注入按文本显示；
 - schema 不完整时缺项计数非零。
 
-这些断言共同点：都能在无本机安装、无网络的环境下运行。CI 因此可以只装 Bun 与 Python。
+这些断言共同点：都能在无本机安装、无网络的环境下运行。CI 因此可以只装 Bun、uv 与 Python。
 
 ## CI 触发路径
 
-新增的 `skills.yml` 在 `.agents/skills/**`、`tests/test_info_tracker*.py` 与该 workflow 自身变化时运行，一个 job 五个步骤。
+新增的 `skills.yml` 在 `.agents/skills/**`、`tests/test_info_tracker*.py` 与该 workflow 自身变化时运行，一个 job 六个步骤。`skills.yml` 的 Release tracker 步骤与本地测试使用同一条 `uv run --with-requirements` 命令；Python 依赖由技能目录的 `requirements.txt` 声明。
 
 既有 `tern-maintain.yml` 的触发路径是 `tools/tern-maintain/**`、`tools/wiki-check/**`、`wiki/**`、`raw/**` 与自身；`.agents/skills/**` 的变化不触发它。查一次提交的检查结果时，先确认改动落在哪个 workflow 的 `paths` 内。
 
