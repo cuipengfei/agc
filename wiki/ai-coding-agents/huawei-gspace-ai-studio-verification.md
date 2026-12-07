@@ -1,12 +1,12 @@
 # 华为 GSpace 完成 Google AI Studio 账号设备验证
 
-> Sources: Google AI Studio 官方文档（verification、available-regions），2026-12-06 采集；Google reCAPTCHA 帮助文档（answer/16609652）与 assetlinks.json，2026-12-06 采集；Google AI 开发者论坛主题 200393、199351、201665、205041 与 GrapheneOS 论坛主题 35332、35428，2026-12-06 采集；华为手机 GSpace 真机实测记录，2026-12-06；Mag1cFall/AIStudio2API v0.3.17 源码与本机实测，2026-12-06
-> Raw: [Google AI Studio 官方文档与论坛核查摘录](../../raw/ai-coding-agents/2026-12-06-ai-studio-verification-official-and-forum.md); [华为 GSpace 完成 Google AI Studio 账号设备验证真机记录](../../raw/ai-coding-agents/2026-12-06-huawei-gspace-ai-studio-verify-session.md); [AIStudio2API 的 verify-account 状态机与 Windows 远程续签](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-account-state-and-pairing.md)
-> Updated: 2026-12-06
+> Sources: Google AI Studio 官方文档（verification、available-regions），2026-12-06 采集；Google reCAPTCHA 帮助文档（answer/16609652）与 assetlinks.json，2026-12-06 采集；Google AI 开发者论坛主题 200393、199351、201665、205041 与 GrapheneOS 论坛主题 35332、35428，2026-12-06 采集；华为手机 GSpace 真机实测记录，2026-12-06；Mag1cFall/AIStudio2API v0.3.17 源码与本机实测，2026-12-06；Mag1cFall/AIStudio2API Issue #137、#193、#374 评论原文，2026-12-07 采集
+> Raw: [Google AI Studio 官方文档与论坛核查摘录](../../raw/ai-coding-agents/2026-12-06-ai-studio-verification-official-and-forum.md); [华为 GSpace 完成 Google AI Studio 账号设备验证真机记录](../../raw/ai-coding-agents/2026-12-06-huawei-gspace-ai-studio-verify-session.md); [AIStudio2API 的 verify-account 状态机与 Windows 远程续签](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-account-state-and-pairing.md); [AIStudio2API 账号验证风控：上游 Issue #137、#193、#374 原文摘录](../../raw/ai-coding-agents/2026-12-07-aistudio2api-verification-community-signals.md)
+> Updated: 2026-12-07
 
 ## Overview
 
-Google AI Studio 触发 `aistudio.google.com/verify-account` 账号验证时，桌面端仅提供二维码并要求实体手机完成 reCAPTCHA 设备完整性检查。华为手机在 GSpace 容器内可通过该流程，前提是容器内 Google Play 服务更新至 `25.41.30` 以上（本次实测为 `26.46.65`），并使用 `Binary Eye` 等扫码工具直接发起应用跳转。手机端跳转到的应用没有确认是 Google Play 服务；第二次尝试后桌面提示检查连接或浏览器扩展，用户随后确认 AI Studio Playground 恢复对话，中间执行的操作与成功原因未记录。
+Google AI Studio 触发 `aistudio.google.com/verify-account` 账号验证时，桌面端仅提供二维码并要求实体手机完成 reCAPTCHA 设备完整性检查。华为手机在 GSpace 容器内可通过该流程，前提是容器内 Google Play 服务更新至 `25.41.30` 以上（本次实测为 `26.46.65`），并使用 `Binary Eye` 等扫码工具直接发起应用跳转。手机端跳转到的应用没有确认是 Google Play 服务；第二次尝试后桌面提示检查连接或浏览器扩展，用户随后确认 AI Studio Playground 恢复对话，中间执行的操作与成功原因未记录。后续上游 Issue 中出现的手机配额观察与替代设备经验，见下文「配额冷却与替代设备」。
 
 ## 触发条件与官方门槛
 
@@ -59,6 +59,18 @@ GSpace 默认隐藏 Google Play 商店入口，Play 商店页面也不直接展�
 `Refresh now` 返回 200 与「仍然受限」可以同时成立：刷新流程会真发一条生成核对，收到验证拒绝时标记受限后正常返回，所以管理页的 HTTP 状态不能当作恢复判据。
 
 Windows 客户端已完成配对并成功续签（`pairing_renewed_at` 更新到 2026-12-06），同日生成调用仍被拒。Cookie 续签与生成校验是两条独立路径，机制细节见 [AIStudio2API 的账户状态与 Windows 远程续签](aistudio2api-account-state-and-pairing.md)。
+
+## 配额冷却与替代设备（社区信号）
+
+以下为上游 Issue 中的个人观察，保留原话的限定语，不作规则使用。
+
+- 维护者 @Mag1cFall 在 #137（2026-12-03T07:55:45Z）回复「手机验证账号的次数好像有限制」时写道：「当然是有限的，但是苹果手机似乎会自然刷新，安卓手机我至今没有刷新 还是验不了别的」。同一串下 @geniusywb 同日回复「我同个手机 隔了三天了 还是扫不了」，说明 iOS 侧也存在长期无法扫码的个案。
+- @bestnicesonic（2026-11-17T13:47:13Z）报告：iOS 与 Android 都能解验证，Android 要求未 root；该用户连解四个后，第五个被提示「近期解太多次」，据此判断两端都有冷却机制。其在 2026-11-30T07:25:16Z 补充：短时间解超过四个号大概会拒绝，冷却时长「不知道，有聽說三五天到一週的」。
+- 同一用户的解验证做法：停用 `AIStudio2API` 的服务与账户、换 IP、用无痕窗口；解开后把账户移出 `auth` 目录，至少等一天（该用户等两三天）再放回轮换。
+- #374 中 @JadeCake5 报告第二次验证时两个 iOS 手机扫码都没有用；@pantabang 在同串给出个人经验：「把轻应用开关一次 或者 卸载掉rep再安装一次 就可以重置扫了」。
+- 维护者在 #137（2026-11-12T11:16:04Z）自述「同一个ip短期内快速多次登录会触发验证，我遇到了」。
+
+这些说法没有可复现的测量，冷却窗口与刷新规律都未确定。
 
 ## 证据边界
 

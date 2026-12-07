@@ -1,8 +1,8 @@
 # AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）
 
-> Sources: 本机部署与实测（`aistudio2api.service`、计划任务 `AIStudio2API-Pairing`、`uv-bun` 三目标）；Mag1cFall/AIStudio2API v0.3.17 源码（internal/app/admin.go、internal/app/auth_retry.go、internal/chromeauth/）与 docs/development.md，2026-12-06
-> Raw: [AIStudio2API 双进程部署维护手册](../../raw/ai-coding-agents/2026-12-06-aistudio2api-dual-process-runbook.md)
-> Updated: 2026-12-06
+> Sources: 本机部署与实测（`aistudio2api.service`、计划任务 `AIStudio2API-Pairing`、`uv-bun` 三目标）；Mag1cFall/AIStudio2API v0.3.17 源码（internal/app/admin.go、internal/app/auth_retry.go、internal/chromeauth/）与 docs/development.md，2026-12-06；2026-12-07 单实例改造与 CDP 导入实测
+> Raw: [AIStudio2API 双进程部署维护手册](../../raw/ai-coding-agents/2026-12-06-aistudio2api-dual-process-runbook.md); [AIStudio2API Windows 实例与 CDP 导入实测](../../raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md)
+> Updated: 2026-12-07
 
 ## 这套部署由两部分组成
 
@@ -96,7 +96,11 @@ systemctl --user start aistudio2api.service
 
 `manage.ps1` 负责任务本身：`Install` 登记登录触发、无限执行时限、失败每分钟重试的计划任务；`Stop` 停任务并结束固定可执行路径下的全部进程；`Start` 启动任务；`Status` 只输出三个布尔值。
 
-`run.ps1` 负责运行期：拉起 WSL 服务、轮询 `api/status`、管理端为 `STOPPED` 时 `POST /api/control/start`、检测到正在人工验证时暂停推送，其余时间每 60 秒执行 `setup --remote ... --renew` 并写入 `runtime/renewal.log`。
+`run.ps1` 负责运行期：拉起 WSL 服务、轮询 `api/status`、管理端为 `STOPPED` 时 `POST /api/control/start`，其余时间每 60 秒检查一次续签进程。
+
+续签进程按单实例管理：命名互斥量 `Local\AIStudio2API-Pairing` 阻止启动器重入；进程筛选同时匹配本目录 exe 路径、`setup` 与 `--renew` 参数、`--remote` 地址，只管理自己启动的实例；发现重复时保留创建最早的一个；`/api/accounts/tasks` 中存在 `kind` 为 `verify` 或 `relogin` 且 `state` 为 `running` 时停止续签并等待。
+
+这样做的原因是发布包的 `aistudio2api.exe` 为 GUI 子系统程序（PE `Subsystem = 2`），PowerShell 启动后不等待退出。早期脚本按周期无条件启动，曾在 2026-12-07 积累 256 个并发进程。`tests/run.test.ps1` 覆盖空、单实例、重复、verify、relogin 五个场景，并检查其他目录或其他 `--remote` 地址的实例不被终止。
 
 ## 凭据边界
 
@@ -107,6 +111,8 @@ systemctl --user start aistudio2api.service
 ## 当前未解决
 
 2026-12-06 实测：账户 `restricted`、`verification_required=true`、`device_bound_session=true`；`Refresh now` 返回 200 仍受限；Windows 续签成功当天 `generateContent` 仍返回 503；手机扫码被 Google 以设备原因拒绝。
+
+2026-12-07 另测 Windows 独立实例：用 Chrome 的 `Allow remote debugging` 端点执行 `setup --cdp` 导入，账户仍为 `restricted`，生成仍返回 503。
 
 扫码通过后下一轮推送是否再次触发验证，以及 Windows 重启后计划任务能否自动恢复，均未跑完实机验证。
 

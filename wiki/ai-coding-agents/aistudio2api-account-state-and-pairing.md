@@ -1,8 +1,8 @@
 # AIStudio2API 的账户状态与 Windows 远程续签
 
-> Sources: Mag1cFall/AIStudio2API v0.3.17 源码直读（internal/app/admin.go、internal/aistudio/accounts.go、internal/aistudio/service.go、internal/chromeauth/、internal/setup/、internal/api/router.go，commit 5deae85ad37f6073cd475d3f5e5b6c77c6da0181）；仓库 docs/development.md；上游 Issue #193；Google AI Studio 验证官方文档；本机 WSL 服务与 Windows 客户端实测，2026-12-06
-> Raw: [AIStudio2API 的 verify-account 状态机与 Windows 远程续签](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-account-state-and-pairing.md); [AIStudio2API 验证完成后的收尾与进程形态](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-completion-and-process-topology.md)
-> Updated: 2026-12-06
+> Sources: Mag1cFall/AIStudio2API v0.3.17 源码直读（internal/app/admin.go、internal/aistudio/accounts.go、internal/aistudio/service.go、internal/chromeauth/、internal/setup/、internal/api/router.go，commit 5deae85ad37f6073cd475d3f5e5b6c77c6da0181）；仓库 docs/development.md；上游 Issue #137、#193、#374；Google AI Studio 验证官方文档；本机 WSL 服务与 Windows 客户端实测，2026-12-06；本机 Windows 独立实例与 CDP 导入实测，2026-12-07
+> Raw: [AIStudio2API 的 verify-account 状态机与 Windows 远程续签](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-account-state-and-pairing.md); [AIStudio2API 验证完成后的收尾与进程形态](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-completion-and-process-topology.md); [AIStudio2API 账号验证风控：上游 Issue #137、#193、#374 原文摘录](../../raw/ai-coding-agents/2026-12-07-aistudio2api-verification-community-signals.md); [AIStudio2API Windows 实例与 CDP 导入实测](../../raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md)
+> Updated: 2026-12-07
 
 ## Overview
 
@@ -71,11 +71,23 @@ WSL2 的 `/tmp/.X11-unix` 是 WSLg 的只读 bind mount，程序回退自建 `Xv
 
 本机现在属于双进程：服务端是 WSL 的 `aistudio2api.service`，Windows 侧由计划任务运行续签进程。两个进程同时常驻是当前部署条件的产物，不是必须。
 
+## Windows 实例与 CDP 导入（2026-12-07 实测）
+
+Chrome 158 自带调试入口：打开 `chrome://inspect/#remote-debugging` 勾选 `Allow remote debugging` 后，服务监听 `127.0.0.1:9222`，端点写入 `%LOCALAPPDATA%\Google\Chrome\User Data\DevToolsActivePort`。`setup --cdp ws://127.0.0.1:<PORT>/devtools/browser/<ID>` 从这个端点导入当前浏览器的账户，无需带端口重启浏览器。
+
+在 Windows 上另建一个实例（`LISTEN_ADDR=127.0.0.1:2052`）并执行上述导入，得到 1 个 Pro 账户、52 个模型，页面显示 `Expires in ~2h` 与 `Verification required`。随后 `gemini-4-hydrogen:generateContent` 返回 HTTP 503，文案仍是 `Your account must be verified before it can continue using the Gemini API`；账户字段为 `state=restricted`、`verification_required=true`、`device_bound_session=true`。
+
+这次导入只复制 Cookie 与会话材料，不带 Chrome OAuth 续签材料，所以约 2 小时后需要重新导入。端口选择上，2049 会被 Chrome 判为受限端口，管理页无法打开；2052 正常。
+
 ## 触发原因的证据边界
 
-已核实：Chrome 网页端可用；2048 读取目录可用；2048 生成被拒；账户 `device_bound_session=true`。
+已核实：Chrome 网页端可用；2048 读取目录可用；2048 生成返回 503；账户 `device_bound_session=true`；用 `--cdp` 从同一台 Windows 的 Chrome 导入新实例后，账户仍为 `restricted`，生成仍返回 503。
 
-未核实：具体是哪一项差异触发校验。候选包括设备绑定会话、请求环境指纹、出口差异。上游 Issue #193 中关于 WAA 的因果说法仍属报告者猜测，其版本回退实验对应的是另一个 403 错误。扫码通过后，下一轮 Windows 推送（间隔 100 分钟）的新 Cookie 是否会让 Google 重新要求验证，本机未跑完一整轮。
+推断：只复制 Cookie 不足以迁移放行状态。设备绑定密钥（`device_bound_session`）与请求环境两项都仍可能是差异来源，本次未分离。
+
+未核实：具体是哪一项差异触发校验。`WAA_BACKEND` 保持 `spidermonkey`，未切换到 `camoufox` 对照；未跑满一轮 100 分钟远程续签，无法判断续签后是否再次触发验证。
+
+上游 Issue #193 的版本回退实验对应的是另一个错误（`code 7: The caller does not have permission`），与本文的 `must be verified` 属于不同闸门，不能直接搬用。该串中另有一名用户报告 `v0.3.12` 仍无法刷新、重新上传 Cookie 可以，属于个案。
 
 ## 结论
 
@@ -84,6 +96,7 @@ WSL2 的 `/tmp/.X11-unix` 是 WSLg 的只读 bind mount，程序回退自建 `Xv
 3. Windows 客户端负责持续换新 Cookie，与生成校验是两条路径。
 4. 想彻底绕开网页设备校验，只能用绑定 Cloud Billing 的付费 API key；官方另有充值后仍提示验证的个案，适用条件未完全确定。
 5. 两个进程不是硬性设计：服务端能读到 Chrome OAuth 材料时单进程即可，双进程只为满足「服务端在 WSL、材料在 Windows」这一组合。
+6. 用 `--cdp` 把已验证的 Chrome 会话导入新实例，实测仍返回 503，不能作为恢复手段。
 
 ## See Also
 

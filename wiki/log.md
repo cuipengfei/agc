@@ -3373,3 +3373,8 @@
 - Disposition: New; Update
 - Raw: raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md
 - Updated: 配置清单类 skill 的证据复用与确定性检查
+
+## [2026-12-07] ingest | AIStudio2API 的账户状态与 Windows 远程续签
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-07-aistudio2api-verification-community-signals.md; raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md
+- Updated: 华为 GSpace 完成 Google AI Studio 账号设备验证; AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）
