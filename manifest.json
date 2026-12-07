@@ -183,6 +183,7 @@
       "directory": true,
       "include": [
         "antigravity-prompt-adapter.test.ts",
+        "antigravity-web-search.test.ts",
         "antigravity-schema-adapter.test.ts",
         "agy-sensitive-guard.test.ts",
         "deny-mnemopi-grep.test.ts"

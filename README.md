@@ -85,9 +85,11 @@ herdr config check
 
 ## OMP Antigravity 兼容扩展
 
-`antigravity-prompt-adapter.ts` 仅为 `antigravity-cli` 改写系统提示中的身份句，保留其余渲染内容。`antigravity-schema-adapter.ts` 从发送给 Antigravity 的工具枚举中移除 `null`，原工具参数校验保持不变；仅含 `null` 的枚举会明确报错。扩展从当前 Bun 全局安装的 OMP 加载 provider、schema 工具与 `json-schema-traverse`，升级后需重验这些接口。
+`antigravity-prompt-adapter.ts` 仅为 `antigravity-cli` 等义改写已知会触发 429 的系统提示句子，并清理重复的工具参数声明；保留工具使用说明、内部 URL、MCP 工具目录、技能及项目规则。`antigravity-schema-adapter.ts` 从发送给 Antigravity 的工具枚举中移除 `null`，原工具参数校验保持不变；仅含 `null` 的枚举会明确报错。扩展从当前 Bun 全局安装的 OMP 加载 provider、schema 工具、`json-schema-traverse` 与 `@babel/parser`，升级后需重验这些接口。
 
-`agy-sensitive-guard.ts` 阻断 `read`、`grep` 读取七个已知凭据文件及其父目录，处理路径选择器、多路径和 symlink；无关断链文件交由读取工具处理。grep 省略 path 与纯排除项按 cwd 判定。也阻断直接调用或通过 `env` 调用的 `agy mcp list/add`。普通 shell 命令不在完整防护范围内。三个扩展由 OMP 自动发现，在新进程中生效。
+`antigravity-web-search.ts` 注册 `agy_web_search`，通过官方 `agy` 的 `search_web` 搜索，返回带来源链接的回答。扩展只传入查询，不主动附带 OMP 会话、工具声明或项目文件；`agy` 使用其当前官方 CLI 登录和配置，调用会消耗该账号的 Antigravity 额度。搜索失败、取消或超时会明确报错，不能用未执行搜索的模型回答替代结果。搜索工具用临时 Agent 和前置 hook 限制工具调用。agy 的普通 hook 在异常或超时时会放行，这项限制依赖 agy 的执行行为。
+
+`agy-sensitive-guard.ts` 阻断 `read`、`grep` 读取七个已知凭据文件及其父目录，处理路径选择器、多路径和 symlink；无关断链文件交由读取工具处理。grep 省略 path 与纯排除项按 cwd 判定。也阻断直接调用或通过 `env` 调用的 `agy mcp list/add`。普通 shell 命令不在完整防护范围内。这些扩展由 OMP 自动发现，在新进程中生效。
 
 历史验收：OMP `18.22.2`、agy `1.5.11`、Gemini `3.8 Flash` / `medium` 下，兼容扩展完成真实 TUI 问候与一次 Tavily 搜索。
 
@@ -115,7 +117,7 @@ bun tools/agy-acp-diagnose/cli.ts schema --live --server SERVER_NAME --config "$
 扩展测试在来源目录维护，由 manifest 定向同步到 `omp/agent/extension-tests/`；诊断工具测试直接在仓库维护。CI 在相关文件变更时执行以下本地协议替身测试，不发送真实模型请求：
 
 ```bash
-bun test omp/agent/extension-tests/antigravity-prompt-adapter.test.ts omp/agent/extension-tests/antigravity-schema-adapter.test.ts omp/agent/extension-tests/agy-sensitive-guard.test.ts tools/agy-acp-diagnose/*.test.ts
+bun test omp/agent/extension-tests/antigravity-prompt-adapter.test.ts omp/agent/extension-tests/antigravity-web-search.test.ts omp/agent/extension-tests/antigravity-schema-adapter.test.ts omp/agent/extension-tests/agy-sensitive-guard.test.ts tools/agy-acp-diagnose/*.test.ts
 ```
 
 ## Tern 升级辅助工具
