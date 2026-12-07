@@ -286,14 +286,14 @@
       "updatedAt": "2026-12-05T16:47:20.098Z"
     },
     "diagram-design": {
-      "commit": "d493a68c765801dc4dd656f023d30534df41f51a",
+      "commit": "bba73a8115d619bf7b48256b1bf81d5351f26463",
       "installedAt": "2026-09-07T13:20:44.395Z",
-      "skillFolderHash": "f769500ddd559f580f35557c23f62a74224f321a",
+      "skillFolderHash": "36ee45b878d33e2bc3b780ebfc1607aedef8ae6b",
       "skillPath": "skills/diagram-design/SKILL.md",
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "updatedAt": "2026-12-06T03:34:56.131Z"
+      "updatedAt": "2026-12-07T12:43:55.271Z"
     },
     "domain-modeling": {
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
@@ -1233,15 +1233,15 @@
       "updatedAt": "2026-12-05T16:47:20.122Z"
     },
     "setup-matt-pocock-skills": {
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
       "installedAt": "2026-07-05T14:33:58.685Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "131dbe69c098a7de16ab3f765d293db1fcc1324a",
+      "skillFolderHash": "7379433cdc4d65a022cf6747153be29e38a54fbf",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-05T16:47:20.124Z"
+      "updatedAt": "2026-12-07T12:43:34.214Z"
     },
     "setup-pre-commit": {
       "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
