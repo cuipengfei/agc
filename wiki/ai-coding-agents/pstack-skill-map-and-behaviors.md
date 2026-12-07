@@ -272,6 +272,7 @@ flowchart TD
 
 ## See Also
 
+- [pstack 执行记录、抗压缩与跨会话恢复](pstack-execution-records-and-compaction-recovery.md)
 - [pstack 近期新增能力（0.15.43–0.15.51）：Antigravity 适配、/no-prose、/reframe 与开工前三件套](pstack-0-15-51-additions-and-prompt-prep-trio.md)
 - [pstack 在 OMP 的角色模型配置与档位边界](pstack-omp-model-settings.md)
 - [pstack 移植版生态全景](pstack-ports-landscape.md)

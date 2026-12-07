@@ -3378,3 +3378,8 @@
 - Disposition: New; Update
 - Raw: raw/ai-coding-agents/2026-12-07-aistudio2api-verification-community-signals.md; raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md
 - Updated: 华为 GSpace 完成 Google AI Studio 账号设备验证; AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）
+
+## [2026-12-08] ingest | pstack 执行记录、抗压缩与跨会话恢复
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-08-pstack-execution-records-and-recovery.md
+- Updated: pstack 技能地图与行为
