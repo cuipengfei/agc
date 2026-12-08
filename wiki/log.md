@@ -3440,3 +3440,10 @@
 ## [2026-12-08] ingest | 红魔系客户端 UA 白名单加密订阅的解密与维护
 - Disposition: Update
 - Raw: raw/proxy-ops/2026-12-08-subscription-cert-expiry-and-diagnostics.md
+
+## [2026-12-08] ingest | 指令文件的结构审计：字节位置、跨文件冲突与拦截分流
+- Disposition: New; Update
+- Raw: raw/harness-engineering/2026-12-08-claude-md-antipatterns-and-instruction-precedence.md; raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md; raw/omp-ttsr/2026-12-08-git-rollback-and-cya-rules.md
+- Created: 指令文件的结构审计：字节位置、跨文件冲突与拦截分流
+- Updated: Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册; Watchdog Review Design; TTSR 规则可靠性与误报案例; Antigravity CLI 全局规则：候选路径、@ 引用语义与两个尺寸上限
+- 要点：`CLAUDE.md` 由 351 行/38,122 bytes 改为 94 行/19,688 bytes，`agy` 24,000 bytes 截断（落第 182 行）消失，余量 4,312 bytes；表达类小节原占 17,966 bytes（47.1%），审批与行动边界压在 75.7%-82.7%；否定密度 74/194 行（38.1%），单行最长 809 字符。`WATCHDOG.md` 由 205 行/19,061 bytes 压到 59 行/9,239 bytes，发送门槛前置，顺序短路的收尾互吞与「暂存未发不算已提醒」两处修复；审查模型为 `sensenova/glm-5.3:low`（config.yml 第 91 行）。跨文件冲突 6 处，含 Ponytail 跳过项尾巴与 25 组禁用词 25/18 不一致。新增两条 TTSR 规则覆盖 `git` 回滚/`--no-verify` 与免责短语/`<br>`，正则补齐 Git 全局选项与 `git checkout .`；15 正/11 负由 Python `re` 跑全，Bun 仅做编译与 3 个场景抽查；此类规则是命中后注入提醒，不是硬阻断。

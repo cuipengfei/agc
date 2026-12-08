@@ -92,7 +92,7 @@ Antigravity CLI 的配置面：规则加载路径与尺寸上限、配置文件�
 
 | Article | Summary | Updated |
 |---------|---------|---------|
-| [Antigravity CLI 全局规则：候选路径、@ 引用语义与两个尺寸上限](agy-config/global-rules-loading.md) | 五个全局规则路径与工作区对应位置；`AGENTS.md`/`GEMINI.md` 免 frontmatter，`rules/*.md` 必须带 trigger；`@[label](path)` 内联与裸 `@file` 仅改写路径的差异；单文件 24,000 bytes 与共享 20,000 tokens 上限及降级行为；本机 38,122 bytes 的 `CLAUDE.md` 与三条 AGENTS.md 软链接实测 | 2026-12-02 |
+| [Antigravity CLI 全局规则：候选路径、@ 引用语义与两个尺寸上限](agy-config/global-rules-loading.md) | 五个全局规则路径与工作区对应位置；`AGENTS.md`/`GEMINI.md` 免 frontmatter，`rules/*.md` 必须带 trigger；`@[label](path)` 内联与裸 `@file` 仅改写路径的差异；单文件 24,000 bytes 与共享 20,000 tokens 上限及降级行为；本机 `CLAUDE.md` 重写后 94 行、19,688 bytes，旧 38,122 bytes 截断记录标 Outdated | 2026-12-08 |
 | [Antigravity CLI 配置文件地图与调优项](agy-config/config-file-map.md) | settings、keybindings、hooks、mcp_config、agents、rules 六类文件与工作区副本；settings.json 值得调的键与默认值；`hooks` 键已废弃不读、MCP 改独立文件且远程键为 `serverUrl`；`agy mcp list` 被护栏拦截；仓库 `mcp-status` 默认读 OMP 配置、查 agy 需 `--config`；本机 OMP 13 个 MCP 中 9 个启用；agy 副本 pull 的 `protected_slots` 由 3 变为 45（计数方式未核实）；2026-12-06 补 `plannotator` 原生替代入口（`plannotator-annotate` 等 skill 与 `plannotator inbox mcp`）；2026-12-08 补 agy 1.5.25 strace 发现路径、仅认平铺 .md 与 inheritCustomizations: false 需显式写 hooks: | 2026-12-08 |
 | [Antigravity CLI 权限模式与默认免确认配置](agy-config/permission-modes-and-yolo.md) | agentMode 四值与 auto 的沙盒依赖和企业账号限制；toolPermission 四值与 deny>ask>allow 优先级；artifactReviewPolicy 独立生效；三个键组合成免确认配置；宽松审批下仍生效的拦截面；commandExecutionPolicy 只管命令、只读要靠 tools 收窄；2026-12-08 补 stream-json init.tools 非隔离依据、--mode plan 非只读、search_web 经 PreToolUse 与 hook 异常放行兜底 | 2026-12-08 |
 | [Antigravity CLI 模型标识与推理强度](agy-config/model-variants-and-effort.md) | slug 后缀 low、medium、high、xhigh 是同一模型的思考强度变体；`/effort` 持久、`--effort` 单次；Orchestrator 固定预算；本机 20 行模型清单与 Argon 移除后的可见性 | 2026-12-03 |
@@ -192,7 +192,7 @@ Harness 的编辑格式、上下文载体与人类理解闭环。
 | [Jev 语义回归检查方法](harness-engineering/jev-semantic-regression-testing.md) | 原子 question、可引用 criteria、基线复用、重复调用与完整输入输出记录；jevify 批量分类工作流（冻结 rubric、升级规则、人工复核、双通道验证） | 2026-09-26 |
 | [Harness 格式与上下文载体](harness-engineering/harness-formats-and-context-carriers.md) | Hashline 单发编辑 benchmark 与 Magic apply loop 的适用边界；Snapcompact 图片上下文与 Reverify handoff 对照 | 2026-11-23 |
 | [Reviewer Blind Spots](harness-engineering/reviewer-blind-spots.md) | 审查架构的可见性缺口：截断输入、升级语气与判决材料充分性 | 2026-09-20 |
-| [Watchdog Review Design](harness-engineering/watchdog-review-design.md) | 三桶审查框架与证据链设计、发送条件有序散文列表、jevify 盘点验证方法；共用反免责清单与按任务验证；2026-11-22 补无出处归因、猜测填补与表达误报审查 | 2026-11-22 |
+| [Watchdog Review Design](harness-engineering/watchdog-review-design.md) | 三桶审查框架与证据链设计、发送条件有序散文列表、jevify 盘点验证方法；共用反免责清单与按任务验证；2026-12-08 补 205→59 行压缩、顺序短路的收尾互吞、暂存与已提醒分开判定、六处跨文件冲突 | 2026-12-08 |
 | [Claude Code 上下文窗口与自动压缩控制](harness-engineering/claude-code-context-and-compaction.md) | MAX_CONTEXT_TOKENS 三情形、[1m] 客户端语义、压缩触发点与两个失效变量 | 2026-09-05 |
 | [三家宿主 MCP 配置、验证阶梯与凭据事故](harness-engineering/mcp-setup-validation.md) | stdio 配置与验证阶梯；HTTP OAuth 的宿主认证、调用与发布状态边界；凭据安全及状态命令副作用 | 2026-10-17 |
 | [双层循环操控模型](harness-engineering/dual-loop-steering-model.md) | 徐昊课程全 30 讲主框架：双层循环（PDCA+操控循环）、四子系统、前馈/反馈/调整三环节；自我纠正循环是 ReAct 的特殊形式；edge 是窗口截断边界；Böckeler 的 guides/sensors 对应；feedforward 起源（Richards 1951 Macy Conference）；13 种坏味道（07–19）与重构手法；Skills 最佳实践（20）、锚定（21）；新增 22 人的介入、23 Eval 驱动自我改进、24 Loop Engineering、25 多 Agent 编排、26 内部 Harness 三扩展点、27 Agent First Workspace、28 写课实例、29–30 遗留系统实战与结束语；含全课概念五层结构与六类关系网络 | 2026-11-07 |
@@ -200,7 +200,8 @@ Harness 的编辑格式、上下文载体与人类理解闭环。
 | [锚定：用具体例子约束 Agent 的输出](harness-engineering/anchoring.md) | 徐昊课程第 21 讲：四角度（输出/过程/风格/结构）+ 三种锚定方式（模板+示例/流程图+前馈反馈/领域模型图+前馈反馈）；流程锚定与双层循环的四点对比；真实案例表（wryan14 模板、Superpowers 流程、LangGraph 图、ArchUnit 结构、SysMARA 实验、OpenAI 未验证） | 2026-10-13 |
 | [Behavioral Harness 的成本收益实验](harness-engineering/behavioral-harness-cost-experiment.md) | Naresh Jain 对照实验（martinfowler.com）：同一 BFF 任务有/无 behavioral harness，GPT-6 Sol 两种条件均 10/10（harness 纯开销）、GPT-6 Luna 3/10→10/10 且单次 $0.273 低于无 harness Sol 的 $0.406 约 33%；失败分类学（202 流程断裂/Kafka 契约/HTTP 契约/配置名）；executable attention 机制；条件化结论：模型能力决定 sensors 何时运行而非是否运行；含经济学口径与利益相关边界（作者为 Specmatic 创始人，n=10 无独立复现） | 2026-10-14 |
 | [backpass：把会话证据回灌到指令文件](harness-engineering/backpass-instruction-backward-pass.md) | 输入会话与执行分析的 harness 相互独立；`--harness pi` 读 OMP 存储但 `--analysis-agent pi` 启动上游 pi；acpx 可注册 `omp acp` 自定义 agent，backpass 0.1.36 的覆盖允许清单只含 pi/grok/claude/codex/opencode，故 OMP 暂不能当分析工人；OMP ACP 公布 882 个模型，`openai/gpt-5.6-*` 不在其中；近期加权抽样与 seed 语义；缓存不含模型须 `--force` | 2026-10-19 |
-| [Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册](harness-engineering/agent-expression-coherence-and-claude-md-rules.md) | 8 类表达问题与外部多轮退化研究；`~/.claude/CLAUDE.md` 351 行定稿与复刻路径；第 7 条重述范围收窄到 advisor 打断与自身答错；新增表格单元格与 `<br>` 禁令、排版留白两条规则；2026-12-02 补并列候选值必须收敛为单一值 | 2026-12-02 |
+| [Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册](harness-engineering/agent-expression-coherence-and-claude-md-rules.md) | 8 类表达问题与外部多轮退化研究；`~/.claude/CLAUDE.md` 复刻路径；第 7 条重述范围收窄；表格单元格与 `<br>` 禁令；2026-12-08 补 94 行重写、四级优先级、活人感条款、东坡肉比喻保留与 14 项审查回退 | 2026-12-08 |
+| [指令文件的结构审计：字节位置、跨文件冲突与拦截分流](harness-engineering/instruction-file-structure-and-attention-budget.md) | 字节百分位作为文件内部布局指标；位置错配与否定密度的量法；按主题拉跨文件冲突；确定性判断下沉为规则时的漏报与门禁；正反配对探针与四份原型度量；顺序短路的收尾互吞 | 2026-12-08 |
 | [Harness² 递归 agent harness 框架](harness-engineering/harness2-recursive-harnessing.md) | 8 组件与两级递归；parallel/sequential 均以 k 次参考执行开始；模型调用全在外部 CLI 子进程（OpenCode/Codex 执行器、OpenCode/Claude CLI 改进器）；判分走基准上游脚本；自报 WorkBuddy +11.5 / JobBench +4.5 / LAB +11.8；网络与费用边界 | 2026-11-12 |
 | [专家级 AI 协作、介入规律与问题专用 Harness](harness-engineering/expert-ai-collaboration-and-intervention-patterns.md) | OpenAI 1,819 位学者 580,186 条消息二手转述实证（概念问答 89.7%、端到端全自动 0.4%、介入率 31.8%、专家门槛 +6.5pp vs 耗时 +2.6pp、两阶段交接、写代码提速 2.83 倍与屏幕外瓶颈）；Martin Fowler 2026-12-05 工程摘录（Interrogatory LLM 词汇表、测试安全网、软件退相干 decoherence、问题专用 harness 与 harness templates）；coding agent 五条实践映射 | 2026-12-06 |
 
@@ -453,7 +454,7 @@ OMP TTSR 流式行为护栏、Extension 分层与上下文处置。
 | [OMP TTSR 与 /omfg](omp-ttsr/ttsr-and-omfg.md) | TTSR scope、配置、生命周期、规则生成与实测边界；deferred 注入竞态；2026-11-22 补规则级 interrupt/repeat、alwaysApply 分组及插件规则加载 | 2026-11-22 |
 | [OMP 社区 TTSR 规则资源与筛选](omp-ttsr/community-rule-packs-and-selection.md) | 公开 TTSR 规则仓库的 stars、最后 push、规则形态与适用限制；优先阅读来源；omp-kit-companion 的 Git 插件安装与本地筛选（2026-12-07 更新至 `0.2.177` 45/14 并链接全量盘点专文） | 2026-12-07 |
 | [omp-kit-companion 0.2.177 资产清点、筛选清单与禁用依据](omp-ttsr/omp-kit-companion-inventory-and-filtering.md) | 7 类目录资产自动发现边界；浮动 Git 依赖黑名单漂移（`0.2.145`→`0.2.177` 漏网 `install-ancestor-prefix`、`backend-foundations` 与 2 条退役残留）；28 条规则 14 留 14 禁清单；16 个扩展按默认生效 6 个与集群 10 个分层的源码依据；7 个技能忽略依据与验证边界 | 2026-12-07 |
-| [TTSR 规则可靠性与误报案例](omp-ttsr/rule-design-and-false-positive-cases.md) | 文本匹配与实际验证的区别；无效测试提醒；remnic 放弃广泛检测的合法代码案例；验证检查范围与 429 Retry-After 边界 | 2026-11-22 |
+| [TTSR 规则可靠性与误报案例](omp-ttsr/rule-design-and-false-positive-cases.md) | 文本匹配与实际验证的区别；无效测试提醒；remnic 放弃广泛检测的合法代码案例；验证检查范围与 429 Retry-After 边界；2026-12-08 补正则锚点写窄导致的漏报与整段门禁在混合内容下的歧义 | 2026-12-08 |
 
 ## personal-knowledge
 

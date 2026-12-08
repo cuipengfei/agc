@@ -1,8 +1,8 @@
 # TTSR 规则可靠性与误报案例
 
-> Sources: M0n7y5/slop-stop、joshuaswarren/remnic、themuuln/omp-config 公开规则源码，2026-11-22；RFC Editor，2012-04
-> Raw: [规则可靠性与误报案例](../../raw/omp-ttsr/2026-11-22-ttsr-reliability-and-false-positive-cases.md); [官方规则分类与加载方式](../../raw/omp-ttsr/2026-11-22-omp-ttsr-ecosystem-survey.md)
-> Updated: 2026-11-22
+> Sources: M0n7y5/slop-stop、joshuaswarren/remnic、themuuln/omp-config 公开规则源码，2026-11-22；RFC Editor，2012-04；本机 `git` 回滚与免责短语规则的正反用例实测，2026-12-08
+> Raw: [规则可靠性与误报案例](../../raw/omp-ttsr/2026-11-22-ttsr-reliability-and-false-positive-cases.md); [官方规则分类与加载方式](../../raw/omp-ttsr/2026-11-22-omp-ttsr-ecosystem-survey.md); [Git 回滚与免责短语两条规则的正则与误报门禁](../../raw/omp-ttsr/2026-12-08-git-rollback-and-cya-rules.md)
+> Updated: 2026-12-08
 
 ## 文本匹配和实际验证是两层
 
@@ -51,6 +51,16 @@ themuuln 的规则要求遇到明确的额度或授权问题时停止重复请�
 - 同时准备应当提醒和应当放行的案例，特别是引用错误示例、合法配置、正常测试和用户明确要求的情况。
 - 区分“只提醒”与“中断重来”的成本；`omp ttsr test` 的正则命中不代表实际会话效果已经验证。
 - 需要工具状态、业务语义或多步操作证据时，把验证放在对应测试、extension 或人工审查中。
+
+## 正则写窄与整段门禁歧义（2026-12-08）
+
+两条本机规则的设计暴露了两个可复用的失败形态。
+
+**锚点写窄导致漏报。** 拦 `git` 回滚的第一版要求 `git` 之后立刻出现子命令，于是 `git -C /path/to/repo reset --hard`、`git -C /path/to/repo restore .`、`git -C /path/to/repo commit --no-verify` 全部漏掉；`checkout` 条件又强制要求 `--`，漏掉会清空工作区改动的 `git checkout .`。这些都是日常写法，不需要刻意混淆。修复方式是在 `git` 与子命令之间允许一段可选全局选项（`-C`、`-c`、`--git-dir`、`--work-tree`、`--no-pager`、`--paginate`、`--bare`、`-p`，路径可用单引号或双引号），并给 `checkout` 补上 `-- <path>`、`<rev> -- <path>`、`.` 与 `./<path>` 三种恢复写法。负例同步扩到切分支与版本号：`git checkout -b feat/new`、`git checkout main`、`git checkout v1.2.3` 都不应命中。最终 15 条正例、11 条负例，由 Python `re` 跑全；Bun 的 JS `RegExp` 只做了四条正则的编译检查与三个命中场景抽查，没有跑完整用例集。
+
+**整段门禁在混合内容下自相矛盾。** 带 `question` 的规则先判断整段回复是否违规，再去否决「引用原文、讨论禁用词、代码块示例」这些例外。一段回复里正文真写了免责短语，下面又贴了 HTML 示例时，正向条件和例外条件会同时成立，判定取决于模型当轮怎么读。改成逐处检查后口径才唯一：分别排除引用原文、讨论禁用词本身、代码块示例中的命中，排除后正文非例外处仍有一处违规就答是，全部命中都属例外才答否。
+
+两条规则沿用同目录内外既有规则的机制：命中后注入提醒，由模型读后改道，不是硬阻断。`no-git-commit-without-explicit-request.md` 正文首段即写明「这是一条**温和提醒**，不是禁令」「**触发本身不代表你做错了**，它只是一个检查点」。本次没有验证工具调用是否被宿主拦下。
 
 ## See Also
 

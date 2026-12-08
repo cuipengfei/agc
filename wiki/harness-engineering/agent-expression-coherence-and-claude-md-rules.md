@@ -2,12 +2,12 @@
 
 > Sources: Local `~/.claude/CLAUDE.md` & `~/.agents/.skill-lock.json`, 2026-10-24; Microsoft Research & Salesforce Research (`arXiv:2505.06120v1`), 2025; Meta AI S2A (`arXiv:2311.11829`) & CoVe; skills.sh ecosystem pages, 2026-10-24; Wikipedia `WP:AIDISCLAIMER`、Graphite Research AI Tells、The Strategic Linguist、LessWrong `n=900` 实验, 2026-10-25; 本机全局 Skill 来源记录与用户批注, 2026-10-25; 用户批准的验证条款, 2026-10-25; 三轮 Plannotator 批注与重排定稿, 2026-11-14; OpenAI GPT-6 Astra 提示词指南与 Rethinking skills 博客, 2026-09; 本机 `manifest.json`、`./pull.sh` 与 unittest 实测, 2026-11-21; Herdr 标签栏左对齐提问事故, 2026-11-24
 > Raw: [Agent 多轮表达一致性规则、外部研究与 CLAUDE.md 最终定稿摘录](../../raw/harness-engineering/2026-10-24-claude-md-expression-rules-and-multi-turn-study.md); [「不能证明」免责句式的禁令与 Best Guess 替代规则](../../raw/harness-engineering/2026-10-25-cannot-prove-ban-and-best-guess-rules.md); [不确定性写法条款：缺少什么与下一步确认](../../raw/harness-engineering/2026-10-25-uncertainty-wording-clause.md); [表达规则复刻的 Skill 依赖与来源记录](../../raw/harness-engineering/2026-10-25-expression-skill-dependency-sources.md); [按任务类型与授权范围选择验证方式](../../raw/harness-engineering/2026-10-25-task-scoped-verification-rule.md); [防御式免责表达的治理与规则强化](../../raw/harness-engineering/2026-11-05-anti-cya-disclaimer-governance.md); [主代理与 Advisor 共用的反免责表达标准](../../raw/harness-engineering/2026-11-05-shared-anti-cya-checklist.md); [CLAUDE.md 三轮 Plannotator 批注的重排与定点定稿](../../raw/harness-engineering/2026-11-14-claude-md-reorg-and-annotation-refinements.md); [CLAUDE.md 定稿全文快照（2026-11-14）](../../raw/harness-engineering/2026-11-14-claude-md-final-snapshot.md); [CLAUDE.md 的 GPT-6 反模式硬化与仓库内复刻路径](../../raw/harness-engineering/2026-11-21-claude-md-gpt6-hardening-and-repo-replication.md); [Herdr 标签栏左对齐提问被扩大成源码修改](../../raw/harness-engineering/2026-11-24-herdr-tab-bar-question-overexecution.md); [重述触发范围收窄与输出格式规则新增](../../raw/harness-engineering/2026-11-29-restatement-scope-narrowing-and-output-format-rules.md)
-> Raw: [agy 全局规则加载、尺寸上限与软链接实测](../../raw/ai-coding-agents/2026-12-02-agy-global-rules-loading-and-budget.md)
-> Updated: 2026-12-02
+> Raw: [agy 全局规则加载、尺寸上限与软链接实测](../../raw/ai-coding-agents/2026-12-02-agy-global-rules-loading-and-budget.md); [全局 CLAUDE.md 反模式审计、优先级重排与活人感改写](../../raw/harness-engineering/2026-12-08-claude-md-antipatterns-and-instruction-precedence.md); [WATCHDOG.md 体量压缩与发送路径闭合](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md)
+> Updated: 2026-12-08
 
 ## Overview
 
-在复杂技术问答与多轮澄清中，LLM/Agent 常因换讨论对象不换代词、混用不同分类标准、漏掉结论前提、跨组件动作断链、新概念不交代来路、比较时拿共同点充当优势，以及重述触发范围过宽导致常规批注也重发全文，使读者难以建立一致心智模型。另有第 8 类由 2026-10-25 批注归纳的反模式：用「不能证明 X」的免责句替代判断。本文记录这 **8 类表达问题**、外部多轮对话退化研究与 `skills.sh` 生态对标，并给出 `~/.claude/CLAUDE.md`（同步至 `~/.omp/agent/AGENTS.md` 与 `~/.codex/AGENTS.md`）的**当前 351 行定稿与复刻路径**：仓库内 `claude/CLAUDE.md` 直接复制、旧快照重放后套 2026-11-21 硬化补丁、以及面向 431 行基线的历史定点补丁，另附前置 Skill 安装清单。
+在复杂技术问答与多轮澄清中，LLM/Agent 常因换讨论对象不换代词、混用不同分类标准、漏掉结论前提、跨组件动作断链、新概念不交代来路、比较时拿共同点充当优势，以及重述触发范围过宽导致常规批注也重发全文，使读者难以建立一致心智模型。另有第 8 类由 2026-10-25 批注归纳的反模式：用「不能证明 X」的免责句替代判断。本文记录这 **8 类表达问题**、外部多轮对话退化研究与 `skills.sh` 生态对标，并给出 `~/.claude/CLAUDE.md`（同步至 `~/.omp/agent/AGENTS.md` 与 `~/.codex/AGENTS.md`）的复刻路径：仓库内 `claude/CLAUDE.md` 直接复制、旧快照重放后套 2026-11-21 硬化补丁、以及面向 431 行基线的历史定点补丁，另附前置 Skill 安装清单。当前文件为 94 行、19,688 bytes（2026-12-08 重写，见下文「结构重排、四级优先级与活人感改写」）；本节其余小节保留 351 行时期的历史记录。
 
 ## 八类导致读者困惑的表达模式与覆盖映射
 
@@ -33,6 +33,8 @@
 同轮在 `### 句式` 中新增两条输出格式规则：Markdown 表格单元格只放简短的值、标签或单句要点，禁止在面向用户阅读的输出中使用 `<br>` 换行；段落、表格、列表与代码块之间留出空行，单段控制篇幅，大段内容按主题分段。
 
 `~/.claude/CLAUDE.md` 修改后 351 行，仓库副本 `claude/CLAUDE.md` 同为 351 行。`~/.omp/agent/AGENTS.md` 与 `~/.codex/AGENTS.md` 的 `readlink -f` 输出均为 `/home/cpf/.claude/CLAUDE.md`。
+
+> **Status: Outdated**（2026-12-08）：此处 351 行、38,122 bytes 的记录已被覆盖。当前文件为 94 行、19,688 bytes，`agy` 的 24,000 bytes 截断问题随之消失。旧数字保留用于对照。
 
 ## 外部学术研究与 `skills.sh` 生态对标
 
@@ -294,6 +296,25 @@ skill 里自带的只交改写稿、逐段确认、写文件等流程，只有�
 正确形态是唯一值加一句决定性理由，理由来自可验证的差异：`auto` 依赖终端沙盒，沙盒不可用或企业账号下退回 default；`accept-edits` 不依赖沙盒。据此选 `accept-edits` 并写明这一依据，读者无需二次确认。
 
 判据：交付物里任何「A 或 B」的配置取值，都检查能否收敛为单一值；确实不能收敛时，写明两个值各自成立的条件，让读者按条件选，避免按偏好猜。
+
+## 2026-12-08：结构重排、四级优先级与活人感改写
+
+原文件的 351 行版本把表达类小节（句式、用词、不允许使用的字、交互模式、与用户交流时的表达规则、表达 Skill 调用）写到 17,966 bytes，占全文 47.1%；行动边界落在 Karpathy 2.2 的 75.7%-82.7%，本机路径与 `@` 引用占据 94.2%-100.0% 的结尾。38,122 bytes 同时超过 `agy` 的 24,000 bytes 单文件上限，截断点落在第 182 行，`Approval-Step Rule` 与全部 Karpathy 章节都在截断区之外。
+
+改前的三处指针也有问题：第 103、147、173 行引用的 `caveman` skill 在本机六个搜索目录里都不存在；第 133 行要求主动读取 skill，而 `technical-writing`、`writing-shape`、`unslop` 三项设了 `disable-model-invocation: true`；`@RTK.md`、`@MEMORY.md`、`@CLAUDE-omc.md` 合计 6,528 bytes 在 Claude Code 中展开，在 `agy` 中只被改写为绝对路径且落在截断区，OMP 侧按文档支持 `@path` 导入但本次未实测。
+
+重写后的取舍：
+
+- **四级优先级写进正文**，从高到低为用户当次要求、说话风格（活人感与表达规矩）、事实和验证、安全和授权红线。第三方模式插件与本文件冲突时以本文件为准，`@CLAUDE-omc.md` 的多代理委派不得把短问题升级为大型编排。
+- **日常表达与 25 组禁用词压到文末**，紧贴模型开始生成回复的位置；静态路径移到中段。
+- **活人感条款**：把字写活，像懂行的真人同行当面聊，长短句自然错开，不写公文、不套客服腔。规则正文自身先按这个语气写，用示范带动输出。
+- **东坡肉比喻保留**：故事本体、「番茄炒蛋（无东坡肉）」反例与英文禁令 `ANY verbal output should be written as a clean final-state design` 一并留在正文。
+- **OMC 条款与 `@CLAUDE-omc.md` 导入行移除**，只留 `@RTK.md` 与 `@MEMORY.md`。
+- **具体例句下沉**：`~/.claude/writing-style-reference.md` 只承接机械总结、自问自答、舞台腔的中英文例句，1,497 bytes、30 行；`manifest.json` 增加 `claude-writing-style-reference` 条目。
+
+最终为 94 行、19,688 bytes，距 24,000 bytes 余量 4,312 bytes。
+
+重写过程中出现过的两次回退值得记录。第一次精简把「响应简洁、具体」「处理警告」「修改时覆盖引用与相关文档」「历史召回用宿主记忆工具」「英文词典语法限制只管英文」等条款删掉，审查列出 14 项 findings，其中 8 项属彻底丢失。把七条多轮表达规范整体下沉到参考文件后，日常对话失去必读入口，七条里五条退化成可选参考——指针的触发条件写窄，等于把材料藏起来。
 
 ## See Also
 

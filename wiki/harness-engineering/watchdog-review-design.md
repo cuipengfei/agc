@@ -1,8 +1,8 @@
 # watchdog-review-design
 
-> Sources: raw/harness-engineering/2026-09-20-watchdog-review-design.md, 2026-09-20; 本会话 WATCHDOG.md 重构记录, 2026-09-26; WATCHDOG.md 免责句式禁令与共用反免责清单, 2026-10-25, 2026-11-05; 表达与审查规则改动, 2026-11-22
-> Raw: [watchdog 审查设计笔记摘录](../../raw/harness-engineering/2026-09-20-watchdog-review-design.md); [WATCHDOG.md 重构与 jevify 盘点](../../raw/harness-engineering/2026-09-26-watchdog-md-restructure.md); [「不能证明」免责句式的禁令与 Best Guess 替代规则](../../raw/harness-engineering/2026-10-25-cannot-prove-ban-and-best-guess-rules.md); [防御式免责表达的治理与规则强化](../../raw/harness-engineering/2026-11-05-anti-cya-disclaimer-governance.md); [主代理与 Advisor 共用的反免责表达标准](../../raw/harness-engineering/2026-11-05-shared-anti-cya-checklist.md); [表达与 Watchdog 审查规则改动](../../raw/harness-engineering/2026-11-22-writing-and-watchdog-config-changes.md)
-> Updated: 2026-11-22
+> Sources: raw/harness-engineering/2026-09-20-watchdog-review-design.md, 2026-09-20; 本会话 WATCHDOG.md 重构记录, 2026-09-26; WATCHDOG.md 免责句式禁令与共用反免责清单, 2026-10-25, 2026-11-05; 表达与审查规则改动, 2026-11-22; WATCHDOG.md 体量压缩与发送路径闭合, 2026-12-08
+> Raw: [watchdog 审查设计笔记摘录](../../raw/harness-engineering/2026-09-20-watchdog-review-design.md); [WATCHDOG.md 重构与 jevify 盘点](../../raw/harness-engineering/2026-09-26-watchdog-md-restructure.md); [「不能证明」免责句式的禁令与 Best Guess 替代规则](../../raw/harness-engineering/2026-10-25-cannot-prove-ban-and-best-guess-rules.md); [防御式免责表达的治理与规则强化](../../raw/harness-engineering/2026-11-05-anti-cya-disclaimer-governance.md); [主代理与 Advisor 共用的反免责表达标准](../../raw/harness-engineering/2026-11-05-shared-anti-cya-checklist.md); [表达与 Watchdog 审查规则改动](../../raw/harness-engineering/2026-11-22-writing-and-watchdog-config-changes.md); [WATCHDOG.md 体量压缩、发送路径闭合与跨文件冲突矩阵](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md)
+> Updated: 2026-12-08
 
 Advisor 自审需要结构化框架，以便区分可观测的会话数据、Advisor 的明确断言，以及缺少可核对证据的部分。
 
@@ -57,6 +57,23 @@ Advisor 的提醒曾反复使用「X 不能证明 Y」这类句式，并把同�
 规则在 `~/.omp/agent/WATCHDOG.md` 生效，通过 `./pull.sh` 同步到本仓库 `omp/agent/WATCHDOG.md`。
 
 2026-11-22 补充了两类审查：`concern` 检查无具体出处的「社区普遍反映」「很多用户提到」等归因，以及把猜测写成事实空白填补；`nit` 增加开场铺垫、指挥读者反应的旁白、无生命对象使用人的心理动词与强行凑三点排比。`CLAUDE.md` 同步要求保留真实语气、具体人名、数字和日期。
+
+> **Status: Outdated**（2026-12-08）：其中「强行凑三点排比」一条已从 `WATCHDOG.md` 移除。技术说明列三点属常见写法，且 `CLAUDE.md` 从未设该禁令，属单侧规则。其余旁白与拟人化检查保留。
+
+## 体量压缩与发送路径闭合（2026-12-08）
+
+`WATCHDOG.md` 从 205 行、19,061 bytes 压到 59 行、9,239 bytes。压缩的依据是位置度量：判级占 35.6%-62.7%（5,175 bytes，27.1%），提醒怎么写占 62.7%-86.9%（4,604 bytes，24.2%），而决定「发不发」的什么时候提醒排在 86.9%-98.9% 的末尾。本机 `~/.omp/agent/config.yml` 第 91 行把审查模型配成 `sensenova/glm-5.3:low`，属轻量档位，文件却比被审查方的 `CLAUDE.md` 还大。
+
+四项结构动作：
+
+1. **发送门槛提到最前**，按用户直接点名、高危直通、最终回复后静默、没达标或已提醒过就闭嘴、按状态与严重度卡门槛的顺序短路执行。
+2. **收尾动作单列**。顺序短路的结构里，宽分支会吃掉后面所有分支。第一版把「最终回复前复核暂存」与「最终回复后静默」放在第五项，而第四项已经覆盖全部剩余的 blocker、concern、nit 与 in-progress 情况，第五项变成不可达路径。审查指出后，终态静默前移到第三项，复核拆成独立收尾小节。
+3. **暂存与已提醒分开判定**。旧版重复抑制针对「同一问题已提醒过、没有新证据」；压缩时删掉「已提醒过」，变成「同一个问题没新证据就别再发」，会把只进过暂存、尚未发出的 concern 在第二个完成态错误挡住。修复后明确：只进过暂存的问题不算已提醒。
+4. **跨文件对齐**。十句免责禁语与 25 组 AI 禁用词与 `CLAUDE.md` 拉齐，删掉单侧的「三点排比」，明文放行主代理答完纯提问后用 1-2 句陈述句写下一步。加这条放行的理由是：`CLAUDE.md` 已允许该行为，审查文件若不写，审查方缺少对应豁免。至于 `glm-5.3:low` 是否真会把这个合规行为判成越界，本次没有实测。
+
+压缩前查到的六处跨文件冲突：下一步建议新口径未同步到 Advisor；AI 禁用词 25 组对 18 组；「三点排比」单侧存在；模糊归因约束单侧存在；Ponytail 要求结尾报跳过项，而 `CLAUDE.md` 与 `WATCHDOG.md` 都禁止；`WATCHDOG.md` 正文自己踩到「确实」「拆成」「硬套」。
+
+同一轮核查发现硬拦截的缺口：本机审批模式为 `yolo`，既有 5 条 OMP 规则没覆盖 `git` 回滚、`--no-verify`、十句免责短语与 `<br>`；Claude Code 的 `permissions.ask` 覆盖 `git reset --hard`、`git checkout --`、`git clean`，缺 `git restore`、`git revert` 与 `--no-verify`。为此新增两条 TTSR 规则，详见 [TTSR 规则可靠性与误报案例](../omp-ttsr/rule-design-and-false-positive-cases.md)。这类规则是命中后注入提醒，不是硬阻断。
 
 ## 相关
 
