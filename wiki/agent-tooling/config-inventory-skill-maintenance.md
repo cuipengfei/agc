@@ -1,8 +1,8 @@
 # 配置清单类 skill 的证据复用与确定性检查
 
-> Sources: 本仓库 `.agents/skills/{omp-configs,opencode-configs,herdr-configs,omo-configs,info-tracker}` 正文、脚本与测试运行，2026-11-16; `.github/workflows/{skills.yml,tern-maintain.yml}`，2026-11-16; 本仓库 info-tracker 采集器修复与测试运行，2026-12-07
-> Raw: [配置清单类 skill 的证据复用与确定性检查取证](../../raw/agent-tooling/2026-11-16-config-inventory-skill-evidence-and-checks.md); [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md)
-> Updated: 2026-12-07
+> Sources: 本仓库 `.agents/skills/{omp-configs,opencode-configs,herdr-configs,omo-configs,info-tracker}` 正文、脚本与测试运行，2026-11-16; `.github/workflows/{skills.yml,tern-maintain.yml}`，2026-11-16; 本仓库 info-tracker 采集器修复与测试运行，2026-12-07; OMP 19.4.8 配置证据补齐与测试运行，2026-12-08
+> Raw: [配置清单类 skill 的证据复用与确定性检查取证](../../raw/agent-tooling/2026-11-16-config-inventory-skill-evidence-and-checks.md); [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md)
+> Updated: 2026-12-08
 
 ## Overview
 
@@ -18,7 +18,7 @@
 
 消费方证据与翻译层分开存放，原因是生命周期不同：翻译文本面向读者，按描述符变化更新；证据指向源码位置，按上游版本过期。两类内容混在一处时，版本变化会牵动无关文本。
 
-`omp-configs` 的证据文件记录 22 个键与 OMP 版本 `18.20.3`；`herdr-configs` 记录 3 个键与 Herdr `0.9.5`；OpenCode 复用已有 `evidence.json`，输出逐键的 `changed`/`missing`/`unchanged` 映射；OMO 把版本常量与已复核键集合写成模块。
+`omp-configs` 的证据文件已迁至按单键记录核对版本的 v2 schema，2026-12-08 补齐 `19.4.8` 新增键后共收录 40 条键证据（`18.20.3` 期初基线为 22 项）；`herdr-configs` 记录 3 个键与 Herdr `0.9.5`；OpenCode 复用已有 `evidence.json`，输出逐键的 `changed`/`missing`/`unchanged` 映射；OMO 把版本常量与已复核键集合写成模块。
 
 ## 只查缺项
 
@@ -30,7 +30,7 @@
 4. 委派时附上已知版本、键名、当前结论、已有来源与具体缺口。
 5. 报告默认值、可选值、配置文件值与运行时覆盖的区别；未取得的信息明确标注。
 
-指纹覆盖的是描述符字段；消费方代码变化不改变指纹。版本不同时，按用户实际询问的消费方复查，未询问的键保持原证据标记。
+指纹覆盖的是描述符字段；消费方代码变化不改变指纹。版本不同时，按用户实际询问或新增的键核查消费方，未询问且指纹未变的旧键（例如 `19.4.8` 下 `report-gaps.mjs` 标出的 34 条历史 `staleEvidence`）保持原证据版本标记。
 
 ## 确定性检查
 
@@ -38,7 +38,7 @@
 
 | skill | 规模 |
 |---|---:|
-| `omp-configs` | 10 项 |
+| `omp-configs` | 14 项（2026-12-08 运行 `14 pass`，初版为 10 项） |
 | `opencode-configs` | 72 项 |
 | `herdr-configs` | 3 项 |
 | `omo-configs` | 20 项 |

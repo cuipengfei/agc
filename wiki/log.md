@@ -3398,3 +3398,31 @@
 - Disposition: Update
 - Raw: raw/omp-auth/2026-12-08-omp-shake-antigravity-ledger-reseed-and-truncation.md; raw/ai-coding-agents/2026-12-08-agy-single-prompt-64k-cap-and-channel-gaps.md
 - Updated: OMP Shake 机制; OMP `antigravity-cli`：Antigravity CLI 的 ACP provider; Antigravity CLI 用量查询与配额/许可证错误分层
+
+## [2026-12-08] ingest | OMP 19.4.9：按使用行为看变化
+- Disposition: New; Update
+- Raw: raw/omp/2026-12-08-omp-19-4-9-release-notes.md
+- Updated: OMP `antigravity-cli`：把 Google Antigravity CLI 包装成 ACP provider; OMP Hooks vs Extensions; OMP 内置 slash 命令全表（v18.1.10 快照 82 条；2026-10-10 当前 blob core registry 85 条）; OMP Compaction Methods & History URI Tool Support
+
+## [2026-12-08] ingest | OMP 19.4.8 配置项增量、本机变动与 19.4.9 预告
+- Disposition: New; Update
+- Raw: raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md; raw/omp/2026-12-08-omp-19-4-9-release-notes.md
+- Updated: OMP 配置键全量清单、指纹与凭据遮蔽边界; 配置清单类 skill 的证据复用与确定性检查
+
+## [2026-12-08] ingest | GitHub Copilot 2026 年 12 月 Changelog 与周边定价动态
+- Disposition: New; Update
+- Raw: raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md
+- Updated: Web 信息源变更后的增量采集设计
+
+## [2026-12-08] ingest | OpenCode v2.4.6：原生音视频读取、媒体恢复与企业禁用远程配对
+- Disposition: New
+- Raw: raw/opencode/2026-12-08-opencode-2-4-6-release-notes.md
+
+## [2026-12-08] ingest | Plannotator 0.29.23–0.29.26 变更汇总
+- Disposition: New; Update
+- Raw: raw/herdr-plannotator/2026-12-08-plannotator-0-29-23-to-0-29-26.md
+- Updated: Plannotator agent tool 注入与 Quick Labels 机制; Plannotator Inbox 与 OMP 接通
+
+## [2026-12-08] ingest | Claude Code v2.1.339 发布变更要点
+- Disposition: New
+- Raw: raw/ai-coding-agents/2026-12-08-claude-code-2-1-339-release-notes.md

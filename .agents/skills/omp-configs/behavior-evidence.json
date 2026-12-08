@@ -301,6 +301,23 @@
         "session/settings-stream-fn.ts:186",
         "../../pi-ai/src/utils/thinking-loop.ts:440-498,543-667,726-760"
       ]
+    },
+    "exa.searchMode": {
+      "version": "19.4.8",
+      "paths": [
+        "web/settings.ts:20-41",
+        "web/search/providers/exa.ts:22,107-108,239-268,383-437,463-475"
+      ]
+    },
+    "input.continueShortcuts": {
+      "version": "19.4.8",
+      "paths": [
+        "modes/settings.ts:1368-1398",
+        "modes/controllers/input-controller.ts:103,1588-1603,2103-2108",
+        "collab/host.ts:25,1421",
+        "modes/rpc/rpc-mode.ts:94,2690",
+        "modes/rpc/rpc-types.ts:213-214"
+      ]
     }
   }
 }

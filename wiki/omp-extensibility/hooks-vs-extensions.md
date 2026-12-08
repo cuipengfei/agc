@@ -1,7 +1,7 @@
 # OMP Hooks vs Extensions
 
-> Sources: OMP 18.22.0 与 18.22.2 upstream source code；OMP 19.3.0 本机扩展源码，2026-11-29；OMP 19.4.8 本机扩展源码、`inventory.ts`、`runner.ts`、`host.ts` 与 `reconcile.ts`，2026-12-07 至 12-08 直读; `types.ts:1134-1166` 与 `antigravity-web-search.ts`，2026-12-07 至 12-08
-> Raw: [OMP Hooks vs Extensions 源码取证](../../raw/omp-extensibility/2026-09-09-hooks-vs-extensions-source.md); [OMP Extension 与 Hook 关系修正](../../raw/omp-extensibility/2026-09-09-extension-hook-relationship.md); [模型访问接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [自定义 provider api 与会话级模型切换](../../raw/omp-extensibility/2026-11-18-registerprovider-session-model-switch.md); [当前 Antigravity 兼容扩展](../../raw/omp-auth/2026-11-29-antigravity-compatibility-direct-probe.md); [本机兼容扩展实现与 Babel 修复](../../raw/omp-extensibility/2026-12-08-antigravity-extensions-implementation-and-babel-fix.md); [同架构 ACP 桥接项目源码对照与取舍](../../raw/ai-coding-agents/2026-12-08-antigravity-acp-bridges-audit-and-adoption.md); [OMP `registerTool` `loadMode: "essential"`](../../raw/omp-extensibility/2026-12-08-omp-registertool-essential-loadmode.md)
+> Sources: OMP 18.22.0 与 18.22.2 upstream source code；OMP 19.3.0 本机扩展源码，2026-11-29；OMP 19.4.8 本机扩展源码、`inventory.ts`、`runner.ts`、`host.ts` 与 `reconcile.ts`，2026-12-07 至 12-08 直读; `types.ts:1134-1166` 与 `antigravity-web-search.ts`，2026-12-07 至 12-08；can1357/oh-my-pi v19.4.9 发布说明，2026-12-08
+> Raw: [OMP Hooks vs Extensions 源码取证](../../raw/omp-extensibility/2026-09-09-hooks-vs-extensions-source.md); [OMP Extension 与 Hook 关系修正](../../raw/omp-extensibility/2026-09-09-extension-hook-relationship.md); [模型访问接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [自定义 provider api 与会话级模型切换](../../raw/omp-extensibility/2026-11-18-registerprovider-session-model-switch.md); [当前 Antigravity 兼容扩展](../../raw/omp-auth/2026-11-29-antigravity-compatibility-direct-probe.md); [本机兼容扩展实现与 Babel 修复](../../raw/omp-extensibility/2026-12-08-antigravity-extensions-implementation-and-babel-fix.md); [同架构 ACP 桥接项目源码对照与取舍](../../raw/ai-coding-agents/2026-12-08-antigravity-acp-bridges-audit-and-adoption.md); [OMP `registerTool` `loadMode: "essential"`](../../raw/omp-extensibility/2026-12-08-omp-registertool-essential-loadmode.md); [OMP v19.4.9 发布说明摘录](../../raw/omp/2026-12-08-omp-19-4-9-release-notes.md)
 > Updated: 2026-12-08
 
 ## 结论
@@ -66,6 +66,10 @@ if (ctx.model?.provider !== "antigravity-cli") return;
 ## `registerTool` 的发现级别与审批档位
 
 `packages/coding-agent/src/extensibility/extensions/types.ts:1134-1166` 规定，`pi.registerTool()` 注册的扩展工具默认 `loadMode` 为 `"discoverable"`、`approval` 默认为 `"exec"`。若希望工具直接进入顶层工具面（无需模型先执行发现）且按只读工具处理，须显式指定 `loadMode: "essential"` 与 `approval: "read"`。本机 `antigravity-web-search.ts:46-55` 注册 `agy_web_search` 即采用该组合，并在 `antigravity-web-search.test.ts:83-88` 通过 `loadLegacyPiModule` 验证真实加载注册。
+
+## 外部后台作业与外部子代理（v19.4.9）
+
+`v19.4.9` 发布说明新增两组扩展上下文接口（本机尚未安装该版本）：`ctx.startAsyncJob()` 把扩展自有异步工作注册为原生后台作业，接入 `wait`、作业列表、取消和结果投递（#20785）；`ctx.startAgent()` 把扩展在外部运行的 agent 展示为子代理，进入花名册、Agent Hub 与 subagent HUD，支持 `wait`、`cancel`、同伴消息、操作员对话（含 RPC `steer_subagent` / `cancel_subagent`）、可选 `onFollowUp` 续跑（直到调用 `close()`）以及通过 `agent://`、`history://` 和 RPC 读取记录（#20818）。
 
 ## See Also
 

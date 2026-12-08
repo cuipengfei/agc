@@ -1,8 +1,8 @@
 # Web 信息源变更后的增量采集设计
 
-> Sources: 本仓库 info-tracker 采集器源码、测试与运行记录，2026-12-07；GitHub Blog 官方页面与 Feed 直读，2026-12-07
-> Raw: [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md)
-> Updated: 2026-12-07
+> Sources: 本仓库 info-tracker 采集器源码、测试与运行记录，2026-12-07 至 2026-12-08；GitHub Blog 官方页面与 Feed 直读，2026-12-07
+> Raw: [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md)
+> Updated: 2026-12-08
 
 ## Overview
 
@@ -39,7 +39,7 @@ GitHub Blog 的案例里，`https://github.blog/changelog/` 301 到 `https://blo
 
 fixture 覆盖页面结构，假网络隔离外部依赖；用例覆盖日期边界、跨年分页、重复条目、标签精确匹配、旧状态迁移、正文修改、畸形响应、写入失败后重试。真实抓取只做一次隔离冒烟，证明当前页面可解析；生产状态迁移与历史回填是单独步骤。
 
-本次案例的测试结果为 29 项通过；隔离冒烟抓取 5 篇文章，包含最近 3 篇。
+2026-12-07 案例的测试结果为 29 项通过；隔离冒烟抓取 5 篇文章，包含最近 3 篇。2026-12-08 实际生产运行（`20261208T121059.296530Z.json`）恢复正常，`github_copilot_changelog` 返回 `status: "ok"`、83 条变更（`added: 9`, `modified: 74`），其中 74 条 `modified` 来自 `old_article != article` 的记录比对（发布日期 2026-10-14 至 2026-11-25），表示归一化记录与此前本地基线不同，并不直接等同于 74 篇文章发生了实质内容改写。
 
 ## 依赖与运行
 

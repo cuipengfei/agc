@@ -1,0 +1,33 @@
+# GitHub Copilot 2026 年 12 月 Changelog 与周边定价动态
+
+> Sources: GitHub Blog Copilot Changelog（2026-11-30 至 2026-12-04）、github/docs 定价文件、OpenCode Go 定价页（via `info-tracker` `20261208T121059.296530Z.json`）, 2026-12-08
+> Raw: [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md)
+> Updated: 2026-12-08
+
+## Overview
+
+`info-tracker` 于 2026-12-08 恢复对 GitHub Copilot Changelog 的抓取，新增收录 9 篇官方公告（2026-11-30 至 2026-12-04），集中涉及模型下线与组织规则迁移、按模型与 PR 维度的用量指标 API、Copilot SDK 服务端认证 GA 以及审查扫描与连接器扩充。同期 GitHub Copilot 官方价格数据未改，OpenCode Go 页面调整了 `Step 5` 的限时档位与额度标称值。
+
+## Copilot Changelog 9 项新增公告
+
+| 发布日期（UTC） | 公告主题 | 核心变化与影响 |
+| --- | --- | --- |
+| 2026-11-30 | Copilot for JetBrains 更新 | 新增 Automation 定时任务预览；支持 Microsoft Foundry 与 Azure OpenAI 模型及 thinking effort 选择；内置 JetBrains MCP server 在 2026.1+ 进入 GA；停止支持 JetBrains 2025.2 |
+| 2026-11-30 | Claude Opus 4.8 (fast) 下线 | 因 Anthropic 终止访问，自 `2026-11-30` 起全平台移除该模型，建议迁移至最新 Claude Opus 模型 |
+| 2026-12-01 | 定向组织模型规则停用 | Business/Enterprise 预览版关闭：December 1, 2026 起未启用企业无法新建，January 12, 2027 自动迁移至组织级模型开关并移除规则功能 |
+| 2026-12-02 | AI 用量 REST API 按模型统计 | 企业、组织及个人 `ai_credit/usage` 接口返回 6 项原始 token 计数（`tokenInput`、`tokenOutput`、`tokenImageInput`、`tokenImageOutput`、`tokenCacheRead`、`tokenCacheWrite`），从 2026-12-01 用量起算 |
+| 2026-12-03 | 新增 17 个 MCP 连接器 | 面向所有 Copilot 计划开放 public preview，新增 Azure DevOps、Trello、Cypress、ClickHouse、Semgrep、Algolia 等 17 项 GitHub 验证连接器 |
+| 2026-12-03 | Code Review 安全与合规扫描 | 面向 Pro 至 Enterprise 的 PR 审查新增依赖漏洞（GitHub Advisory Database，忽略低危）与开源许可证扫描（默认关闭，消耗额外 AI credits） |
+| 2026-12-04 | Server-to-Server 认证 GA | Copilot SDK 可使用 GitHub App 短效 installation token 代表组织请求，计费归属安装组织并受组织模型策略和预算约束 |
+| 2026-12-04 | VS Code Copilot 11 月更新 | 汇总 v1.145–v1.148：Browser Use 预览、远程 HTML 预览、Inbox 模式、Share as GitHub Environment、实验性 Dev Container 与隐私式交互密码输入 |
+| 2026-12-04 | 用量指标 API 增加用户 PR 活动 | 企业与组织用户级 1 日/28 日报告新增 `pull_requests` 统计，区分用户自主操作与 Copilot cloud agent / code review 参与的创建、审查和合并数 |
+
+## 定价数据源变化
+
+- **GitHub Copilot 定价**：`content-copilot-models-and-pricing.md` 仅为 8 张厂商价格表加上 `<div class="table-nowrap-first-column" ...>` 外层容器；`data-tables-copilot-models-and-pricing.yml` 与 `data-tables-copilot-model-supported-plans.yml` 均无变动。
+- **OpenCode Go**：`opencode.ai/go/` 页面将 `Step 5` 由常规档调整为限时档（`Step 5New` → `Step 5NewLimited time`），`Est. requests / 5 hr` 从 `426`（Go）/ `1,700`（Go Plus）调整为 `1,700` / `5,110`，`Monthly limit` 从 `$15` / `$60` 调整为 `$60` / `$180`；其余模型条目不变。
+
+## See Also
+
+- [Web 信息源变更后的增量采集设计](../agent-tooling/web-source-change-and-incremental-collection.md)
+- [Copilot 网关与定价相关目录](../copilot-gateway/gpt-6-luna-sol-config.md)

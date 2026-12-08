@@ -1,8 +1,8 @@
 # OMP Compaction Methods & History URI Tool Support
 
-> Sources: can1357/oh-my-pi source code at `/home/cpf/code-inside/oh-my-pi` (`d2c894854d`), 2026-10-09; installed `@oh-my-pi/pi-coding-agent` 18.8.7 source, 2026-10-10; OMP session JSONL `01a1163e` + log `omp.2026-10-10.41920.log`, 2026-10-10; 本机 oh-my-pi 源码直读（换窗门控、前瞻带宽、裁剪保护区）, 2026-11-01; installed `@oh-my-pi/pi-coding-agent` 19.0.1 source + session JSONL + log `omp.2026-11-21.<PID>.log`, 2026-11-21; oh-my-pi v19.4.6 release notes, 2026-12-06
-> Raw: [compaction methods and history URI (2026-10-09)](../../raw/omp-config/2026-10-09-compaction-methods-and-history-uri.md); [experimental context management (2026-09-11)](../../raw/omp-config/2026-09-11-experimental-context-management.md); [experimental context deep dive (2026-09-12)](../../raw/omp-config/2026-09-12-experimental-context-deep-dive.md); [Vibe mode 关闭实验性 rollover (2026-10-10)](../../raw/omp-config/2026-10-10-vibe-mode-disables-experimental-rollover.md); [OpenAI Responses API Compaction 官方指南、Codex 源码与社区取舍摘录](../../raw/openai-api/2026-10-24-responses-compaction-docs-and-community.md); [OMP 换窗与裁剪机制](../../raw/omp-config/2026-11-01-omp-experimental-rollover-and-prune-mechanics.md); [OMP 19.0.1 自动换窗运行取证](../../raw/omp-config/2026-11-21-omp-19-rollover-runtime-forensics.md); [OMP v19.4.6 Release Notes 摘录](../../raw/omp/2026-12-06-omp-19-4-6-release-notes.md)
-> Updated: 2026-12-06
+> Sources: can1357/oh-my-pi source code at `/home/cpf/code-inside/oh-my-pi` (`d2c894854d`), 2026-10-09; installed `@oh-my-pi/pi-coding-agent` 18.8.7 source, 2026-10-10; OMP session JSONL `01a1163e` + log `omp.2026-10-10.41920.log`, 2026-10-10; 本机 oh-my-pi 源码直读（换窗门控、前瞻带宽、裁剪保护区）, 2026-11-01; installed `@oh-my-pi/pi-coding-agent` 19.0.1 source + session JSONL + log `omp.2026-11-21.<PID>.log`, 2026-11-21; oh-my-pi v19.4.6 与 v19.4.9 release notes, 2026-12-06 至 2026-12-08
+> Raw: [compaction methods and history URI (2026-10-09)](../../raw/omp-config/2026-10-09-compaction-methods-and-history-uri.md); [experimental context management (2026-09-11)](../../raw/omp-config/2026-09-11-experimental-context-management.md); [experimental context deep dive (2026-09-12)](../../raw/omp-config/2026-09-12-experimental-context-deep-dive.md); [Vibe mode 关闭实验性 rollover (2026-10-10)](../../raw/omp-config/2026-10-10-vibe-mode-disables-experimental-rollover.md); [OpenAI Responses API Compaction 官方指南、Codex 源码与社区取舍摘录](../../raw/openai-api/2026-10-24-responses-compaction-docs-and-community.md); [OMP 换窗与裁剪机制](../../raw/omp-config/2026-11-01-omp-experimental-rollover-and-prune-mechanics.md); [OMP 19.0.1 自动换窗运行取证](../../raw/omp-config/2026-11-21-omp-19-rollover-runtime-forensics.md); [OMP v19.4.6 Release Notes 摘录](../../raw/omp/2026-12-06-omp-19-4-6-release-notes.md); [OMP v19.4.9 发布说明摘录](../../raw/omp/2026-12-08-omp-19-4-9-release-notes.md)
+> Updated: 2026-12-08
 
 ## Overview
 
@@ -25,6 +25,8 @@ OMP 提供五种本地压缩方法（remote、snapcompact、handoff、shake、so
 运行时按顺序尝试，第一个能跑的成功方法执行。失败判定：抛错或返回空结果 → 下一个；方法不可跑（如 remote 无服务端支持）→ 跳过；shake 回收不足 → 下一个。例外：手动 `/compact snapcompact` 失败没有 fallback。
 
 19.4.6 起失败切换语义收紧：remote 压缩首次失败后立即尝试 `compaction.methodOrder` 中的下一种方法；19.4.6 之前会在 provider 自身重试之后回放同一个失败的 remote 压缩多轮，把会话阻塞数分钟（#21885，v19.4.6 release notes）。
+
+19.4.9 发布说明记录两项 remote 压缩缓存修复（本机尚未安装该版本）：GPT-6.2 Sol 与 Azure OpenAI 的 V2 远程压缩改为复用正常对话回合的 prompt cache（#22097）；Codex 与 OpenAI 远程压缩发送与正常回合一致的 Text Verbosity 与 Responses Lite/full 请求格式，且在 GPT-6 会话中途切换思考强度后仍保持缓存复用。
 
 ## soft vs handoff
 

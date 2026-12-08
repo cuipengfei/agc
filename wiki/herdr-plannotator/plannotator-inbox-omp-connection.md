@@ -1,8 +1,8 @@
 # Plannotator Inbox 与 OMP 接通
 
-> Sources: backnotprop/plannotator 官方指南 `docs/agent-guides/inbox-notifications-and-agents.md`，2026-10-31；本机 `plannotator` 0.28.42 的 `inbox --help` 与 CLI 实测，2026-10-31；本机开关改动与仓库同步，2026-11-04
-> Raw: [本机接通 Inbox 的实测记录（OMP）](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-omp-session-evidence.md); [`plannotator inbox --help` 摘录](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-cli-help.md); [Inbox MCP 通道、唤醒与指令同步](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-mcp-guide.md); [Plannotator Inbox 产品页](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-product-page.md); [Inbox 工具关闭的两处改动](../../raw/herdr-plannotator/2026-11-04-inbox-tool-disabled.md)
-> Updated: 2026-11-04
+> Sources: backnotprop/plannotator 官方指南 `docs/agent-guides/inbox-notifications-and-agents.md`，2026-10-31；本机 `plannotator` 0.28.42 的 `inbox --help` 与 CLI 实测，2026-10-31；本机开关改动与仓库同步，2026-11-04；backnotprop/plannotator v0.29.26 发布说明，2026-12-08
+> Raw: [本机接通 Inbox 的实测记录（OMP）](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-omp-session-evidence.md); [`plannotator inbox --help` 摘录](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-cli-help.md); [Inbox MCP 通道、唤醒与指令同步](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-mcp-guide.md); [Plannotator Inbox 产品页](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-product-page.md); [Inbox 工具关闭的两处改动](../../raw/herdr-plannotator/2026-11-04-inbox-tool-disabled.md); [Plannotator v0.29.23–v0.29.26 发布说明摘录](../../raw/herdr-plannotator/2026-12-08-plannotator-0-29-23-to-0-29-26.md)
+> Updated: 2026-12-08
 
 ## Overview
 
@@ -22,7 +22,7 @@ Pi 默认关闭的原因是 Pi 把每个工具的定义随每次请求发送，�
 
 主机在启动时决定一次（Claude Code 与 OpenCode 在进程启动时，Pi 每个会话或 `/reload`），并且只有在 `inbox/inbox.json` 存在时才注册工具。这条门决定：工具出现在此后启动的会话里，不会出现在已经在运行的会话里。Claude Code 例外，它总是注册，第一次调用时启动 Inbox。
 
-Inbox 运行过之后，带工具的会话在启动时会额外收到一行提示，说明何时该用 Inbox；`config.json` 的 `inboxReminder`（`false` 或按主机）可以关掉这一行。
+Inbox 运行过之后，带工具的会话会收到提示说明何时该用 Inbox（`config.json` 的 `inboxReminder` 可关掉）。早期版本在会话启动时一次性决定是否注入；自 Plannotator `v0.29.26` 起，Pi 扩展改为每轮检查会话当前激活工具列表，仅在 `plannotator_inbox` 存在时才注入提醒和说明，若工具被移除后再恢复则补发一次（#4746）。此外，`v0.29.25` 起 `plannotator inbox antigravity` 交接完成的对话会立即出现在 New message 与 `@` 列表中（#4741）。
 
 本会话的时序是这条规则的一个实例：
 
@@ -100,5 +100,6 @@ Send one with send_message first, or pass the project_path of a project the Inbo
 ## See Also
 
 - [Plannotator Inbox 通知与标注面](plannotator-inbox-notifications-and-annotations.md) — 通知触发、铃声与标注能力
+- [Plannotator 0.29.23–0.29.26 变更汇总](plannotator-0-29-23-to-0-29-26.md) — 每轮提醒检查、Antigravity 交接列表与提示词设置
 - [Plannotator agent tool 注入与 Quick Labels 机制](plannotator-agent-tool-and-quick-labels.md) — agent 工具开关链与 OMP 的 .env 注入通道
 - [Plannotator OMP 插件运行机制](plannotator-omp-plugin-mechanism.md) — 插件注册与 HTTP 服务链路

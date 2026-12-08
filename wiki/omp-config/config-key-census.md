@@ -1,8 +1,8 @@
 # OMP 配置键全量清单、指纹与凭据遮蔽边界
 
-> Sources: 本会话 dump-settings 取证（`@oh-my-pi/pi-coding-agent` v18.3.1）+ 直读 config/{all-settings,registry,settings}.ts, 2026-09-26; dump-settings 取证（v18.4.2）与 report-gaps 18.4.1→18.4.2 diff, 2026-09-28; dump-settings 取证（v18.20.3）、描述符字段直读与隔离测试, 2026-11-16
-> Raw: [配置键全量清单与凭据遮蔽边界取证](../../raw/omp-config/2026-09-26-config-key-census-18-3-1.md); [2026-09-28-omp-18-4-2-settings-forensics](../../raw/omp-config/2026-09-28-omp-18-4-2-settings-forensics.md); [OMP 18.20.3 配置键清单、指纹与遮蔽边界取证](../../raw/omp-config/2026-11-16-omp-18-20-3-config-census.md)
-> Updated: 2026-11-16
+> Sources: 本会话 dump-settings 取证（`@oh-my-pi/pi-coding-agent` v18.3.1）+ 直读 config/{all-settings,registry,settings}.ts, 2026-09-26; dump-settings 取证（v18.4.2）与 report-gaps 18.4.1→18.4.2 diff, 2026-09-28; dump-settings 取证（v18.20.3）、描述符字段直读与隔离测试, 2026-11-16; dump-settings 取证（v19.4.5 与 v19.4.8）, 2026-12-08
+> Raw: [配置键全量清单与凭据遮蔽边界取证](../../raw/omp-config/2026-09-26-config-key-census-18-3-1.md); [2026-09-28-omp-18-4-2-settings-forensics](../../raw/omp-config/2026-09-28-omp-18-4-2-settings-forensics.md); [OMP 18.20.3 配置键清单、指纹与遮蔽边界取证](../../raw/omp-config/2026-11-16-omp-18-20-3-config-census.md); [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md)
+> Updated: 2026-12-08
 
 ## 这篇讲什么
 
@@ -14,7 +14,7 @@ OMP 配置面的三个结构事实：全量键有多少、多少键在源码里�
 
 18.3.1 的 512 键中，128 个键的 `ui.label` 与 `ui.description` 同时为空，只缺其一的为 0 个。这 128 个键没有源自带的说明文字，只能读消费代码推断行为；其余 384 个键的 label/description 可直接取用。
 
-**版本记录**：18.3.1 为 512 键；18.4.2 为 515 键（`effectiveDefault` 418、`customized` 97，键集合 diff 为新增 0、删除 0、指纹变化 0）；18.16.0 为 582 键。
+**版本记录**：18.3.1 为 512 键；18.4.2 为 515 键（`effectiveDefault` 418、`customized` 97，键集合 diff 为新增 0、删除 0、指纹变化 0）；18.16.0 为 582 键；19.4.5 为 688 键（`effectiveDefault` 564、`customized` 124、`credentials` 9）；19.4.8 为 690 键（`effectiveDefault` 566、`customized` 124、`credentials` 9）。
 
 18.20.3 同机两次快照：第一次（页面读回）`unset` 171、`default-explicit` 343、`customized` 111；其后一次导出 `onDefault` 513、`customized` 112。`onDefault` 是「未设置」与「显式默认」两类的合计。引用具体计数时需要注明快照时间。
 
@@ -58,4 +58,5 @@ OMP 配置面的三个结构事实：全量键有多少、多少键在源码里�
 ## See Also
 
 - [OMP 配置语义手册](config-semantics.md) — 手挑 33 项设置各自的触发条件与行为影响
+- [OMP 19.4.8 配置项增量、本机变动与 19.4.9 预告](release-config-changes-19-4-8.md) — `19.4.5` 至 `19.4.8` 新增键与本机变动
 - [OMP Managed Skills 生命周期](managed-skills.md) — `skills.*` 系列键相关的写入/删除路径
