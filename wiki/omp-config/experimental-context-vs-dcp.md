@@ -1,8 +1,8 @@
 # OMP Experimental Context Management vs OpenCode DCP
 
 > Sources: can1357/oh-my-pi source code at `/home/cpf/code-inside/oh-my-pi` (`db038d5bee`), 2026-09-12; OpenCode DCP official repository, 2026-09-11
-> Raw: [experimental context management (2026-09-11)](../../raw/omp-config/2026-09-11-experimental-context-management.md); [experimental context deep dive (2026-09-12)](../../raw/omp-config/2026-09-12-experimental-context-deep-dive.md); [OpenCode DCP 官方项目摘录](../../raw/omp-config/2026-09-11-opencode-dcp-project.md); [OpenCode DCP 本地配置摘录](../../raw/omp-config/2026-09-11-opencode-dcp-config.md)
-> Updated: 2026-09-12
+> Raw: [experimental context management (2026-09-11)](../../raw/omp-config/2026-09-11-experimental-context-management.md); [experimental context deep dive (2026-09-12)](../../raw/omp-config/2026-09-12-experimental-context-deep-dive.md); [OpenCode DCP 官方项目摘录](../../raw/omp-config/2026-09-11-opencode-dcp-project.md); [OpenCode DCP 本地配置摘录](../../raw/omp-config/2026-09-11-opencode-dcp-config.md); [设置门控工具热更新与配置写入归一化](../../raw/omp-config/2026-12-08-settings-gated-tools-live-reconcile.md); [checkpoint/rewind 分支语义与历史重写后果](../../raw/omp-config/2026-12-08-checkpoint-rewind-branch-semantics.md)
+> Updated: 2026-12-08
 
 ## 术语表
 
@@ -75,6 +75,9 @@
 
 改开关后需 restart，工具列表不热刷新。
 
+> **Status: Outdated** (2026-12-08)
+> 该结论来自 2026-09-12 的源码快照。`reconcileBuiltinTools` 自提交 `6962d5cd2e`（2026-09-24）引入；19.4.9 中设置门控工具（含 `context_notes`、`new_context`、`checkpoint`、`rewind`）在门控开关值变化时由会话层重新登记，磁盘配置重载同样会触发变更监听，无需重启会话。见 [OMP 配置语义手册](config-semantics.md) 的 Status 块。
+
 ### 自动路径 vs 显式路径
 
 - **自动触发**或**无显式 mode、customInstructions、internalGuidance 的 manual `/compact`** → 走 `#runExperimentalContextRollover`，`method: undefined`，不调用 summarization model — `session-maintenance.ts:822-831`
@@ -121,6 +124,8 @@ DCP 的公开定位是 OpenCode 的 dynamic context pruning plugin。它做的�
 | 你只想让长会话发给模型的上下文变轻，旧 tool output 不再占住当前请求 | OpenCode DCP |
 | 你想在 OpenCode 侧减少旧内容干扰，但不删除历史本身 | OpenCode DCP |
 | 你更关心 OMP 内部把"换新 context"做成显式工具链 | OMP experimental context management |
+| 你想保住主干历史的前缀缓存，只丢弃一段临时探索 | OMP `checkpoint`/`rewind`：按段剪枝，插旗点之前的会话条目不改写；实际命中仍取决于请求形态与 provider |
+| 你希望上下文瘦身全自动、无需模型预判 | OpenCode DCP：请求视图按策略裁剪，改动旧消息会影响之后的前缀匹配，命中率未实测 |
 
 ## 证据边界
 
@@ -128,5 +133,5 @@ OMP 部分来自本机 fork 源码与 prompt 文件；DCP 部分来自官方仓�
 
 ## See Also
 
-- [OMP Config Semantics](config-semantics.md) — 24 项普通设置的触发、行为与取舍
+- [OMP 配置语义手册](config-semantics.md) — 设置项触发与取舍、checkpoint/rewind 的分支落地与前缀缓存影响、`omp config set` 的写入迁移
 - [OMP Runtime Controls](runtime-controls.md) — steering / follow-up / interrupt 与 parse regression tooling

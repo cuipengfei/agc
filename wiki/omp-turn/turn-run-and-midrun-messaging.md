@@ -1,8 +1,8 @@
 # OMP Turn、Run 与中途消息投递模式
 
-> Sources: 本机 OMP 19.0.1 源码直读, 2026-11-21; oh-my-pi GitHub 提交记录, 2026-11-16 与 2026-05-22
-> Raw: [turn 与 run 生命周期源码摘录](../../raw/omp-turn/2026-11-21-omp-turn-lifecycle-source.md); [中途消息投递模式源码摘录](../../raw/omp-turn/2026-11-21-omp-midrun-message-modes-source.md)
-> Updated: 2026-11-21
+> Sources: 本机 OMP 19.0.1 源码直读, 2026-11-21; oh-my-pi GitHub 提交记录, 2026-11-16 与 2026-05-22; 本机安装包 @oh-my-pi/pi-coding-agent 19.4.9 的收尾续行守卫与限制源码直读, 2026-12-08
+> Raw: [turn 与 run 生命周期源码摘录](../../raw/omp-turn/2026-11-21-omp-turn-lifecycle-source.md); [中途消息投递模式源码摘录](../../raw/omp-turn/2026-11-21-omp-midrun-message-modes-source.md); [收尾续行机制与各自限制](../../raw/omp-turn/2026-12-08-continuation-mechanisms-and-limits.md); [各模式系统指令对照](../../raw/omp-modes/2026-11-02-mode-system-instructions.md); [workflowz 运行时与生命周期源码摘录](../../raw/omp-modes/2026-10-27-workflowz-runtime-source-excerpts.md); [OMP advisor 18.2.6 运行时语义核验摘录](../../raw/omp-config/2026-09-19-advisor-runtime-18-2-6.md)
+> Updated: 2026-12-08
 
 ## Overview
 
@@ -31,6 +31,32 @@ OMP 中 `turn` 是一次模型 HTTP 响应及其产生的工具调用和结果�
 非 Goal 模式下，模型自主决定每一步调用什么工具。外层 `while (true)` 循环没有预设最大步数上限。只要模型在每个 `turn` 的响应中继续输出 `toolCall`，OMP 执行完工具就会自动开启下一个 `turn`。
 
 `onBeforeYield` 是宿主在模型停止后的最后一个续行检查点（`agent-loop.ts:1901-1902`）。如果 OMP 需要注入续行指令（例如 JEV decision API 判定模型提前停止），通过 `config.onBeforeYield` 或 `followUp` 队列实现。
+
+## 谁决定生命周期事件与循环推进
+
+主模型只决定两件与推进有关的事：本轮回复写什么文字、是否附带工具调用。其余状态都由 OMP 的固定代码算出，不依赖模型自我判断。
+
+| 事件或判定 | 产出方 | 依据 |
+|---|---|---|
+| `turn_end` | OMP 代码 | 本轮流式响应结束，且该响应携带的工具已全部执行、结果已回收 |
+| 是否开启下一轮 | OMP 代码 | 响应含未截断的工具调用，且停止原因为 `toolUse` 或 `stop`；`length` 时放弃尾部残缺工具 |
+| `agent_end` | OMP 代码 | 工具循环停下、无排队消息、无唤醒源 |
+
+Advisor 收到的「本轮仍在进行」标记同源：代码在记录 `turn_end` 时已知道下一轮模型请求即将发起，因此把该增量标记为中间状态。
+
+## 关闭意外停止检测后，哪些机制仍可续行
+
+`features.unexpectedStopDetection` 只管「纯文字停下是否算意外」的一路分类。关掉它之后，下面这些机制仍会把准备收尾的运行推回下一轮，但每一条都有自己的上限或跳过条件，不构成完成保证。
+
+1. **工具调用自驱动**：模型每轮继续发出工具调用，工具执行完就自动发起下一轮，外层循环没有预设步数上限。
+2. **空停止守卫**：模型交出空回复（或仅未签名思考、或 provider 空输出错误）时自动重试，`EMPTY_STOP_MAX_RETRIES` 为 3；超出后转为最终错误，不再继续。
+3. **待办提醒**：仍有未完成的 todo 项时，注入一条提醒并要求继续，默认上限 `todo.remindersMax: 3`。以下情况不发：等待用户回答、计划模式、目标预算耗尽、用户强制过工具选择、`todo.reminders` 或 `todo.enabled` 关闭、`todo` 不在生效工具表面、已有唤醒源、上一条提醒尚未得到行动。
+4. **`/goal` 模式**：完成前必须调用 `goal({op:"complete"})`；该模式下的待办提醒会被目标预算状态旁路，预算耗尽即不再用待办拦住收尾。
+5. **checkpoint 守卫**：存在活动检查点且尚未 rewind 时，追加一条 developer 角色警告（「You MUST call rewind … before yielding」）并调度继续，属提示加调度，不是硬拒绝。
+6. **后台唤醒源**：存在后台作业、子代理或排队结果时，运行只进入暂停而不发出终态 `agent_end`；唤醒源消失后才结束。注意它与第 3 条互斥：有唤醒源时不再发待办提醒。
+7. **外层循环模式**：`/loop --until <命令>` 用退出码决定是否重发同一提示，`/green` 盯 CI，`workflowz` 以池中工作项是否排空为准。
+
+关掉意外停止检测后，模型写一段纯文字准备收尾时，是否被接回取决于当时还有哪些信号：有待办但提醒已达上限、被关闭，或正在等用户回答，收尾仍会成立；有活动检查点、后台唤醒源或环绕模式，则会被接回循环。因此「建了待办」不等于完成保证，每条入路都有次数与状态条件，真正的完成判定要靠外部验证或模式门槛。
 
 ## 中途消息投递模式
 

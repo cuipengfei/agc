@@ -1,8 +1,8 @@
 # OMP 19.1.1–19.0.1 配置项增量
 
 > Sources: can1357/oh-my-pi v19.1.1、v19.1.0、v19.0.1 CHANGELOG 与 Releases, 2026-11-19 至 2026-11-23; 本机 v19.1.1 设置注册表、源码与用户级配置, 2026-11-23; 本机后续流超时配置与部署记录, 2026-11-26
-> Raw: [OMP 19.1.1–19.0.1 配置项增量与本机会话迁移](../../raw/omp-config/2026-11-23-omp-19-1-release-config-inventory.md); [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md); [OMP pi-native、auth-gateway 与 scoped clients 源码取证](../../raw/omp-auth/2026-11-23-pi-native-gateway-and-scoped-clients.md); [copilot-api 失败诊断与本机链路超时取值摘录](../../raw/copilot-gateway/2026-11-25-copilot-api-failure-diagnostics.md); [客户端取消传播、超时配置与部署记录](../../raw/copilot-gateway/2026-11-26-client-cancellation-and-timeout-deployment.md)
-> Updated: 2026-11-26
+> Raw: [OMP 19.1.1–19.0.1 配置项增量与本机会话迁移](../../raw/omp-config/2026-11-23-omp-19-1-release-config-inventory.md); [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md); [OMP pi-native、auth-gateway 与 scoped clients 源码取证](../../raw/omp-auth/2026-11-23-pi-native-gateway-and-scoped-clients.md); [copilot-api 失败诊断与本机链路超时取值摘录](../../raw/copilot-gateway/2026-11-25-copilot-api-failure-diagnostics.md); [客户端取消传播、超时配置与部署记录](../../raw/copilot-gateway/2026-11-26-client-cancellation-and-timeout-deployment.md); [OMP 工具表面可见性：三种入口、配置组合与中途开启边界](../../raw/omp-tools/2026-12-08-tool-surface-visibility-matrix.md)
+> Updated: 2026-12-08
 
 ## Overview
 
@@ -48,6 +48,8 @@
 当 bash 存在且 `tools.commands: true` 时，低频工具作为 `<tool> --help`、`<tool> <args>` 形式的 OMP 命令运行。`false`、没有 bash、或工具名受到限制时，另行启用的工具保留在顶层工具定义中。
 
 `false` 只关闭 OMP 的 bash tool commands。bash 工具仍可运行系统已有的 `git`、`rg`、`python3` 等程序。其余三个命令设置管理帮助文本和通知，不改变 `false` 时的顶层暴露方式。
+
+即使 `tools.commands: true`，也不是全部工具都会迁入命令：`bash` 自身以及 `todo`、`yield`、`ask`、`grep`、`web_search` 五个可发现工具恒定保留在顶层；完整 12 种组合与 `mcp.evalNamespaces` 优先级见 [OMP 工具表面可见性](../omp-tools/tool-surface-visibility.md)。
 
 ## MCP 空闲停止：stdio 与 HTTP
 

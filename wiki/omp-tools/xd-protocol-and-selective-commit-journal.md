@@ -88,6 +88,7 @@
 ## See Also
 
 - [OMP 内建工具全集、会话暴露边界与内部地址空间](builtin-tools-and-internal-urls.md) — 30 个内建工具与全部内部 URL scheme 总览
-- [OMP Prewalk：规划后切换模型](../omp-prewalk/prewalk.md) — `write xd://<device>` 触发 prewalk 模型切换的机制与 `tools.xdev: false` 缓解
+- [OMP Prewalk：规划后切换模型](../omp-prewalk/prewalk.md) — v19.1.0 前 `write xd://<device>` 触发 prewalk 切换的机制与 `tools.xdev: false` 缓解（现由 bash tool commands 取代）
 - [OMP 配置语义手册](../omp-config/config-semantics.md) — `tools.xdev` 与 `tools.xdevDocs` 配置项含义
 - [OMP 19.1.1–19.0.1 配置项增量](../omp-config/release-config-changes-19-1-1-to-19-0-1.md)
+- [OMP 工具表面可见性：三种入口、配置组合与中途开启边界](tool-surface-visibility.md) — v19.1.0 之后工具命令与 eval 命名空间的三种入口组合

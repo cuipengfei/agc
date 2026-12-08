@@ -1,8 +1,8 @@
 # OMP 配置语义手册
 
-> Sources: can1357/oh-my-pi 源码 `/home/cpf/code-inside/oh-my-pi` (`61a692cf98`)；已安装包 `@oh-my-pi/pi-coding-agent` v18.1.18 与 v18.1.21（streaming edit abort/retry 部分）；本会话取证（upstream/main `d49918fab2` 直读）, 2026-09-22；本机安装包 `@oh-my-pi/pi-coding-agent` v18.4.2 xdev 挂载与 approval 取证, 2026-09-29；本机 oh-my-pi 源码直读（实验性 rollover 四工具门、裁剪保护区）, 2026-11-01；本机安装包 `@oh-my-pi/pi-coding-agent` v18.16.0 provider 协议层配置项源码取证, 2026-11-03；本机 OMP 会话后续核查与离线运行, 2026-11-04；已安装 `@oh-my-pi/pi-ai` 的 `compat.extraBody` 合并顺序与 `gemini-4-argon` 配置取证, 2026-11-11；本机安装包 v18.19.0 `task.steps` 与 `task.autoParallel` 源码取证及实测, 2026-11-12；本机安装包 19.0.1 的 `browser.enabled` 默认值、热加载与 prelude 重算源码及实测, 2026-11-20; 本机 OMP 19.1.1 工具命令设置与本机迁移取证, 2026-11-23; 本机安装包 @oh-my-pi/pi-coding-agent 19.1.1 per-call 身份与 effort ceiling 源码及仓库脱敏配置, 2026-11-24
-> Raw: [配置语义源码摘录](../../raw/omp-config/2026-09-11-config-semantics.md); [Notifications、Recap、Stop、Reactions 源码取证](../../raw/omp-config/2026-09-12-notifications-recap-stop-reactions.md); [streaming edit abort/retry 语义核验](../../raw/omp-config/2026-09-14-streaming-edit-abort-retry-semantics.md); [jev-latest-400-root-cause](../../raw/omp/2026-09-22-jev-latest-400-root-cause.md); [2026-09-28-omp-18-4-2-settings-forensics](../../raw/omp-config/2026-09-28-omp-18-4-2-settings-forensics.md); [xdev 挂载对 Prewalk 的影响与 False Positive 分析](../../raw/omp-prewalk/2026-09-29-xdev-mounting-prewalk-false-positive.md); [browser prelude 与 relay 源码摘录](../../raw/omp-tools/2026-10-26-omp-browser-prelude-and-relay-source.md); [computer prelude 与桌面后端摘录](../../raw/omp-tools/2026-10-26-omp-computer-prelude-and-desktop-backends.md); [subagent 并行度闸门与 autolearn 跳过条件源码取证](../../raw/omp-config/2026-10-27-omp-subagent-parallelism-gates.md); [Auto-Learn capture 管线源码取证](../../raw/omp-config/2026-10-28-autolearn-capture-pipeline-forensics.md); [OMP 换窗与裁剪机制](../../raw/omp-config/2026-11-01-omp-experimental-rollover-and-prune-mechanics.md); [OMP Provider 协议层配置项源码取证](../../raw/omp-config/2026-11-03-provider-protocol-config-semantics.md); [OMP 配置当前值与同步状态取证](../../raw/omp-config/2026-11-03-config-current-values-and-sync-state.md); [OMP Provider 配置说法核查与离线运行取证](../../raw/omp-config/2026-11-04-provider-config-claim-audit-and-runtime-probes.md); [Copilot Chat 生成失败传递与 validated 取值取证](../../raw/model-gateway-mismatch/2026-11-11-copilot-chat-generation-failure-and-validated-probe.md); [task.steps 有序阶段执行与 autoParallel 源码取证](../../raw/omp-config/2026-11-12-task-steps-and-autoparallel.md); [19.0.1 路由、下载顺序与开关语义](../../raw/omp-tools/2026-11-20-omp-19-browser-backend-routing-and-downloads.md); [OMP 19.1.1–19.0.1 配置项增量](../../raw/omp-config/2026-11-23-omp-19-1-release-config-inventory.md); [19.1.1 per-call 身份与 effort ceiling 源码摘录](../../raw/omp-config/2026-11-24-per-call-model-identity-and-effort-ceiling.md); [OMP 本机 provider 端点切换](../../raw/omp-config/2026-11-28-local-provider-8787-to-4140-switch.md)
-> Updated: 2026-11-28
+> Sources: can1357/oh-my-pi 源码 `/home/cpf/code-inside/oh-my-pi` (`61a692cf98`)；已安装包 `@oh-my-pi/pi-coding-agent` v18.1.18 与 v18.1.21（streaming edit abort/retry 部分）；本会话取证（upstream/main `d49918fab2` 直读）, 2026-09-22；本机安装包 `@oh-my-pi/pi-coding-agent` v18.4.2 xdev 挂载与 approval 取证, 2026-09-29；本机 oh-my-pi 源码直读（实验性 rollover 四工具门、裁剪保护区）, 2026-11-01；本机安装包 `@oh-my-pi/pi-coding-agent` v18.16.0 provider 协议层配置项源码取证, 2026-11-03；本机 OMP 会话后续核查与离线运行, 2026-11-04；已安装 `@oh-my-pi/pi-ai` 的 `compat.extraBody` 合并顺序与 `gemini-4-argon` 配置取证, 2026-11-11；本机安装包 v18.19.0 `task.steps` 与 `task.autoParallel` 源码取证及实测, 2026-11-12；本机安装包 19.0.1 的 `browser.enabled` 默认值、热加载与 prelude 重算源码及实测, 2026-11-20; 本机 OMP 19.1.1 工具命令设置与本机迁移取证, 2026-11-23; 本机安装包 @oh-my-pi/pi-coding-agent 19.1.1 per-call 身份与 effort ceiling 源码及仓库脱敏配置, 2026-11-24；本机安装包 @oh-my-pi/pi-coding-agent 19.4.9 的设置门控工具热更新、`omp config set` 迁移与 checkpoint/rewind 分支语义源码直读及本机实际操作, 2026-12-08
+> Raw: [配置语义源码摘录](../../raw/omp-config/2026-09-11-config-semantics.md); [Notifications、Recap、Stop、Reactions 源码取证](../../raw/omp-config/2026-09-12-notifications-recap-stop-reactions.md); [streaming edit abort/retry 语义核验](../../raw/omp-config/2026-09-14-streaming-edit-abort-retry-semantics.md); [jev-latest-400-root-cause](../../raw/omp/2026-09-22-jev-latest-400-root-cause.md); [2026-09-28-omp-18-4-2-settings-forensics](../../raw/omp-config/2026-09-28-omp-18-4-2-settings-forensics.md); [xdev 挂载对 Prewalk 的影响与 False Positive 分析](../../raw/omp-prewalk/2026-09-29-xdev-mounting-prewalk-false-positive.md); [browser prelude 与 relay 源码摘录](../../raw/omp-tools/2026-10-26-omp-browser-prelude-and-relay-source.md); [computer prelude 与桌面后端摘录](../../raw/omp-tools/2026-10-26-omp-computer-prelude-and-desktop-backends.md); [subagent 并行度闸门与 autolearn 跳过条件源码取证](../../raw/omp-config/2026-10-27-omp-subagent-parallelism-gates.md); [Auto-Learn capture 管线源码取证](../../raw/omp-config/2026-10-28-autolearn-capture-pipeline-forensics.md); [OMP 换窗与裁剪机制](../../raw/omp-config/2026-11-01-omp-experimental-rollover-and-prune-mechanics.md); [OMP Provider 协议层配置项源码取证](../../raw/omp-config/2026-11-03-provider-protocol-config-semantics.md); [OMP 配置当前值与同步状态取证](../../raw/omp-config/2026-11-03-config-current-values-and-sync-state.md); [OMP Provider 配置说法核查与离线运行取证](../../raw/omp-config/2026-11-04-provider-config-claim-audit-and-runtime-probes.md); [Copilot Chat 生成失败传递与 validated 取值取证](../../raw/model-gateway-mismatch/2026-11-11-copilot-chat-generation-failure-and-validated-probe.md); [task.steps 有序阶段执行与 autoParallel 源码取证](../../raw/omp-config/2026-11-12-task-steps-and-autoparallel.md); [19.0.1 路由、下载顺序与开关语义](../../raw/omp-tools/2026-11-20-omp-19-browser-backend-routing-and-downloads.md); [OMP 19.1.1–19.0.1 配置项增量](../../raw/omp-config/2026-11-23-omp-19-1-release-config-inventory.md); [19.1.1 per-call 身份与 effort ceiling 源码摘录](../../raw/omp-config/2026-11-24-per-call-model-identity-and-effort-ceiling.md); [OMP 本机 provider 端点切换](../../raw/omp-config/2026-11-28-local-provider-8787-to-4140-switch.md); [设置门控工具热更新与配置写入归一化](../../raw/omp-config/2026-12-08-settings-gated-tools-live-reconcile.md); [checkpoint/rewind 分支语义与历史重写后果](../../raw/omp-config/2026-12-08-checkpoint-rewind-branch-semantics.md); [OMP 工具表面可见性：三种入口、配置组合与中途开启边界](../../raw/omp-tools/2026-12-08-tool-surface-visibility-matrix.md)
+> Updated: 2026-12-08
 
 ## 这份手册讲什么
 
@@ -17,8 +17,11 @@
 | `compaction.experimentalContextManagement: true` | 实验性 context 管理开关 | 开关开启 + 工具表面 + owner 绑定后生效 | 自动 compact 走 notes-backed rollover，不再调用 summarization model；显式 mode/focus 的 `/compact` 仍走旧管线 |
 | `providers.cacheRetention: long` | 要求长 prompt-cache retention | provider 支持时 | Responses 满足 `supportsLongPromptCacheRetention` + 有 promptCacheKey + 无 explicit breakpoints 时发 `prompt_cache_retention: "24h"`；GPT-5.6+ 走 explicit breakpoints 时改发 `prompt_cache_options.ttl: "12h"`；Anthropic/Bedrock 长档为 1 小时，`short` 为 5 分钟 |
 | `providers.cacheWarming: idle`（18.4.2 核验） | 缓存条目过期前用 1-token 输出预算重发上一个请求续期 | 提示词缓存条目即将过期时 | 判定式 `预期节省 = 续用概率 × (失效重付价 − 命中价) − 续期成本 ≥ $0.05`；idle 档续用概率固定 0.15（streaming 档在长工具执行期间按 1 计），idle 续期窗口 30 分钟、streaming 60 分钟。便宜模型与短前缀在 idle 档事实上不会触发；`maxTokens: 1` 不保证模型恰好生成一个可见 token。实际调度：无 TTL 不调度；short 300 秒在运行与空闲期均可调度；long 3600 秒运行期调度、空闲期停止；固定 86400 秒首次调度即因一小时安全窗停止 |
-| 实验性 rollover 的工具门（`context_notes` + `new_context` + `read` + `grep`） | 决定自动压缩走 notes-backed rollover 还是 `methodOrder` | 每次自动压缩前判定 | 四项工具任一不在生效工具表面（例如 Vibe mode 收缩）时立即回落；改开关后要重启会话，工具列表才刷新 |
+| 实验性 rollover 的工具门（`context_notes` + `new_context` + `read` + `grep`） | 决定自动压缩走 notes-backed rollover 还是 `methodOrder` | 每次自动压缩前判定 | 四项工具任一不在生效工具表面（例如 Vibe mode 收缩）时立即回落；改开关后由会话层热更新工具表面（见下表后的 Status） |
 | `supersedeReads` / `dropUseless` 裁剪 | 丢弃被后续读取覆盖的结果与无用输出 | 上下文接近阈值、压缩触发时 | 保护最近 8,000 tokens 后缀与 16,000 tokens 尾部；窗外改写会使之后的前缀缓存失效，窗内内容不受影响 |
+
+> **Status: Outdated** (2026-12-08)
+> 上表「实验性 rollover 的工具门」一行原写「改开关后要重启会话，工具列表才刷新」，该结论来自 2026-09-12 的源码快照。`reconcileBuiltinTools` 自提交 `6962d5cd2e`（2026-09-24）引入；19.4.9 中设置门控工具在门控开关的值变化时重新登记（`cfgSessionToolGates.listen` → `reconcileBuiltinTools`），磁盘配置重载也会触发同一批变更监听（`settings.ts` 的 `#fireChangesSince` 注释写明 disk reload 会通知监听者），无需重启会话。
 
 ## 读文件、编辑、网页读取、Bash 输出
 
@@ -35,6 +38,22 @@
 ### checkpoint、双击 Escape 与会话树的关系（18.4.2 核验）
 
 `checkpoint.enabled` 只门控 agent 工具 `checkpoint`/`rewind` 的注册（`tools/index.ts`），不影响 TUI 导航：`doubleEscapeAction: rewind` 打开用户消息回退选择器（`showUserMessageSelector`）、`tree` 打开会话树（`showTreeSelector`），走持久化会话树（`input-controller.ts`），与 checkpoint 工具无调用关系。`checkpoint`/`rewind` 的行为是 LLM 上下文管理（探索前 `checkpoint(goal)`，结束后 `rewind(report)` 移除中间工具消息只留简报）；子代理默认禁用，需在 agent-definition `tools:` frontmatter 显式列出。注意 `tools/checkpoint.ts` 的自描述字符串写 "git-based"，但行为文档 `prompts/tools/checkpoint.md` 与源码均无 git 工作树操作，两处表述不一致。
+
+### checkpoint/rewind 的落地方式与前缀缓存（19.4.9 源码核验）
+
+`checkpoint` 与 `rewind` 两个工具本身只做校验与登记：`checkpoint` 在已有活动检查点时拒绝（`Checkpoint already active.`），`rewind` 在无活动检查点或报告为空时拒绝。真正的剪枝在回合结束时由会话层执行：把会话树叶子移回检查点条目并生成分支摘要（`branchWithSummary(checkpointEntryId, report, { startedAt })`），随后追加一条承载报告的自定义消息。插旗点之前的会话条目不被改写，被丢弃的是插旗点之后的探索分支。
+
+完成后的重建会重算消息列表、重置 advisor 会话状态、按分支同步 todo、关闭 Codex provider 会话（`#closeCodexProviderSessionsForHistoryRewrite`）并清空活动检查点。同一工具批次里已执行的兄弟调用会被重挂到新分支，不会因剪枝丢失。
+
+缓存影响分两层：前缀匹配层面，插旗点之前的消息在重建后与剪枝前一致，按前缀语义应继续命中；这是对实现的推断，未实挂请求核对 `cached_tokens`。服务端会话链层面，重建时按方法名 `#closeCodexProviderSessionsForHistoryRewrite` 关闭 Codex provider 会话；若这类会话要靠服务端链式续接（推断，未逐 provider 核对），rewind 后需要重新建立，其服务端缓存能否复用未验证。
+
+与 `/shake` 的分工：`/shake` 在压力驱动下改写历史中段的大块工具输出，被改写位置之后的前缀缓存会失效（见 [OMP Shake 机制](../omp-slash-commands/shake-mechanics.md)）；`checkpoint`/`rewind` 只在插旗点之后剪枝，主干前缀不动，代价是需要模型自己预判并先插旗。
+
+### `omp config set` 会重写整份配置文件并执行迁移
+
+`omp config set` 写入的是整份 `config.yml`，不是单键补丁。19.4.9 上实测，改一个布尔键会顺带触发架构迁移：废弃键 `images.autoResize` 被删除（迁移注释写明旧值「dropped, not carried over」，新键是反向的 `images.noAutoResize`，默认 `false`），旧布尔 `secrets.enabled: true` 被改写为枚举字符串 `on`（`SECRETS_MODES = ["auto", "on", "off"]`，默认 `auto`）。
+
+因此操作上要守两条：改前备份整份文件；改后用 `omp config get <key>` 核对。用 YAML 解析器判断取值会误导——未加引号的 `on` 会被 YAML 1.1 reader 读成布尔 `True`，而在 OMP 侧它是字符串枚举成员。
 
 ### 其余 18.4.2 核验的显示/杂项键
 
@@ -104,10 +123,11 @@ provider 级并发另有一条窄槽位路径（`provider-concurrency.ts`）：�
 | `secrets.enabled: true` | outbound provider context 中对匹配 secret 做 obfuscation/redaction | provider request 组装时 | 主 agent 和 Advisor 的动态上下文都走 obfuscator；但 static system prompt、tool schema 原样通过 |
 | `eval.tools.enabled: true` | eval 定义的 tools 可暴露给 task/agent/workpool children | task/agent/workpool 组装时 | 子 agent 可用当前会话临时定义的工具 |
 | `eval.autoBackground.enabled: true` | 长时间 eval cell 自动后台化 | eval cell 运行超阈值时 | 主对话不被长 eval 阻塞 |
-| `tools.commands: false` | 全部启用工具放顶层，不作为 OMP bash tool commands | 工具组装时 | 系统原有命令仍可在 bash 中运行；旧 prewalk false positive 记录属于 xd:// 时代 |
-| `tools.commandDocs: inline` | 命令帮助文本内联 | system prompt 组装时 | 只影响 tool commands 文档 |
-| `tools.commandInline: []` | 额外内联动态命令 | commandDocs 为 builtins 时 | 当前为空 |
-| `tools.commandNotices: true` | 显示命令挂载通知 | 命令挂载或卸载时 | 不改变工具暴露方式 |
+| `tools.commands`（默认 `true`） | 将可发现工具挂载为 Bash 命令（`bash` 与 `todo`/`yield`/`ask`/`grep`/`web_search` 恒定顶层）；`false` 时全部启用工具放顶层 | 建会初期工具分区，或运行时热切换 | 热开启只创建空 `mountedNames`，不重分已激活工具；`mcp.evalNamespaces: true` 时 MCP 工具优先进入 `eval` 命名空间，见 [OMP 工具表面可见性](../omp-tools/tool-surface-visibility.md) |
+| `tools.commandDocs`（默认 `catalog`） | 控制已挂载 Bash 命令的说明深度（`catalog`/`builtins`/`inline`） | system prompt 组装时 | `inline` 受 48_000 总预算与 10_000 单工具上限约束；`tools.commands: false` 或 MCP 走 `evalNamespaces` 时不生效 |
+| `tools.commandInline`（默认 `[]`） | 为 `builtins` 模式追加匹配 glob 的动态命令内联帮助 | `commandDocs: builtins` 时 | `catalog` 忽略它，`inline` 已尝试内联全部命令 |
+| `tools.commandNotices`（默认 `false`） | 在终端 UI 显示命令挂载/卸载提示 | 命令挂载或卸载时 | 不改变模型侧可见性，模型侧另有目录与隐藏变更通知 |
+| `inlineToolDescriptors`（默认 `auto`） | 控制顶层原生工具的描述放在系统提示（`on`）还是工具 schema（`off`） | system prompt 组装与工具序列化时 | 与 `tools.commandDocs` 互补，分别管顶层工具与 Bash 命令 |
 | `codexResets.autoRedeem: no` | Codex saved rate-limit reset 的自动花费策略 | Codex reset 相关流程 | `unset` 首次询问；`yes` 允许自动检查/花费；`no` 跳过 auto-redeem 检查与自动花费 |
 
 > **Status: Outdated** (2026-11-23)
@@ -182,6 +202,9 @@ models.yml 的 `compat.officialEndpoint: true` 是一个声明性标记，OMP �
 - `tools.commandDocs` 是 system-prompt 文档策略，与 `providers.fetch` 的网页抓取后端无关。
 - `compaction.experimentalContextManagement` 生效需三重门：配置开关为 true、effective tool surface 同时具备 `context_notes`/`new_context`/`read`/`grep`、调用者为 owner 且绑定 live branch。改开关后需 restart 才刷新工具列表。
 
+> **Status: Outdated** (2026-12-08)
+> 上条「改开关后需 restart 才刷新工具列表」来自早期快照，已被 `reconcileBuiltinTools`（提交 `6962d5cd2e`）取代；19.4.9 中设置门控工具随配置文件轮询热更新。详见上文「长上下文与缓存」表后的 Status 块与 [设置门控工具热更新与配置写入归一化](../../raw/omp-config/2026-12-08-settings-gated-tools-live-reconcile.md)。
+
 - 通知路径仅支持终端分层路由（Herdr → cmux → OSC 99/9 → Bell + Linux D-Bus），未提供内置 HTTP/webhook 目标。
 - `features.unexpectedStopDetection` 仅控制 signed thinking-only 与可见文字的意外停顿检测；完全空输出或未签名 thinking-only 走独立的空输出恢复机制（最多重试 3 次，停止并报错），不受此开关控制。
 - `stopReason` 内部归一化值 `toolUse` 表示「这轮请求执行工具」（Anthropic `tool_use` 映射，`claude-session-store.ts:245`）；turn 带 toolCall 但 stopReason 非 `toolUse` 属 abandoned tool-use，工具不执行（`transform-messages.ts:727-741`）。工具结果后的空 assistant stop 走 empty-stop 守卫：注入 1 条 reminder 后自动再次调用模型（`test/agent-session-empty-stop-guard.test.ts:213-227` 用例），不打 judge。
@@ -200,3 +223,4 @@ models.yml 的 `compat.officialEndpoint: true` 是一个声明性标记，OMP �
 - [Copilot Chat 生成失败：跨协议传递、用量保留与 OMP 重试边界](../model-gateway-mismatch/copilot-chat-generation-failure-and-omp-retry.md) — `finish_reason: "error"` 的三入口收尾、用量顺序约束与可重试文案
 - [Magic Edit：主模型描述、辅助模型修改](../omp-tools/magic-edit.md)
 - [OMP 19.1.1–19.0.1 配置项增量](release-config-changes-19-1-1-to-19-0-1.md)
+- [OMP 工具表面可见性：三种入口、配置组合与中途开启边界](../omp-tools/tool-surface-visibility.md) — 原生工具、Bash 命令与 eval 命名空间三入口及 12 种组合
