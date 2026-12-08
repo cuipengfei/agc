@@ -73,7 +73,7 @@ After each turn the framework appends one line with the turn number, the current
 
 ### 3. 带外内容寻址审计日志 (`src/freehand/runtime/calltrace.py`)
 
-- `trace_dir(root)`: `$FREEHAND_HOME/sessions/<id>` writes traces to `$FREEHAND_HOME/trace/<id>` (outside every directory the model reads or edits, holding context the model removed so the model cannot look it up).
+- `trace_dir(root)`: `$FREEHAND_HOME/sessions/<id>` writes traces to `$FREEHAND_HOME/trace/<id>` (per `calltrace.py` docstring, kept outside the session directory the model reads or edits; per `docs/security.md`, `bash` runs with the user's permissions without a sandbox, so `bash` can still access this path).
 - `blobs.jsonl` stores each distinct JSON value once keyed by SHA-256 (`{"h": ..., "v": ...}`); `requests.jsonl` logs each request with `frame`, `keep` (prefix count reused from previous request), `add` (new hashes), `sha` (SHA-256 of serialized HTTP bytes), `bytes`, and optional `cache_points` (items are stored unmarked in blobs so moving breakpoints do not mutate item hashes; `Reader.body(n)` re-applies breakpoints and `Reader.check(n)` verifies exact HTTP byte SHA-256).
 
 ### 4. 零 Schema 注入的 MCP CLI 下沉与 ACP 会话墓碑 (`src/freehand/mcp.py` & `acp_mcp.py`)

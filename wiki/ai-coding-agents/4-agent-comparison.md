@@ -390,7 +390,7 @@ error: the argument '--dangerously-bypass-approvals-and-sandbox' cannot be used 
 
 1. **带内可编辑原生 `transcript.json` + `.last_good` 自动回退 + 原生图像块自注入**（`src/freehand/runtime/agent.py`）：模型通过唯一工具 `bash` 直接删改 API 原生消息数组并在其中写入 base64 原生图像块替代看图工具，出错自动回退 `.state/transcript.last_good.json`。
 2. **针对尾部历史自编辑的 Anthropic 历史前缀缓存断点锚定**（`src/freehand/runtime/providers.py` 的 `Anthropic.cache_points`）：在最近 3 次请求结束位置补打显式 `cache_control` 断点，保住模型改写历史尾部之前的长前缀缓存。
-3. **带外内容寻址、按请求帧增量去重的审计轨**（`src/freehand/runtime/calltrace.py`）：存入会话目录外的 `$FREEHAND_HOME/trace/<id>`，隔离模型翻看已删上下文并用 SHA-256 校验精确到 HTTP 序列化字节。
+3. **带外内容寻址、按请求帧增量去重的审计轨**（`src/freehand/runtime/calltrace.py`）：trace 存放在会话目录外的 `$FREEHAND_HOME/trace/<id>`（减少会话目录内的默认暴露，bash 仍可按用户权限访问），并用 SHA-256 校验精确到 HTTP 序列化字节。
 4. **零 Schema 注入的 MCP CLI 下沉与 ACP 会话墓碑**（`src/freehand/mcp.py`、`src/freehand/acp_mcp.py`）：模型 `tools` 数组始终只有 `bash`，MCP 仅在首条消息列服务名走命令行按需调用，ACP 断开后以 `acp_mcp_names` 墓碑防止回退到同名全局服务。
 
 完整设计、模型档位反转数据（旗舰模型领先 `+5.1 pp` / `-49%` 成本，较弱模型落后 `5.1–6.7 pp`）及三路行级 `/undo` 见 [FreeHand：极简模型接口、宿主自愈基建与模型档位边界](microsoft-freehand.md)。

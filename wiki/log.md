@@ -3431,3 +3431,8 @@
 - Disposition: New; Update
 - Raw: raw/ai-coding-agents/2026-12-08-microsoft-freehand-repo-and-issues.md; raw/ai-coding-agents/2026-12-08-freehand-paper-2612-02442.md
 - Updated: AI Coding Agent 对比：真正独特优势（19 家）
+
+## [2026-12-08] ingest | 更正 FreeHand calltrace 目录边界表述
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-08-microsoft-freehand-repo-and-issues.md
+- Updated: FreeHand：极简模型接口、宿主自愈基建与模型档位边界; AI Coding Agent 对比：真正独特优势（19 家）
