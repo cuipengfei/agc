@@ -133,7 +133,7 @@ tools:
   intentTracing: true
   abortOnFabricatedResult: true
   maxTimeout: 0
-  commands: false
+  commands: true
   commandDocs: inline
   commandInline: []
   artifactMaxBytes: 16
@@ -143,7 +143,6 @@ terminal:
   showProgress: true
   programStatus: true
 images:
-  autoResize: true
   blockImages: false
   describeForTextModels: true
   questionTimeoutMs: 300000
@@ -526,7 +525,7 @@ archive:
 ratchet:
   enabled: true
 checkpoint:
-  enabled: false
+  enabled: true
 fetch:
   enabled: true
 vault:
@@ -555,6 +554,7 @@ irc:
   timeoutMs: 120000
 mcp:
   enableProjectConfig: true
+  evalNamespaces: true
   renderMarkdownResults: true
   notifications: true
   notificationDebounceMs: 500
@@ -630,7 +630,7 @@ commands:
   enableClaudeProject: true
   enableOpencodeProject: true
 secrets:
-  enabled: true
+  enabled: on
 live:
   voice: sol
 tts:
