@@ -3426,3 +3426,8 @@
 ## [2026-12-08] ingest | Claude Code v2.1.339 发布变更要点
 - Disposition: New
 - Raw: raw/ai-coding-agents/2026-12-08-claude-code-2-1-339-release-notes.md
+
+## [2026-12-08] ingest | FreeHand：极简模型接口、宿主自愈基建与模型档位边界
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-08-microsoft-freehand-repo-and-issues.md; raw/ai-coding-agents/2026-12-08-freehand-paper-2612-02442.md
+- Updated: AI Coding Agent 对比：真正独特优势（19 家）

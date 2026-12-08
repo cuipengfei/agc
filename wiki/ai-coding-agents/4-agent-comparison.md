@@ -1,8 +1,8 @@
 # AI Coding Agent 对比：真正独特优势（19 家）
 
-> Sources: 官方 GitHub 仓库与文档，2026-08-27; Prime Agent 技术实质，2026-08-30; Prime Agent 社区 Reception，2026-08-30; jcode 与 OpenClaude 调研，2026-09-01; Claude Code 2.1.261 与 Codex CLI 0.153.4 本机安装直读，2026-09-05; omo-ai 5.0.0 安装包直读，2026-09-27; 跨 harness 编排官方文档，2026-10-27
-> Raw: [四 AI Coding Agent 对比研究原始记录](../../raw/ai-coding-agents/2026-08-27-4-agent-comparison.md); [jcode 与 OpenClaude 调研原始记录](../../raw/ai-coding-agents/2026-09-01-jcode-openclaude-research.md); [Grok Build 机制](../../raw/ai-coding-agents/2026-09-03-grok-build-mechanisms.md); [竞品循环检测调查](../../raw/ai-coding-agents/2026-09-03-loop-and-stall-detection-survey.md); [OMP 跨 harness 导入与 eval kernel 原语](../../raw/ai-coding-agents/2026-09-04-omp-cross-harness-and-eval-primitives.md); [OMP session 事件日志与 extension 事件面](../../raw/ai-coding-agents/2026-09-04-omp-session-event-log-and-extension-surface.md); [OMP 编辑防护与 agent 资产 CRUD](../../raw/ai-coding-agents/2026-09-04-omp-edit-guard-and-asset-crud.md); [OMP 压缩期与分支 extension 事件](../../raw/ai-coding-agents/2026-09-04-omp-compaction-and-branch-events.md); [9 个候选 B→A 对比](../../raw/ai-coding-agents/2026-09-04-nine-candidates-b-to-a.md); [已有八家 A 侧取证](../../raw/ai-coding-agents/2026-09-04-existing-eight-a-side-verification.md); [用户标注复核修正](../../raw/ai-coding-agents/2026-09-04-annotation-review-corrections.md); [四源能力调查 17 agents](../../raw/ai-coding-agents/2026-09-05-four-lane-capability-survey.md); [被质疑断言反向核查](../../raw/ai-coding-agents/2026-09-05-challenged-claims-verification.md); [Claude Code 与 Codex 入列](../../raw/ai-coding-agents/2026-09-05-claude-code-and-codex-enrollment.md); [hook 事件集不对称断言的证伪扫描](../../raw/ai-coding-agents/2026-09-05-hook-event-set-symmetry-correction.md); [Codex bypass 开关与 execpolicy 的关系](../../raw/ai-coding-agents/2026-09-05-codex-bypass-switches-and-execpolicy.md); [CLI 调查版本号更正](../../raw/ai-coding-agents/2026-09-05-cli-survey-version-correction.md); [CLI help 递归调查](../../raw/ai-coding-agents/2026-09-05-cli-help-recursive-survey.md); [omo-ai v5 Kibitzer/Dream 机制与模型路由直读证据](../../raw/oh-my-openagent-omo/2026-09-27-kibitzer-dream-mechanisms.md); [跨 Harness 编排官方文档摘录](../../raw/ai-coding-agents/2026-10-27-cross-harness-orchestration-official-docs.md); [OMO mass ulw 独立版专属证据](../../raw/oh-my-openagent-omo/2026-10-27-mass-ulw-native-only.md)
-> Updated: 2026-10-27
+> Sources: 官方 GitHub 仓库与文档，2026-08-27; Prime Agent 技术实质，2026-08-30; Prime Agent 社区 Reception，2026-08-30; jcode 与 OpenClaude 调研，2026-09-01; Claude Code 2.1.261 与 Codex CLI 0.153.4 本机安装直读，2026-09-05; omo-ai 5.0.0 安装包直读，2026-09-27; 跨 harness 编排官方文档，2026-10-27; microsoft/FreeHand 源码与论文 arXiv:2612.02442 直读，2026-12-08
+> Raw: [四 AI Coding Agent 对比研究原始记录](../../raw/ai-coding-agents/2026-08-27-4-agent-comparison.md); [jcode 与 OpenClaude 调研原始记录](../../raw/ai-coding-agents/2026-09-01-jcode-openclaude-research.md); [Grok Build 机制](../../raw/ai-coding-agents/2026-09-03-grok-build-mechanisms.md); [竞品循环检测调查](../../raw/ai-coding-agents/2026-09-03-loop-and-stall-detection-survey.md); [OMP 跨 harness 导入与 eval kernel 原语](../../raw/ai-coding-agents/2026-09-04-omp-cross-harness-and-eval-primitives.md); [OMP session 事件日志与 extension 事件面](../../raw/ai-coding-agents/2026-09-04-omp-session-event-log-and-extension-surface.md); [OMP 编辑防护与 agent 资产 CRUD](../../raw/ai-coding-agents/2026-09-04-omp-edit-guard-and-asset-crud.md); [OMP 压缩期与分支 extension 事件](../../raw/ai-coding-agents/2026-09-04-omp-compaction-and-branch-events.md); [9 个候选 B→A 对比](../../raw/ai-coding-agents/2026-09-04-nine-candidates-b-to-a.md); [已有八家 A 侧取证](../../raw/ai-coding-agents/2026-09-04-existing-eight-a-side-verification.md); [用户标注复核修正](../../raw/ai-coding-agents/2026-09-04-annotation-review-corrections.md); [四源能力调查 17 agents](../../raw/ai-coding-agents/2026-09-05-four-lane-capability-survey.md); [被质疑断言反向核查](../../raw/ai-coding-agents/2026-09-05-challenged-claims-verification.md); [Claude Code 与 Codex 入列](../../raw/ai-coding-agents/2026-09-05-claude-code-and-codex-enrollment.md); [hook 事件集不对称断言的证伪扫描](../../raw/ai-coding-agents/2026-09-05-hook-event-set-symmetry-correction.md); [Codex bypass 开关与 execpolicy 的关系](../../raw/ai-coding-agents/2026-09-05-codex-bypass-switches-and-execpolicy.md); [CLI 调查版本号更正](../../raw/ai-coding-agents/2026-09-05-cli-survey-version-correction.md); [CLI help 递归调查](../../raw/ai-coding-agents/2026-09-05-cli-help-recursive-survey.md); [omo-ai v5 Kibitzer/Dream 机制与模型路由直读证据](../../raw/oh-my-openagent-omo/2026-09-27-kibitzer-dream-mechanisms.md); [跨 Harness 编排官方文档摘录](../../raw/ai-coding-agents/2026-10-27-cross-harness-orchestration-official-docs.md); [OMO mass ulw 独立版专属证据](../../raw/oh-my-openagent-omo/2026-10-27-mass-ulw-native-only.md); [microsoft/FreeHand 仓库源码、文档与公开 Issue 摘录](../../raw/ai-coding-agents/2026-12-08-microsoft-freehand-repo-and-issues.md); [Freehand 论文 (arXiv:2612.02442) 摘录](../../raw/ai-coding-agents/2026-12-08-freehand-paper-2612-02442.md)
+> Updated: 2026-12-08
 
 ## 研究对象
 
@@ -384,7 +384,20 @@ error: the argument '--dangerously-bypass-approvals-and-sandbox' cannot be used 
 
 这解释了为什么「真独有」这么稀少：hook、skills、上下文文件、审批模式这几层正在变成事实标准，剩下能拉开差距的只有各家愿意单独投入的那一两个机制。
 
+## 第 20 家增补：`microsoft/FreeHand`（2026-12-08）
+
+经 `microsoft/FreeHand`（`0.1.3`）一手源码与论文 `arXiv:2612.02442` 直读对照上述既有 19 家名单，新增 4 项真独有机制候选（`[single-source]`）：
+
+1. **带内可编辑原生 `transcript.json` + `.last_good` 自动回退 + 原生图像块自注入**（`src/freehand/runtime/agent.py`）：模型通过唯一工具 `bash` 直接删改 API 原生消息数组并在其中写入 base64 原生图像块替代看图工具，出错自动回退 `.state/transcript.last_good.json`。
+2. **针对尾部历史自编辑的 Anthropic 历史前缀缓存断点锚定**（`src/freehand/runtime/providers.py` 的 `Anthropic.cache_points`）：在最近 3 次请求结束位置补打显式 `cache_control` 断点，保住模型改写历史尾部之前的长前缀缓存。
+3. **带外内容寻址、按请求帧增量去重的审计轨**（`src/freehand/runtime/calltrace.py`）：存入会话目录外的 `$FREEHAND_HOME/trace/<id>`，隔离模型翻看已删上下文并用 SHA-256 校验精确到 HTTP 序列化字节。
+4. **零 Schema 注入的 MCP CLI 下沉与 ACP 会话墓碑**（`src/freehand/mcp.py`、`src/freehand/acp_mcp.py`）：模型 `tools` 数组始终只有 `bash`，MCP 仅在首条消息列服务名走命令行按需调用，ACP 断开后以 `acp_mcp_names` 墓碑防止回退到同名全局服务。
+
+完整设计、模型档位反转数据（旗舰模型领先 `+5.1 pp` / `-49%` 成本，较弱模型落后 `5.1–6.7 pp`）及三路行级 `/undo` 见 [FreeHand：极简模型接口、宿主自愈基建与模型档位边界](microsoft-freehand.md)。
+
 ## See Also
+
+- [FreeHand：极简模型接口、宿主自愈基建与模型档位边界](microsoft-freehand.md) — 第 20 家完整源码分析、实验数据与 Alpha 边界
 
 - [Prime Agent 技术实质](../prime-agent/prime-agent-technical-reality.md) — 源码验证的实现细节
 - [Prime Agent 社区 Reception](../prime-agent/prime-agent-community-reception.md) — 第三方评价与 benchmark
