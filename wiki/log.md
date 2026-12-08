@@ -3436,3 +3436,7 @@
 - Disposition: Update
 - Raw: raw/ai-coding-agents/2026-12-08-microsoft-freehand-repo-and-issues.md
 - Updated: FreeHand：极简模型接口、宿主自愈基建与模型档位边界; AI Coding Agent 对比：真正独特优势（19 家）
+
+## [2026-12-08] ingest | 红魔系客户端 UA 白名单加密订阅的解密与维护
+- Disposition: Update
+- Raw: raw/proxy-ops/2026-12-08-subscription-cert-expiry-and-diagnostics.md
