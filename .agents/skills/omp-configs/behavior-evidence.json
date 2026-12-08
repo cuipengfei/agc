@@ -318,6 +318,32 @@
         "modes/rpc/rpc-mode.ts:94,2690",
         "modes/rpc/rpc-types.ts:213-214"
       ]
+    },
+    "relocateForeignReasoning": {
+      "version": "19.4.9",
+      "paths": [
+        "session/settings.ts:355-367",
+        "session/settings-stream-fn.ts:192",
+        "../../pi-ai/src/types.ts:611",
+        "../../pi-ai/src/providers/transform-messages.ts:1043,1113-1118,1822-1824,1844-1915"
+      ]
+    },
+    "task.agentMcp": {
+      "version": "19.4.9",
+      "paths": [
+        "task/settings.ts:786-806",
+        "task/executor.ts:5912-5934",
+        "discovery/helpers.ts:239-241"
+      ]
+    },
+    "task.pendingJobs": {
+      "version": "19.4.9",
+      "paths": [
+        "task/settings.ts:581-609",
+        "task/executor.ts:3053-3068,3374-3404,5473,4847",
+        "session/agent-session.ts:4217-4220",
+        "prompts/system/subagent-system-prompt.md:98-102"
+      ]
     }
   }
 }

@@ -583,6 +583,10 @@
   "label": "工具调用循环阈值",
   "desc": "注入纠正性引导前需要连续出现的相同工具调用次数"
  },
+ "relocateForeignReasoning": {
+  "label": "跨模型推理保留到 Claude",
+  "desc": "切换到 Claude 后，把其他模型推理中的代码块与技术笔记保留在对应工具结果中，不再丢弃这些推理；默认关闭。"
+ },
  "model.toolCallLoopGuard.exemptTools": {
   "label": "工具调用循环豁免工具",
   "desc": "允许连续重复且不触发跨回合循环防护的工具名称，也可填写执行写入操作的 xd:// device 名称，例如 mcp__peers_wait。"
@@ -602,10 +606,6 @@
  "includeWorkspaceTree": {
   "label": "包含工作区目录树",
   "desc": "在系统提示词中渲染工作区目录树。警告：文件被修改时，这会破坏跨会话的提示词缓存。"
- },
- "encourageEdits": {
-  "label": "要求使用 Edit 工具",
-  "desc": "要求 agent 使用 edit 工具编辑文件，并禁止通过 sed、perl 或 Python 编辑。"
  },
  "skillful": {
   "label": "在提示词中列出技能",
@@ -2147,9 +2147,17 @@
   "label": null,
   "desc": "按子 agent 名称配置自动 prewalk 判定规则的映射表（默认空对象 {}），值支持 \"on\"、\"off\"、布尔值（自动规范化为 \"on\"/\"off\"）或目标模型/角色模式。当子 agent 未通过 task.agentPrewalk 或自身 prewalk 定义无条件启用 prewalk、且未使用单次模型授权或受限工具集时生效；\"on\" 使用 prewalk.autoTarget 指定的目标模型（若为 @initial 则回退到 @smol）。启动子 agent 前先用原生 System One judge 评估当前任务指派是否适合先规划后交接（需判为 prewalk 且概率不低于 0.7），满足条件且目标模型可用时才在首次 edit/write 切换模型。"
  },
+ "task.agentMcp": {
+  "label": null,
+  "desc": "按子 agent 名称覆盖其可见 MCP 服务器：值可为 \"*\"、true、\"none\"、false 或服务器名列表。覆盖对应 agent 定义中的 mcp 字段，未列出的 agent 保留自身声明；限制同时作用于工具、指令和资源。"
+ },
  "task.agentAdvisor": {
   "label": null,
   "desc": "按 agent 配置 advisor：值为 \"on\"、\"off\" 或 advisor 模型 pattern。subagent 默认不挂 advisor，设为 \"on\" 用默认 advisor 角色模型，设为模型 pattern 则写入子会话的 modelRoles.advisor，让该 subagent 的每次编辑前接受 advisor 审查。"
+ },
+ "task.pendingJobs": {
+  "label": "子代理结束时的后台任务",
+  "desc": "控制子代理结束仍有后台任务运行时如何处理：handoff（默认）立即返回结果并把运行中的 bash 任务交给父会话；block 在每次回合结束时提醒子代理等待或取消任务，直到任务结束。eval 单元、子代理与隔离运行的任务仍会阻止子代理结束。"
  },
  "task.prewalk": {
   "label": "通用 Task Prewalk",
