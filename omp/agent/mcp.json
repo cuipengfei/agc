@@ -61,7 +61,7 @@
     "context-mode": {
       "type": "stdio",
       "command": "context-mode",
-      "enabled": true
+      "enabled": false
     },
     "grep-app-github": {
       "type": "http",

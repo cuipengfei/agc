@@ -240,6 +240,12 @@
       "protected": true
     },
     {
+      "name": "claude-writing-style-reference",
+      "source": "~/.claude/writing-style-reference.md",
+      "repo": "claude/writing-style-reference.md",
+      "protected": true
+    },
+    {
       "name": "dsh-settings",
       "source": "~/.dsh/settings.yaml",
       "repo": "dsh/settings.yaml"
