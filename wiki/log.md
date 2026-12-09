@@ -3473,3 +3473,9 @@
 - Disposition: New; Update
 - Raw: raw/herdr-plannotator/2026-12-08-herdr-tui-release-cadence-and-preview-diff.md
 - Updated: Herdr App、herdr-core 与手机
+
+## [2026-12-09] ingest | 状态栏段、预设与生效门
+- Disposition: New; Update
+- Raw: raw/omp-config/2026-12-09-omp-19-4-9-status-line-segments-and-presets.md
+- Created: 状态栏段、预设与生效门
+- Updated: OMP 状态栏 cost 段的三段金额组成

@@ -1,8 +1,8 @@
 # OMP 状态栏 cost 段的三段金额组成
 
-> Sources: OMP 18.22.2 (@oh-my-pi/pi-tui / @oh-my-pi/pi-coding-agent) 源码实测，2026-11-18
-> Raw: [OMP 状态栏 cost 段计费三元组源码与会话记录摘录](../../raw/omp/2026-11-18-omp-status-line-cost-segments-source.md)
-> Updated: 2026-11-18
+> Sources: OMP 18.22.2 (@oh-my-pi/pi-tui / @oh-my-pi/pi-coding-agent) 源码实测，2026-11-18; OMP 19.4.9 状态栏预设与 Tern composer 源码
+> Raw: [OMP 状态栏 cost 段计费三元组源码与会话记录摘录](../../raw/omp/2026-11-18-omp-status-line-cost-segments-source.md); [OMP 19.4.9 状态栏段、预设解析与徽章取证](../../raw/omp-config/2026-12-09-omp-19-4-9-status-line-segments-and-presets.md)
+> Updated: 2026-12-09
 
 ## Overview
 
@@ -47,7 +47,14 @@ $40.60 (+0.19) +  1.52
 2. **Advisor 独立文件与隔离**：Advisor 的轮次写入 `<session>/__advisor.jsonl` 或 `<session>/__advisor.<slug>.jsonl`（`transcript-recorder.ts:15-27`、`session-advisors.ts:1641-1647`），并在 `session-advisors.ts:2010-2015` 中通过 `#advisorCosts.set` 累加，从未写入主会话 JSONL transcript 的 `model_usage` 账本中。
 3. **数值可相加性**：将这三笔金额相加，即得到主会话、整棵子代理树与顾问全部组件的消耗总和。当有子代理正在运行时，Agent Hub 投影的 `subagentTreeCost` 包含实时动态估算，可能略高于已经完成的静态账目总额。
 
+## 从底部状态栏移除 cost（19.4.9）
+
+`default` 预设将 `cost` 放在左侧段列表中。要从底部状态栏移除它，需要设置 `preset: custom`，并在自定义的段列表中不列出 `cost`。
+
+但 Tern 的原生 composer 不依赖这些段列表，仍会通过其 `usage` slot 渲染费用；从状态栏段列表移除 `cost` 不会同时移除该处的显示。
+
 ## See Also
 
+- [状态栏段、预设与生效门](../omp-config/status-line-segments-and-presets.md) — 状态栏预设与自定义段列表
 - [OMP 界面图标：三档 symbolPreset 与 Glyph Protocol](symbol-presets-and-glyph-protocol.md) — 状态栏涉及的 Nerd 图标与编码映射机制
 - [OMP advisor/watchdog 机制](../omp-config/advisor-concern-delivery-policy.md) — Advisor 运行触发与介入规则

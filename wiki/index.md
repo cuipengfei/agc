@@ -320,6 +320,7 @@ OMP 配置项的源码级行为边界。
 | [OMP 18.12.1–18.10.1 配置项增量](omp-config/release-config-changes-18-12-1-to-18-10-1.md) | 十个 release 的九个新增键、九个既有键行为变化、模型与 agent 字段、快捷键与环境变量、已移除项；含按注册表交叉匹配的增量调查方法与去重教训 | 2026-11-16 |
 | [OMP retry 预算与 fallback 链语义](omp-config/retry-budget-and-fallback-chain-semantics.md) | maxRetries 共享计数器与三种耗尽条件；fallback 每次失败先查链、耗尽时切换重置为 1；1+x/2x+1 只是示例；web/judge/advisor 各读 fallbackChains 子集；本机 maxRetries 5、主模型无 default 链 | 2026-12-01 |
 | [长驻 OMP 进程的模型注册表陈旧](omp-config/model-registry-staleness.md) | 推断：Provider 改名后旧进程备用链候选查找失败（现场无候选日志）；构造期读取 models.yml、refreshIfStale 按 mtime 重载、连续三次失败丢批次；隔离注册表探针复现改名→刷新 | 2026-12-05 |
+| [OMP 状态栏段与预设](omp-config/status-line-segments-and-presets.md) | 29 段与 2 自动徽章；段列表只认 custom、segmentOptions 任意预设合并；subagents 为死配置、jobs 计数排除 task 作业；top-rule-chip 下 contextLine 失效、transparent 只换标签底色；从底部栏删 cost 需切 custom 但 Tern 原生 composer 仍显示；loadReadOnly 走描述符取值与哨兵断言 | 2026-12-09 |
 
 ## omp-context-files
 
@@ -663,7 +664,7 @@ OMP judgment 子系统、TypeSafe/Jev 集成与 eval 求值 helper，输入预�
 | [OMP 子 agent 工作区隔离：原生后端、ovnfs 接入与合并时机](omp/subagent-workspace-isolation.md) | 三层开关与生效条件；Linux 后端顺序与本机 overlay 可用性；ovnfs 三个作用点、管理协议版本与无静默回退；运行期间写入工作区、结束时一次捕获，合并阶段根仓库一次、嵌套仓库分别应用；`detachGitDir` 使原生隔离拥有独立 git 元数据；`bash.gitGuard` 默认关闭；本机 18.18.1 两个开关均关 | 2026-11-08 |
 | [Markdown 标题的 TUI 渲染：彩色 ### 的来源与两种消除方式](omp/markdown-heading-rendering.md) | depth 1/2 去 # 着色、depth>=3 固定拼回 `"#".repeat(depth)`（markdown.ts:4852-4856）；colorfulMarkdown 默认开、heading 按级 magenta/yellow/blue；消除靠 extensionRenderers.assistantText 扩展改写或用户级规则限 ## | 2026-11-15 |
 | [Stencil Spotlight：工具输出的相关性评分](omp/spotlight-relevance-scoring.md) | 专用评分协议 `POST /v1/spotlight`：`state` 共享上下文、`items` 候选项、`questions{probe}` 多维度；响应 `answers.<id>.scores` 长度等于候选项数；凭据来自 `STENCIL_API_KEY` 或 stencil 登录；`models.noSpotlight`/`offline` 门禁与 stencil 会话例外；与 Decisions、Jev 的外层差异；单次费用由 `stencil-cost-usd` 返回，公开单价未取得 | 2026-11-16 |
-| [OMP 状态栏 cost 段的三段金额组成](omp/status-line-cost-segments.md) | 状态栏 cost 段三项开销（主会话、子代理树、顾问）的组织算法、排版单位规则、Nerd 图标丢字现象与独立分账可加性 | 2026-11-18 |
+| [OMP 状态栏 cost 段的三段金额组成](omp/status-line-cost-segments.md) | 状态栏 cost 段三项开销（主会话、子代理树、顾问）的组织算法、排版单位规则、Nerd 图标丢字现象与独立分账可加性；19.4.9 移除语义 | 2026-12-09 |
 | [OMP 二进制分析的按需依赖安装](omp/dsm-ghidra-provisioning.md) | 裸读只返回元数据；`:overview`/`:strings`/`dsm.open` 在首次分析时按需安装 Ghidra 12.2、JDK 25、PyGhidra；JDK 只认 `JAVA_HOME` 与自管目录，不读 `PATH`，本机已装 Zulu 25.0.5.1 仍下载 Temurin 25.0.5.1；占用 1.2G 与 697M；设置 `JAVA_HOME` 可复用既有 JDK；2026-11-26 复查三件套就绪、默认 `auto` 无需配置 | 2026-11-27 |
 | [OMP dsm：三后端二进制分析与 Python worker 架构](omp/dsm-disassembler-backends.md) | 三后端 ida/ghidra/binja 一方原生集成；仅 Ghidra 首次分析自动下载（GitHub 固定 12.2 + sha256、Adoptium JDK 25、自带 wheels 建 PyGhidra venv），IDA/Binary Ninja 只检测本机安装；auto 顺序 IDA→Ghidra、BN 仅显式可选；Python worker NDJSON socket + jpype 进程内嵌 JVM，TS 主进程零原生依赖；2026 年版本 Ghidra 12.2、IDA 9.5、BN 6.0.10905 Krypton（内置 MCP server），热度对比为定性 | 2026-11-27 |
 | [OMP 19.4.0：按使用行为看变化](omp/release-19-4-0.md) | 两处迁移项（提示词模板改 Jinja 语法、task.maxRecursionDepth 默认 `1`）；`/schedule`、`o2ctl`、`omp mv`、`omp debug` 等新增入口；`/restart` 接管中断轮次、MCP 不改写系统提示词、bash 超时清理子进程、fork 后费用分段；会话持久化、压缩缓存、认证路由与内置命令修复 | 2026-12-01 |
