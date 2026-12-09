@@ -1,8 +1,8 @@
 # Herdr App、herdr-core 与手机：产品关系和终端访问
 
-> Sources: Herdr 官方网站与 herdrdev/herdr-core 文档，本次采集 2026-11-12；Herdr, Inc. 的 Google Play 应用说明，本次采集 2026-11-12；用户提供的本机 `herdr --help` 输出，2026-11-12；herdr-core 安装脚本与 WSL2/Tailscale 部署实测，2026-11-13；本机手机接入排障实测，2026-11-17；herdr.dev 首页、下载页与 core 页复核及 herdrdev/herdr-app README，2026-11-28；本机 herdr 0.9.5 --help，2026-11-28；GitHub API 与 herdr.dev 官网复核，2026-12-08
-> Raw: [Herdr 产品关系、core 接口与手机官方摘录](../../raw/herdr-plannotator/herdr-app-core-mobile-boundaries.md); [本机 Herdr TUI 默认会话与指定会话的接入命令](../../raw/herdr-plannotator/2026-11-12-herdr-tui-attach-from-phone-terminal.md); [herdr-core 安装脚本、配置定义与 WSL2/Tailscale 部署实测](../../raw/herdr-plannotator/2026-11-13-herdr-core-install-config-wsl2-tailscale.md); [herdr-core 手机接入排障：hc 运行形态与 Tailscale SSH policy](../../raw/herdr-plannotator/2026-11-17-hc-phone-connect-ssh-policy.md); [Herdr App 桌面平台范围与 web 客户端缺席官方摘录](../../raw/herdr-plannotator/2026-11-28-herdr-app-desktop-platforms-and-web-mode-absence.md); [Herdr TUI 发布节奏、通道机制与 preview-2026-12-05 增量改动原始摘录](../../raw/herdr-plannotator/2026-12-08-herdr-tui-release-cadence-and-preview-diff.md)
-> Updated: 2026-12-08
+> Sources: Herdr 官方网站与 herdrdev/herdr-core 文档，本次采集 2026-11-12；Herdr, Inc. 的 Google Play 应用说明，本次采集 2026-11-12；用户提供的本机 `herdr --help` 输出，2026-11-12；herdr-core 安装脚本与 WSL2/Tailscale 部署实测，2026-11-13；本机手机接入排障实测，2026-11-17；herdr.dev 首页、下载页与 core 页复核及 herdrdev/herdr-app README，2026-11-28；本机 herdr 0.9.5 --help，2026-11-28；GitHub API 与 herdr.dev 官网复核，2026-12-08; Herdr App v0.1.21、herdr-core v0.1.23 源码与安全文档及第三方扩展 README，2026-12-09 核对
+> Raw: [Herdr 产品关系、core 接口与手机官方摘录](../../raw/herdr-plannotator/herdr-app-core-mobile-boundaries.md); [本机 Herdr TUI 默认会话与指定会话的接入命令](../../raw/herdr-plannotator/2026-11-12-herdr-tui-attach-from-phone-terminal.md); [herdr-core 安装脚本、配置定义与 WSL2/Tailscale 部署实测](../../raw/herdr-plannotator/2026-11-13-herdr-core-install-config-wsl2-tailscale.md); [herdr-core 手机接入排障：hc 运行形态与 Tailscale SSH policy](../../raw/herdr-plannotator/2026-11-17-hc-phone-connect-ssh-policy.md); [Herdr App 桌面平台范围与 web 客户端缺席官方摘录](../../raw/herdr-plannotator/2026-11-28-herdr-app-desktop-platforms-and-web-mode-absence.md); [Herdr TUI 发布节奏、通道机制与 preview-2026-12-05 增量改动原始摘录](../../raw/herdr-plannotator/2026-12-08-herdr-tui-release-cadence-and-preview-diff.md); [herdr-app-core-mods-and-security](../../raw/herdr-plannotator/2026-12-09-herdr-app-core-mods-and-security.md)
+> Updated: 2026-12-09
 
 ## 产品名称与各自负责的事情
 
@@ -113,6 +113,12 @@ Google 语音识别是可选方式，手机也支持本地语音模型。这个�
 
 本次查阅的官方下载页面提供 Google Play 链接，没有提供独立 APK 或华为 AppGallery 链接。整个应用的 GMS 依赖和华为手机兼容性未确认；本次没有读取到官方 Android 最低系统版本说明。
 
+## 2026-12-09 源码边界、安全模型与第三方扩展补充
+
+- 官方默认 mods 源码核对：`defaults/mods/files/main.js` 中默认 `Files` 为只读预览；`defaults/mods/changes/main.js` 中 `Changes` 支持查看 diff 与提交，提交会执行 `git add -A`。
+- `herdr-core/docs/security.md` 明确说明 herdr-core 不是沙箱也不是权限代理：能连上 API 的客户端以运行账号权限操作文件与终端，无逐客户端权限检查。`herdr-core v0.1.23` 支持符合 OSC 7577 的程序在重启后恢复。
+- 第三方扩展生态已出现可编辑保存的代码编辑器（`werlang/herdr-file-editor`）、图形行级 diff 批注（`derangga/herdr-review-annotate`）、内置浏览器元素拾取（`MattJColes/herdr-web-browser`）、macOS 桌面操控助手（`jhionan/herdr-computer-use`）以及社区 Web 客户端（`dissonantP/herdr-web`）。以上均基于各自仓库 README 核对，未在本机安装实测。
+
 ## 证据范围
 
 - 产品关系、命令、连接方式、接口顺序和手机功能来自 raw 中保存的官方摘录。
@@ -129,3 +135,4 @@ Google 语音识别是可选方式，手机也支持本地语音模型。这个�
 - [Alma 桌面应用与 Herdr 集成](alma-desktop-and-herdr-integration.md)
 - [T3 Code、Orca 与 Herdr TUI 的运行形态和本地化边界](../agent-development-environments/t3code-orca-herdr-run-surfaces.md)
 - [Herdr TUI 发布节奏与 preview 通道](herdr-tui-release-cadence-and-preview-channel.md)
+- [Herdr、Orca 与 Multica：定位、用户画像与开箱真实功能差距](../agent-development-environments/herdr-orca-multica-comparison.md)

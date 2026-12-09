@@ -3479,3 +3479,8 @@
 - Raw: raw/omp-config/2026-12-09-omp-19-4-9-status-line-segments-and-presets.md
 - Created: 状态栏段、预设与生效门
 - Updated: OMP 状态栏 cost 段的三段金额组成
+
+## [2026-12-09] ingest | Herdr、Orca 与 Multica：定位、用户画像与开箱真实功能差距
+- Disposition: New; Update
+- Raw: raw/herdr-plannotator/2026-12-09-herdr-app-core-mods-and-security.md; raw/agent-development-environments/2026-12-09-orca-v1-4-300-surfaces-bots-computer-use.md; raw/software-factory/2026-12-09-multica-v0-14-3-governance-limits-and-license.md
+- Updated: AI Software Factory 概念与真工厂短名单; Herdr App、herdr-core 与手机：产品关系和终端访问; T3 Code、Orca 与 Herdr TUI 的运行形态和本地化边界

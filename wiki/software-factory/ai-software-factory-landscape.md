@@ -1,8 +1,8 @@
 # AI Software Factory 概念与真工厂短名单
 
-> Sources: Emmanuel Goossaert, codecapsule.com, 2026-10-04; varun1505/awesome-software-factories README, 2026-10-29; GitHub API, 2026-10-29; 各项目官方 README, 2026-10-29
-> Raw: [what-i-learned-building-an-ai-software-factory](../../raw/software-factory/2026-10-29-what-i-learned-building-an-ai-software-factory.md); [awesome-software-factories-local-options](../../raw/software-factory/2026-10-29-awesome-software-factories-local-options.md)
-> Updated: 2026-11-13
+> Sources: Emmanuel Goossaert, codecapsule.com, 2026-10-04; varun1505/awesome-software-factories README, 2026-10-29; GitHub API, 2026-10-29; 各项目官方 README, 2026-10-29; Multica v0.14.3 官方文档、源码、PR 与许可证，2026-12-09 核对
+> Raw: [what-i-learned-building-an-ai-software-factory](../../raw/software-factory/2026-10-29-what-i-learned-building-an-ai-software-factory.md); [awesome-software-factories-local-options](../../raw/software-factory/2026-10-29-awesome-software-factories-local-options.md); [multica-v0-14-3-governance-limits-and-license](../../raw/software-factory/2026-12-09-multica-v0-14-3-governance-limits-and-license.md)
+> Updated: 2026-12-09
 
 ## Overview
 
@@ -41,6 +41,13 @@
 - OpenHands Agent Canvas 与 Mission Control 两行已在 ADE 候选清单中，那里的 Stars 取自更早的快照，与本文 2026-10-29 数值不同；以各自快照日期的值为准，本文不回改对方表格。
 - Multica 的 Runtimes 表：26 个 CLI 是驱动本机已装者，与 OpenHands 的自带 agent + 外接混合模式分开。
 
+## 2026-12-09 Multica v0.14.3 增量核对
+
+- 截至 2026-12-09 最新版本为 v0.14.3，支持的本机 CLI 增至 31 个（含 `omp`、`agy`、`dsh`、`kimi`、`qwen` 等；Gemini CLI 已移除）；v0.13.0 加入工单阻塞依赖与自动唤醒。
+- 权限模型包含工作区角色（`owner`、`admin`、`member`、项目范围 `guest`）与两道独立隔离门：按 agent 的 `Access`（管理员不能绕过 `Access` 直接运行）及按 runtime 机器的共享范围。
+- 真实限制：agent 绑定具体 runtime，机器离线时排队任务不会自动转移到其他机器；成本汇总仅为估算值，未上报 token 或缺定价的模型可能显示 `$0`；worktree 隔离不等于安全沙箱，进程拥有 daemon 所在 OS 用户权限。
+- 截至 v0.14.3 仍无已发布的每任务交互式终端（PR `#2724` 已关闭未合并）及完整 diff 审阅器（PR `#11607` 与行级批注 `#11846` 仍 open）；根 `LICENSE` 在 Apache License 2.0 外附加了商业托管（即使免费向第三方提供托管）与商业嵌入限制，`server/ee/LICENSE` 采用临时免费许可。
+
 ## 证据边界
 
 - 「真工厂」判定含主观成分：Superplane 与 OpenHands 的边界取决于是否把「可配置」计入；两处判定分别按 README 原文自述（"Open source factory for one-shot engineering"）与 automations 机制写成，可复查。
@@ -54,3 +61,4 @@
 - [ADE 候选清单](../agent-development-environments/ade-candidate-inventory.md) — 并发 agent 工作台视角的同类候选
 - [sandcastle：把 agent 关进进程围栏的编排库](../agent-tooling/sandcastle.md) — 库形态的编排层，自带分支策略与进程围栏，不提供固定工序与关卡
 - [Phodal 的 Loop 软件工厂](phodal-loop-software-factory.md) — Coding Agent 通用化后的组织问题、Managed Agent、三种上下文与 Spec 生产订单
+- [Herdr、Orca 与 Multica：定位、用户画像与开箱真实功能差距](../agent-development-environments/herdr-orca-multica-comparison.md) — 三家跨层对照与开箱功能边界

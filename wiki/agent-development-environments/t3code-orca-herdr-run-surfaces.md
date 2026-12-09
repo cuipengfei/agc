@@ -1,8 +1,8 @@
 # T3 Code、Orca 与 Herdr TUI 的运行形态和本地化边界
 
-> Sources: T3 Code 官方仓库文档，2026-11-15 查阅；Orca 官方文档与 main 分支源码（vite.web.config.ts）、issue #10687，2026-11-15 查阅；Herdr TUI 官方文档，2026-11-15 查阅；用户本机进程表与 `omp --help` 输出，2026-11-15；三仓 Web 模式功能与安装配置核实，2026-11-24；Herdr 官方页面与 herdr-app README 复核、本机 ss/ps 复核快照，2026-11-28；Orca mobile/design-mode/annotate-ai-diff/native-chat/bots/automations 官方页与 Herdr llms/concepts/plugins/CLI reference/persistence-remote 复核，2026-11-28
-> Raw: [T3 运行形态与 ACP](../../raw/agent-development-environments/2026-11-15-t3code-surfaces-and-acp.md); [Orca 运行模式与远程服务](../../raw/agent-development-environments/2026-11-15-orca-run-modes-and-remote-servers.md); [Herdr TUI agent 与会话文档](../../raw/agent-development-environments/2026-11-15-herdr-tui-agent-and-session-docs.md); [ttyd + Herdr 本机浏览器观察](../../raw/agent-development-environments/2026-11-15-ttyd-herdr-local-browser-observation.md); [三仓 Web 模式功能与安装配置](../../raw/agent-development-environments/2026-11-24-t3-paseo-orca-web-mode-survey.md); [Herdr App 桌面平台范围与 web 客户端缺席官方摘录](../../raw/herdr-plannotator/2026-11-28-herdr-app-desktop-platforms-and-web-mode-absence.md); [ttyd 与 sip 监听与进程归属复核](../../raw/terminal-multiplexers/2026-11-28-ttyd-sip-listener-process-recheck.md); [Orca 与 Herdr TUI 表面能力对照](../../raw/agent-development-environments/2026-11-28-orca-vs-herdr-tui-surfaces.md)
-> Updated: 2026-11-29
+> Sources: T3 Code 官方仓库文档，2026-11-15 查阅；Orca 官方文档与 main 分支源码（vite.web.config.ts）、issue #10687，2026-11-15 查阅；Herdr TUI 官方文档，2026-11-15 查阅；用户本机进程表与 `omp --help` 输出，2026-11-15；三仓 Web 模式功能与安装配置核实，2026-11-24；Herdr 官方页面与 herdr-app README 复核、本机 ss/ps 复核快照，2026-11-28；Orca mobile/design-mode/annotate-ai-diff/native-chat/bots/automations 官方页与 Herdr llms/concepts/plugins/CLI reference/persistence-remote 复核，2026-11-28; Orca v1.4.300 官方文档、固定版本源码文档与 changelog，2026-12-09 核对
+> Raw: [T3 运行形态与 ACP](../../raw/agent-development-environments/2026-11-15-t3code-surfaces-and-acp.md); [Orca 运行模式与远程服务](../../raw/agent-development-environments/2026-11-15-orca-run-modes-and-remote-servers.md); [Herdr TUI agent 与会话文档](../../raw/agent-development-environments/2026-11-15-herdr-tui-agent-and-session-docs.md); [ttyd + Herdr 本机浏览器观察](../../raw/agent-development-environments/2026-11-15-ttyd-herdr-local-browser-observation.md); [三仓 Web 模式功能与安装配置](../../raw/agent-development-environments/2026-11-24-t3-paseo-orca-web-mode-survey.md); [Herdr App 桌面平台范围与 web 客户端缺席官方摘录](../../raw/herdr-plannotator/2026-11-28-herdr-app-desktop-platforms-and-web-mode-absence.md); [ttyd 与 sip 监听与进程归属复核](../../raw/terminal-multiplexers/2026-11-28-ttyd-sip-listener-process-recheck.md); [Orca 与 Herdr TUI 表面能力对照](../../raw/agent-development-environments/2026-11-28-orca-vs-herdr-tui-surfaces.md); [orca-v1-4-300-surfaces-bots-computer-use](../../raw/agent-development-environments/2026-12-09-orca-v1-4-300-surfaces-bots-computer-use.md)
+> Updated: 2026-12-09
 
 三个产品都是「控制 agent 的界面 + 保留 agent 执行的环境」，但四层职责的摆放不同：程序本体跑在哪、控制面（server/daemon）在哪、agent 进程在哪、状态存哪。本文只覆盖 T3 Code、Orca 与 Herdr TUI 三家；Herdr 的 app 产品线（herdr-core + 手机）见 [Herdr App、herdr-core 与手机](../herdr-plannotator/herdr-app-core-mobile.md)，图形客户端 Alma 见 [Alma 桌面应用与 Herdr 集成](../herdr-plannotator/alma-desktop-and-herdr-integration.md)。
 
@@ -44,6 +44,13 @@ Orca 多出来的是图形表面：runtime 提供的 Web 客户端与手机 App�
 官方逐项描述的手机端能力包括 Agents 列表、跨主机 worktree、文件树、Chat UI 与终端、Quick Commands、源码管理的 diff 与 PR 评论、浏览器 Web/Mobile 视图、账号切换、建 workspace 与推送通知；手机端定位是 remote control，没有完整编辑器。Web 客户端与手机端是否逐项一致没有官方清单；Monaco 编辑器、GPU 终端分屏、内嵌 Chromium 面板、VM 生命周期管理仍只有桌面维度描述。
 
 内置浏览器与 Design Mode 依赖 Electron sidecar 与 X11。本机无 `DISPLAY` 时 sidecar 未就绪，设置 `DISPLAY=:0` 后相同参数可启动；细节与未决项见 [Orca 在 Linux/WSL 的安装、serve 与 Web 客户端](orca-linux-install-and-web-client.md)。
+
+### 2026-12-09 Orca v1.4.300 增量核对
+
+- 2026-12-07 的 v1.4.294 新增多仓库项目，支持每仓库一个 worktree 与共享 Source Control 视图；2026-12-09 最新版本为 v1.4.300。
+- v1.4.300 固定版本 `remote-servers.mdx` 明确 Linux 独立无头服务包不依赖 Electron/GTK/X11，但它定位为服务端，而非 SSH 交互式 TUI 多路复用器，且自身不包含浏览器 pane 或配对 Web 客户端。
+- Design Mode 源码位置定位仅在存在开发模式 source map 时可用；`orca computer`（Beta）在 Linux Wayland 原生窗口下不接受模拟键鼠，GNOME Wayland 截图报错且不支持 `launch-app`。
+- Orca 内置 GitHub Projects 与 Linear 看板视图，工单与权限归属外部服务；受邀者触发的 Bot 使用所有者的机器、账号与权限，新会话默认继承 `Full access`；多 agent 编排仍标为 Experimental。
 
 ## 全本地与账号依赖
 
@@ -124,3 +131,4 @@ Linux/WSL 的四种发行物、serve 默认值、配置路径与 deb/AppImage �
 - [ADE 选型方法](ade-selection-method.md)
 - [Herdr App、herdr-core 与手机](../herdr-plannotator/herdr-app-core-mobile.md)
 - [Alma 桌面应用与 Herdr 集成](../herdr-plannotator/alma-desktop-and-herdr-integration.md)
+- [Herdr、Orca 与 Multica：定位、用户画像与开箱真实功能差距](herdr-orca-multica-comparison.md)
