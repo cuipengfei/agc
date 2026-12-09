@@ -3489,3 +3489,13 @@
 - Disposition: New; Update
 - Raw: raw/ai-coding-agents/2026-12-09-poteto-prompt-plays-wechat-laojin.md; raw/ai-coding-agents/2026-12-09-poteto-engineering-plays-wechat-bocai.md; raw/ai-coding-agents/2026-12-09-pstack-principle-dirs-and-eval-playbook.md
 - Updated: pstack 技能地图与行为
+
+## [2026-12-09] ingest | LLM 出图的作者模型：archify 3.3 与 visual-explainer 0.16.0 版本演进
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-09-amwth-archify-ve-version-updates.md
+- Updated: LLM 出图的作者模型：diagram-design、archify、answer-me-with-html 与 visual-explainer
+
+## [2026-12-09] ingest | Markdown 到 HTML 的两条渲染路线：OINK 1.9 与 answer-me-with-html
+- Disposition: New
+- Raw: raw/agent-tooling/2026-12-08-vonng-md-vs-html-oink-1-9.md; raw/agent-tooling/2026-12-09-oink-1-9-components-reference.md
+- Created: Markdown 到 HTML 的两条渲染路线：OINK 1.9 与 answer-me-with-html

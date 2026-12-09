@@ -1,8 +1,8 @@
 # LLM 出图的作者模型：diagram-design、archify、answer-me-with-html 与 visual-explainer
 
-> Sources: cathrynlavery/diagram-design v2.6 源码（HEAD `4451eadc484d76aa860edf3289c16fcd082dcdbf`）; 本机 archify v2.17 源码; QingYunA/answer-me-with-html v0.5.0 SKILL.md + README + docs/reference.md; nicobailon/visual-explainer v0.12.0 SKILL.md
-> Raw: [diagram-design 与 archify 源码取证](../../raw/agent-tooling/2026-09-04-diagram-design-vs-archify.md); [answer-me-with-html 与 visual-explainer 摘录](../../raw/agent-tooling/2026-10-10-amwth-and-visual-explainer.md)
-> Updated: 2026-10-10
+> Sources: cathrynlavery/diagram-design v2.6 源码（HEAD `4451eadc484d76aa860edf3289c16fcd082dcdbf`）; 本机 archify v2.17 源码; QingYunA/answer-me-with-html v0.5.0 SKILL.md + README + docs/reference.md; nicobailon/visual-explainer v0.12.0 SKILL.md; QingYunA/answer-me-with-html README 与 docs/compare.md（2026-12-09 读取）; 本机 archify v3.3 SKILL.md（2026-12-09 读取）; 本机 visual-explainer v0.16.0 SKILL.md（2026-12-09 读取）
+> Raw: [diagram-design 与 archify 源码取证](../../raw/agent-tooling/2026-09-04-diagram-design-vs-archify.md); [answer-me-with-html 与 visual-explainer 摘录](../../raw/agent-tooling/2026-10-10-amwth-and-visual-explainer.md); [answer-me-with-html 与本机出图 skill 版本更新](../../raw/agent-tooling/2026-12-09-amwth-archify-ve-version-updates.md)
+> Updated: 2026-12-09
 
 ## 判定
 
@@ -14,6 +14,9 @@
 - **visual-explainer**：LLM 手写全部 HTML + CSS + JS + inline SVG。模板与 style guide 给约定，坐标逐个手写。
 
 archify 的 LLM 输出是带类型的 JSON，由渲染器 schema 校验并计算路由，覆盖 5 类系统图。diagram-design 覆盖面最广（SKILL.md 自述 44 种，实测 `type-*.md` 39 个、基础类型 53 个）。amwth 用 Markdown 草稿由 CLI 生成整页，README 基准称对比手写 HTML 减少 token（4893→612、31→12 秒），未测量与其他三个 skill 的对照。visual-explainer 全手控整页叙述，figure-led 风格。四者职责不重叠，可同时装。
+
+> **Status: Outdated** (2026-12-09)
+> 本文对 archify v2.17（5 类图、无 explainer）与 visual-explainer v0.12.0（从 `templates/page.html` 复制、全手写 HTML）的描述已被本机当前版本取代。archify 3.3 提供 10 类原生图、Markdown 单页 explainer 与 code-analysis；visual-explainer 0.16.0 改为 `.src.html` 加 kit 标签与 `render.mjs` 浏览器校验。当前版本细节见下节「2026-12-09 版本演进」。
 
 ## 作者模型对照
 
@@ -33,7 +36,15 @@ archify 的 LLM 输出是带类型的 JSON，由渲染器 schema 校验并计算
 | 视频 | 可选动画 | 无 | `am video`（旁白+动画播放页） | scene player + MP4 导出 |
 | 交互 | 无 | pan/zoom/搜索/追踪/导出 WebM | 页面内 ask/comment/Reply 回传 | plan 页面回答回传 |
 
-## archify 的 5 类
+## 2026-12-09 版本演进
+
+- **archify 3.3**：原生图扩至 10 类，在原有 5 类基础上新增 `erd`、`class`、`tree`、`timeline`、`waterfall`。新增单页 `explainer`，从 `candidate.archify.md` 经 `finalize explainer` 交付，默认 offer；另有 `code-analysis`、`story` 与 MP4/WebM 导出。Architecture 支持 `"layout": {"mode": "auto"}`。
+- **visual-explainer 0.16.0**：以 `.src.html` 配合 `kit.css` 和 `render.mjs` 交付，可用 `<ve-flow>`、`<ve-bars>`、`<ve-waffle>`、`<ve-stack>`、`<ve-ask>` 标签；浏览器校验中的 `✗` 需修复，register 由 `data-register` 指定。
+- **answer-me-with-html**：README 的组件选择表有 16 行，与其「12 components」口径不同；作者基准仍为 4,893 → 612 tokens、31 s → 12 s，未独立复现。
+
+amwth 与整站文档渲染的比较见 [OINK 与 answer-me-with-html 专文](markdown-to-html-renderers-oink-vs-amwth.md)。
+
+## archify 的 5 类（v2.17）
 
 `architecture`（组件、服务、云/安全边界、基础设施）、`workflow`（流程、审批闸、runbook、CI/CD）、`sequence`（API 调用链、请求生命周期、异步 trace）、`dataflow`（pipeline、ETL/ELT、lineage、消费方）、`lifecycle`（状态迁移、重试、等待与终态）。
 
@@ -149,6 +160,7 @@ archify 在同一处堵了两道：4 个类型的 schema 连坐标字段都不�
 | 品牌 token、客户 profile、手绘/终端风格 | diagram-design |
 | 读者需 pan/zoom/搜索/追踪链路，或导出 WebM | archify |
 | 用 Markdown 草稿由 CLI 生成整页 | answer-me-with-html |
+| 长期多版本文档站 / 知识库 | OINK（见专文） |
 | 全手控整页叙述，figure-led 风格 | visual-explainer |
 | 页面内评论与决策回传 agent | answer-me-with-html |
 | 3Blue1Brown 风格解说视频 | answer-me-with-html（`am video`）|
@@ -165,6 +177,8 @@ amwth 的设计目标是减少模型手写 HTML 所需 token。README 基准只�
 - archify 的「带类型 JSON + 渲染器校验计算路由」是作者模型与校验分层的直读事实，四者约束量多少未做对照实验，不作排序
 - 全部计数为**目录实际文件计数**，不是 README 宣传数量。diagram-design 侧口径为浅克隆 HEAD `4451eadc484d76aa860edf3289c16fcd082dcdbf`：`references/type-*.md` 39 个、`assets/*.html` 155 个，基础类型 53 个由 `example-*.html` 去掉 `-dark`/`-full`/`-terminal`/`-animated` 后缀去重得出。archify 侧为本机安装的 v2.17：`schemas/` 6 个文件中只有 5 个是类型 schema，第 6 个是共享的 `common.schema.json`，所以可选 diagram 类型是 5 个而不是 6 个。
 - amwth 结论来自安装版 0.5.0 的 SKILL.md 与 GitHub README + docs/reference.md 直读；本会话用 `am render` 渲染了 3 个页面成功产出 `[verified]`；README 基准数字（4893/612 token、31/12 秒）来自 README 自述，未独立复现 `[single-source]`
+- archify 3.3 / visual-explainer 0.16.0 新增能力来自本机 SKILL.md 直读，未运行 `finalize explainer` 或 `render.mjs` `[single-source]`
+- amwth 的 16 行组件表来自 README 直读，基准仍为作者自述、未独立复现 `[single-source]`
 - visual-explainer 结论来自 v0.12.0 的 SKILL.md 直读；其 `references/` 目录（style-guide、diagrams、slides、video）未逐条直读，内部机制为 SKILL.md 声明 `[single-source]`
 - 四个 skill 之间无运行时性能对照测量；选择建议基于作者模型与功能覆盖面的分析，不是基准测试
 
@@ -174,3 +188,4 @@ amwth 的设计目标是减少模型手写 HTML 所需 token。README 基准只�
 - [Agent 产出结构化产物](../agent-interaction/agent-authored-structured-artifacts.md) — 产物能否被稳定寻址与增量修改。
 - [mcp_excalidraw：给 Agent 一块活画布](../agent-interaction/mcp-excalidraw.md) — draw → look → adjust 的反馈闭环，正是本文两者都缺的那一步。
 - [Anatomy skill：物理装置隐喻的交互式等距出图机制与自解释成品](anatomy-skill-mechanics.md) — 四者之外的第五种作者模型：概念映射为可交互物理装置，几何由自动审计把关。
+- [Markdown 到 HTML 的两条渲染路线：OINK 与 answer-me-with-html](markdown-to-html-renderers-oink-vs-amwth.md) — 同一种分工在整站文档与单页问答上的两种实现。
