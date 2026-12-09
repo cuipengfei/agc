@@ -3484,3 +3484,8 @@
 - Disposition: New; Update
 - Raw: raw/herdr-plannotator/2026-12-09-herdr-app-core-mods-and-security.md; raw/agent-development-environments/2026-12-09-orca-v1-4-300-surfaces-bots-computer-use.md; raw/software-factory/2026-12-09-multica-v0-14-3-governance-limits-and-license.md
 - Updated: AI Software Factory 概念与真工厂短名单; Herdr App、herdr-core 与手机：产品关系和终端访问; T3 Code、Orca 与 Herdr TUI 的运行形态和本地化边界
+
+## [2026-12-09] ingest | 中文社区转述的 poteto 提示词与 pstack 技能映射
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-09-poteto-prompt-plays-wechat-laojin.md; raw/ai-coding-agents/2026-12-09-poteto-engineering-plays-wechat-bocai.md; raw/ai-coding-agents/2026-12-09-pstack-principle-dirs-and-eval-playbook.md
+- Updated: pstack 技能地图与行为
