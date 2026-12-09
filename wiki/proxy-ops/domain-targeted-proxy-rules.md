@@ -1,8 +1,8 @@
 # 域名定向代理规则：把指定域名固定到代理组
 
-> Sources: Clash Verge Rev Docs、mihomo docs；本机 Clash Verge Rev 与 mihomo 配置实测，2026-10-26；Antigravity 域名分流会话，2026-11-17 至 2026-11-18；地区自动选线实测，2026-11-19；Gemini 应用页面分流与地区提示诊断，2026-12-02
-> Raw: [Clash Verge Rev 域名定向规则](../../raw/proxy-ops/2026-10-26-domain-rule-clash-verge-rev.md); [Antigravity 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 用量与错误实测](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [地区自动选线与测速判定实测](../../raw/proxy-ops/2026-11-19-regional-url-test-auto-fallback.md); [2026-11-29 节点地区可用性探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [Gemini 应用页面分流不一致诊断](../../raw/proxy-ops/2026-12-02-gemini-app-egress-split.md)
-> Updated: 2026-12-02
+> Sources: Clash Verge Rev Docs、mihomo docs；本机 Clash Verge Rev 与 mihomo 配置实测，2026-10-26；Antigravity 域名分流会话，2026-11-17 至 2026-11-18；地区自动选线实测，2026-11-19；Gemini 应用页面分流与地区提示诊断，2026-12-02；AI Studio 域名分流与 agy 组注入，2026-12-09
+> Raw: [Clash Verge Rev 域名定向规则](../../raw/proxy-ops/2026-10-26-domain-rule-clash-verge-rev.md); [Antigravity 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 用量与错误实测](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [地区自动选线与测速判定实测](../../raw/proxy-ops/2026-11-19-regional-url-test-auto-fallback.md); [2026-11-29 节点地区可用性探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [Gemini 应用页面分流不一致诊断](../../raw/proxy-ops/2026-12-02-gemini-app-egress-split.md); [AI Studio 域名分流与 agy 组注入](../../raw/proxy-ops/2026-12-09-ai-studio-domain-routing-and-agy-group.md)
+> Updated: 2026-12-09
 
 ## Overview
 
@@ -127,6 +127,21 @@ ad.doubleclick.net
 ```
 
 修复与验证顺序：将这些域名的规则写入订阅的 `prepend`，目标统一为 `agy`；用 `-t` 做原生配置校验；通过 `PUT /configs?force=true` 热重载；在 `/rules` 逐条核对规则及命中顺序；确认组仍是自动选线；最后删除旧连接，让新连接按新规则建立。上述现象只是观察到的相关性，地区判定的服务端依据未抓取。
+
+## AI Studio 域名补全与组注入（2026-12-09）
+
+2026-12-09 的症状是 `aistudio2api` 生成服务报 `HTTP 403、协议错误码 7: Region not supported`。当时订阅为 `RUknitOCY0wZ`（`红魔馆网络`），规则增强文件为 `rSaJ1SEfKznp.yaml`，扩展脚本为 `sp3Cp6NUswJp.js`；`merge` 与 `groups` 增强文件为空。
+
+`/rules` 返回 670 条。修改前：`alkalimakersuite-pa.clients6.google.com`、`generativelanguage.googleapis.com`、`waa-pa.clients6.google.com` 已命中 `[24]`、`[25]`、`[10] Domain`，走 `agy`（美国）；`aistudio.google.com`、`alkalimakersuiteapplets.pa.clients6.google.com`、`webchannel-alkalimakersuite-pa.clients6.google.com`、`apis.google.com`、`clients6.google.com`、`people-pa.clients6.google.com`、`feedback-pa.clients6.google.com` 命中 `[89] DomainSuffix, google.com`，走 `📺YouTube` → `红魔馆网络` → `香港自动` → 香港节点；`makersuite.google.com` 命中 `[48] Domain`，走 `💬AI代理` → 香港；`auditrecording-pa.googleapis.com` 命中 `[91] DomainSuffix, googleapis.com`。
+
+修改两处：
+
+- `rSaJ1SEfKznp.yaml` 的 `prepend` 增加 9 条 `DOMAIN,...,agy`：`aistudio.google.com`、`alkalimakersuiteapplets.pa.clients6.google.com`、`webchannel-alkalimakersuite-pa.clients6.google.com`、`makersuite.google.com`、`apis.google.com`、`clients6.google.com`、`people-pa.clients6.google.com`、`feedback-pa.clients6.google.com`、`auditrecording-pa.googleapis.com`。
+- `sp3Cp6NUswJp.js` 给 `💬AI代理` 的 `select` 组注入 `agy` 并放在首位；`📺YouTube` 与 GitHub/Copilot 保持走香港。
+
+验收：`node --check` 通过；`verge-mihomo.exe -t` 返回 `rc=0`；`PUT /configs?force=true` 返回 `HTTP 204`；`/connections` 抓到 Copilot 链路 `['香港01-海外中转', '香港自动', '红魔馆网络']`；AI Studio 域名落在 `[24]`–`[34] Domain`，出口 `agy`；YouTube 落在 `[88]`/`[94]`，出口香港。热重载后 `agy` 选中 `美国04|日沪专线|NF`；若该节点再次报 `Region not supported`，从 `agyNodes` 剔除。
+
+这次修改把域名级分流和组选择分开：补 `DOMAIN` 规则解决 `google.com` 后缀把 AI Studio 带进 YouTube 组的问题；给 `💬AI代理` 注入 `agy` 解决其他 AI 域名的香港错配。规则命中仍只证明路由，出口是否被服务端接受要另测。
 
 ## 证据边界
 

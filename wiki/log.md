@@ -3499,3 +3499,10 @@
 - Disposition: New
 - Raw: raw/agent-tooling/2026-12-08-vonng-md-vs-html-oink-1-9.md; raw/agent-tooling/2026-12-09-oink-1-9-components-reference.md
 - Created: Markdown 到 HTML 的两条渲染路线：OINK 1.9 与 answer-me-with-html
+
+## [2026-12-09] ingest | AIStudio2API v0.3.18 升级验收、续签恢复与网页池实测容量
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-09-aistudio2api-upgrade-renewal-and-verification.md; raw/ai-coding-agents/2026-12-09-gemini-web-pool-measured-usage.md; raw/proxy-ops/2026-12-09-ai-studio-domain-routing-and-agy-group.md
+- Created: Gemini 网页池额度：官方口径、社区估算与本机实测修正
+- Updated: uv-bun 多目标网关更新器：三服务接入与安全替换; AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）; AIStudio2API 的账户状态与 Windows 远程续签; Gemini 网页池反代项目对照与工具调用机制; 域名定向代理规则：把指定域名固定到代理组; Google Gemini API CLI 与 AI Pro 四池 Neon 渠道
+- 要点：uv-bun 修复 curl/gh 超时与 v0.3.18 STOPPED 验收；Windows 续签 403 通过重配对恢复；AI Studio 9 个域名改走 agy；最小请求仍触发 verify-account；本机 8 天约 405 次、约 5,000 万输入 tokens，按同强度折算 30 天的估算修正社区月估。

@@ -1,8 +1,8 @@
 # AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）
 
-> Sources: 本机部署与实测（`aistudio2api.service`、计划任务 `AIStudio2API-Pairing`、`uv-bun` 三目标）；Mag1cFall/AIStudio2API v0.3.17 源码（internal/app/admin.go、internal/app/auth_retry.go、internal/chromeauth/）与 docs/development.md，2026-12-06；2026-12-07 单实例改造与 CDP 导入实测
-> Raw: [AIStudio2API 双进程部署维护手册](../../raw/ai-coding-agents/2026-12-06-aistudio2api-dual-process-runbook.md); [AIStudio2API Windows 实例与 CDP 导入实测](../../raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md)
-> Updated: 2026-12-07
+> Sources: 本机部署与实测（`aistudio2api.service`、计划任务 `AIStudio2API-Pairing`、`uv-bun` 三目标）；Mag1cFall/AIStudio2API v0.3.17 源码（internal/app/admin.go、internal/app/auth_retry.go、internal/chromeauth/）与 docs/development.md，2026-12-06；2026-12-07 单实例改造与 CDP 导入实测；2026-12-09 v0.3.18 启动、续签与守护脚本实测
+> Raw: [AIStudio2API 双进程部署维护手册](../../raw/ai-coding-agents/2026-12-06-aistudio2api-dual-process-runbook.md); [AIStudio2API Windows 实例与 CDP 导入实测](../../raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md); [AIStudio2API v0.3.18 升级、续签恢复与验证闸门](../../raw/ai-coding-agents/2026-12-09-aistudio2api-upgrade-renewal-and-verification.md)
+> Updated: 2026-12-09
 
 ## 这套部署由两部分组成
 
@@ -108,6 +108,14 @@ systemctl --user start aistudio2api.service
 - Windows `runtime/remote-renewals.json`（权限 0600）存 OAuth 材料与续签令牌。
 - 两处都不进版本库；备份同样要限权。
 
+## v0.3.18 的启动与验收（2026-12-09）
+
+`v0.3.18` 启动后 32 毫秒内拉起管理监听 `127.0.0.1:2048`，进程没有崩溃。唯一账户为 `restricted` 时，模型目录同步得到 `models: 0`，生成服务报 `No eligible AI Studio accounts` 与 `Please enable an available account first`，停在 `STOPPED`；`v0.3.17` 会带 52 个缓存模型把 `state` 报成 `RUNNING`。`STOPPED` 只指生成服务，管理页与 `/api/accounts` 仍可访问。验收应接受 `STOPPED && accounts.ready === 0`，`accounts.ready > 0` 且 `STOPPED` 仍判失败；`uv-bun` 已按此调整。
+
+`run.ps1` 原逻辑在 `STOPPED` 时无条件 `POST /api/control/start`，`v0.3.18` 在无可用账户时拒绝后脚本抛错，计划任务 `LastTaskResult: 1`、`running: false`。现在只在 `STOPPED` 且 `accounts.ready > 0`（或 accounts 为空）时调用，并补 `WebException` 捕获；`run.test.ps1` 的 7 项场景全部通过，补捕获后 8/8 通过。
+
+2026-12-09 重新配对后的续签结果：`remote-renewals.json` 原先写于 2026-12-06 18:53，`pairing_renewed_at` 停在 2026-12-07T12:41:55Z，`renewal.log` 每 5 分钟报 `HTTP 403 status INVALID_TOKENS`。重新配对后日志为 `2026-12-09 22:12:02 已续签，下次续签 23:51:39`，`pairing_renewed_at` 为 `2026-12-09T14:12:02.525844035Z`，导入 53 个模型。
+
 ## 当前未解决
 
 2026-12-06 实测：账户 `restricted`、`verification_required=true`、`device_bound_session=true`；`Refresh now` 返回 200 仍受限；Windows 续签成功当天 `generateContent` 仍返回 503；手机扫码被 Google 以设备原因拒绝。
@@ -115,6 +123,8 @@ systemctl --user start aistudio2api.service
 2026-12-07 另测 Windows 独立实例：用 Chrome 的 `Allow remote debugging` 端点执行 `setup --cdp` 导入，账户仍为 `restricted`，生成仍返回 503。
 
 扫码通过后下一轮推送是否再次触发验证，以及 Windows 重启后计划任务能否自动恢复，均未跑完实机验证。
+
+2026-12-09 重新配对与分流修复后，向 `2048` 发 `gemini-4-hydrogen` 的 1-token 请求，11 秒返回空响应，账户转为 `restricted`，要求访问 `https://aistudio.google.com/verify-account`；设备验证仍未通过。
 
 ## See Also
 

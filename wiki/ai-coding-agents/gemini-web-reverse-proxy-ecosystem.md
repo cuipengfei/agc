@@ -1,8 +1,8 @@
 # Gemini 网页池反代项目对照与工具调用机制
 
-> Sources: GitHub API 仓库元数据（stars/forks/language/pushed_at），2026-12-02 快照；各仓库 README 与源码直读——HanaokaYuzu/Gemini-API、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、Sophomoresty/gemini-web2api、zexadev/gemini-web2api-go、Nativu5/Gemini-FastAPI、ntthanh2603/gemini-web-to-api、foxhui/WebAI2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/AIStudio2API，2026-12-02；最终选型只读压力测试（issue/PR/release 直读），2026-12-03；本机部署、OMP 端到端实测与 AI Studio 设备验证门槛调研，2026-12-03; gemini-web2api-go v4.33.1 模型清单、BotGuard 思考档根因与 OMP v19.4.1 自动折叠实测，2026-12-04；AIStudio2API v0.3.17 源码与本机 Windows 配对实测、chat-relay 与 WAcry 源码直读，2026-12-06
-> Raw: [Gemini 网页池反代项目对照：星标、认证方式与工具调用实现](../../raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-ecosystem.md); [Gemini 网页池反代第二轮扫描](../../raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-better-options-scan.md); [AI Pro 四池额度与模型](../../raw/ai-coding-agents/2026-11-28-ai-pro-neon-channels-and-quota-pools.md); [Google AI Pro 权益目录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md); [反代项目协议与模型表](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [最终选型压力测试](../../raw/ai-coding-agents/2026-12-03-gemini-proxy-final-picks-stress-test.md); [AI Studio Prepay 账单与 Spend Cap](../../raw/ai-coding-agents/2026-12-02-ai-studio-prepay-billing-spend-cap-and-omp-google.md); [本机部署、OMP 实测与设备验证门槛](../../raw/ai-coding-agents/2026-12-03-gemini-proxy-local-deploy-omp-and-verify-account.md); [gemini-web2api-go v4.33.1 模型清单、BotGuard 思考档根因与 OMP 自动折叠实测](../../raw/ai-coding-agents/2026-12-04-gemini-web2api-go-thinking-tiers-and-omp-collapse.md); [AIStudio2API 的 verify-account 状态机与 Windows 远程续签](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-account-state-and-pairing.md); [复用真实 Chrome 的 Gemini 反代选项与替代通道](../../raw/ai-coding-agents/2026-12-06-gemini-proxy-alternatives-for-real-chrome.md)
-> Updated: 2026-12-06
+> Sources: GitHub API 仓库元数据（stars/forks/language/pushed_at），2026-12-02 快照；各仓库 README 与源码直读——HanaokaYuzu/Gemini-API、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、Sophomoresty/gemini-web2api、zexadev/gemini-web2api-go、Nativu5/Gemini-FastAPI、ntthanh2603/gemini-web-to-api、foxhui/WebAI2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/AIStudio2API，2026-12-02；最终选型只读压力测试（issue/PR/release 直读），2026-12-03；本机部署、OMP 端到端实测与 AI Studio 设备验证门槛调研，2026-12-03; gemini-web2api-go v4.33.1 模型清单、BotGuard 思考档根因与 OMP v19.4.1 自动折叠实测，2026-12-04；AIStudio2API v0.3.17 源码与本机 Windows 配对实测、chat-relay 与 WAcry 源码直读，2026-12-06；CLIProxyAPI 与 iBUHub Issue 直读，2026-12-09
+> Raw: [Gemini 网页池反代项目对照：星标、认证方式与工具调用实现](../../raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-ecosystem.md); [Gemini 网页池反代第二轮扫描](../../raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-better-options-scan.md); [AI Pro 四池额度与模型](../../raw/ai-coding-agents/2026-11-28-ai-pro-neon-channels-and-quota-pools.md); [Google AI Pro 权益目录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md); [反代项目协议与模型表](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [最终选型压力测试](../../raw/ai-coding-agents/2026-12-03-gemini-proxy-final-picks-stress-test.md); [AI Studio Prepay 账单与 Spend Cap](../../raw/ai-coding-agents/2026-12-02-ai-studio-prepay-billing-spend-cap-and-omp-google.md); [本机部署、OMP 实测与设备验证门槛](../../raw/ai-coding-agents/2026-12-03-gemini-proxy-local-deploy-omp-and-verify-account.md); [gemini-web2api-go v4.33.1 模型清单、BotGuard 思考档根因与 OMP 自动折叠实测](../../raw/ai-coding-agents/2026-12-04-gemini-web2api-go-thinking-tiers-and-omp-collapse.md); [AIStudio2API 的 verify-account 状态机与 Windows 远程续签](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-account-state-and-pairing.md); [复用真实 Chrome 的 Gemini 反代选项与替代通道](../../raw/ai-coding-agents/2026-12-06-gemini-proxy-alternatives-for-real-chrome.md); [AIStudio2API v0.3.18 升级、续签恢复与验证闸门](../../raw/ai-coding-agents/2026-12-09-aistudio2api-upgrade-renewal-and-verification.md)
+> Updated: 2026-12-09
 
 ## Overview
 
@@ -130,6 +130,20 @@ Gemini 4 模型 id 命中 OMP 内置身份后会被回填 `requiresEffort: true`
 - `WAcry/AIStudio2API`：要求关闭所有 Chrome，用 `--remote-debugging-port` 与全新 `--user-data-dir` 另启实例并在其中登录，不是接管现有标签页；代码中无工具调用支持。
 
 同类项目 `iBUHub/AIStudioToAPI`（Issue #244 明确绑定 Camoufox）与 `CJackHwang/AIstudioProxyAPI` 与 2048 的实现路线相同，都是新开浏览器环境；过检表现没有可比较的实测数据。以上限于本次检查的项目，未做 GitHub 全量普查。
+
+## 2026-12-09 复核：Build App 中继失效与替代通道
+
+2026-12-09 对 `router-for-me/CLIProxyAPI` 的 Issue 直读：
+
+- `#7079`（2026-10-28）：AI Studio Build App WebSocket 通道调流式生成返回 `400 PROXY_GENERATION_DISABLED: streamGenerateContent is not supported`，浏览器提示旧版 Gemini API 配置已停用；2026-11-03 维护者称 Google 已停用该特性，Issue 仍为 open/pending。
+- `#2884`：该通道要求 Chrome 一直开着 AI Studio Build App 标签页维持 `ws://127.0.0.1:8317` WebSocket；标签页休眠、刷新或广告拦截器都会断流。
+- `#7095`（2026-10-29）：只修复 SSE 分片重组，未处理 `PROXY_GENERATION_DISABLED`。
+
+其他候选：`iBUHub/AIStudioToAPI` 最后推送 2026-10-28，`#292` 报 400，`#142` 报切号 180 秒超时；`BinaryBeastMaster/chat-relay` 与 `WAcry/AIStudio2API` 不支持 `tool_calls`，前者也不支持流式。
+
+结论：AI Studio 网页池这条赛道上，没有项目在原生 `tool_calls` + 流式 + 活跃维护的组合上超过 `Mag1cFall/AIStudio2API`。想要更高稳定性，应换通道：`agy` 的官方订阅池，或付费 Gemini API key；本机 `gemini-web2api-go` 可作 Gemini 应用池的兜底，但工具调用仍是提示词模拟。
+
+证据边界：本次是 2026-12-09 的检索与 Issue 直读，不是 GitHub 全量普查。
 
 ## 负结果与边界
 

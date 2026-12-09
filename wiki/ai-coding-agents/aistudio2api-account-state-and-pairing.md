@@ -1,8 +1,8 @@
 # AIStudio2API 的账户状态与 Windows 远程续签
 
-> Sources: Mag1cFall/AIStudio2API v0.3.17 源码直读（internal/app/admin.go、internal/aistudio/accounts.go、internal/aistudio/service.go、internal/chromeauth/、internal/setup/、internal/api/router.go，commit 5deae85ad37f6073cd475d3f5e5b6c77c6da0181）；仓库 docs/development.md；上游 Issue #137、#193、#374；Google AI Studio 验证官方文档；本机 WSL 服务与 Windows 客户端实测，2026-12-06；本机 Windows 独立实例与 CDP 导入实测，2026-12-07
-> Raw: [AIStudio2API 的 verify-account 状态机与 Windows 远程续签](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-account-state-and-pairing.md); [AIStudio2API 验证完成后的收尾与进程形态](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-completion-and-process-topology.md); [AIStudio2API 账号验证风控：上游 Issue #137、#193、#374 原文摘录](../../raw/ai-coding-agents/2026-12-07-aistudio2api-verification-community-signals.md); [AIStudio2API Windows 实例与 CDP 导入实测](../../raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md)
-> Updated: 2026-12-07
+> Sources: Mag1cFall/AIStudio2API v0.3.17 源码直读（internal/app/admin.go、internal/aistudio/accounts.go、internal/aistudio/service.go、internal/chromeauth/、internal/setup/、internal/api/router.go，commit 5deae85ad37f6073cd475d3f5e5b6c77c6da0181）；仓库 docs/development.md；上游 Issue #137、#193、#374；Google AI Studio 验证官方文档；本机 WSL 服务与 Windows 客户端实测，2026-12-06；本机 Windows 独立实例与 CDP 导入实测，2026-12-07；2026-12-09 续签恢复、最小生成请求与 Camoufox 证据复核
+> Raw: [AIStudio2API 的 verify-account 状态机与 Windows 远程续签](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-account-state-and-pairing.md); [AIStudio2API 验证完成后的收尾与进程形态](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-completion-and-process-topology.md); [AIStudio2API 账号验证风控：上游 Issue #137、#193、#374 原文摘录](../../raw/ai-coding-agents/2026-12-07-aistudio2api-verification-community-signals.md); [AIStudio2API Windows 实例与 CDP 导入实测](../../raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md); [AIStudio2API v0.3.18 升级、续签恢复与验证闸门](../../raw/ai-coding-agents/2026-12-09-aistudio2api-upgrade-renewal-and-verification.md)
+> Updated: 2026-12-09
 
 ## Overview
 
@@ -79,7 +79,27 @@ Chrome 158 自带调试入口：打开 `chrome://inspect/#remote-debugging` 勾�
 
 这次导入只复制 Cookie 与会话材料，不带 Chrome OAuth 续签材料，所以约 2 小时后需要重新导入。端口选择上，2049 会被 Chrome 判为受限端口，管理页无法打开；2052 正常。
 
+## v0.3.18 复核：续签恢复后仍触发验证（2026-12-09）
+
+`v0.3.18` 的 `STOPPED` 与 `RUNNING` 差别：无可用账户时生成服务停在 `STOPPED`，管理端仍正常；`v0.3.17` 会带 52 个缓存模型报 `RUNNING`。`STOPPED` 不是进程崩溃。
+
+Windows 续签链路：`connect.ps1` 执行 `setup --remote`；首次配对读取 Windows Chrome `Web Data` 的 `token_service` 表，取 OAuth Refresh Token（v20 加密）与 `WrappedBindingKey`，写入 `remote-renewals.json`；之后每 100 分钟用这份材料调 `OAuthMultilogin`，不连 CDP，也不重读 Chrome。
+
+2026-12-09 的恢复过程：旧 `remote-renewals.json` 写于 2026-12-06 18:53，`pairing_renewed_at` 停在 2026-12-07T12:41:55Z，`renewal.log` 每 5 分钟报 `HTTP 403 status INVALID_TOKENS`。删除 WSL 旧账户、归档 Windows 旧配对文件、从 Windows Chrome 重新配对后，`2026-12-09 22:12:02 已续签，下次续签 23:51:39`，`pairing_renewed_at` 为 `2026-12-09T14:12:02.525844035Z`，导入 53 个模型。
+
+随后修好 Clash 分流，生成服务拉到 `RUNNING`、53 个模型、Pro 档位。向 `2048` 发 `gemini-4-hydrogen` 的 1-token 请求，11 秒返回空响应（`message: None`），`/api/accounts` 转为 `restricted`、`verification_required: true`，报错要求访问 `https://aistudio.google.com/verify-account`。这次实测时续签与分流都已恢复，账户是新导入的材料，验证闸门仍在。早期版本同一闸门以 HTTP 503 报错；本次 `v0.3.18` 返回空响应并把账户标为 `restricted`。
+
+Camoufox 仍不是绕行路径：
+
+- `WAA_BACKEND` 只有 `spidermonkey` 与 `camoufox`；当前 `camoufox: {ready:false, preparing:false}`，首次使用要下载约 88.7 MB。
+- 上游 `#181` 说明 Camoufox 登录同样弹扫码；`#371` 列出 `spidermonkey` 与 Chrome 158 的差异（`Performance.getEntriesByType` 只返回 navigation、`secureConnectionStart=connectEnd` 0 毫秒、`responseEnd=responseStart` 0 毫秒、WebGL 返回 null、Clearcut 1957 缺 CLS 且 LCP=FCP）。
+- 本机没有 `camoufox` 生成实测；切换只是换一个全新的、未验证的 Firefox 实例，不继承 Windows Chrome 的已验证状态。
+
+单进程与真实 Chrome 的边界不变：服务端可以直接跑在 Windows 上，一个进程就够；`WAA_BACKEND` 没有接管正在使用的 Chrome 发生成请求的模式，`--cdp` 只复制一次 Cookie，之后仍在自己的进程里发请求。
+
 ## 触发原因的证据边界
+
+2026-12-09 的实测把“分流错配”和“续签材料过期”两个候选排掉了：两者都修好后，首条生成请求仍把账户打回 `restricted`。
 
 已核实：Chrome 网页端可用；2048 读取目录可用；2048 生成返回 503；账户 `device_bound_session=true`；用 `--cdp` 从同一台 Windows 的 Chrome 导入新实例后，账户仍为 `restricted`，生成仍返回 503。
 
@@ -97,6 +117,7 @@ Chrome 158 自带调试入口：打开 `chrome://inspect/#remote-debugging` 勾�
 4. 想彻底绕开网页设备校验，只能用绑定 Cloud Billing 的付费 API key；官方另有充值后仍提示验证的个案，适用条件未完全确定。
 5. 两个进程不是硬性设计：服务端能读到 Chrome OAuth 材料时单进程即可，双进程只为满足「服务端在 WSL、材料在 Windows」这一组合。
 6. 用 `--cdp` 把已验证的 Chrome 会话导入新实例，实测仍返回 503，不能作为恢复手段。
+7. 续签恢复、分流修复与新导入的 OAuth 材料都不足以通过设备验证；`camoufox` 未在本机实测，上游证据显示它同样会触发扫码，不能当作绕行手段。
 
 ## See Also
 

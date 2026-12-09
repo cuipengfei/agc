@@ -1,8 +1,8 @@
 # uv-bun 多目标网关更新器：三服务接入与安全替换
 
-> Sources: 本机 `/home/cpf/.local/bin/uv-bun` 与 `~/.local/lib/uv-bun-tests/` 源码与测试直读；GitHub Releases API 的版本与资产 digest（zexadev/gemini-web2api-go、Mag1cFall/AIStudio2API）；`go version -m` 元数据；用户级 systemd 与 Windows 计划任务实测，2026-12-06
-> Raw: [uv-bun 多目标网关更新器：三服务接入与安全替换](../../raw/ai-coding-agents/2026-12-06-uv-bun-gateway-updater-implementation.md)
-> Updated: 2026-12-06
+> Sources: 本机 `/home/cpf/.local/bin/uv-bun` 与 `~/.local/lib/uv-bun-tests/` 源码与测试直读；GitHub Releases API 的版本与资产 digest（zexadev/gemini-web2api-go、Mag1cFall/AIStudio2API）；`go version -m` 元数据；用户级 systemd 与 Windows 计划任务实测，2026-12-06；2026-12-09 超时修复与 v0.3.18 验收实测
+> Raw: [uv-bun 多目标网关更新器：三服务接入与安全替换](../../raw/ai-coding-agents/2026-12-06-uv-bun-gateway-updater-implementation.md); [AIStudio2API v0.3.18 升级、续签恢复与验证闸门](../../raw/ai-coding-agents/2026-12-09-aistudio2api-upgrade-renewal-and-verification.md)
+> Updated: 2026-12-09
 
 ## Overview
 
@@ -39,9 +39,24 @@ systemd `Type=simple` 会在进程完成 exec 前就报 active，此时 `/proc/<
 
 恢复现场数据不能先 `rmSync` 整个状态目录再复制备份：中途失败会把唯一一份真实数据删掉。改成先把现场改名移走，再把备份挪回原位。
 
+## 2026-12-09 下载与验收修复
+
+2026-12-09 的 `--gemini-up` 暴露三层超时参数相互挤压：发布包共 27,659,415 字节，第一次下载在 120.3 秒收到 17,940,349 字节后被 `curl --max-time 120` 截断；`curl` 自带 `--retry 2` 从 0 字节重下，外层 `spawnSync` 只给 150 秒，第二次重试二十多秒后被终止，退出码 124。`gh api releases/latest` 对 Windows 目标返回 `EOF`，原逻辑没有重试。
+
+修复后的行为：
+
+- `ghApi(endpoint)` 单次运行内缓存成功响应，最多 3 次尝试，单次 35 秒；命中 `rc=124`、`EOF`、`connection reset`、`broken pipe`、`TLS handshake timeout`、`i/o timeout`、`unexpected EOF`、`context deadline exceeded`、`temporarily unavailable`、`502`、`503`、`504` 时按 1 秒、2 秒退避重试。所有 `gh api` 调用点接入。
+- `downloadReleaseArchive` 去掉 `curl` 内置重试，改为外层最多 3 次；单次使用 `-C -`、`--connect-timeout 15`、`--speed-limit 10240`、`--speed-time 30`、`--max-time 300`，外层超时 330 秒；退出码 33 或响应含 416 时先删残留再重下；瞬时错误退出码 6、7、18、28、35、52、55、56、92、124 按 1 秒、2 秒退避。
+- `goServiceVerify` 允许 `state === "STOPPED" && accounts.ready === 0` 通过；`accounts.ready > 0` 且 `STOPPED` 仍判失败。
+- `windowsManage` 补 `input: ""`，避免非交互调用 `powershell.exe` 时等待标准输入。
+
+补例后 `bun test` 为 29 pass / 0 fail，224 次断言。真实执行中 WSL 侧升到 `v0.3.18`，Windows 侧显示 `already latest`。
+
 ## 验证结果
 
-`gemini.test.ts` 11 例与 `windows.test.ts` 12 例，合计 23 例通过。真实执行中 gemini-web2api-go 从 4.33.1 升到 4.34.1 并重启；AIStudio2API 已是 v0.3.17 跳过；重复执行均显示 `already latest`。
+2026-12-06 的 `gemini.test.ts` 11 例与 `windows.test.ts` 12 例，合计 23 例通过。2026-12-09 补下载重试、断点续传、v0.3.18 空闲验收与 Windows 调用用例后为 29 pass / 0 fail，224 次断言。
+
+真实执行中 gemini-web2api-go 从 4.33.1 升到 4.34.1 并重启；AIStudio2API 已是 v0.3.17 跳过；重复执行均显示 `already latest`。
 
 ## PATH 重复
 

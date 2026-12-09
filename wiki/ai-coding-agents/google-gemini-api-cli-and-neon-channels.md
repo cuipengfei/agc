@@ -2,7 +2,7 @@
 
 > Sources: GitHub google-gemini / google-antigravity 组织与仓库直读（gemini-api-cli 源码、gemini-cli README、迁移公告、Antigravity CLI 发布博客），2026-11-28 采集；Google 官方博客 Introducing Gemini 4 Neon，2026-11-18；Google AI Studio 官方文档（google-ai-plans、pricing、rate-limits、models、build-mode）与 gemini.google/subscriptions、Gemini Apps 帮助页、Antigravity 官方文档，2026-11-28 采集；Mag1cFall/AIStudio2API、CJackHwang/AIstudioProxyAPI、Mag1cFall/Gemini-Web2API、FarisHijazi/gemini-web-api、HanaokaYuzu/Gemini-API 社区项目文档，2026-11-28 采集；models.dev 模型页、enjoy.dev 八渠道对比（2026-11-20）、GitHub changelog（2026-11-18）与官方计费文档、Cursor 官方模型页、Kiro 官方模型页（2026-11-27），2026-11-30 采集；Gemini 网页池十个反代项目的星标与工具调用实现，2026-12-02 快照; Google AI Studio 账单与领取文档、Cloud Billing spend cap 文档、Gemini API 与 OMP 本机实测，2026-12-02；AI Studio rate-limits 文档、本机 Tier 1 rate-limit 页面与各模型定价页，2026-12-06
 > Raw: [gemini-api-cli 与三 CLI 谱系](../../raw/ai-coding-agents/2026-11-28-gemini-api-cli-and-three-clis.md); [Neon 渠道与四额度池](../../raw/ai-coding-agents/2026-11-28-ai-pro-neon-channels-and-quota-pools.md); [网页池社区逆向代理项目](../../raw/ai-coding-agents/2026-11-28-gemini-web-reverse-proxy-projects.md); [Pro 套餐权益目录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md); [Opus 5.5 与 Neon 渠道及 OMP 接入证据](../../raw/ai-coding-agents/2026-11-29-google-ai-pro-opus55-neon-channels-omp.md); [Neon 订阅与非订阅渠道](../../raw/ai-coding-agents/2026-11-30-gemini-4-neon-subscription-channels.md); [Gemini 网页池反代项目对照](../../raw/ai-coding-agents/2026-12-02-gemini-web-reverse-proxy-ecosystem.md); [AI Studio Prepay、Spend Cap 与 OMP Google Provider 摘录](../../raw/ai-coding-agents/2026-12-02-ai-studio-prepay-billing-spend-cap-and-omp-google.md); [AI Studio 订阅每日额度与 rate-limit 页面语义](../../raw/ai-coding-agents/2026-12-06-ai-studio-daily-quota-and-rate-limit-page.md)
-> Updated: 2026-12-06
+> Updated: 2026-12-09
 
 ## Overview
 
@@ -135,3 +135,4 @@ AIStudio2API 的 README 给出接 OMP、Claude Code、Codex、OpenCode、OpenCla
 - [Gemini 网页池反代项目对照与工具调用机制](gemini-web-reverse-proxy-ecosystem.md) — 十个项目的星标、认证方式与提示词级工具调用实现
 - [Google AI Studio Prepay 账单、月度 Credits 与 Spend Cap 边界](google-ai-studio-prepay-billing-and-spend-cap.md) — 赠金激活条件、Auto-reload、spend cap 口径分歧与命令行边界
 - [AIStudio2API 的账户状态与 Windows 远程续签](aistudio2api-account-state-and-pairing.md) — 额度可用与生成放行是两条校验路径
+- [Gemini 网页池额度：官方口径、社区估算与本机实测修正](gemini-web-pool-quota-measurement.md) — 两个网页池的额度口径与本机实测下界
