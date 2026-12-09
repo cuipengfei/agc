@@ -109,16 +109,47 @@ theme:
 symbolPreset: nerd
 colorBlindMode: false
 statusLine:
-  preset: default
+  preset: custom
   separator: slash
   sessionAccent: true
-  transparent: false
+  transparent: true
   compactThinkingLevel: false
   showHookStatus: true
-  leftSegments: []
-  rightSegments: []
-  segmentOptions: {}
-  contextLine: annotated
+  leftSegments:
+    - pi
+    - vim
+    - model
+    - mode
+    - collab
+    - stream
+    - path
+    - git
+    - pr
+    - context_pct
+    - cache_hit
+    - cache
+  rightSegments:
+    - session_name
+  segmentOptions:
+    pi:
+      showProfile: true
+    model:
+      display: name
+      showProvider: true
+      showThinkingLevel: true
+    path:
+      abbreviate: true
+      stripWorkPrefix: true
+    git:
+      showBranch: true
+      showUnstaged: true
+      showStaged: true
+      showUntracked: true
+    time:
+      showSeconds: true
+    usage:
+      showResetCredits: true
+  contextLine: embedded
 tools:
   artifactSpillThreshold: 50
   artifactTailBytes: 20

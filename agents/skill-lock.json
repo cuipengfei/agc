@@ -130,14 +130,14 @@
       "updatedAt": "2026-12-05T16:48:04.797Z"
     },
     "book-to-skill": {
-      "commit": "3aed7722e05d01201f1b967370dba03b78f3c67a",
+      "commit": "4b9487a562bf06a7aa8e992a6d5f80690dc70281",
       "installedAt": "2026-08-17T13:12:19.212Z",
-      "skillFolderHash": "3aed7722e05d01201f1b967370dba03b78f3c67a",
+      "skillFolderHash": "4b9487a562bf06a7aa8e992a6d5f80690dc70281",
       "skillPath": "SKILL.md",
       "source": "virgiliojr94/book-to-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/virgiliojr94/book-to-skill.git",
-      "updatedAt": "2026-12-08T12:04:46.805Z"
+      "updatedAt": "2026-12-09T12:17:19.257Z"
     },
     "bro": {
       "commit": "078ec1c5ded3cb9cf14923e2353443af352ba733",
@@ -286,14 +286,14 @@
       "updatedAt": "2026-12-05T16:47:20.098Z"
     },
     "diagram-design": {
-      "commit": "6b8ce869315da52c66f9b396fdaeeb0792281949",
+      "commit": "28471cd234817497e551aac4bbbdd4120ea800ef",
       "installedAt": "2026-09-07T13:20:44.395Z",
-      "skillFolderHash": "dc80373c446f8207e79675aea8eadf2325661fb8",
+      "skillFolderHash": "dfcd6aac57ef69d565ff5dd725b22256b7d0cef7",
       "skillPath": "skills/diagram-design/SKILL.md",
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "updatedAt": "2026-12-08T12:04:49.391Z"
+      "updatedAt": "2026-12-09T12:17:21.815Z"
     },
     "domain-modeling": {
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
@@ -403,15 +403,15 @@
       "updatedAt": "2026-12-05T16:47:20.104Z"
     },
     "grilling": {
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "commit": "1fffdf0c54d934d4cde43044cdf7477ec5284dfd",
       "installedAt": "2026-06-18T23:46:40.484Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "cc8ff87b358cf0330007c7538574bc274154869a",
+      "skillFolderHash": "0c1baffd5df8c711b6cb2c68948d671fbfa745fb",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-05T16:47:20.106Z"
+      "updatedAt": "2026-12-09T12:17:17.601Z"
     },
     "handoff": {
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
