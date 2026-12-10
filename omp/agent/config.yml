@@ -126,6 +126,7 @@ statusLine:
     - git
     - pr
     - context_pct
+    - context_total
     - cache_hit
     - cache
   rightSegments:
