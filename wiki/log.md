@@ -3535,3 +3535,9 @@
 - Disposition: Update
 - Raw: raw/agent-tooling/2026-12-10-info-tracker-timeout-and-manual-incremental.md
 - Updated: Web 信息源变更后的增量采集设计; 配置清单类 skill 的证据复用与确定性检查
+
+## [2026-12-10] ingest | OMP 中 Gemini Web 模型的双通道机制与平台原生能力边界
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-10-gemini-web-native-capabilities-in-omp.md
+- Created: wiki/ai-coding-agents/gemini-web-native-capabilities-in-omp.md
+- Updated: Gemini 网页池反代项目对照与工具调用机制
