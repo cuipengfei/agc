@@ -21,14 +21,14 @@
   ],
   "skills": {
     "agy-delegate": {
-      "commit": "70b879e291da96ec10feb1840aafdc214c45609c",
+      "commit": "b61f641b8a84a8be7659de9818cabefbb0e2eefb",
       "installedAt": "2026-12-03T12:36:47.422Z",
-      "skillFolderHash": "08edff0d512473d49857f1117cdd0f629710a17d",
+      "skillFolderHash": "b5b5641f56455cd01dc4b6c9ec97d9bcc09e9fc0",
       "skillPath": "skills/agy-delegate/SKILL.md",
       "source": "amElnagdy/delegate-skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/amElnagdy/delegate-skills.git",
-      "updatedAt": "2026-12-03T12:36:47.422Z"
+      "updatedAt": "2026-12-10T12:44:57.626Z"
     },
     "archify": {
       "commit": "0c968f643e96cba83a6e60c7d36a3235b8e1157f",
@@ -80,15 +80,15 @@
       "updatedAt": "2026-12-04T15:34:03.407Z"
     },
     "ask-matt": {
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
       "installedAt": "2026-06-18T23:46:40.466Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "b1734482407b989385050967838059194c527f3e",
+      "skillFolderHash": "5335e4c6f4d929dbc85083247dab246859da1f8b",
       "skillPath": "skills/engineering/ask-matt/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-05T16:47:20.082Z"
+      "updatedAt": "2026-12-10T12:44:57.720Z"
     },
     "auto-extract": {
       "installedAt": "2026-04-29T16:01:06.642Z",
@@ -286,14 +286,14 @@
       "updatedAt": "2026-12-05T16:47:20.098Z"
     },
     "diagram-design": {
-      "commit": "28471cd234817497e551aac4bbbdd4120ea800ef",
+      "commit": "b24d8b1db9202cd0603350b0da429053bf9e7310",
       "installedAt": "2026-09-07T13:20:44.395Z",
-      "skillFolderHash": "dfcd6aac57ef69d565ff5dd725b22256b7d0cef7",
+      "skillFolderHash": "c546beb1df6c0cb3201c545e453f150b68ca2c95",
       "skillPath": "skills/diagram-design/SKILL.md",
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "updatedAt": "2026-12-09T12:17:21.815Z"
+      "updatedAt": "2026-12-10T12:49:23.085Z"
     },
     "domain-modeling": {
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",

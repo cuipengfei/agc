@@ -344,6 +344,91 @@
         "session/agent-session.ts:4217-4220",
         "prompts/system/subagent-system-prompt.md:98-102"
       ]
+    },
+    "browser.relayBrowser": {
+      "version": "19.4.11",
+      "paths": [
+        "tools/browser/settings.ts:75-97",
+        "cli/browser-relay-cli.ts:22,87,118"
+      ]
+    },
+    "compaction.idleMethodOrder": {
+      "version": "19.4.11",
+      "paths": [
+        "session/context-settings.ts:351-370,473",
+        "session/idle-maintenance.ts:23,67",
+        "session/compaction/registry.ts:208-235",
+        "modes/interactive-mode.ts:430,535"
+      ]
+    },
+    "compaction.spotlightTargetTokens": {
+      "version": "19.4.11",
+      "paths": [
+        "session/context-settings.ts:435-445,478",
+        "session/session-maintenance.ts:1557-1565"
+      ]
+    },
+    "composer.predictionTimeoutMs": {
+      "version": "19.4.11",
+      "paths": [
+        "modes/settings.ts:1540-1555",
+        "modes/controllers/composer-prediction-controller.ts:13,161,341"
+      ]
+    },
+    "dev.perfSampling": {
+      "version": "19.4.11",
+      "paths": [
+        "perf/settings.ts:8-20",
+        "perf/sampler.ts:24,186",
+        "slash-commands/builtin-session.ts:11,647,657"
+      ]
+    },
+    "display.stepSummaries": {
+      "version": "19.4.11",
+      "paths": [
+        "modes/settings.ts:996-1010",
+        "modes/interactive-mode.ts:329,555",
+        "modes/controllers/event-controller.ts:75,2223",
+        "modes/utils/ui-helpers.ts:65,505"
+      ]
+    },
+    "disabledExtensions": {
+      "version": "19.4.11",
+      "paths": [
+        "extensibility/settings.ts:16-35",
+        "modes/components/extensions/dashboard-runtime.ts:16,32-65"
+      ]
+    },
+    "enabledExtensions": {
+      "version": "19.4.11",
+      "paths": [
+        "extensibility/settings.ts:24-35",
+        "modes/components/extensions/dashboard-runtime.ts:16,45-52"
+      ]
+    },
+    "hindsight.conversationTags": {
+      "version": "19.4.11",
+      "paths": [
+        "hindsight/settings.ts:189-193",
+        "hindsight/config.ts:17,99-103"
+      ]
+    },
+    "task.agentCacheRetentionOverrides": {
+      "version": "19.4.11",
+      "paths": [
+        "task/settings.ts:784-795",
+        "config/cache-retention.ts:1-35",
+        "task/structured-subagent.ts:85,220,560-564",
+        "task/executor.ts:694,1405,1417",
+        "session/session-entries.ts:499"
+      ]
+    },
+    "task.maxIdleAgents": {
+      "version": "19.4.11",
+      "paths": [
+        "task/settings.ts:640-655",
+        "task/executor.ts:187,5573"
+      ]
     }
   }
 }

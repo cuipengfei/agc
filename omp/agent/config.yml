@@ -212,6 +212,7 @@ display:
   subagentLivePreview: true
   advisorCollapsedLines: 0
   toolActivity: detailed
+  stepSummaries: true
 showHardwareCursor: true
 defaultThinkingLevel: high
 hideThinkingBlock: false
@@ -487,8 +488,6 @@ lsp:
   diagnosticsDeduplicate: true
 bash:
   enabled: true
-  autoBackground:
-    enabled: true
   patterns: []
   direnv: auto
   direnvLoadTimeoutMs: 30000
@@ -508,8 +507,6 @@ eval:
   rb: false
   jl: false
   tools:
-    enabled: true
-  autoBackground:
     enabled: true
   workpool:
     freshAgents: false
@@ -577,7 +574,6 @@ browser:
   headless: true
   cmux: true
 async:
-  enabled: true
   maxJobs: 100
   pollWaitDuration: smart
   widgets: true

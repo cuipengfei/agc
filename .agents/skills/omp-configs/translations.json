@@ -1783,10 +1783,6 @@
   "label": "最大工具超时",
   "desc": "agent 可为任何工具设置的最大超时秒数（0 表示无限制）"
  },
- "async.enabled": {
-  "label": "异步执行",
-  "desc": "是否启用异步 bash 命令和后台任务执行"
- },
  "async.maxJobs": {
   "label": null,
   "desc": "后台异步任务（如后台 bash 作业）允许同时运行的最大数量，运行时实时读取可调，实现端再封顶到 100。调低限制并发、减轻机器负载。"
@@ -1887,14 +1883,6 @@
   "label": "允许复合命令",
   "desc": "按命令评估字面 && 链；不匹配的命令使用普通 bash 审批策略和模式"
  },
- "bash.autoBackground.enabled": {
-  "label": "Bash 自动后台化",
-  "desc": "是否自动将长时间运行的 bash 命令转入后台并稍后交付结果"
- },
- "bash.reapBackground": {
-  "label": "清理后台进程",
-  "desc": "当 agent 停止工作时，提醒其仍有通过 bash 调用留在后台运行的进程（`cmd &`、`nohup`），并在会话结束时终止其中以 `&` 启动的进程（已注册为服务的进程除外）；默认值 true。在非交互式运行模式（print、RPC、ACP）下关闭。"
- },
  "bash.gitGuard": {
   "label": "Git 防护",
   "desc": "拒绝 bash 工具中会丢弃或移动共享工作的 Git 命令：stash、`reset --hard` 或重置到其他提交，以及合并或变基冲突之外的 checkout、switch、restore。"
@@ -1951,10 +1939,6 @@
   "label": null,
   "desc": "回退开关：恢复 PR 之前 grep/find/pytest 的旧版过滤器行为。设 true 时这些过滤器跳过新代码路径；不设（默认）则读环境变量 OMP_MINIMIZER_LEGACY_FILTERS 决定。"
  },
- "bash.autoBackground.thresholdMs": {
-  "label": null,
-  "desc": "bash 命令自动转后台的等待阈值（毫秒，默认 60000）。命令前台等待超过该时长仍未结束时转为后台任务稍后交付结果；会结合命令自身 timeout 留约 1 秒缓冲；设为 0 表示立即转后台。需 bash.autoBackground.enabled 开启才生效。"
- },
  "eval.py": {
   "label": "Python Eval 后端",
   "desc": "是否允许 eval 工具将 Python 单元派发到 IPython kernel"
@@ -1974,14 +1958,6 @@
  "eval.workpool.freshAgents": {
   "label": "全新 Workpool 代理",
   "desc": "为每个 workpool 项生成新的子代理，而不是复用 worker 或批量处理排队的项"
- },
- "eval.autoBackground.enabled": {
-  "label": "Eval 自动后台化",
-  "desc": "是否自动将长时间运行的 eval 单元转入后台并稍后交付结果"
- },
- "eval.autoBackground.thresholdMs": {
-  "label": null,
-  "desc": "eval 工具 cell 执行自动转后台的等待阈值（毫秒，默认 60000），语义与 bash.autoBackground.thresholdMs 相同：超时未完成即转后台稍后交付。需 eval.autoBackground.enabled 开启才生效（默认关）。"
  },
  "python.kernelMode": {
   "label": "Python Kernel 模式",
@@ -2217,7 +2193,7 @@
  },
  "disabledExtensions": {
   "label": null,
-  "desc": "按 id 禁用的扩展列表。扩展发现时剔除这些 id（跳过加载），skill 发现也用它过滤（skill:<name> 形式可隐藏单个 skill），上下文文件发现同样传入。omp extensions 仪表盘的启用/禁用开关读写的就是此键。"
+  "desc": "按 id 禁用的扩展列表（跨层按 append 合并：项目配置与 --config 的非空列表追加在全局之后，写 [] 清空；可由 enabledExtensions 放行单项）。扩展发现时剔除这些 id（跳过加载），skill 发现也用它过滤（skill:<name> 形式可隐藏单个 skill），上下文文件发现同样传入。/extensions 仪表盘的开关读写此键。"
  },
  "skills.registryUrl": {
   "label": "Skill 注册表",
@@ -2666,6 +2642,46 @@
  "models.offline": {
   "label": null,
   "desc": "将模型与辅助模型请求限制到当前会话 provider，拒绝不同 provider 的模型请求，并应用 judge 与 Spotlight 的辅助模型限制。当前 provider 自身仍可通过网络提供服务。"
+ },
+ "browser.relayBrowser": {
+  "label": "浏览器中继目标浏览器",
+  "desc": "指定 omp browser-relay install 注册扩展以及 omp browser-relay chill 重启的目标浏览器（可选 auto、chrome、chrome-beta、chrome-dev、chrome-canary、chromium、brave、helium，默认 auto）。auto 在已安装 Google Chrome 时优先使用它，否则取首个受支持的浏览器；显式指定但未安装时直接报错，不会替换成其他浏览器。"
+ },
+ "compaction.idleMethodOrder": {
+  "label": "空闲压缩方式顺序",
+  "desc": "空闲压缩的优先回退顺序（默认 [\"spotlight\", \"shake\"]）。不依赖前缀缓存的方式（spotlight、shake、smolscan、snapcompact）推迟到冷恢复时执行，依赖热前缀的方式（remote、handoff、soft）在空闲计时器触发时运行。"
+ },
+ "compaction.spotlightTargetTokens": {
+  "label": "Spotlight 压缩目标 Token",
+  "desc": "Spotlight 上下文压缩与渐进裁剪的目标 token 预算，默认 64000。"
+ },
+ "composer.predictionTimeoutMs": {
+  "label": "输入预测超时",
+  "desc": "等待输入预测结果的超时毫秒数（默认 15000）；超时后不再展示该次预测。在较慢 provider 上预测频繁超时时可调大此值。"
+ },
+ "dev.perfSampling": {
+  "label": "后台 CPU 采样",
+  "desc": "是否在 agent 活跃运行期间按随机间隔（平均每 2 分钟）开启 5–20 秒窗口对全线程做 CPU 性能采样，默认 false（环境变量 PI_PERF_SAMPLING 可覆盖）；daemon 将热点与事件循环停顿汇总写入 agent 目录下的 perf/perf.db，供 /perf 查看。"
+ },
+ "display.stepSummaries": {
+  "label": "步骤摘要",
+  "desc": "是否在每个调用了工具的步骤用量行上方显示一行英文步骤概括，默认 false，需开启 display.showTokenUsage（折叠到读文件组的步骤无独立用量行，不生成摘要）。每次请求发给 tiny 模型角色（15 秒超时，不带用户原提问与 thinking，只含脱敏并截断至 6000 字符的步骤文本与工具调用及结果）；未开启 models.offline 时可能跨 provider 发送。"
+ },
+ "enabledExtensions": {
+  "label": null,
+  "desc": "即使已被 disabledExtensions 列出仍保持启用的扩展 ID 列表（默认 []，跨层按 append 合并），例如在项目配置中重新启用全局禁用的单个扩展。"
+ },
+ "hindsight.conversationTags": {
+  "label": null,
+  "desc": "为同步到 Hindsight 的对话附加的标签字符串列表（默认 []），不影响手动记忆写入或召回。"
+ },
+ "task.agentCacheRetentionOverrides": {
+  "label": null,
+  "desc": "按子代理精确名称覆盖 providers.cacheRetention 的映射表（默认 {}，允许值 auto、short、long、none，null 清除低层条目）。覆盖同时作用于该子代理的缓存预热与冷恢复，但不向下继承给其派生子代理。"
+ },
+ "task.maxIdleAgents": {
+  "label": "最大常驻空闲子代理数",
+  "desc": "同时保留在内存中的已结束子代理数量上限，默认 16；超出上限时立即把空闲最久的旧子代理转存到磁盘（即使未到空闲 TTL），收到消息或恢复时自动唤醒；设为 0 表示不限制。"
  },
  "_groups": {
   "Advisor": "Advisor",
