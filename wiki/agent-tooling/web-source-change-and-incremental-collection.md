@@ -1,8 +1,8 @@
 # Web 信息源变更后的增量采集设计
 
-> Sources: 本仓库 info-tracker 采集器源码、测试与运行记录，2026-12-07 至 2026-12-08；GitHub Blog 官方页面与 Feed 直读，2026-12-07
-> Raw: [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md)
-> Updated: 2026-12-08
+> Sources: 本仓库 info-tracker 采集器源码、测试与运行记录，2026-12-07 至 2026-12-08；GitHub Blog 官方页面与 Feed 直读，2026-12-07；本仓库 info-tracker 两次超时运行与手工增量核对，2026-12-10
+> Raw: [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md); [info-tracker 300 秒超时：触发形态与手工增量降级](../../raw/agent-tooling/2026-12-10-info-tracker-timeout-and-manual-incremental.md)
+> Updated: 2026-12-10
 
 ## Overview
 
@@ -41,6 +41,24 @@ fixture 覆盖页面结构，假网络隔离外部依赖；用例覆盖日期边
 
 2026-12-07 案例的测试结果为 29 项通过；隔离冒烟抓取 5 篇文章，包含最近 3 篇。2026-12-08 实际生产运行（`20261208T121059.296530Z.json`）恢复正常，`github_copilot_changelog` 返回 `status: "ok"`、83 条变更（`added: 9`, `modified: 74`），其中 74 条 `modified` 来自 `old_article != article` 的记录比对（发布日期 2026-10-14 至 2026-11-25），表示归一化记录与此前本地基线不同，并不直接等同于 74 篇文章发生了实质内容改写。
 
+## 正文重抓的成本上限
+
+增量判定要求「已跟踪文章重新抓取并比较正文」，代价是运行时间随状态规模线性增长，与本次新增量无关。2026-12-10 的两次运行都在预算内没有完成：一次后台作业 300 秒超时，一次 90 秒超时，均未产出新的 `state/runs/*.json`。
+
+源码形态（`scripts/github_copilot_changelog.py`）：把已存文章 URL 与列表页新发现 URL 合并后逐篇串行 GET，状态里已有 83 篇；`scripts/release.py` 对 14 个仓库各取 3 页 `gh api`。按源码与状态规模推断，超时来自这两段串行抓取的叠加；两次超时运行都没有按源输出计时，所以这是解释而非实测归因。
+
+## 手工增量降级
+
+完整运行超时时，可以按源手工取增量，不必等脚本修好：
+
+1. releases：读 `state/release-tracker/state.json`，按 `version_history[].published_at` 大于上次运行时间过滤，不调 API。
+2. 定价源：用 `uv run --offline --with-requirements …` 单独 import 并调用对应 collector，各自返回 `status` 与 `changes`。
+3. changelog：只取列表页第一页，按标签先筛出 canonical 路径不在 `state.json` 里的条目（本次 388 条，跨多个月份），再用「发布日期晚于上次覆盖到的日期」收窄。只按日期或只按状态都会误判。
+
+2026-12-10 用这条路径得到 46 个新 tag、两个定价源 0 变化；changelog 按「不在状态」得 388 条，再按「晚于上次覆盖的 2026-12-04」收窄得 3 条（2026-12-09 两条、2026-12-07 一条）。其中 2026-12-07 那条早于上次运行时间，属上次漏收，原因未核实。
+
+可行的脚本修法：只重抓窗口内或 `dateModified` 变化的文章，或并发抓取正文；未修改脚本前，手工路径是可靠降级。
+
 ## 依赖与运行
 
 HTML 解析器属于运行时依赖，写入 requirements 清单并固定版本。案例使用 `beautifulsoup4==4.14.3`，本地与 CI 使用同一条 `uv run --with-requirements` 命令。
@@ -49,3 +67,4 @@ HTML 解析器属于运行时依赖，写入 requirements 清单并固定版本�
 
 - [配置清单类 skill 的证据复用与确定性检查](config-inventory-skill-maintenance.md)
 - [Horizon 架构与部署方式](../horizon/horizon-architecture-and-deployment.md)
+- [OMP 19.4.9–19.4.11 配置增量、本机应用与基线教训](../omp-config/release-config-changes-19-4-9-to-19-4-11.md) — 同类「基线失效后如何取证」的教训

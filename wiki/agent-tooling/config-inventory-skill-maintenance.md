@@ -1,8 +1,8 @@
 # 配置清单类 skill 的证据复用与确定性检查
 
-> Sources: 本仓库 `.agents/skills/{omp-configs,opencode-configs,herdr-configs,omo-configs,info-tracker}` 正文、脚本与测试运行，2026-11-16; `.github/workflows/{skills.yml,tern-maintain.yml}`，2026-11-16; 本仓库 info-tracker 采集器修复与测试运行，2026-12-07; OMP 19.4.8 配置证据补齐与测试运行，2026-12-08
-> Raw: [配置清单类 skill 的证据复用与确定性检查取证](../../raw/agent-tooling/2026-11-16-config-inventory-skill-evidence-and-checks.md); [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md)
-> Updated: 2026-12-08
+> Sources: 本仓库 `.agents/skills/{omp-configs,opencode-configs,herdr-configs,omo-configs,info-tracker}` 正文、脚本与测试运行，2026-11-16; `.github/workflows/{skills.yml,tern-maintain.yml}`，2026-11-16; 本仓库 info-tracker 采集器修复与测试运行，2026-12-07; OMP 19.4.8 配置证据补齐与测试运行，2026-12-08; OMP 19.4.11 配置证据补齐、翻译层更新与 `pull.sh` 范围核对，2026-12-10
+> Raw: [配置清单类 skill 的证据复用与确定性检查取证](../../raw/agent-tooling/2026-11-16-config-inventory-skill-evidence-and-checks.md); [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md)
+> Updated: 2026-12-10
 
 ## Overview
 
@@ -58,6 +58,18 @@
 
 这些断言共同点：都能在无本机安装、无网络的环境下运行。CI 因此可以只装 Bun、uv 与 Python。
 
+## 快照基线与同步范围
+
+两个在 2026-12-10 实际踩到的边界。
+
+**基线可能在你采集前就被覆写。** `cache/` 被 gitignore，`settings.json` 与 `settings-prev.json` 都只活在本地。若同目录有另一个 OMP 会话先跑了 `dump-settings.mjs`，`settings.json` 会在你检查版本之前变成新版本；此时再执行「检查版本 → 备份 → 采集」，检查失败也不会阻止覆盖式 `cp`，结果是两份同版快照，`report-gaps` 报 `added 0`、`removed 0`、`fingerprintChanged 0`。同版自比不等于版本对比：新增与移除键还能从 `translations.json` 的缺项/冗余项和源码核出，既有键的指纹变化则无法回溯。
+
+可复用做法：先 `dump` 到临时文件，确认版本后再 `mv`；备份与采集放在同一条命令里，不要让前置检查失败后继续执行覆盖式复制。
+
+**`pull.sh` 按 manifest 全量更新，不认单文件。** 2026-12-10 升级后 dry-run 显示三项 `would-update`：`omp-config`、`agents-skill-lock`、`bun-global-packages`。执行后两个与任务无关的文件被一并同步（3 个 skill 的 commit/hash/updatedAt、8 个全局包版本）。这两份文件运行前与 `HEAD` 一致，事后用文件编辑工具逐项还原，`git status --short` 才只剩预期改动。
+
+可复用做法：同步前用 `sync.py status` / `diff` 看范围；只想要单文件时不要跑全量 `pull`；跑完后核对 `git status` 并还原无关项。
+
 ## CI 触发路径
 
 新增的 `skills.yml` 在 `.agents/skills/**`、`tests/test_info_tracker*.py` 与该 workflow 自身变化时运行，一个 job 六个步骤。`skills.yml` 的 Release tracker 步骤与本地测试使用同一条 `uv run --with-requirements` 命令；Python 依赖由技能目录的 `requirements.txt` 声明。
@@ -76,3 +88,4 @@
 
 - [skills CLI 性能模型](skills-cli-performance-model.md) — 目录发现与安装数量的性能差异
 - [OMP 配置键全量清单、指纹与凭据遮蔽边界](../omp-config/config-key-census.md) — 键集合、指纹与凭据处理
+- [OMP 19.4.9–19.4.11 配置增量、本机应用与基线教训](../omp-config/release-config-changes-19-4-9-to-19-4-11.md)

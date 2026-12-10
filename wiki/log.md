@@ -3509,3 +3509,29 @@
 
 ## [2026-12-10] ingest | no material: raw/omp-config/2026-12-10-omp-status-line-compaction-count.md
 - Disposition: No material
+
+## [2026-12-10] ingest | Oxylabs 官方 MCP 与 OMP 内置/现有搜索的取舍
+- Disposition: New
+- Raw: raw/mcp-servers/2026-12-10-oxylabs-mcp-web-api-capabilities-and-pricing.md
+- Created: Oxylabs 官方 MCP 与 OMP 内置/现有搜索的取舍
+
+## [2026-12-10] ingest | OMP 19.4.9–19.4.11 配置增量、本机应用与基线教训
+- Disposition: New; Update
+- Raw: raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md; raw/omp/2026-12-10-omp-19-4-10-and-19-4-11-release-notes.md
+- Created: OMP 19.4.9–19.4.11 配置增量、本机应用与基线教训; OMP 19.4.10–19.4.11：按使用行为看变化
+- Updated: OMP 19.4.8 配置项增量、本机变动与 19.4.9 预告; OMP 配置键全量清单、指纹与凭据遮蔽边界; OMP retry 预算与 fallback 链语义
+
+## [2026-12-10] ingest | OMP google-ai-ultra 白名单通道与 antigravity-cli 现状
+- Disposition: Update
+- Raw: raw/omp-auth/2026-12-10-omp-google-ai-ultra-and-antigravity-cli-status.md
+- Updated: OMP `antigravity-cli`：Antigravity CLI 的 ACP provider; Antigravity 第三方客户端政策、执行范围与计费边界
+
+## [2026-12-10] ingest | Stencil Spotlight 访问门槛与候补状态
+- Disposition: Update
+- Raw: raw/omp-config/2026-12-10-stencil-spotlight-access-and-pricing-boundary.md
+- Updated: Stencil Spotlight：工具输出的相关性评分
+
+## [2026-12-10] ingest | info-tracker 300 秒超时与手工增量降级
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-10-info-tracker-timeout-and-manual-incremental.md
+- Updated: Web 信息源变更后的增量采集设计; 配置清单类 skill 的证据复用与确定性检查

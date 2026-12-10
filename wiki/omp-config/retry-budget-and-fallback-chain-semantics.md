@@ -1,12 +1,12 @@
 # OMP retry 预算与 fallback 链语义
 
-> Sources: 本机安装包 `@oh-my-pi/pi-coding-agent` 19.4.0 源码直读, 2026-12-01; `can1357/oh-my-pi` 本地 checkout `docs/non-compaction-retry-policy.md`, 2026-12-01; 本机 `cfg://retry`、`cfg://modelRoles`、`cfg://retry/fallbackChains` 与 `~/.omp/agent/config.yml`, 2026-12-01
-> Raw: [OMP retry 预算与 fallback 链语义源码摘录](../../raw/omp-config/2026-12-01-omp-retry-budget-and-fallback-chain.md)
-> Updated: 2026-12-01
+> Sources: 本机安装包 `@oh-my-pi/pi-coding-agent` 19.4.0 源码直读, 2026-12-01; `can1357/oh-my-pi` 本地 checkout `docs/non-compaction-retry-policy.md`, 2026-12-01; 本机 `cfg://retry`、`cfg://modelRoles`、`cfg://retry/fallbackChains` 与 `~/.omp/agent/config.yml`, 2026-12-01; 本机 19.4.11 `src/config/model-resolver.ts`、`src/session/side-request.ts`、`src/step-summary/step-summarizer.ts` 直读, 2026-12-10
+> Raw: [OMP retry 预算与 fallback 链语义源码摘录](../../raw/omp-config/2026-12-01-omp-retry-budget-and-fallback-chain.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md)
+> Updated: 2026-12-10
 
 ## Overview
 
-OMP 的 `retry.maxRetries` 是主代理会话层的共享重试计数器。fallback 链在每次符合条件的失败时都会先查，不会等到重试次数用完；切换成功且此时预算已耗尽，计数器才重置为 1。`retry.fallbackChains` 同时被多个子系统读取，但只有主代理 TurnRecovery 读完整的 `retry.*`；web 搜索、judge 和 advisor 各有自己的候选循环或等待规划。
+OMP 的 `retry.maxRetries` 是主代理会话层的共享重试计数器。fallback 链在每次符合条件的失败时都会先查，不会等到重试次数用完；切换成功且此时预算已耗尽，计数器才重置为 1。`retry.fallbackChains` 同时被多个子系统读取，但只有主代理 TurnRecovery 读完整的 `retry.*`；web 搜索、judge、advisor 与 side request（tiny/widget）各有自己的候选循环或等待规划。
 
 ## 主代理 TurnRecovery 的预算
 
@@ -51,6 +51,8 @@ fallback 链的查询在预算判断之前，条件里没有 `retryBudgetExhaust
 - web 搜索：`resolveRoleChain("web")` 从 `retry.fallbackChains.web` 构建候选列表，`executeSearch` 逐候选循环；429 的引擎冷却 `5 * 60 * 1000`。该文件不读 `cfgRetry`、`maxRetries`、`baseDelayMs`、`fallbackOn`、`fallbackRevertPolicy`、`rateLimitWalksChain`。
 - judge：`resolveRoleChain("judge")` 取候选，`for (const [index, candidate] of candidates.entries())` 逐候选尝试，带拒绝冷却和单次尝试超时；不读上述 `retry.*` 键。
 - advisor：`planAdvisorUsageLimitWait` 读取 `enabled`、`maxRetries`、`baseDelayMs`、`maxDelayMs`；`session-advisors.ts` 还读 `modelFallback` 和 `fallbackOn`；拒绝恢复走 host 的 `onTurnError` fallback 钩子。
+- tiny（step summary）：`display.stepSummaries` 的摘要走 `completeSideRequest`，按 `resolveRoleChain("tiny")` 取候选。未配置 `retry.fallbackChains.tiny` 时用 `rolePriorityDefaults("tiny")`（`claude-haiku-5-5`、`gemini-3.8-flash`…`gpt-5.3-codex-spark`），不继承 `modelRoles.smol`；`ROLE_PRIORITY_ALIAS` 的 `tiny: "smol"` 只影响别名解析。整条链共用 step summary 的 15 秒 `AbortSignal.timeout`，超时中止后不切下一个候选，只有候选明确报错才继续。
+- widget（job widget 与 caption）：`side-request.ts` 头注释写明这两类 side request 用 `widget` 角色，`tiny` 只服务 step summary。所有 side request 都由 `completeSideRequest` 固定传 `disableReasoning: true`；跳过被 `providers.maxInFlightRequests` 限流的 provider 只在调用方设 `avoidCappedProviders: true` 时生效（`side-request.ts:112-113`），step summary 设了它，job widget/caption 是否设置本次未核对。15 秒预算只来自 step summary 调用方。
 
 ## 本机快照（2026-12-01）
 
@@ -66,6 +68,7 @@ fallback 链的查询在预算判断之前，条件里没有 `retryBudgetExhaust
 
 ## See Also
 
+- [OMP 19.4.9–19.4.11 配置增量、本机应用与基线教训](release-config-changes-19-4-9-to-19-4-11.md) — `display.stepSummaries` 与 `task.pendingJobs` 的默认值
 - [OMP 配置语义手册](config-semantics.md)
 - [OMP advisor fallback 链解析与 web 角色 effort 层级坑](advisor-web-fallback-chain.md)
 - [judge 角色链与 Jev latest 400](../omp/judge-role-chain-and-jev-latest-400.md)

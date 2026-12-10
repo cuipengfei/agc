@@ -285,6 +285,8 @@ retry:
       - "@tiny"
       - "@smol"
       - "@default"
+    tiny:
+      - copilot-api/gpt-6.1-terra
   fallbackRevertPolicy: cooldown-expiry
 steeringMode: all
 followUpMode: all

@@ -1,8 +1,8 @@
 # Stencil Spotlight：工具输出的相关性评分
 
-> Sources: `@oh-my-pi/pi-coding-agent` v18.20.3 `src/spotlight/` 与 `src/config/auxiliary-model-policy.ts` 源码，2026-11-16; `https://cloud.stencil.so/` 公开页面，2026-11-16
-> Raw: [Stencil Spotlight 评分协议与启用边界取证](../../raw/omp-config/2026-11-16-stencil-spotlight-protocol.md)
-> Updated: 2026-11-16
+> Sources: `@oh-my-pi/pi-coding-agent` v18.20.3 `src/spotlight/` 与 `src/config/auxiliary-model-policy.ts` 源码，2026-11-16; `https://cloud.stencil.so/` 公开页面，2026-11-16; `@oh-my-pi/pi-coding-agent` 19.4.11 `src/spotlight/{access,client,session}.ts` 与本机会话实测, 2026-12-10
+> Raw: [Stencil Spotlight 评分协议与启用边界取证](../../raw/omp-config/2026-11-16-stencil-spotlight-protocol.md); [Stencil Spotlight：访问门槛、候补状态与定价边界](../../raw/omp-config/2026-12-10-stencil-spotlight-access-and-pricing-boundary.md)
+> Updated: 2026-12-10
 
 ## Overview
 
@@ -58,6 +58,16 @@ Spotlight 是 OMP 内置的批量相关性评分能力：把一段上下文与�
 
 主模型使用其他 provider 时，只要两个限制项为假，Spotlight 仍可工作：它调用的是独立服务，凭据也独立。
 
+## 访问门槛：invite-only 与候补
+
+登录成功不等于服务可用。Stencil 登录项在 catalog 里名为 `Stencil (invite only)`，Cloud 侧对未放行账号直接返回 403，OMP 把该结果按账号缓存后不再频繁重试。
+
+- 三种访问判定（`src/spotlight/access.ts:59-63`）：`unavailable`（策略禁止、无凭据，或 Cloud 以 403 `waitlisted`/`forbidden` 拒绝）、`granted`（一次 200 后的放行）、`unknown`（有凭据但无裁决）。
+- 拒绝缓存：`DENIED_BACKOFF_MS = 6 * 60 * 60_000`，即 6 小时内同一账号不再请求；放行在无过期时间的 API key 下有效 6 小时，登录 token 跟随 token 有效期。裁决写入 `agent.db` 的 `spotlight_access:` 前缀键，跨进程共享。
+- 拒绝提示（`src/spotlight/session.ts:77-80`）：`Spotlight ranking is off: … Tool output is cut by the unranked fallback rules; omp asks again in a few hours, or as soon as you sign in to another Stencil account.`
+- 控制台：`https://cloud.stencil.so/`（标题 `Stencil Cloud`，`x-robots-tag: noindex`）与 `https://auth.stencil.so/`（标题 `Account · Stencil`）。应用访问在 Cloud 侧单独管理，没有自助开通入口。
+- 本机实测（2026-12-10）：账号登录成功后在 `omp spot` 上收到 `Error: spotlight HTTP 403: This Stencil account does not have Stencil Cloud access yet.`（`exitCode: 1`）；Cloud 的 App access 页面显示 `On the waitlist`、入队时间 `2026年10月15日 19:24`、由管理员放行。错误文本没有给出 `waitlisted` 与 `forbidden` 的具体 code。
+
 ## 配置项
 
 | 键 | 允许值 | 默认 | 作用 |
@@ -87,9 +97,13 @@ Spotlight 是 OMP 内置的批量相关性评分能力：把一段上下文与�
 
 Spotlight 把候选项显式列成 `items`，问题只描述评分角度；Decisions 与 Jev 的问题自带类型，答案形状随类型变化。接到 `spotlight.url` 的服务需要实现 Spotlight 的请求与响应格式。
 
+三者在 OMP 里的接入位置不同：`find` 文件名排名共用同一入口（`src/tools/jfind/cascade.ts:98` 的 `ranker: "judge" | "spotlight"`），未开实验时由 judge 链负责；长工具输出裁剪与上下文压缩只有 Spotlight 能接，judge 不参与。开启 `spotlight.experiment.enabled` 后，工具输出裁剪接管本地的 `read.summarize` 与 `shellMinimizer`，上下文压缩接管 `compaction.idleMethodOrder` 里的 `spotlight` 项。
+
 ## 计费
 
 单次请求的美元金额由响应头 `stencil-cost-usd` 返回，客户端不含价目表或计算公式。Stencil 官网与 Cloud 公开页面未列出 Spotlight 单价；public HTML 中没有 `whiskers` 或价目内容。账号额度与计费页需要登录后查看。源码注释说明较高 thinking 档位成本更高，未给费率。
+
+2026-12-10 复核：公开页面仍无单价；单次金额由响应头 `stencil-cost-usd` 动态返回，客户端记账保留 8 位小数（`src/spotlight/index.ts:258` 的 `costUsd.toFixed(8)`）。未取得真实调用账单，「单次很便宜」属推断。
 
 ## 延迟与回退
 
@@ -101,3 +115,4 @@ Spotlight 把候选项显式列成 `items`，问题只描述评分角度；Decis
 
 - [OMP 配置语义手册](../omp-config/config-semantics.md) — 各设置项的触发条件与行为影响
 - [OMP 配置键全量清单、指纹与凭据遮蔽边界](../omp-config/config-key-census.md) — 键集合、指纹与凭据处理
+- [OMP 19.4.9–19.4.11 配置增量、本机应用与基线教训](../omp-config/release-config-changes-19-4-9-to-19-4-11.md) — `compaction.spotlightTargetTokens` 与 `compaction.idleMethodOrder` 的默认值

@@ -1,8 +1,8 @@
 # OMP 19.4.8 配置项增量、本机变动与 19.4.9 预告
 
 > Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.4.8 源码直读与 `.agents/skills/omp-configs` 快照对比（`19.4.5` → `19.4.8`）, 2026-12-08; can1357/oh-my-pi v19.4.9 发布说明, 2026-12-08
-> Raw: [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md); [OMP v19.4.9 发布说明摘录](../../raw/omp/2026-12-08-omp-19-4-9-release-notes.md)
-> Updated: 2026-12-08
+> Raw: [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md); [OMP v19.4.9 发布说明摘录](../../raw/omp/2026-12-08-omp-19-4-9-release-notes.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md)
+> Updated: 2026-12-10
 
 ## Overview
 
@@ -34,8 +34,12 @@
 
 根据 `v19.4.9` 官方发布说明：移除 `encourageEdits`；新增 `task.agentMcp`（按子代理名指定可见 MCP 服务，如 `scout: none`）、`relocateForeignReasoning`（`Model → Thinking`，默认关闭，切到 Claude 后把此前模型的结构化推理保留在工具结果内）与 `task.pendingJobs`（默认 `handoff`，可选 `block`）。因本机仍为 `19.4.8`，这些键尚未进入本地 `cache/settings.json`。
 
+> **Status: Confirmed** (2026-12-10)
+> 19.4.9 已安装并核对：`encourageEdits` 确实移除，`task.agentMcp`、`relocateForeignReasoning`、`task.pendingJobs` 三键在 19.4.9 快照中出现（692 键）。19.4.10 与 19.4.11 的键变动见 [OMP 19.4.9–19.4.11 配置增量、本机应用与基线教训](release-config-changes-19-4-9-to-19-4-11.md)。
+
 ## See Also
 
 - [OMP 19.4.1–19.4.5 配置项增量与源码行为核查](release-config-changes-19-4-5-to-19-4-1.md)
+- [OMP 19.4.9–19.4.11 配置增量、本机应用与基线教训](release-config-changes-19-4-9-to-19-4-11.md)
 - [OMP 19.4.9：按使用行为看变化](../omp/release-19-4-9.md)
 - [OMP 配置键全量清单、指纹与凭据遮蔽边界](config-key-census.md)
