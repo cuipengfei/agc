@@ -3541,3 +3541,8 @@
 - Raw: raw/ai-coding-agents/2026-12-10-gemini-web-native-capabilities-in-omp.md
 - Created: wiki/ai-coding-agents/gemini-web-native-capabilities-in-omp.md
 - Updated: Gemini 网页池反代项目对照与工具调用机制
+
+## [2026-12-10] ingest | OMP antigravity-cli 的 bridge 工具配置面与 agy 1.5.28 二进制线索
+- Disposition: Update
+- Raw: raw/omp-auth/2026-12-10-antigravity-cli-bridge-tool-config.md
+- Updated: OMP `antigravity-cli`：Antigravity CLI 的 ACP provider; Antigravity CLI 权限模式与默认免确认配置

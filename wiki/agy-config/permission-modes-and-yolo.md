@@ -1,8 +1,8 @@
 # Antigravity CLI 权限模式与默认免确认配置
 
-> Sources: Google Antigravity Docs（Agent settings, Execution modes, Permissions, MCP, Custom subagents）, undated; Google Antigravity CLI Settings JSON Schema v1; 本机 `~/.gemini/antigravity-cli/settings.json` 实测, 2026-12-02；本机 `agy 1.5.25` `stream-json` 与 `PreToolUse` 实测、`trozzelle/omp-antigravity-bridge`（`ede47e0`）源码直读，2026-12-07 至 12-08
-> Raw: [配置文件地图与权限模式摘录](../../raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md); [`agy 1.5.25` Agent 发现路径与 Hook 实测](../../raw/ai-coding-agents/2026-12-08-agy-1-5-25-agent-hooks-and-bridge-safety.md)
-> Updated: 2026-12-08
+> Sources: Google Antigravity Docs（Agent settings, Execution modes, Permissions, MCP, Custom subagents）, undated; Google Antigravity CLI Settings JSON Schema v1; 本机 `~/.gemini/antigravity-cli/settings.json` 实测, 2026-12-02；本机 `agy 1.5.25` `stream-json` 与 `PreToolUse` 实测、`trozzelle/omp-antigravity-bridge`（`ede47e0`）源码直读，2026-12-07 至 12-08；本机 agy 1.5.28 二进制字符串检查，2026-12-10
+> Raw: [配置文件地图与权限模式摘录](../../raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md); [`agy 1.5.25` Agent 发现路径与 Hook 实测](../../raw/ai-coding-agents/2026-12-08-agy-1-5-25-agent-hooks-and-bridge-safety.md); [bridge 工具配置面与 agy 1.5.28 二进制线索](../../raw/omp-auth/2026-12-10-antigravity-cli-bridge-tool-config.md)
+> Updated: 2026-12-10
 
 ## Overview
 
@@ -70,7 +70,7 @@
 
 只读要靠工具集合收窄：在 `tools` 里只列 `view_file`、`grep_search`、`find_by_name`、`list_dir`，或用 `define_subagent` 的 `enable_write_tools: false` 与 `enable_mcp_tools: false`。`tools` 里写未映射或拼错的工具名可能使 subagent 卡住，是官方记录的已知问题。
 
-在 `agy 1.5.25` 上用 `--print --output-format stream-json --disable-slash-commands` 实测确认：即便自定义 agent 声明 `tools: [search_web]` 与 `excludeDefaultComponents: true`，`init` 事件仍列出约 60 个默认工具（包含 `run_command`、MCP 与浏览器工具），因此 `init.tools` 不能作为工具权限隔离的判定依据。`trozzelle/omp-antigravity-bridge`（`src/ask-tool.ts:61-63,125-135`）也指出 `--mode plan` 与 `--disable-slash-commands` 不能保证禁止写入。
+在 `agy 1.5.25` 上用 `--print --output-format stream-json --disable-slash-commands` 实测确认：即便自定义 agent 声明 `tools: [search_web]` 与 `excludeDefaultComponents: true`，`init` 事件仍列出约 60 个默认工具（包含 `run_command`、MCP 与浏览器工具），因此 `init.tools` 不能作为工具权限隔离的判定依据。本机 `agy 1.5.28` 二进制的 ACP 参数结构里另有 `NewSessionParams.DisableBuiltInTools` 字段（JSON 标签 `disableBuiltInTools` / `disable_built_in_tools`）；它能否在 `session/new` 时传入、能否剥掉内建工具，尚未验证。`trozzelle/omp-antigravity-bridge`（`src/ask-tool.ts:61-63,125-135`）也指出 `--mode plan` 与 `--disable-slash-commands` 不能保证禁止写入。
 
 显式在平铺 agent frontmatter 挂载 `hooks:` 后，本机 `agy 1.5.25` 的原生 `search_web` 同样经过本地 `PreToolUse` hook（正向实测 `hookDecisions` 记 `search_web` 为 `allow`）。在另一组使用同一扩展生成 `cwd/.agents/hooks.json`、但由诊断 wrapper 临时移除 `--agent` 让模型尝试 `run_command` 的负向调用中，`PreToolUse` 审计记为 `deny` 且未创建标记文件；该负向结果对应的是该诊断调用条件下的 hook 拒绝行为，而非挂载临时 `--agent` 时的路径。同时 `trozzelle/omp-antigravity-bridge`（`src/approval-hook.ts:92-167`）记录 `agy 1.5.25+` 的普通 `PreToolUse` hook 在异常、非零退出或未知 `decision` 时可能 fail-open 放行；自定义拦截脚本须在内部捕获异常、输出明确 `deny` 且以 `0` 退出，并由调用方在进程结束后校验证据审计记录。
 
