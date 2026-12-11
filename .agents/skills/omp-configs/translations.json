@@ -583,10 +583,6 @@
   "label": "工具调用循环阈值",
   "desc": "注入纠正性引导前需要连续出现的相同工具调用次数"
  },
- "relocateForeignReasoning": {
-  "label": "跨模型推理保留到 Claude",
-  "desc": "切换到 Claude 后，把其他模型推理中的代码块与技术笔记保留在对应工具结果中，不再丢弃这些推理；默认关闭。"
- },
  "model.toolCallLoopGuard.exemptTools": {
   "label": "工具调用循环豁免工具",
   "desc": "允许连续重复且不触发跨回合循环防护的工具名称，也可填写执行写入操作的 xd:// device 名称，例如 mcp__peers_wait。"
@@ -859,6 +855,10 @@
   "label": "抓取 Provider",
   "desc": "fetch/read URL 工具的读取后端优先级"
  },
+ "providers.webSearchProviderChoice": {
+  "label": "模型自选搜索引擎",
+  "desc": "允许模型每次发起 web_search 时从已配置的 web 搜索链中指定单个搜索引擎（provider 参数）；指定引擎后不再回退到链中其他引擎，默认关闭。"
+ },
  "providers.webKeyless": {
   "label": "无密钥 Web 服务",
   "desc": "允许网页搜索与 URL 读取在未配置个人凭据的情况下使用第三方服务（默认 true），涵盖无密钥的 Parallel、Exa、Firecrawl、Keenable、Perplexity、Jina 读取器，以及网页抓取引擎（Startpage、DuckDuckGo、Ecosia、Google、Mojeek、Hacker News）。设为 false 后仅运行用户已配置凭据的服务。"
@@ -1073,7 +1073,7 @@
  },
  "compaction.idleEnabled": {
   "label": "空闲压缩",
-  "desc": "空闲时当 token 数超过阈值则压缩上下文"
+  "desc": "空闲时当 token 数超过阈值则压缩上下文（热前缀方式在空闲计时器触发，无前缀方式在冷恢复时运行；默认开启）"
  },
  "compaction.idleThresholdTokens": {
   "label": "空闲压缩阈值",
@@ -1461,7 +1461,7 @@
  },
  "edit.mode": {
   "label": "编辑模式",
-  "desc": "选择 edit 工具的变体：replace、patch、hashline 或 apply_patch；none 移除 edit 工具并保留 bash。"
+  "desc": "选择 edit 工具的变体（sloppy、replace、patch、hashline 或 apply_patch，默认 sloppy）；magic 由主模型描述改动、快速模型写补丁；none 移除 edit 工具并保留 bash。"
  },
  "edit.magic.model": {
   "label": "Magic 编辑模型",
@@ -2779,6 +2779,10 @@
  "thinkingProgressUpdates": {
   "label": "显示进度说明代替思考摘要",
   "desc": "显示模型在工具调用之间输出的简短进度说明，取代思考摘要（适用于 Claude Fable 5、Mythos 5.1+、Opus 5.5、Sonnet 5.5）。"
+ },
+ "providers.anthropic.dumpRefusals": {
+  "label": "保存被拒请求",
+  "desc": "当 Claude 拒绝请求时，将该请求和拒绝前已流式输出的回复保存到 ~/.omp/logs/http-400-requests/（保留 7 天、总上限 64 MB），错误信息中会列出文件名；默认关闭。"
  },
  "providers.anthropic.cacheKeepalive": {
   "label": "Anthropic 缓存保活",

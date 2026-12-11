@@ -319,15 +319,6 @@
         "modes/rpc/rpc-types.ts:213-214"
       ]
     },
-    "relocateForeignReasoning": {
-      "version": "19.4.9",
-      "paths": [
-        "session/settings.ts:355-367",
-        "session/settings-stream-fn.ts:192",
-        "../../pi-ai/src/types.ts:611",
-        "../../pi-ai/src/providers/transform-messages.ts:1043,1113-1118,1822-1824,1844-1915"
-      ]
-    },
     "task.agentMcp": {
       "version": "19.4.9",
       "paths": [
@@ -350,6 +341,48 @@
       "paths": [
         "tools/browser/settings.ts:75-97",
         "cli/browser-relay-cli.ts:22,87,118"
+      ]
+    },
+    "compaction.idleEnabled": {
+      "version": "19.5.0",
+      "paths": [
+        "session/context-settings.ts:338-349,472",
+        "session/compaction/idle-gate.ts:79",
+        "session/session-maintenance.ts:3632,3691",
+        "modes/interactive-mode.ts:539,3721"
+      ]
+    },
+    "edit.mode": {
+      "version": "19.5.0",
+      "paths": [
+        "edit/settings.ts:18-58",
+        "utils/edit-mode.ts:23-58",
+        "edit/schemas.ts:3-58",
+        "edit/index.ts:545-582"
+      ]
+    },
+    "providers.anthropic.cacheKeepalive": {
+      "version": "19.5.0",
+      "paths": [
+        "session/settings.ts:1093-1104",
+        "../../pi-ai/src/providers/anthropic-headers.ts:80-146",
+        "../../pi-ai/src/providers/anthropic.ts:1664,1753,1776,2244,2620"
+      ]
+    },
+    "providers.anthropic.dumpRefusals": {
+      "version": "19.5.0",
+      "paths": [
+        "session/settings.ts:1080-1091",
+        "session/settings-stream-fn.ts:192",
+        "../../pi-ai/src/stream.ts:1441",
+        "../../pi-ai/src/providers/anthropic.ts:1644,2208"
+      ]
+    },
+    "providers.webSearchProviderChoice": {
+      "version": "19.5.0",
+      "paths": [
+        "session/settings.ts:1594-1605",
+        "web/search/index.ts:67-95,694-716"
       ]
     },
     "compaction.idleMethodOrder": {
