@@ -1,8 +1,8 @@
 # Magic Edit：主模型描述、辅助模型修改
 
-> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与工具提示词, 2026-11-23; 本机配置读取与临时文件实测, 2026-11-23; can1357/oh-my-pi Magic Edit 三次实现提交与 Can Bölük Hashline 博客, 2026-11-20 至 2026-11-23; 本机 model_usage 十二轮轨迹, 2026-11-23
-> Raw: [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md); [Magic Edit 实现演进与真实十二轮轨迹](../../raw/omp-tools/2026-11-23-magic-edit-evolution-and-twelve-turn-trace.md); [Hashline 公开基准](../../raw/omp-tools/2026-11-23-harness-problem-hashline-public-evidence.md)
-> Updated: 2026-11-23
+> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与工具提示词, 2026-11-23; 本机配置读取与临时文件实测, 2026-11-23; can1357/oh-my-pi Magic Edit 三次实现提交与 Can Bölük Hashline 博客, 2026-11-20 至 2026-11-23; 本机 model_usage 十二轮轨迹, 2026-11-23; 本机 19.5.0 源码与 release notes, 2026-12-11
+> Raw: [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md); [Magic Edit 实现演进与真实十二轮轨迹](../../raw/omp-tools/2026-11-23-magic-edit-evolution-and-twelve-turn-trace.md); [Hashline 公开基准](../../raw/omp-tools/2026-11-23-harness-problem-hashline-public-evidence.md); [OMP 19.4.11→19.5.0 配置增量与消费方源码核查摘录](../../raw/omp-config/2026-12-11-omp-19-5-0-config-delta-and-source-audit.md)
+> Updated: 2026-12-11
 
 ## Overview
 
@@ -131,6 +131,12 @@ Magic Edit 的范围固定在单文件内存草稿，只有三种内部操作，
 
 「减少主模型输出和中间上下文」可以由调用结构解释；「一定更便宜、一定更快」仍未经过本会话的对照测量。
 
+## 19.5.0 的默认变化与 Sub-agent 继承
+
+19.5.0 把 `edit.mode` 的默认值从 `hashline` 换成 `sloppy`。sloppy 用 `@@:open path`、`@@:find`、`@@:rep` / `@@:repn` / `@@:before` / `@@:after` 定位，不依赖行号与快照哈希；`utils/edit-mode.ts` 在 `hashline` 下对 kimi、deepseek、mimo、minimax、stepfun、`codex-spark`、GLM flash 5.3.0、Qwen 3.8.0 自动退回 `replace`，说明这些模型难以稳定产出 hashline 锚点。
+
+Sub-agent 跟随父会话的 `edit.mode`：`createSubagentSettings` 的覆写项只有压缩阈值、缓存保留、LSP 写穿、`read.summarize`、memory、隔离目录、advisor 与角色，不含编辑模式。因此带 `edit` 工具的 Sub-agent 也会走 `magic`，由 `smol` 角色写补丁；`edit.modelVariants` 命中模型时按模型覆盖，`edit.mode: "none"` 优先于模型变量。
+
 ## 本机实测
 
 本机 `edit.mode` 与 `PI_EDIT_VARIANT` 均为 `magic`，`@smol` 当前值为 `c8787/gpt-6.1-terra:low`。此前的 `c8787/gpt-6-luna:high` 记录属于当时配置，未做 terra/luna 对照实验。重启后 `cfg://edit.mode` 显示 `magic`，来源为环境变量。
@@ -141,3 +147,4 @@ Magic Edit 的范围固定在单文件内存草稿，只有三种内部操作，
 
 - [OMP 19.1.1–19.0.1 配置项增量](../omp-config/release-config-changes-19-1-1-to-19-0-1.md)
 - [OMP 配置语义手册](../omp-config/config-semantics.md)
+- [OMP 19.5.0：按使用行为看变化](../omp/release-19-5-0.md)

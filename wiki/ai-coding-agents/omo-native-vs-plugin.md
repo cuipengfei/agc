@@ -1,8 +1,8 @@
 # OMO 5.0：独立版（omo-ai）与插件版（oh-my-openagent）
 
-> Sources: oh-my-openagent v5.0.0 release notes（code-yeongyu，2026-09-26）; npm registry（oh-my-openagent、omo-ai）; 本机实测（omo-ai 5.0.0 / engine senpi 2026.9.26），2026-09-27; oh-my-openagent dev 源码核对，2026-10-27
-> Raw: [OMO 5.0 独立版与插件版区别](../../raw/oh-my-openagent-omo/2026-09-27-omo-5.0-native-vs-plugin.md); [omo 命令面与首启迁移观察](../../raw/oh-my-openagent-omo/2026-09-27-omo-cli-command-surface.md); [Kibitzer/Dream 机制与模型路由直读证据](../../raw/oh-my-openagent-omo/2026-09-27-kibitzer-dream-mechanisms.md); [OMO native 模型配置结构与 senpi adapter 集合](../../raw/oh-my-openagent-omo/2026-09-27-omo-native-model-config.md); [Codex 特性门与 Code Mode 直读](../../raw/ai-coding-agents/2026-09-05-codex-features-and-code-mode.md); [OMO mass ulw 独立版专属证据](../../raw/oh-my-openagent-omo/2026-10-27-mass-ulw-native-only.md); [OMP 本机 provider 端点切换](../../raw/omp-config/2026-11-28-local-provider-8787-to-4140-switch.md)
-> Updated: 2026-11-28
+> Sources: oh-my-openagent v5.0.0 release notes（code-yeongyu，2026-09-26）; npm registry（oh-my-openagent、omo-ai）; 本机实测（omo-ai 5.0.0 / engine senpi 2026.9.26），2026-09-27; oh-my-openagent dev 源码核对，2026-10-27; oh-my-openagent PR #10439, 2026-10-18; v5.1.106 发布说明, 2026-12-11
+> Raw: [OMO 5.0 独立版与插件版区别](../../raw/oh-my-openagent-omo/2026-09-27-omo-5.0-native-vs-plugin.md); [omo 命令面与首启迁移观察](../../raw/oh-my-openagent-omo/2026-09-27-omo-cli-command-surface.md); [Kibitzer/Dream 机制与模型路由直读证据](../../raw/oh-my-openagent-omo/2026-09-27-kibitzer-dream-mechanisms.md); [OMO native 模型配置结构与 senpi adapter 集合](../../raw/oh-my-openagent-omo/2026-09-27-omo-native-model-config.md); [Codex 特性门与 Code Mode 直读](../../raw/ai-coding-agents/2026-09-05-codex-features-and-code-mode.md); [OMO mass ulw 独立版专属证据](../../raw/oh-my-openagent-omo/2026-10-27-mass-ulw-native-only.md); [OMP 本机 provider 端点切换](../../raw/omp-config/2026-11-28-local-provider-8787-to-4140-switch.md); [OmO 与 OpenCode 2：PR #10439 的加载适配与 v5.1.106 回执改名摘录](../../raw/oh-my-openagent-omo/2026-12-11-omo-opencode-v2-load-and-5-1-106.md)
+> Updated: 2026-12-11
 
 术语：**插件版** = 装进宿主里跑的扩展；**独立版** = 自带引擎的独立命令行程序；**lane / category** = omo 按任务类型自动挑模型的通道；**bin** = npm 包声明的可执行命令名。
 
@@ -77,6 +77,18 @@ models.json 是否为 native 唯一生效来源未定：senpi dist 另有代码�
 ### Status: Unverified（首启迁移的时序与因果）
 
 装完独立版并运行后，`migrations-state.json` 记录 `migrateLegacySenpiDirs`、`migrateSessionsFromAgentRoot` 两项完成；现状是 `~/.pi/agent` 与仓库 `.pi` 为空、`.omo` 有内容。该文件无时间戳，迁移是否由本次首启触发、`.pi` 是本次被清空还是本就近空、是否可逆，均未验证。只有现状可见，因果与时序无证据。
+
+## OpenCode 2：能加载，但不能运行
+
+OpenCode 2 最初拒绝加载插件版，报 `PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function`：两个默认导出只有 OpenCode 1.x 的 `{ id, server }` 与 `{ id, tui }` 形状。
+
+PR #10439（2026-10-18 合并）在每个 1.x 入口旁补了一个用 `@opencode/plugin` 的 `Plugin.define` 构建的 `setup`。结果是：插件能在 OpenCode 2 上加载，每次启动弹一个指向 OmO Native 的 TUI toast（`bunx oh-my-openagent install --platform=native`）；**该 PR 明确把「在 OpenCode 2 上运行 agents、tools、hooks」列为 out of scope**，它们仍然不激活。OpenCode 1.x 行为不变，仍调用 `server` 与 `tui`。
+
+因此「OpenCode V2 已获完整双宿主支持」不成立，准确说法是「OpenCode 2 上只加载并提示迁移」。
+
+## v5.1.106：回执字段改名（破坏性）
+
+`thread_send`、`thread_handoff`、`thread_create` 提示、thread SDK 的 `send` 与 `omo thread send --json` 现在把 `delivery.kind` 报为 `new_turn`、`steer`、`follow_up`，取代 `started`、`steered`、`queued`；`queued_offline` 不变。读取旧字段的脚本需要同步修改。
 
 ## See Also
 

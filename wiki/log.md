@@ -3546,3 +3546,35 @@
 - Disposition: Update
 - Raw: raw/omp-auth/2026-12-10-antigravity-cli-bridge-tool-config.md
 - Updated: OMP `antigravity-cli`：Antigravity CLI 的 ACP provider; Antigravity CLI 权限模式与默认免确认配置
+
+## [2026-12-11] ingest | OMP 19.5.0：按使用行为看变化
+- Disposition: New; Update
+- Raw: raw/omp/2026-12-11-omp-19-5-0-release-notes.md
+- Created: wiki/omp/release-19-5-0.md
+- Updated: OMP 19.4.11 → 19.5.0 配置增量、源码消费与本机应用
+
+## [2026-12-11] ingest | OMP 19.4.11 → 19.5.0 配置增量、源码消费与本机应用
+- Disposition: Update
+- Raw: raw/omp-config/2026-12-11-omp-19-5-0-config-delta-and-source-audit.md
+- Created: wiki/omp-config/release-config-changes-19-5-0.md
+- Updated: OMP 配置键全量清单、指纹与凭据遮蔽边界; Magic Edit：主模型描述、辅助模型修改
+
+## [2026-12-11] ingest | OMP web_search 20 引擎冒烟、4 引擎质量对照与本机链调整
+- Disposition: Update
+- Raw: raw/omp-tips/2026-12-11-omp-web-search-provider-smoke-and-quality-bench.md
+- Updated: OMP web search: provider 清单、fallback 与凭证来源
+
+## [2026-12-11] ingest | OpenCLI、CLI-Anything、AnyCLI 与 OMP browser
+- Disposition: New
+- Raw: raw/agent-tooling/2026-12-11-opencli-cli-anything-anycli-and-omp-browser.md
+- Created: wiki/agent-tooling/opencli-cli-anything-and-omp-browser.md
+
+## [2026-12-11] ingest | 软件工厂应该低产出：Goedecke 的判断力优先论
+- Disposition: New
+- Raw: raw/software-factory/2026-12-11-goedecke-software-factories-low-output-volume.md
+- Created: wiki/software-factory/low-output-volume-software-factory.md
+
+## [2026-12-11] ingest | OmO 与 OpenCode 2：PR #10439 的加载适配与 v5.1.106 回执改名
+- Disposition: Update
+- Raw: raw/oh-my-openagent-omo/2026-12-11-omo-opencode-v2-load-and-5-1-106.md
+- Updated: OMO 5.0：独立版（omo-ai）与插件版（oh-my-openagent）

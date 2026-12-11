@@ -1,8 +1,8 @@
 # OMP web search: provider 清单、fallback 与凭证来源
 
-> Sources: OMP pi-coding-agent dist/cli.js + types (installed, 2026-09-19); OMP pi-coding-agent source (installed, 2026-09-29)
-> Raw: [web-search-provider-inventory](../../raw/omp-tips/2026-09-19-web-search-provider-inventory.md); [OMP Tavily 原生搜索与本地登录源码摘录](../../raw/omp-tips/2026-09-29-omp-web-search-tavily-source.md); [OMP Tavily 凭据设置的会话摘录](../../raw/omp-tips/2026-09-29-tavily-auth-storage-session.md)
-> Updated: 2026-09-29
+> Sources: OMP pi-coding-agent dist/cli.js + types (installed, 2026-09-19); OMP pi-coding-agent source (installed, 2026-09-29); 本机 OMP 19.5.0 源码与 WebSearchTool 实测, 2026-12-11
+> Raw: [web-search-provider-inventory](../../raw/omp-tips/2026-09-19-web-search-provider-inventory.md); [OMP Tavily 原生搜索与本地登录源码摘录](../../raw/omp-tips/2026-09-29-omp-web-search-tavily-source.md); [OMP Tavily 凭据设置的会话摘录](../../raw/omp-tips/2026-09-29-tavily-auth-storage-session.md); [OMP web_search 20 引擎冒烟、4 引擎质量对照与本机链调整摘录](../../raw/omp-tips/2026-12-11-omp-web-search-provider-smoke-and-quality-bench.md)
+> Updated: 2026-12-11
 
 ## Provider 清单
 
@@ -22,6 +22,8 @@ OMP 的 `web_search` 内置工具支持 25 个 provider，分四类：
 
 - `auto`：自动选第一个可用的
 - `parallel`：Parallel.ai 搜索 API（`api.parallel.ai/v1beta/search`），**不是**并发编排器。有 `PARALLEL_API_KEY` 走 hosted API；无 key 且无已配置 auth 时 fallback 到 keyless MCP 通道（`search.parallel.ai/mcp`）。已配置 auth 但凭证解析失败时直接报错，不走 keyless。
+  > **Status: Outdated** (2026-12-11)
+  > 19.5.0 源码常量为 `PARALLEL_MCP_URL = "https://mcp.parallel.ai/mcp"`，本机 `authStorage.keys.source('parallel')` 为 `undefined` 时走该无密钥 MCP 通路；此处旧记的 `search.parallel.ai/mcp` 与当前源码不一致。
 - `public`：并发调 5 个免凭证爬虫引擎（startpage/google/duckduckgo/ecosia/mojeek），`Promise.all` 并发 + URL 去重合并。不碰需凭证的 provider。
 
 ## Tavily 原生搜索的凭证来源
@@ -54,11 +56,28 @@ omp auth-broker login tavily
 ## LLM 可见的工具 schema
 
 LLM 只能传 `query`（必填）、`limit`、`max_tokens`、`num_search_results`、`recency`、`temperature`。**不能选 provider**。
+> **Status: Outdated** (2026-12-11)
+> 19.5.0 起，开关 `providers.webSearchProviderChoice` 打开时 `web_search` 额外暴露可选参数 `provider`，取值为 `auto` 加当前 `web` 链的搜索引擎家族（去重）。省略或 `auto` 走整条链并回退；点名单个引擎失败时不回退。枚举在会话首次读取时构建并缓存。
 
 ## 查询语法增强
 
 OMP 解析 query 中的 `site:`、`before:`/`after:`、`intitle:`、`inurl:`、`filetype:`、`"exact phrase"`、`-term`、`OR`。支持原生过滤的 provider 映射到 API 参数；不支持的做后置过滤。
 
+## 引擎实测质量（19.5.0，本机）
+
+20 引擎冒烟后只有 4 个返回结果：`exa`（2342ms）、`parallel`（2776ms）、`firecrawl`（4648ms）、`openai`（`copilot-api/gpt-6.1-terra`，7164ms）。其余失败形态：`tavily` 返回 432 套餐额度用尽；`kimi` 403；`duckduckgo` 触发 bot 校验；`startpage` 与 `public` 无可渲染内容；`perplexity` 匿名配额/登录墙；`mojeek` 风控墙；`ecosia` 与 `google` 15 秒超时；`jina`、`zai`、`tinyfish`、`kagi`、`brave`、`synthetic`、`ollama` 未配置凭据。
+
+在 `Settings.init({ cwd: "/tmp" })` 之后复测 9 项，排除初始化不全造成的假阴性：7 个未配置凭据的引擎仍不可用，`perplexity` 命中 5 分钟 429 冷却。**教训**：脚本直调 `WebSearchTool` 前不初始化设置，会让依赖全局设置的引擎（如 `exa`）误报 `Settings not initialized`。
+
+3 题质量对照（当日 GitHub 新发布、中文 WSL2+mihomo 排障、Anthropic 官方文档 `OR` 查询），放宽到 90 秒超时后按内容质量排序：`exa` > `openai`（`copilot-api/gpt-6.1-terra`）> `parallel` > `firecrawl`。`exa` 三题都是 5 条零重复且摘录切中答案段；`openai` 的 Q1/Q3 准确但 Q2 返回 504，且只给综合摘要；`parallel` 摘录最长（单条最长 3989 字符）但去重差、Q1 连续两轮 `ECONNRESET`；`firecrawl` 最稳但极新内容索引滞后、摘录偏页头。
+
+## 无匿名通路的引擎
+
+`web/tavily` 只有 API key 通路：`isAvailable()` 要求凭据库有 `tavily` 或环境变量 `TAVILY_API_KEY`，请求固定带 `Authorization: Bearer <apiKey>`，无匿名回退，删掉 key 只会报 `Tavily credentials not found`。
+
+`web/parallel` 相反：`isAvailable()` 恒为 `true`，无凭据时走公开 MCP（只发查询与目标，不带会话或模型标识），已配置凭据但解析失败则直接报错、不降级到匿名。
+
 ## See Also
 
 - [自定义 Responses API 端点接入](web-search-custom-responses-provider.md)
+- [OMP 19.5.0：按使用行为看变化](../omp/release-19-5-0.md)
