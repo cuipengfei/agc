@@ -1235,15 +1235,15 @@
       "updatedAt": "2026-12-05T16:47:20.122Z"
     },
     "setup-matt-pocock-skills": {
-      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
       "installedAt": "2026-07-05T14:33:58.685Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "7379433cdc4d65a022cf6747153be29e38a54fbf",
+      "skillFolderHash": "d14c4967adc140222e740cacb0080c1e1bad83b3",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-07T12:43:34.214Z"
+      "updatedAt": "2026-12-12T11:44:36.861Z"
     },
     "setup-pre-commit": {
       "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
@@ -1506,15 +1506,15 @@
       "updatedAt": "2026-12-05T16:47:20.142Z"
     },
     "wayfinder": {
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
       "installedAt": "2026-08-05T13:34:32.066Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "c07afab997657c6a95f4a26bc335d6bc431e81a9",
+      "skillFolderHash": "1ff04a2f61432554ac7cac676c0b01e682474dd6",
       "skillPath": "skills/engineering/wayfinder/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-05T16:47:20.144Z"
+      "updatedAt": "2026-12-12T11:44:36.937Z"
     },
     "why": {
       "commit": "078ec1c5ded3cb9cf14923e2353443af352ba733",

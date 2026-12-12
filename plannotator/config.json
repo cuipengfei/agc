@@ -7,7 +7,7 @@
     "lineDiffType": "word-alt",
     "lineBgIntensity": "subtle",
     "hideWhitespace": true,
-    "fontFamily": "Source Code Pro",
+    "fontFamily": "JetBrains Mono",
     "showDiffBackground": true,
     "tabSize": 2,
     "expandUnchanged": false
