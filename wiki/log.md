@@ -3599,3 +3599,16 @@
 ## [2026-12-12] lint | 662 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 本轮 ingest 后按仓库要求运行 `python3 tools/wiki-check/check_evidence.py .`，全库报告 662 条 suspect、0 evidence error、0 unreferenced raw。另对本轮 10 篇新增/更新文章单独复跑同一脚本，得 21 条 suspect，全部对照 raw 上下文人工判定，未自动修改。
 - 已知假阳性形态：产品版本号（`19.4.9`、`19.4.11`、`18.13.1`）、See Also 链接文本、raw 里 fenced code block 中的数字（`0.5`/`0.65`/`0.8`/`0.7`/`0.6`）、行号被截断（`1506-15`、`1149-11`、`2240-22` 等）、派生时间戳与耗时（`5.60`、`15.73`、`11.11`、`1.105`、`2026121`、`043208.17531`）、英文原文引号（`Toggle slow mode...` 等）。均能在对应 raw 正文或链接到的文章中定位，无实质证据错误。
+
+## [2026-12-12] ingest | 2026 年 12 月前沿编码模型三维度多源对比（Gemini 4 / GPT Astra / GPT Sol）
+- Disposition: New
+- Raw: raw/ai-coding-agents/2026-12-12-gemini4-gpt6-astra-sol-multisource-eval.md
+- Created: wiki/ai-coding-agents/frontier-coding-models-2026-12-comparison.md
+
+## [2026-12-12] ingest | LLM 多准则模型评测框架：术语、邻近领域与混杂控制
+- Disposition: New
+- Raw: raw/agent-tooling/2026-12-12-llm-multicriteria-eval-methodology-refs.md
+- Created: wiki/agent-tooling/llm-multicriteria-eval-framework.md
+
+## [2026-12-12] lint | 662 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 本轮 2 篇新增文章单独复跑 `python3 tools/wiki-check/check_evidence.py . wiki/ai-coding-agents/frontier-coding-models-2026-12-comparison.md wiki/agent-tooling/llm-multicriteria-eval-framework.md`，结果 0 fidelity suspect、0 evidence error、0 unreferenced raw；全库维持 662 条既有 suspect，无新增。

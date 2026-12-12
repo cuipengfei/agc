@@ -78,6 +78,7 @@ Agent 周边工具、安装配置与工作流 Skill。
 | [配置与代码任务的范围控制、恢复与验证](agent-tooling/scope-control-and-verification-discipline.md) | 边界写进子任务描述；仓库副本作恢复基线（5 个文件、48 处角色引用）；长等待设停止条件；统计字段不等于事实分类；正式提交/推送前按仓库清单全量验证，`e7c29f803c` 全量 5404 项通过；公开 Issue #20904 的窄检查冲突；2026-12-02 补批注确认不等于执行授权；2026-12-08 补事实与推断标注、矛盾查时间线、形态不混同、真机优先与当前会话即验证对象 | 2026-12-08 |
 | [ICM Architect：用文件夹结构组织 agent 工作的 skill](agent-tooling/icm-architect.md) | Agent Skill：Build/Restructure 两模式；编号目录、合同、模板与 check.md 组成工作区；三 primitives、五 forms、walk test；仓库 13 个提交、无测试与 CI，9 个 open issue 与 7 个 open PR；quotes.py 非拉丁引语误通过、viz.py 正文打包与 CDN 边界 | 2026-12-06 |
 | [ICM 工作区与 LLM Wiki 的分工](agent-tooling/icm-workspace-vs-llm-wiki.md) | 增量合并知识库与阶段化工作区的五维差异：变化模型、状态记录、上下文边界、校验脚本、旧目录治理；三类选型规则与并用方式；ICM 脚本地界 | 2026-12-06 |
+| [LLM 多准则模型评测框架：术语、邻近领域与混杂控制](agent-tooling/llm-multicriteria-eval-framework.md) | 8 篇核验文献沉淀的 10 个评测术语（三角互证、帕累托前沿、排序聚合、测量风险、规约投机、指令遵循、风格控制、谄媚、信任校准、路由级联）、3 个邻近领域失效边界与 4 个必查混杂项 | 2026-12-12 |
 
 ## gateway-maintenance
 
@@ -151,6 +152,7 @@ AI coding agent、IDE 与 harness 的横向比较。
 | [pstack 与 matt 的同场景选型](ai-coding-agents/pstack-vs-matt-skill-selection.md) | 14 组同场景配对与四档触发机制；二选一、互补先后、按对象分流、单方独有的判据；同名遮蔽两处指向专文 | 2026-11-20 |
 | [中文社区转述的 poteto 提示词与 pstack 技能映射](ai-coding-agents/poteto-prompt-plays-and-pstack-mapping.md) | 两篇公众号转述的 100 倍目标四件套、消融评估三组 A/B/C 与审计提示词；逐条映射到 pstack 技能与 playbook；principle 一级目录层级与不可模型触发的边界 | 2026-12-09 |
 | [Claude Code v2.1.339 发布变更要点](ai-coding-agents/claude-code-2-1-339-release.md) | 全平台 AOT 二进制与 Linux/macOS 运行边界、跨账号会话确认、auto mode 安全检查下线警告、Self-hosted runner 破坏性变更、Mods 无 JIT 与 `/btw` 跟随 `promptCacheTtl` | 2026-12-08 |
+| [2026 年 12 月前沿编码模型三维度多源对比（Gemini 4 / GPT Astra / GPT Sol）](ai-coding-agents/frontier-coding-models-2026-12-comparison.md) | Gemini 4 四款、GPT Astra 三代与 GPT Sol 四代共 11 款模型在代码质量、严谨度与人类对话感三项的多源实测、脚手架与思考档位混杂、1–11 综合排序及分场景路由建议 | 2026-12-12 |
 
 ## better-harness
 
