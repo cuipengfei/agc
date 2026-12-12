@@ -408,7 +408,7 @@ OMP Mnemopi 的记忆 scoping、召回与 consolidation 生命周期。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
-| [OMP Mnemopi Consolidation 生命周期](omp-mnemopi/consolidation-lifecycle.md) | 三种 scoping 的写入/召回路由、retain scope:"global" 参数与实测、模式切换与 consolidation 边界；自动 retain 每 4 个用户轮与 extract 边界、整合 `llm_used: 0` 的源码依据 | 2026-10-27 |
+| [OMP Mnemopi Consolidation 生命周期](omp-mnemopi/consolidation-lifecycle.md) | 三种 scoping 的写入/召回路由、retain scope:"global" 参数与实测、模式切换与 consolidation 边界；自动 retain 每 4 个用户轮与 extract 边界、整合 `llm_used: 0`；2026-12-12 补 `degradeEpisodic` 三级降级、系统提示词未引导 `memory_edit` 与本机库清理边界 | 2026-12-12 |
 | [OMP 记忆后端对比：Mnemopi vs Hindsight vs Sharpshooter](omp-mnemopi/memory-backends-comparison.md) | 三后端定位、安装、LLM/embedding/reranker 配置、迁移路径；外部叠加方案 ai-memory（非第五个后端、并存需先关 memory.backend） | 2026-10-27 |
 | [OMP Mnemopi Auto-Recall 注入机制](omp-mnemopi/auto-recall-injection.md) | 注入时机/次数、query 构造、注入位置、facts 只读与 quit/resume cache 影响；一次性注入的三处标志位与 8/5000/3 取值；19.5.1 修复首轮技能标题召回，改搜用户输入 | 2026-12-12 |
 | [Mnemopi 数据模型与 Recall/Reflect](omp-mnemopi/data-model-and-retrieval.md) | 表职责、working→episodic→facts 关系、recall/reflect 查询路径、FTS 与 embedding 辅助表、facts 只读（memory_edit 不可改）；分层打分与默认权重 0.5/0.3/0.2；19.5.1 新增 denseMinCosine 向量阈值 | 2026-12-12 |
@@ -531,6 +531,7 @@ AI software factory 的概念判据、部署形态、真工厂短名单与机械
 | [roboomp：自托管 GitHub 维护流程](software-factory/roboomp-github-maintenance-factory.md) | GitHub 事件、OMP 会话、Issue 与外部 PR 工作流、Bun 检查及跳过条件、#19164 历史处理、源码部署与网络查询边界 | 2026-11-14 |
 | [Phodal 的 Loop 软件工厂](software-factory/phodal-loop-software-factory.md) | Coding Agent 通用化后的瓶颈迁移；Loop 与软件工厂定义；Managed Agent；任务、职责、项目三种上下文；Spec 生产订单；验证、指标与自治闭环；观点文章边界 | 2026-12-03 |
 | [软件工厂应该低产出：Goedecke 的判断力优先论](software-factory/low-output-volume-software-factory.md) | 反对“工厂必喷代码”的默认框架：100x/1000x PR 焦虑、一次性迁移波峰、高价值改动约两千行、好产品瓶颈在品味与判断力；理想形态内部多写、对外一天一个小而对的 PR；2026-12-12 补 Ryo Lu 访谈（软件工厂 vs 文艺复兴）与《敏捷这次真的死了》（Value-Loop-Trust、Impatient Programming）二手观点对照 | 2026-12-12 |
+| [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](software-factory/software-factory-slop-and-verification-limits.md) | 综合 Dex Horthy（Slop Code Bench 16.3%、12 条实践、Anti-Slop Manifesto）、Armin & Mario（Lean 形式化验证局限、跨模型对抗审查、回路里的人）与 Steve Yegge（Wyvern 日产 50–100 功能、Trash Mountain、over-fencing、每两月重建）三场一线演讲 | 2026-12-12 |
 
 ## software-testing
 

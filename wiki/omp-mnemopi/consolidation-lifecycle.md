@@ -1,8 +1,8 @@
 # OMP Mnemopi Consolidation 生命周期
 
-> Sources: OMP session investigation, 2026-08-23; can1357/oh-my-pi Git history, source, issues and PRs, 2026-08-31; OMP 源码 d49918fab2
-> Raw: [2026-08-23-omp-mnemopi-investigation](../../raw/omp-mnemopi/2026-08-23-omp-mnemopi-investigation.md); [2026-08-31-mnemopi-scoping-history](../../raw/omp-mnemopi/2026-08-31-mnemopi-scoping-history.md); [2026-09-21-mnemopi-data-model](../../raw/omp-mnemopi/2026-09-21-mnemopi-data-model.md); [2026-09-28-mnemopi-scoping-global-retain-test](../../raw/omp-mnemopi/2026-09-28-mnemopi-scoping-global-retain-test.md); [2026-09-27-omp-18-3-3-predictive-text-engine](../../raw/omp/2026-09-27-omp-18-3-3-predictive-text-engine.md); [2026-10-27 Mnemopi 捕获与 LLM 边界](../../raw/omp-mnemopi/2026-10-27-mnemopi-capture-and-llm-boundaries.md); [2026-10-27 本机 Mnemopi 库统计](../../raw/omp-mnemopi/2026-10-27-local-mnemopi-bank-stats.md)
-> Updated: 2026-10-27
+> Sources: OMP session investigation, 2026-08-23; can1357/oh-my-pi Git history, source, issues and PRs, 2026-08-31; OMP 源码 d49918fab2; 本机 pi-mnemopi / pi-coding-agent 源码与 mnemopi.db 只读核查, 2026-12-12
+> Raw: [2026-08-23-omp-mnemopi-investigation](../../raw/omp-mnemopi/2026-08-23-omp-mnemopi-investigation.md); [2026-08-31-mnemopi-scoping-history](../../raw/omp-mnemopi/2026-08-31-mnemopi-scoping-history.md); [2026-09-21-mnemopi-data-model](../../raw/omp-mnemopi/2026-09-21-mnemopi-data-model.md); [2026-09-28-mnemopi-scoping-global-retain-test](../../raw/omp-mnemopi/2026-09-28-mnemopi-scoping-global-retain-test.md); [2026-09-27-omp-18-3-3-predictive-text-engine](../../raw/omp/2026-09-27-omp-18-3-3-predictive-text-engine.md); [2026-10-27 Mnemopi 捕获与 LLM 边界](../../raw/omp-mnemopi/2026-10-27-mnemopi-capture-and-llm-boundaries.md); [2026-10-27 本机 Mnemopi 库统计](../../raw/omp-mnemopi/2026-10-27-local-mnemopi-bank-stats.md); [2026-12-12 Mnemopi 降级、Forget 与提示词核查](../../raw/omp-mnemopi/2026-12-12-mnemopi-degrade-forget-and-prompt-audit.md)
+> Updated: 2026-12-12
 
 ## Overview
 
@@ -134,7 +134,20 @@ OMP 启动 Mnemopi bank 时（`backend.ts:94-96` 调用 `state.promoteEligibleWo
 
 详见 [Mnemopi 数据模型与 Recall/Reflect](data-model-and-retrieval.md)。
 
+## Episodic 分层降级与主动清理边界（2026-12-12 源码与本机库核查）
+
+除 `sleep()` 归并外，`pi-mnemopi/src/core/beam/consolidate.ts:940-1035` 实现了 `degradeEpisodic()` 后台三级降级：
+
+- 按 `TIER2_DAYS` 将旧 `tier = 1` 行降为 `tier = 2`，正文截断为 `content.slice(0, 800)`；
+- 按 `TIER3_DAYS` 将旧 `tier = 2` 行降为 `tier = 3`，超 `TIER3_MAX_CHARS` 时调用 `extractKeySignal` 抽取关键句；
+- 正文变更时调用 `invalidateEpisodicVectors` 删除 `memory_embeddings` 对应行并将 `episodic_memory.binary_vector` 置为 `NULL`。
+
+主动清理侧，源码在 `pi-mnemopi/src/core/memory.ts:568,666` 暴露了 `forget()`（调用 `forgetWorking`），工具层暴露了 `memory_edit`（含 `update`、`forget`、`invalidate`）。但 `pi-coding-agent/src/prompts/system/mnemopi-instructions.md` 系统提示词只引导 Agent 主动使用 `recall`、`retain`、`reflect`（且本机开启 `autoRetain`），全文未提及 `memory_edit` 或定期清理。
+
+2026-12-12 只读查询 `~/.omp/agent/memories/mnemopi/mnemopi.db`：`working_memory` 共 95 行（全部已 `consolidated_at`）、`episodic_memory` 共 22 行（`tier = 1` 为 7 行，`tier = 2` 为 15 行且均已标 `degraded_at`）、`memoria_facts` 共 844 行、`conflicts` 为 0 行；上述表的 `valid_until`、`superseded_by` 与 `valid_to_msg_idx` 均为 0 行。证据边界：`forget()` 为直接删行操作，不留墓碑字段，因此数据库现状仅能确认未留下标记失效或替代记录，无法回溯历史上是否执行过 `forget()`。
+
 ## See Also
 
 - [浏览历史 RAG：Hister 的能力与边界](../personal-knowledge/browser-history-rag.md) — 对比个人文档检索与 Agent 记忆系统
 - [Harness 格式与上下文载体](../harness-engineering/harness-formats-and-context-carriers.md) — 记忆、压缩和上下文载体的边界
+- [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](../software-factory/software-factory-slop-and-verification-limits.md) — 对比 Steve Yegge 对记忆系统只增不删的经验断言

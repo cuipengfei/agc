@@ -3665,3 +3665,11 @@
 ## [2026-12-12] lint | 676 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 本轮新增与更新后运行 `python3 tools/wiki-check/check_evidence.py .`，全库 676 条 suspect、0 evidence error、0 unreferenced raw（较上一轮 669 条新增 7 条）。
 - 对本轮涉及的 3 篇文章单独复跑同一脚本，`pstack-ports-landscape.md` 为 0 suspect，`100x-engineer-skill-and-pstack-ub-comparison.md` 的 5 条（`2026-11-23`、`2026-12-11`、`2026-12-09`、`0.1`、`1.2`）与 `low-output-volume-software-factory.md` 的 2 条（`2026-12`、`2026-12-12`）均对照 raw 上下文判定为 ISO 时间戳前缀、版本号/耗时截断及小节日期假阳性，未自动修改。
+
+## [2026-12-12] ingest | Software Factory 防 Slop、验证边界与 Trash Mountain 教训
+- Disposition: New
+- Raw: raw/software-factory/2026-11-23-dex-horthy-12-rules-software-factory-no-slop.md; raw/software-factory/2026-11-17-armin-mario-writing-code-that-doesnt-suck.md; raw/software-factory/2026-11-24-steve-yegge-escape-from-trash-mountain.md
+
+## [2026-12-12] ingest | OMP Mnemopi Consolidation 生命周期
+- Disposition: Update
+- Raw: raw/omp-mnemopi/2026-12-12-mnemopi-degrade-forget-and-prompt-audit.md
