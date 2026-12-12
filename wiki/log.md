@@ -3651,3 +3651,17 @@
 ## [2026-12-12] lint | 669 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 本轮更新后运行 `python3 tools/wiki-check/check_evidence.py .`，全库 669 条 suspect、0 evidence error、0 unreferenced raw，较上一轮无新增。
 - 对 `wiki/gateway-maintenance/gemini-web2api-chrome-cookie-sync.md` 单独复跑，仅余既有的 `0.1`（第一份 raw fenced code block 中的 `STARTUP_DELAY_MIN = 0.1`），新增的接口边界、SHA-256 前缀与时间线均为 0 suspect。
+
+## [2026-12-12] ingest | 100x-engineer-skill 与 pstack / ub-mode 三层验证对照
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-12-100x-engineer-skill-source-and-sandbox-probe.md
+- Created: wiki/ai-coding-agents/100x-engineer-skill-and-pstack-ub-comparison.md
+- Updated: pstack 移植版生态全景
+
+## [2026-12-12] ingest | 软件工厂应该低产出：Goedecke 的判断力优先论
+- Disposition: Update
+- Raw: raw/software-factory/2026-12-12-ryo-lu-interview-and-agile-death-commentary.md
+
+## [2026-12-12] lint | 676 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 本轮新增与更新后运行 `python3 tools/wiki-check/check_evidence.py .`，全库 676 条 suspect、0 evidence error、0 unreferenced raw（较上一轮 669 条新增 7 条）。
+- 对本轮涉及的 3 篇文章单独复跑同一脚本，`pstack-ports-landscape.md` 为 0 suspect，`100x-engineer-skill-and-pstack-ub-comparison.md` 的 5 条（`2026-11-23`、`2026-12-11`、`2026-12-09`、`0.1`、`1.2`）与 `low-output-volume-software-factory.md` 的 2 条（`2026-12`、`2026-12-12`）均对照 raw 上下文判定为 ISO 时间戳前缀、版本号/耗时截断及小节日期假阳性，未自动修改。

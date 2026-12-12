@@ -1,8 +1,8 @@
 # pstack 移植版生态全景
 
-> Sources: GitHub Search API / repo_view / Tavily, 2026-10-05; poteto-mode SKILL.md 原文, 2026-10-05; 仓库树枚举与抽取（backnotprop/pstack@25abb38559ddbabec563646224d09eff9a250eca，已安装 56 个 SKILL.md 逐字节比对一致）, 2026-10-29; ub-mode 与 pstack 官方归属资料, 2026-11-12; 本机 22 本 playbook 正文清点, 2026-11-20; GitHub backnotprop/pstack（HEAD 0ee0b4e，0.15.51）与 PR #29 Antigravity 适配核对, 2026-12-06
-> Raw: [github-pstack-ports-search](../../raw/ai-coding-agents/2026-10-05-github-pstack-ports-search.md); [pstack-poteto-mode-skill](../../raw/ai-coding-agents/2026-10-05-pstack-poteto-mode-skill.md); [pstack-skill-graph-extraction](../../raw/ai-coding-agents/2026-10-29-pstack-skill-graph-extraction.md); [ub-mode 来源、署名与提交记录](../../raw/ai-coding-agents/2026-11-12-ub-mode-origin-and-attribution.md); [pstack 作者、上游与镜像归属](../../raw/ai-coding-agents/2026-11-12-pstack-attribution-and-mirror.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [pstack 0.15.43–0.15.51 新增能力、Antigravity 适配与动工前三件套原文摘录](../../raw/ai-coding-agents/2026-12-06-pstack-0-15-51-additions-and-antigravity.md)
-> Updated: 2026-12-06
+> Sources: GitHub Search API / repo_view / Tavily, 2026-10-05; poteto-mode SKILL.md 原文, 2026-10-05; 仓库树枚举与抽取（backnotprop/pstack@25abb38559ddbabec563646224d09eff9a250eca，已安装 56 个 SKILL.md 逐字节比对一致）, 2026-10-29; ub-mode 与 pstack 官方归属资料, 2026-11-12; 本机 22 本 playbook 正文清点, 2026-11-20; GitHub backnotprop/pstack（HEAD 0ee0b4e，0.15.51）与 PR #29 Antigravity 适配核对, 2026-12-06; DeadInternetStudios/100x-engineer-skill 源码与 skills.sh 快照, 2026-12-12
+> Raw: [github-pstack-ports-search](../../raw/ai-coding-agents/2026-10-05-github-pstack-ports-search.md); [pstack-poteto-mode-skill](../../raw/ai-coding-agents/2026-10-05-pstack-poteto-mode-skill.md); [pstack-skill-graph-extraction](../../raw/ai-coding-agents/2026-10-29-pstack-skill-graph-extraction.md); [ub-mode 来源、署名与提交记录](../../raw/ai-coding-agents/2026-11-12-ub-mode-origin-and-attribution.md); [pstack 作者、上游与镜像归属](../../raw/ai-coding-agents/2026-11-12-pstack-attribution-and-mirror.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [pstack 0.15.43–0.15.51 新增能力、Antigravity 适配与动工前三件套原文摘录](../../raw/ai-coding-agents/2026-12-06-pstack-0-15-51-additions-and-antigravity.md); [100x-engineer-skill 一手源码盘点、沙箱实测与 pstack / ub-mode 对照采集](../../raw/ai-coding-agents/2026-12-12-100x-engineer-skill-source-and-sandbox-probe.md)
+> Updated: 2026-12-12
 
 ## Overview
 
@@ -15,6 +15,10 @@ pstack 是 Lauren Tan 为 Cursor 编写的工程工作流 skill 插件，原版�
 ## 明确衍生：ub-mode
 
 `unclebob/ub-mode` 官方 README 明确声明它取材自 @poteto 的 `poteto-mode/pstack`，经过精简并加入 Crapper、Dryer、Mutator 等质量检查工具。其初始提交作者记录与 LICENSE 署名均为 Robert C. Martin。作者归属、提交历史和原则思想来源见 [pstack 与 ub-mode 的作者归属及原则来源](pstack-ub-mode-authorship-and-principle-origins.md)。
+
+## 明确衍生：100x-engineer-skill
+
+`DeadInternetStudios/100x-engineer-skill`（MIT 协议）在 `UPSTREAM.md` 与 `lib/upstream.json` 中锚定上游 `cursor/plugins/pstack` commit `bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`，面向单线程端到端原型交付，裁掉委派实现、`swarm`、`arena` 评审团、按角色分派 subagent 模型与 PR 收尾流程，打包为 15 个 `SKILL.md` 加零第三方运行时依赖的 Node `>=22` CLI（内置 `verify/ledger.tsv` 哈希账本与 JS/TS 自动变异）。截至 2026-12-12 20:36 快照，GitHub 为 6,306 stars、`skills.sh` 共 10.5K 总安装；详细源码边界、沙箱实测与三层验证对照见 [100x-engineer-skill 与 pstack / ub-mode 三层验证对照](100x-engineer-skill-and-pstack-ub-comparison.md)。
 
 ## 移植版排行（2026-10-05 采集）
 

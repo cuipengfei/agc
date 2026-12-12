@@ -1,8 +1,8 @@
 # 软件工厂应该低产出：Goedecke 的判断力优先论
 
-> Sources: Sean Goedecke, Software factories should have a low output volume, 2026-12-11
-> Raw: [Software factories should have a low output volume](../../raw/software-factory/2026-12-11-goedecke-software-factories-low-output-volume.md)
-> Updated: 2026-12-11
+> Sources: Sean Goedecke, Software factories should have a low output volume, 2026-12-11; 公众号「歪脖抠腚」转述《塞掐 Side Chat》E435（二手）, 2026-12-11; 公众号「撞击复杂核作社」《敏捷这次真的死了》, 2026-12-10
+> Raw: [Software factories should have a low output volume](../../raw/software-factory/2026-12-11-goedecke-software-factories-low-output-volume.md); [Ryo Lu 访谈与《敏捷这次真的死了》观点摘录](../../raw/software-factory/2026-12-12-ryo-lu-interview-and-agile-death-commentary.md)
+> Updated: 2026-12-12
 
 ## Overview
 
@@ -34,7 +34,15 @@ Sean Goedecke 反对当前关于 software factory 的默认前提——即工厂
 - 纯 AI 驱动的代码库是否可持续？
 - software factory 到底是开发者工具，还是开发者替代品？
 
+## 行业一线分歧补充（2026-12）
+
+2026 年 12 月的两篇中文行业观点与 Goedecke 的讨论形成对照，集中体现了「作品导向」与「高吞吐机器验证」两条路线的张力：
+
+- **Ryo Lu 访谈（歪脖抠腚据 INSIDE《塞掐 Side Chat》E435 英文字幕整理，2026-12-11）**：前 Cursor 设计主管 Ryo Lu 认为代码是人类书面语言中唯一能被执行并变成真实软件的媒介，但他明确反感以代码量与 PR 数量为尺子的「软件工厂」叙事，并在 X 上屏蔽了 Lauren（poteto）。他把当下分为两条路线——一条是人当监工、放任 Agent 产出三百个无人细看 PR 的软件工厂，另一条是用 AI 把实现周期从一年压到一周、让打磨了四五年的设计想法面世（举 Stripe Press 三维实体书架网站为例）。
+- **《敏捷这次真的死了》（撞击复杂核作社，2026-12-10）**：作者站在高吞吐机器验证一侧，认为「古法编程」经济约束消失让大写 Agile 仪式失效、小写 agility 更加稀缺，工程重心转向价值（Value）、闭环（Loop）、信任（Trust：质量、对齐、透明）三角；他总结 2026 年经历了 SDD → Harness / Loop / Graph → Impatient Programming（IMP，Obie Fernandez 重写 XP 29 条规则，容忍九成中间产出被扔掉、把纪律焊进 CI/CD 与类型系统）三次跃迁，并推崇 Lauren Tan 提倡的 `Review Proof, Not Code` 与 TLA+/Lean 形式化验证。
+
 ## 证据边界
 
 - 文中 100x/1000x、十亿行、三千多万行、两千行、每天一个 PR、数百万美元 token 均为作者举例或个人经验估算，没有外部实测数据支撑。
 - 文章是观点评论，不是对现有工厂产品的评测；对具体实现是否真能“内部多写、外部少交付”未给工程方案。
+- 2026-12-12 补充的 Ryo Lu 访谈系公众号据播客 YouTube 英文字幕二次转译，涉及公司人数与个人动向均属单方口述；《敏捷这次真的死了》属敏捷教练的行业观点评论，均无独立实证统计。
