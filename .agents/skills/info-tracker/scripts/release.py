@@ -1,7 +1,15 @@
 import json
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
+
+
+DEFAULT_MAX_WORKERS = 8
+
+
+class _MissingRepo(dict):
+    """Distinguish a missing repository from an existing empty state."""
 
 
 def _read_json(path: Path, default):
@@ -47,29 +55,13 @@ def _release_list(value) -> list:
     return sorted(releases, key=lambda item: item["published_at"], reverse=True)
 
 
-def collect(state_dir: Path, config) -> dict:
-    changes = []
-    errors = []
-    state_path = state_dir / "state.json"
-    try:
-        state = _read_json(state_path, {"pairs": [], "repos": {}, "solo": []})
-        if not isinstance(state, dict) or not isinstance(state.get("repos"), dict):
-            raise ValueError("state.json must contain a repos object")
-    except (OSError, ValueError) as exc:
-        return {
-            "status": "error",
-            "changes": [],
-            "errors": [f"{source['owner']}/{source['repo']}: {exc}" for source in config],
-        }
-
-    checked_at = datetime.now(timezone.utc).isoformat()
-    for source in config:
+def _collect_repo(state_dir: Path, source: dict, previous_raw, checked_at: str) -> tuple[str, dict | None, list, str | None]:
         owner = source["owner"]
         key = source["repo"]
         repository = f"{owner}/{key}"
         cache_path = state_dir / "repos" / f"{key}.json"
         try:
-            previous = state["repos"].get(key, {})
+            previous = previous_raw
             if not isinstance(previous, dict):
                 raise ValueError("repository state must be a JSON object")
             version_history = previous.get("version_history", [])
@@ -91,7 +83,16 @@ def collect(state_dir: Path, config) -> dict:
             if not isinstance(previous.get("history", []), list):
                 raise ValueError("repository history must be a JSON array")
             cached = _release_list(_read_json(cache_path, []))
-            baseline_cache = cached if key not in state["repos"] else []
+            baseline_cache = cached if isinstance(previous_raw, _MissingRepo) else []
+            known_tags = {entry["tag"] for entry in version_history}
+            known_tags.update(entry["tag_name"] for entry in baseline_cache)
+            if previous.get("latest_tag"):
+                known_tags.add(previous["latest_tag"])
+            published_history = [previous.get("latest_published", "")]
+            published_history.extend(entry.get("published_at", "") for entry in version_history)
+            published_history.extend(entry["published_at"] for entry in baseline_cache)
+            cutoff = max(published_history)
+            has_baseline = bool(known_tags or cutoff)
             page_size = 30
             page_releases = []
             for page_number in (1, 2, 3):
@@ -104,23 +105,21 @@ def collect(state_dir: Path, config) -> dict:
                 page = json.loads(result.stdout)
                 if not isinstance(page, list):
                     raise ValueError("release response page must be a JSON array")
+                page_items = _release_list(page)
                 page_releases.extend(page)
-                if len(page) < page_size:
+                if len(page) < page_size or (
+                    has_baseline
+                    and any(
+                        item["tag_name"] in known_tags
+                        or (cutoff and item["published_at"] < cutoff)
+                        for item in page_items
+                    )
+                ):
                     break
-            # The fetch covers up to three pages; previously cached releases remain available.
             releases = _release_list(page_releases)
             if not releases:
-                continue
+                return key, None, [], None
 
-            known_tags = {entry["tag"] for entry in version_history}
-            known_tags.update(entry["tag_name"] for entry in baseline_cache)
-            if previous.get("latest_tag"):
-                known_tags.add(previous["latest_tag"])
-            published_history = [previous.get("latest_published", "")]
-            published_history.extend(entry.get("published_at", "") for entry in version_history)
-            published_history.extend(entry["published_at"] for entry in baseline_cache)
-            cutoff = max(published_history)
-            has_baseline = bool(known_tags or cutoff)
             new_changes = []
             for item in reversed(releases):
                 if (
@@ -174,15 +173,51 @@ def collect(state_dir: Path, config) -> dict:
                 previous.get("history", [])
                 + [{"checked_at": checked_at, "tag": updated["latest_tag"]}]
             )[-20:]
-            next_state = dict(state)
-            next_state["repos"] = {**state["repos"], key: updated}
             _write_json(cache_path, _release_list(releases + cached))
-            _write_json(state_path, next_state)
-            state = next_state
-            changes.extend(new_changes)
+            return key, updated, new_changes, None
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             detail = getattr(exc, "stderr", None) or str(exc)
-            errors.append(f"{repository}: {detail.strip()}")
+            return key, None, [], f"{repository}: {detail.strip()}"
+
+
+def collect(state_dir: Path, config, *, max_workers: int = DEFAULT_MAX_WORKERS) -> dict:
+    changes = []
+    errors = []
+    state_path = state_dir / "state.json"
+    try:
+        state = _read_json(state_path, {"pairs": [], "repos": {}, "solo": []})
+        if not isinstance(state, dict) or not isinstance(state.get("repos"), dict):
+            raise ValueError("state.json must contain a repos object")
+    except (OSError, ValueError) as exc:
+        return {
+            "status": "error",
+            "changes": [],
+            "errors": [f"{source['owner']}/{source['repo']}: {exc}" for source in config],
+        }
+
+    checked_at = datetime.now(timezone.utc).isoformat()
+
+    def run(source):
+        previous = state["repos"].get(source["repo"], _MissingRepo())
+        return _collect_repo(state_dir, source, previous, checked_at)
+
+    if max_workers <= 1 or len(config) <= 1:
+        results = [run(source) for source in config]
+    else:
+        with ThreadPoolExecutor(max_workers=min(max_workers, len(config))) as executor:
+            results = list(executor.map(run, config))
+
+    next_repos = dict(state["repos"])
+    any_updated = False
+    for key, updated, new_changes, error in results:
+        if updated is not None:
+            next_repos[key] = updated
+            any_updated = True
+        changes.extend(new_changes)
+        if error is not None:
+            errors.append(error)
+    if any_updated:
+        _write_json(state_path, {**state, "repos": next_repos})
 
     changes.sort(key=lambda item: item["published_at"])
     return {"status": "error" if errors else "ok", "changes": changes, "errors": errors}

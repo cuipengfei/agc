@@ -533,7 +533,7 @@
  },
  "providers.maxInFlightRequests": {
   "label": "最大并发请求数",
-  "desc": "每个 provider id（例如 \"openai\" 或 \"anthropic\"）允许的最大并发 LLM 请求数，在同一配置根下的本地 OMP 进程间共享。未列出的 provider 不受限制。"
+  "desc": "每个 provider id（例如 \"openai\" 或 \"anthropic\"）允许的最大并发 LLM 请求数，在同一配置根下的本地 OMP 进程间共享。未列出的 provider 若有认证规则声明的套餐上限则套用该上限，否则不限；配置项只能调低套餐上限，不能调高。"
  },
  "images.describeForTextModels": {
   "label": "为文本模型描述图片",
@@ -1274,6 +1274,10 @@
  "mnemopi.embeddingInputType": {
   "label": "Mnemopi Embedding 输入类型",
   "desc": "向 embedding API 发送 input_type：召回查询使用 query，保存的记忆使用 passage；NVIDIA NIM 的非对称 embedding 模型需要此字段。"
+ },
+ "mnemopi.denseMinCosine": {
+  "label": null,
+  "desc": "Mnemopi 纯向量召回（dense recall）的最小余弦相似度阈值，覆盖环境变量 MNEMOPI_DENSE_MIN_COSINE 与模型默认（Qwen3 与 Harrier 嵌入模型默认 0.5，其余模型默认 0.65）。非有限或非正数值会被忽略并回退，正数值上限截断为 1。"
  },
  "mnemopi.llmMode": {
   "label": "Mnemopi LLM 模式",
@@ -2309,7 +2313,7 @@
  },
  "browser.enabled": {
   "label": "浏览器",
-  "desc": "是否启用 browser eval 前置代码，让 agent 通过脚本执行浏览器自动化。"
+  "desc": "是否启用 browser eval 前置代码，以及 URL 读取时的无头浏览器回退。"
  },
  "browser.cdpUrl": {
   "label": "浏览器 CDP URL",

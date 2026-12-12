@@ -140,6 +140,25 @@ describe("dump-settings", () => {
 		expect(rowOf(data, "app.endpoint").default).toBe("https://api.example.com");
 		expect(rowOf(data, "app.apiKey").effective).toBe("<redacted>");
 	});
+
+	test("marks tuiEditable accurately for no-ui, number without options, and array without options", () => {
+		const srcUi = join(tmp, "mock-src-tui");
+		cpSync(MOCK_SRC, srcUi, { recursive: true });
+		const regPath = join(srcUi, "config/all-settings.ts");
+		writeFileSync(regPath, readFileSync(regPath, "utf8") + `
+register({ id: "app.hidden", type: "number", default: 1 });
+register({ id: "app.numNoOpts", type: "number", default: 5, ui: { tab: "app", group: "general", label: "Num No Opts", description: "Number without options" } });
+register({ id: "app.numWithOpts", type: "number", default: 10, ui: { tab: "app", group: "general", label: "Num With Opts", description: "Number with options", options: [{ value: 10, label: "10", description: "ten" }] } });
+`);
+		const data = dump(makeAgent({}), join(tmp, "tui-flags.json"), srcUi);
+		expect(rowOf(data, "app.title").tuiEditable).toBe(true);
+		expect(rowOf(data, "app.mode").tuiEditable).toBe(true);
+		expect(rowOf(data, "app.numWithOpts").tuiEditable).toBe(true);
+		expect(rowOf(data, "app.hidden").tuiEditable).toBe(false);
+		expect(rowOf(data, "app.numNoOpts").tuiEditable).toBe(false);
+		expect(rowOf(data, "app.fruits").tuiEditable).toBe(false);
+		expect(data.counts.configOnly).toBe(3);
+	});
 });
 
 describe("report-gaps", () => {
@@ -343,6 +362,16 @@ describe("render-html", () => {
 		expect(JSON.parse(embedded)).toEqual(data);
 		expect(data.counts.total).toBe(7);
 		expect(rowOf(data, "app.title").effective).toBe("Snapshot App");
+	});
+
+	test("HTML includes configOnly filter and badge for non-TUI settings", () => {
+		dump(makeAgent({}), settingsJson);
+		const outHtml = join(tmp, "tui-badge.html");
+		const res = render([settingsJson, outHtml, "--tr", TR_FULL]);
+		expect(res.exitCode).toBe(0);
+		const html = readFileSync(outHtml, "utf8");
+		expect(html).toContain('id="configOnly"');
+		expect(html).toContain('class="cfg-only-tag"');
 	});
 });
 

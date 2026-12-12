@@ -1,8 +1,8 @@
 # OMP cfg:// 配置解析：合并视图与 source 归属
 
-> Sources: 本会话对 cfg:// 的实测, 2026-10-11; omp Internal URLs 契约, 2026-10-11
-> Raw: [cfg:// 本会话实测](../../raw/omp-config/2026-10-11-cfg-url-resolution-session.md)
-> Updated: 2026-10-11
+> Sources: 本会话对 cfg:// 的实测, 2026-10-11; omp Internal URLs 契约, 2026-10-11; config/settings-defs.ts 的 TUI 入表规则核对, 2026-12-12
+> Raw: [cfg:// 本会话实测](../../raw/omp-config/2026-10-11-cfg-url-resolution-session.md); [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 阈值核查摘录](../../raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md)
+> Updated: 2026-12-12
 
 ## Overview
 
@@ -47,6 +47,8 @@ source: global config
 写 `cfg://<ns>/<key>` 默认只改会话这一层、且需用户批准，退出即失效；带 `…/save` 才落到 yaml 文件。会话内写入后应询问是否 save。
 
 本会话未发生任何 cfg:// 写入（仅两次读取：裸 `cfg://` 与 `cfg://mnemopi/scoping`），因此当前所有键的 `source` 只会是 default 或 global config，不存在"会话来源"那一层——该层是机制上的泛指，不是本会话实际产生的状态。
+
+TUI 不可见的键同样可写。config/settings-defs.ts 的 entryToSettingDef 以 if (!ui) return null 开头，还会隐藏没有 options 的 number 与没有 editor: "json" 或 options 的 array；19.5.1 下 698 个描述符中 210 项落入这一类，包括新增的 mnemopi.denseMinCosine。cfg-protocol.ts:1-21 按完整注册表寻址，因此这些键可用 cfg://<key> 会话覆盖或 cfg://<key>/save 持久化，不依赖 /settings 面板是否显示。
 
 ## See Also
 

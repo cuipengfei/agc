@@ -3,6 +3,7 @@ import http.client
 import json
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -12,6 +13,8 @@ from release import _write_json
 
 
 SOURCE = "GitHub Copilot changelog"
+DEFAULT_RECHECK_DAYS = 14
+DEFAULT_MAX_WORKERS = 8
 
 
 def _timestamp(value: str) -> datetime:
@@ -60,11 +63,32 @@ def _article(page: BeautifulSoup) -> dict:
     }
 
 
-def _fetch_articles(url: str, label: str, cutoff: datetime, previous: dict) -> dict:
-    urls = {key: article["url"] for key, article in previous.items()}
+def _needs_recheck(article: dict, recheck_cutoff: datetime) -> bool:
+    return (
+        _timestamp(article["published_at"]) >= recheck_cutoff
+        or _timestamp(article["modified_at"]) >= recheck_cutoff
+    )
+
+
+def _fetch_articles(
+    url: str, label: str, cutoff: datetime, previous: dict, *,
+    now: datetime | None = None, recheck_days: int = DEFAULT_RECHECK_DAYS,
+    max_workers: int = DEFAULT_MAX_WORKERS,
+) -> dict:
+    now = now or datetime.now(timezone.utc)
+    recheck_cutoff = max(cutoff, now - timedelta(days=recheck_days))
+    urls = {
+        key: article["url"] for key, article in previous.items()
+        if _needs_recheck(article, recheck_cutoff)
+    }
+    if previous:
+        latest_known = max(_timestamp(a["published_at"]) for a in previous.values())
+        scan_cutoff = max(cutoff, min(recheck_cutoff, latest_known))
+    else:
+        scan_cutoff = cutoff
     visited = set()
     # 列表日期可能比 JSON-LD 的 UTC 发布时间早一天。
-    listing_cutoff = (cutoff - timedelta(days=1)).date()
+    listing_cutoff = (scan_cutoff - timedelta(days=1)).date()
     while url:
         if url in visited:
             raise ValueError("changelog archive pagination contains a cycle")
@@ -85,15 +109,25 @@ def _fetch_articles(url: str, label: str, cutoff: datetime, previous: dict) -> d
                 if link is None:
                     raise ValueError("Copilot archive entry is missing its article URL")
                 article_url = urllib.parse.urljoin(url, link["href"])
-                urls[_article_id(article_url)] = article_url
+                entry_id = _article_id(article_url)
+                if entry_id not in previous or _needs_recheck(previous[entry_id], recheck_cutoff):
+                    urls[entry_id] = article_url
         next_page = page.select_one('a[rel="next"][href]')
         if min(dates) <= listing_cutoff or next_page is None:
             break
         url = urllib.parse.urljoin(url, next_page["href"])
 
+    url_list = list(urls.values())
+    if not url_list:
+        return {}
+    if max_workers <= 1 or len(url_list) == 1:
+        fetched = [_article(_get_page(u)) for u in url_list]
+    else:
+        with ThreadPoolExecutor(max_workers=min(max_workers, len(url_list))) as executor:
+            fetched = list(executor.map(lambda u: _article(_get_page(u)), url_list))
+
     articles = {}
-    for article_url in urls.values():
-        article = _article(_get_page(article_url))
+    for article in fetched:
         key = article["id"]
         if key in articles and articles[key] != article:
             raise ValueError(f"conflicting entries for changelog id {key}")
@@ -107,6 +141,13 @@ def collect(state_dir: Path, config) -> dict:
         days = config["backfill_days"]
         if isinstance(days, bool) or not isinstance(days, int) or days < 1:
             raise ValueError("backfill_days must be a positive integer")
+        recheck_days = config.get("recheck_days", DEFAULT_RECHECK_DAYS)
+        if isinstance(recheck_days, bool) or not isinstance(recheck_days, int) or recheck_days < 0:
+            raise ValueError("recheck_days must be a non-negative integer")
+        max_workers = config.get("max_workers", DEFAULT_MAX_WORKERS)
+        if isinstance(max_workers, bool) or not isinstance(max_workers, int) or max_workers < 1:
+            raise ValueError("max_workers must be a positive integer")
+        now = datetime.now(timezone.utc)
         state_path = state_dir / "state.json"
         if state_path.exists():
             state = json.loads(state_path.read_text(encoding="utf-8"))
@@ -119,7 +160,7 @@ def collect(state_dir: Path, config) -> dict:
             cutoff = _timestamp(state["cutoff"])
         else:
             state = {"articles": {}}
-            cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+            cutoff = now - timedelta(days=days)
 
         previous = {}
         for article in state["articles"].values():
@@ -135,7 +176,10 @@ def collect(state_dir: Path, config) -> dict:
                 "url": urllib.parse.urljoin(config["url"], key + "/"),
             }
 
-        current = _fetch_articles(config["url"], config["label"], cutoff, previous)
+        current = _fetch_articles(
+            config["url"], config["label"], cutoff, previous,
+            now=now, recheck_days=recheck_days, max_workers=max_workers,
+        )
         current = {
             key: article
             for key, article in current.items()

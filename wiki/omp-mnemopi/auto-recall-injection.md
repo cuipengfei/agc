@@ -1,8 +1,8 @@
 # OMP Mnemopi Auto-Recall 注入机制
 
-> Sources: 本地 @oh-my-pi/pi-coding-agent 与 @oh-my-pi/pi-mnemopi 包源码, 2026-09-06; OMP 源码 d49918fab2
-> Raw: [2026-09-06-mnemopi-auto-recall-injection](../../raw/omp-mnemopi/2026-09-06-mnemopi-auto-recall-injection.md); [2026-09-06-mnemopi-auto-recall-corrections](../../raw/omp-mnemopi/2026-09-06-mnemopi-auto-recall-corrections.md); [2026-09-21-mnemopi-data-model](../../raw/omp-mnemopi/2026-09-21-mnemopi-data-model.md); [2026-10-27 Mnemopi 捕获与 LLM 边界](../../raw/omp-mnemopi/2026-10-27-mnemopi-capture-and-llm-boundaries.md); [2026-10-27 本机 Mnemopi 库统计](../../raw/omp-mnemopi/2026-10-27-local-mnemopi-bank-stats.md)
-> Updated: 2026-10-27
+> Sources: 本地 @oh-my-pi/pi-coding-agent 与 @oh-my-pi/pi-mnemopi 包源码, 2026-09-06; OMP 源码 d49918fab2; OMP 19.5.1 agent-session.ts 与 skill-title-input.ts 核对, 2026-12-12
+> Raw: [2026-09-06-mnemopi-auto-recall-injection](../../raw/omp-mnemopi/2026-09-06-mnemopi-auto-recall-injection.md); [2026-09-06-mnemopi-auto-recall-corrections](../../raw/omp-mnemopi/2026-09-06-mnemopi-auto-recall-corrections.md); [2026-09-21-mnemopi-data-model](../../raw/omp-mnemopi/2026-09-21-mnemopi-data-model.md); [2026-10-27 Mnemopi 捕获与 LLM 边界](../../raw/omp-mnemopi/2026-10-27-mnemopi-capture-and-llm-boundaries.md); [2026-10-27 本机 Mnemopi 库统计](../../raw/omp-mnemopi/2026-10-27-local-mnemopi-bank-stats.md); [OMP 19.5.1 发布变化、技能首轮召回修复与 handoff 文件附接机制摘录](../../raw/omp/2026-12-12-omp-19-5-1-release-and-handoff-attach.md)
+> Updated: 2026-12-12
 
 ## Overview
 
@@ -50,6 +50,12 @@ bank 为 per-project SQLite（`mnemopi.db`）。实测某 bank：working 76 / ep
 ## quit/resume 与 prompt cache
 
 resume 时新建 `MnemopiSessionState`，`hasRecalledForFirstTurn` 默认 false（state.ts:252），故首个新 turn 会重新 auto-recall 并重新注入。`formatRecallBlock` 每次写入当时的 `Current time: ...UTC`，而 `formatCurrentTime` 只精确到 UTC 分钟（content.ts:78-84，格式 `YYYY-MM-DD HH:min`，无秒）。因此 quit/resume 若跨分钟，时间戳文本确定不同、system prompt bytes 确定改变；若在同一分钟内 resume，时间戳文本可能相同。cache 是否命中取决于 provider 的缓存键与前缀策略（代码无法断言必破或必命中），代码只能证明：跨分钟 resume 时注入导致的 bytes 变化是确定的，同分钟内则不一定。
+
+## /skill:<name> 开场的第一轮（19.5.1 修复）
+
+19.5.1 的 #22543 修复改变的是首轮「拿什么文本去搜」。此前 /skill:<name> 展开后是一条 role:"custom" 消息，正文绝大部分是注入的 SKILL.md 指令，真正属于用户的描述被淹没。现在 session/agent-session.ts:11149-11150 先算 recallText = (message.role === "custom" && titleTextFromSkillPrompt(message)) || prompt，再把 recallText 交给 buildSystemPromptForAgentStart。
+
+session/transcript/skill-title-input.ts:1-39 的 titleTextFromSkillPrompt 只在 role === "custom"、customType === "skill-prompt"、attribution === "user" 时返回文本；skillPromptTitleInput 的优先顺序是 queueChipText → prompt → /skill:<name> <args> → args，返回内容不含展开的 SKILL.md 正文。因此只在 skill prompt 命中时替换检索文本，普通用户消息仍用原 prompt。注入时机与一次性标志不变，变的只是检索 query 的来源。
 
 ## 已知边界
 

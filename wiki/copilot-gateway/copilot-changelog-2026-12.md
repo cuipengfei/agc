@@ -1,8 +1,8 @@
 # GitHub Copilot 2026 年 12 月 Changelog 与周边定价动态
 
-> Sources: GitHub Blog Copilot Changelog（2026-11-30 至 2026-12-04）、github/docs 定价文件、OpenCode Go 定价页（via `info-tracker` `20261208T121059.296530Z.json`）, 2026-12-08
-> Raw: [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md)
-> Updated: 2026-12-08
+> Sources: GitHub Blog Copilot Changelog（2026-11-30 至 2026-12-04）、github/docs 定价文件、OpenCode Go 定价页（via `info-tracker` `20261208T121059.296530Z.json`）, 2026-12-08; GitHub Blog Copilot Changelog 2026-12-09 至 2026-12-11 列表页直查、OpenCode Go 定价 diff 与 7 条 release 核对, 2026-12-12
+> Raw: [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md); [info-tracker 上游版本与定价增量摘录（2026-12-11T14:40Z 至 2026-12-12T04:32Z）](../../raw/agent-tooling/2026-12-12-info-tracker-upstream-release-and-pricing-delta.md)
+> Updated: 2026-12-12
 
 ## Overview
 
@@ -26,6 +26,25 @@
 
 - **GitHub Copilot 定价**：`content-copilot-models-and-pricing.md` 仅为 8 张厂商价格表加上 `<div class="table-nowrap-first-column" ...>` 外层容器；`data-tables-copilot-models-and-pricing.yml` 与 `data-tables-copilot-model-supported-plans.yml` 均无变动。
 - **OpenCode Go**：`opencode.ai/go/` 页面将 `Step 5` 由常规档调整为限时档（`Step 5New` → `Step 5NewLimited time`），`Est. requests / 5 hr` 从 `426`（Go）/ `1,700`（Go Plus）调整为 `1,700` / `5,110`，`Monthly limit` 从 `$15` / `$60` 调整为 `$60` / `$180`；其余模型条目不变。
+
+## 2026-12-09 至 2026-12-11 新增 7 篇
+
+| 发布日期（UTC） | 标题 | URL |
+| --- | --- | --- |
+| 2026-12-11 | GPT-6.3 Astra in GitHub Copilot | https://github.blog/changelog/2026-12-11-gpt-6-3-astra-in-github-copilot/ |
+| 2026-12-11 | Improvements to GitHub Copilot usage reporting | https://github.blog/changelog/2026-12-11-two-fixes-to-copilot-usage-reporting-ga/ |
+| 2026-12-10 | Programmatic tool calling in GitHub Copilot | https://github.blog/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/ |
+| 2026-12-10 | GitHub Desktop 4.0: Copilot-assisted and per-account commits | https://github.blog/changelog/2026-12-10-github-desktop-4-0-account-aware-authorship-and-copilot-assisted-commits-ga-ga/ |
+| 2026-12-10 | Image generation in GitHub Copilot is generally available | https://github.blog/changelog/2026-12-10-image-generation-in-copilot-ga/ |
+| 2026-12-09 | Work with Word, Excel and PowerPoint files in the GitHub Copilot app | https://github.blog/changelog/2026-12-09-create-and-edit-word-excel-and-powerpoint-files-in-the-github-copilot-app/ |
+| 2026-12-09 | Severity filters for GitHub Copilot code review | https://github.blog/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/ |
+
+隔离基线还产生了 1 篇上次运行遗漏的 2026-12-07 文章。2026-12-12 端到端运行的 changelog 变化为 0，因为此前的真实采集已存入这些文章。
+
+## 新定价条目与上游版本
+
+- **OpenCode Go**：新增 `DeepSeek V4.1 Flash Fast`（`New · Limited time`，Go 4,330 请求 / $20，Go Plus 17,300 请求 / $80）；GitHub Copilot 三份定价文档无变化。
+- **上游 release**：新增 `openai/codex rust-v0.177.3`、`earendil-works/pi v1.10.0`、`anthropics/claude-code v2.1.346`、`can1357/oh-my-pi v19.5.1` 与两个预览版；另于 2026-12-12T04:32Z 抓到 `code-yeongyu/oh-my-openagent v5.1.107`。
 
 ## See Also
 

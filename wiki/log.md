@@ -3578,3 +3578,24 @@
 - Disposition: Update
 - Raw: raw/oh-my-openagent-omo/2026-12-11-omo-opencode-v2-load-and-5-1-106.md
 - Updated: OMO 5.0：独立版（omo-ai）与插件版（oh-my-openagent）
+
+## [2026-12-12] ingest | OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 向量阈值
+- Disposition: New; Update
+- Raw: raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md
+- Updated: OMP 配置键全量清单、指纹与凭据遮蔽边界; OMP cfg:// 配置解析：合并视图与 source 归属; Mnemopi 数据模型与 Recall/Reflect
+- Created: wiki/omp-config/release-config-changes-19-5-1.md
+
+## [2026-12-12] ingest | OMP 19.5.1 发布变化、技能首轮召回修复与 handoff 文件附接
+- Disposition: New; Update
+- Raw: raw/omp/2026-12-12-omp-19-5-1-release-and-handoff-attach.md
+- Updated: OMP Mnemopi Auto-Recall 注入机制; OMP 内置 slash 命令全表（v18.1.10 快照 82 条；2026-10-10 当前 blob core registry 85 条）
+- Created: wiki/omp/release-19-5-1.md
+
+## [2026-12-12] ingest | info-tracker 采集器性能修复与上游增量
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-12-info-tracker-collector-performance.md; raw/agent-tooling/2026-12-12-info-tracker-upstream-release-and-pricing-delta.md
+- Updated: Web 信息源变更后的增量采集设计; 配置清单类 skill 的证据复用与确定性检查; GitHub Copilot 2026 年 12 月 Changelog 与周边定价动态
+
+## [2026-12-12] lint | 662 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 本轮 ingest 后按仓库要求运行 `python3 tools/wiki-check/check_evidence.py .`，全库报告 662 条 suspect、0 evidence error、0 unreferenced raw。另对本轮 10 篇新增/更新文章单独复跑同一脚本，得 21 条 suspect，全部对照 raw 上下文人工判定，未自动修改。
+- 已知假阳性形态：产品版本号（`19.4.9`、`19.4.11`、`18.13.1`）、See Also 链接文本、raw 里 fenced code block 中的数字（`0.5`/`0.65`/`0.8`/`0.7`/`0.6`）、行号被截断（`1506-15`、`1149-11`、`2240-22` 等）、派生时间戳与耗时（`5.60`、`15.73`、`11.11`、`1.105`、`2026121`、`043208.17531`）、英文原文引号（`Toggle slow mode...` 等）。均能在对应 raw 正文或链接到的文章中定位，无实质证据错误。

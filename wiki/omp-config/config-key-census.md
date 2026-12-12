@@ -1,8 +1,8 @@
 # OMP 配置键全量清单、指纹与凭据遮蔽边界
 
-> Sources: 本会话 dump-settings 取证（`@oh-my-pi/pi-coding-agent` v18.3.1）+ 直读 config/{all-settings,registry,settings}.ts, 2026-09-26; dump-settings 取证（v18.4.2）与 report-gaps 18.4.1→18.4.2 diff, 2026-09-28; dump-settings 取证（v18.20.3）、描述符字段直读与隔离测试, 2026-11-16; dump-settings 取证（v19.4.5 与 v19.4.8）, 2026-12-08; dump-settings 取证（v19.4.9 与 v19.4.11）, 2026-12-10; dump-settings 取证（v19.5.0）与 report-gaps 19.4.11→19.5.0 diff, 2026-12-11
-> Raw: [配置键全量清单与凭据遮蔽边界取证](../../raw/omp-config/2026-09-26-config-key-census-18-3-1.md); [2026-09-28-omp-18-4-2-settings-forensics](../../raw/omp-config/2026-09-28-omp-18-4-2-settings-forensics.md); [OMP 18.20.3 配置键清单、指纹与遮蔽边界取证](../../raw/omp-config/2026-11-16-omp-18-20-3-config-census.md); [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md); [OMP 19.4.11→19.5.0 配置增量与消费方源码核查摘录](../../raw/omp-config/2026-12-11-omp-19-5-0-config-delta-and-source-audit.md)
-> Updated: 2026-12-11
+> Sources: 本会话 dump-settings 取证（`@oh-my-pi/pi-coding-agent` v18.3.1）+ 直读 config/{all-settings,registry,settings}.ts, 2026-09-26; dump-settings 取证（v18.4.2）与 report-gaps 18.4.1→18.4.2 diff, 2026-09-28; dump-settings 取证（v18.20.3）、描述符字段直读与隔离测试, 2026-11-16; dump-settings 取证（v19.4.5 与 v19.4.8）, 2026-12-08; dump-settings 取证（v19.4.9 与 v19.4.11）, 2026-12-10; dump-settings 取证（v19.5.0）与 report-gaps 19.4.11→19.5.0 diff, 2026-12-11; dump-settings 取证（v19.5.1）与 TUI 可见性核查, 2026-12-12
+> Raw: [配置键全量清单与凭据遮蔽边界取证](../../raw/omp-config/2026-09-26-config-key-census-18-3-1.md); [2026-09-28-omp-18-4-2-settings-forensics](../../raw/omp-config/2026-09-28-omp-18-4-2-settings-forensics.md); [OMP 18.20.3 配置键清单、指纹与遮蔽边界取证](../../raw/omp-config/2026-11-16-omp-18-20-3-config-census.md); [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md); [OMP 19.4.11→19.5.0 配置增量与消费方源码核查摘录](../../raw/omp-config/2026-12-11-omp-19-5-0-config-delta-and-source-audit.md); [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 阈值核查摘录](../../raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md)
+> Updated: 2026-12-12
 
 ## 这篇讲什么
 
@@ -14,11 +14,15 @@ OMP 配置面的三个结构事实：全量键有多少、多少键在源码里�
 
 18.3.1 的 512 键中，128 个键的 `ui.label` 与 `ui.description` 同时为空，只缺其一的为 0 个。这 128 个键没有源自带的说明文字，只能读消费代码推断行为；其余 384 个键的 label/description 可直接取用。
 
-**版本记录**：18.3.1 为 512 键；18.4.2 为 515 键（`effectiveDefault` 418、`customized` 97，键集合 diff 为新增 0、删除 0、指纹变化 0）；18.16.0 为 582 键；19.4.5 为 688 键（`effectiveDefault` 564、`customized` 124、`credentials` 9）；19.4.8 为 690 键（`effectiveDefault` 566、`customized` 124、`credentials` 9）；19.4.9 为 692 键；19.4.11 为 696 键（`onDefault` 569、`customized` 127、`credentials` 9）。19.5.0 为 697 键（`onDefault` 569、`customized` 128、`credentials` 9）。
+**版本记录**：18.3.1 为 512 键；18.4.2 为 515 键（`effectiveDefault` 418、`customized` 97，键集合 diff 为新增 0、删除 0、指纹变化 0）；18.16.0 为 582 键；19.4.5 为 688 键（`effectiveDefault` 564、`customized` 124、`credentials` 9）；19.4.8 为 690 键（`effectiveDefault` 566、`customized` 124、`credentials` 9）；19.4.9 为 692 键；19.4.11 为 696 键（`onDefault` 569、`customized` 127、`credentials` 9）。19.5.0 为 697 键（`onDefault` 569、`customized` 128、`credentials` 9）。19.5.1 为 698 键（`onDefault` 569、`customized` 129、`credentials` 9、`configOnly` 210）。
 
 19.4.8 → 19.4.11 的新增键共 13 个：19.4.9 的 `relocateForeignReasoning`、`task.agentMcp`、`task.pendingJobs`；19.4.10–19.4.11 的 `browser.relayBrowser`、`compaction.idleMethodOrder`、`compaction.spotlightTargetTokens`、`composer.predictionTimeoutMs`、`dev.perfSampling`、`display.stepSummaries`、`enabledExtensions`、`hindsight.conversationTags`、`task.agentCacheRetentionOverrides`、`task.maxIdleAgents`。其中 `compaction.idleMethodOrder` 与 `compaction.spotlightTargetTokens` 未出现在两版发布说明中，只能从快照 diff 与源码发现；移除的 7 个键为 `encourageEdits` 与 6 个后台执行键。
 
 19.4.11 → 19.5.0 新增 2 个键（`providers.anthropic.dumpRefusals`、`providers.webSearchProviderChoice`），移除 1 个（`relocateForeignReasoning`），3 个键的描述符或默认值变化（`compaction.idleEnabled`、`edit.mode`、`providers.anthropic.cacheKeepalive`）。详见 [OMP 19.4.11 → 19.5.0 配置增量](release-config-changes-19-5-0.md)。
+
+19.5.0 → 19.5.1 新增 1 个键（`mnemopi.denseMinCosine`），移除 0 项，2 个键的指纹变化（`browser.enabled`、`providers.maxInFlightRequests`）。详见 [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 向量阈值](release-config-changes-19-5-1.md)。
+
+与 18.3.1 的「128 个键无 ui 文字」不同，19.5.1 的 `configOnly` 210 项按 `getAllSettingDefs` 的入表规则统计：172 项完全没有 `ui`，38 项有 `ui` 但仍因 `number` 无 `options`、`array` 无 `editor: "json"` 与 `options` 被隐藏。两套计数的判据不同，不能互换引用。
 
 18.20.3 同机两次快照：第一次（页面读回）`unset` 171、`default-explicit` 343、`customized` 111；其后一次导出 `onDefault` 513、`customized` 112。`onDefault` 是「未设置」与「显式默认」两类的合计。引用具体计数时需要注明快照时间。
 
@@ -41,6 +45,7 @@ OMP 配置面的三个结构事实：全量键有多少、多少键在源码里�
 - `orderedSettings()`（`config/all-settings.ts`）取全部描述符。
 - `Settings.loadReadOnly({ agentDir, cwd })`（`config/settings.ts`）只读加载本机配置取生效值；不解析环境变量覆盖，取到的是配置文件的值，不是运行时最终值。
 - `settingValuesEqual(a, b)`（`config/registry.ts`）判定生效值是否等于默认值。
+- `getAllSettingDefs(entries)`（`config/settings-defs.ts`）返回真正进入 TUI `/settings` 的键；omp-configs 快照据此导出逐键 `tuiEditable` 与 `counts.configOnly`。不在 TUI 的键仍可经 `cfg://<key>/save` 写入并持久化到 `config.yml`。
 
 ## 指纹缓存法与盲区
 
@@ -66,4 +71,5 @@ OMP 配置面的三个结构事实：全量键有多少、多少键在源码里�
 - [OMP 配置语义手册](config-semantics.md) — 手挑 33 项设置各自的触发条件与行为影响
 - [OMP 19.4.8 配置项增量、本机变动与 19.4.9 预告](release-config-changes-19-4-8.md) — `19.4.5` 至 `19.4.8` 新增键与本机变动
 - [OMP 19.4.9–19.4.11 配置增量、本机应用与基线教训](release-config-changes-19-4-9-to-19-4-11.md) — 19.4.9 至 19.4.11 的新增与移除键、本机应用与基线丢失
+- [19.5.1 配置增量、TUI 可见性与 Mnemopi 向量阈值](release-config-changes-19-5-1.md) — 新增键、指纹变化、`tuiEditable` 与 `denseMinCosine`
 - [OMP Managed Skills 生命周期](managed-skills.md) — `skills.*` 系列键相关的写入/删除路径

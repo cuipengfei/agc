@@ -1,8 +1,8 @@
 # Web 信息源变更后的增量采集设计
 
-> Sources: 本仓库 info-tracker 采集器源码、测试与运行记录，2026-12-07 至 2026-12-08；GitHub Blog 官方页面与 Feed 直读，2026-12-07；本仓库 info-tracker 两次超时运行与手工增量核对，2026-12-10
-> Raw: [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md); [info-tracker 300 秒超时：触发形态与手工增量降级](../../raw/agent-tooling/2026-12-10-info-tracker-timeout-and-manual-incremental.md)
-> Updated: 2026-12-10
+> Sources: 本仓库 info-tracker 采集器源码、测试与运行记录，2026-12-07 至 2026-12-08；GitHub Blog 官方页面与 Feed 直读，2026-12-07；本仓库 info-tracker 两次超时运行与手工增量核对，2026-12-10; 本仓库 info-tracker 两个采集器的前后基准与端到端运行, 2026-12-12
+> Raw: [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md); [info-tracker 300 秒超时：触发形态与手工增量降级](../../raw/agent-tooling/2026-12-10-info-tracker-timeout-and-manual-incremental.md); [info-tracker 采集器性能修复：基线、根因、前后对比与端到端摘录](../../raw/agent-tooling/2026-12-12-info-tracker-collector-performance.md); [info-tracker 上游版本与定价增量摘录](../../raw/agent-tooling/2026-12-12-info-tracker-upstream-release-and-pricing-delta.md)
+> Updated: 2026-12-12
 
 ## Overview
 
@@ -45,6 +45,9 @@ fixture 覆盖页面结构，假网络隔离外部依赖；用例覆盖日期边
 
 增量判定要求「已跟踪文章重新抓取并比较正文」，代价是运行时间随状态规模线性增长，与本次新增量无关。2026-12-10 的两次运行都在预算内没有完成：一次后台作业 300 秒超时，一次 90 秒超时，均未产出新的 `state/runs/*.json`。
 
+> **Status: Outdated**（2026-12-12）
+> 下文记录的 300 秒与 90 秒超时是 2026-12-10 的状态。2026-12-12 已将「少做」与「并发」两条口诀落到源码：changelog 只重查 14 天窗口内的文章并用 8 个 worker 并发抓正文，release 在已知 tag 或早于基线时间戳时停止翻页并并发查询 14 个仓库，run.py 的四个来源也并发执行。修复后的实测数字见下文「有界重查窗与并发」。
+
 源码形态（`scripts/github_copilot_changelog.py`）：把已存文章 URL 与列表页新发现 URL 合并后逐篇串行 GET，状态里已有 83 篇；`scripts/release.py` 对 14 个仓库各取 3 页 `gh api`。按源码与状态规模推断，超时来自这两段串行抓取的叠加；两次超时运行都没有按源输出计时，所以这是解释而非实测归因。
 
 ## 手工增量降级
@@ -57,7 +60,19 @@ fixture 覆盖页面结构，假网络隔离外部依赖；用例覆盖日期边
 
 2026-12-10 用这条路径得到 46 个新 tag、两个定价源 0 变化；changelog 按「不在状态」得 388 条，再按「晚于上次覆盖的 2026-12-04」收窄得 3 条（2026-12-09 两条、2026-12-07 一条）。其中 2026-12-07 那条早于上次运行时间，属上次漏收，原因未核实。
 
-可行的脚本修法：只重抓窗口内或 `dateModified` 变化的文章，或并发抓取正文；未修改脚本前，手工路径是可靠降级。
+可行的脚本修法：只重抓窗口内或 `dateModified` 变化的文章，或并发抓取正文；未修改脚本前，手工路径是可靠降级。这条脚本修法已于 2026-12-12 实现，手工路径不再必要，保留作为上游故障时的备用手段。
+
+## 有界重查窗与并发（2026-12-12 实测）
+
+changelog 的带宽上限由 recheck_days（默认 14）界定：只重查 published_at 或 modified_at 落在窗口内的既往文章，较早文章保留在 state.json 但不重抓；列表页仍向前分页到足以捕获遗漏的新文章，避免长间隔漏收。文章页由 max_workers（默认 8）并发抓取，结果按 URL 顺序归并并保留冲突检查。基线里 93 篇文章串行耗时 89.08 秒，实测响应头只有 cache-control public max-age=60，没有 ETag 或 Last-Modified，83 篇存量文章中 modified_at 与 published_at 不相等的为 0 篇，因此选择「少做」优先于条件 GET。
+
+隔离基准：changelog 从 93.27 秒降到中位数 6.05 秒（5 轮，范围 4.64–8.72 秒），文章请求数从 93 降到 17，5/5 次产出与基线相同的 8 条 added，提速 15.42 倍。修复后 limiter 转为单次列表首页请求（2.09–5.60 秒）。
+
+release 在拉页前先算已知 tag 与 cutoff，某页出现已知 tag 或早于 cutoff 的时间戳即停止翻页；14 个仓库并发查询，每个 worker 只写自己的 repos/<key>.json，主线程汇总后写一次 state.json，原先每仓库重写一次约 6 MB 的 state.json 共 14 次。基线 38 次 gh api 调用合计 135.32 秒，总耗时 138.58 秒；修复后 5 轮中位数 13.91 秒（范围 11.58–16.97 秒），调用降到 14 次，提速 9.96 倍。新 limiter 是最慢的单次 gh api 首页调用（9.47–15.73 秒）。
+
+四个来源在 run.py 中并发执行，sources 字典保持注册顺序。端到端实测 11.11 秒、退出码 0，四个来源均 status ok、errors 为空，结果写入 state/runs/20261212T043208.175310Z.json。测试覆盖改为 5 条，1.105 秒通过，包括已知 tag 早停、翻页补抓、多仓库并发与单仓错误隔离。
+
+测量口径：基线各 1 次以避免对上游重复发出 89 篇串行请求，后测各 5 次并比对 change 集合；后测输出与基线一致。指导原则为 Explain the Number、Laziness Protocol、Sequence Work into Verifiable Units、Test Behavior, Not Implementation、Prove It Works 与 Separate Before Serializing Shared State。
 
 ## 依赖与运行
 

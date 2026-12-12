@@ -64,6 +64,34 @@ const { orderedSettings } = await import(join(SRC, "config/all-settings.ts"));
 const { settingValuesEqual } = await import(join(SRC, "config/registry.ts"));
 const { Settings } = await import(join(SRC, "config/settings.ts"));
 
+const displayEntries = orderedSettings().map((s) => ({
+	path: s.id,
+	type: s.type,
+	defaultValue: s.default,
+	ui: s.ui,
+	enumValues: s.enumValues,
+	credential: s.isCredential,
+}));
+let tuiEditableIds;
+if (existsSync(join(SRC, "config/settings-defs.ts"))) {
+	const { getAllSettingDefs } = await import(join(SRC, "config/settings-defs.ts"));
+	tuiEditableIds = new Set(getAllSettingDefs(displayEntries).map((d) => d.path));
+} else {
+	tuiEditableIds = new Set(orderedSettings().filter((setting) => {
+		if (!setting.ui) return false;
+		const hasOptions = Boolean(setting.ui.options) && setting.ui.options !== "runtime";
+		switch (setting.type) {
+			case "number": return hasOptions;
+			case "array": return setting.ui.editor === "json" || hasOptions;
+			case "boolean":
+			case "enum":
+			case "string":
+			case "record": return true;
+			default: return false;
+		}
+	}).map((setting) => setting.id));
+}
+
 const agentDir = process.env.OMP_AGENT_DIR ?? join(homedir(), ".omp/agent");
 const cwd = process.env.OMP_PROBE_CWD ?? "/tmp";
 const settings = await Settings.loadReadOnly({ agentDir, cwd });
@@ -165,6 +193,7 @@ for (const setting of orderedSettings()) {
 		default: redact(setting, def) ?? null,
 		enumValues: setting.enumValues ?? null,
 		credential: setting.isCredential,
+		tuiEditable: tuiEditableIds.has(setting.id),
 		effective: redact(setting, effective, configured) ?? null,
 		configured,
 		isDefault,
@@ -184,6 +213,7 @@ const out = {
 		effectiveDefault,
 		customized: rows.length - effectiveDefault,
 		credentials: rows.filter((r) => r.credential).length,
+		configOnly: rows.filter((r) => !r.tuiEditable).length,
 	},
 	settings: rows,
 };
@@ -191,5 +221,5 @@ const out = {
 await mkdir(dirname(outPath), { recursive: true });
 await writeFile(outPath, JSON.stringify(out, null, 2));
 console.log(
-	`wrote ${outPath}: version=${version} total=${out.counts.total} onDefault=${out.counts.effectiveDefault} customized=${out.counts.customized} credentials=${out.counts.credentials}`,
+	`wrote ${outPath}: version=${version} total=${out.counts.total} onDefault=${out.counts.effectiveDefault} customized=${out.counts.customized} credentials=${out.counts.credentials} configOnly=${out.counts.configOnly}`,
 );

@@ -462,6 +462,38 @@
         "task/settings.ts:640-655",
         "task/executor.ts:187,5573"
       ]
+    },
+    "mnemopi.denseMinCosine": {
+      "version": "19.5.1",
+      "paths": [
+        "mnemopi/settings.ts:277-283",
+        "mnemopi/config.ts:122-123",
+        "../../pi-mnemopi/src/core/embeddings.ts:218-236",
+        "../../pi-mnemopi/src/core/beam/recall.ts:1366"
+      ]
+    },
+    "browser.enabled": {
+      "version": "19.5.1",
+      "paths": [
+        "tools/browser/settings.ts:7-17",
+        "tools/fetch.ts:374",
+        "tools/browser/prelude-definition.ts:98",
+        "sdk.ts:3139,3237",
+        "eval/mentionable-preludes.ts:40",
+        "session/agent-session.ts:3801,3897-3905",
+        "slash-commands/builtin-collaboration.ts:463,467,486"
+      ]
+    },
+    "providers.maxInFlightRequests": {
+      "version": "19.5.1",
+      "paths": [
+        "session/settings.ts:242-258",
+        "session/session-provider-boundary.ts:249-251",
+        "session/settings-stream-fn.ts:156-164,183",
+        "session/side-request.ts:119-122",
+        "daemon/modules/provider-slots.ts",
+        "ui/overlays/settings/provider-limits.tsx:20-29,70-100"
+      ]
     }
   }
 }

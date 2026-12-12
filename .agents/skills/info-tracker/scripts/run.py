@@ -1,4 +1,5 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -16,27 +17,35 @@ def main(root: Path = SKILL_ROOT) -> int:
     config = json.loads((root / "sources.json").read_text(encoding="utf-8"))
     run_at = datetime.now(timezone.utc)
     result_path = root / "state" / "runs" / f"{run_at:%Y%m%dT%H%M%S.%fZ}.json"
-    sources = {}
-    for name, state_name, collector in (
-        ("releases", "release-tracker", release.collect),
-        (
-            "github_copilot_pricing",
-            "github-copilot-pricing-monitor",
-            copilot_pricing.collect,
-        ),
-        (
-            "opencode_go_pricing",
-            "opencode-go-pricing-monitor",
-            opencode_pricing.collect,
-        ),
-        (
-            "github_copilot_changelog",
-            "github-copilot-changelog",
-            github_copilot_changelog.collect,
-        ),
-    ):
-        if name in config:
-            sources[name] = collector(root / "state" / state_name, config[name])
+    jobs = [
+        (name, root / "state" / state_name, collector, config[name])
+        for name, state_name, collector in (
+            ("releases", "release-tracker", release.collect),
+            (
+                "github_copilot_pricing",
+                "github-copilot-pricing-monitor",
+                copilot_pricing.collect,
+            ),
+            (
+                "opencode_go_pricing",
+                "opencode-go-pricing-monitor",
+                opencode_pricing.collect,
+            ),
+            (
+                "github_copilot_changelog",
+                "github-copilot-changelog",
+                github_copilot_changelog.collect,
+            ),
+        )
+        if name in config
+    ]
+    if len(jobs) <= 1:
+        results = [(name, collector(state_path, config)) for name, state_path, collector, config in jobs]
+        sources = dict(results)
+    else:
+        with ThreadPoolExecutor(max_workers=len(jobs)) as executor:
+            results = executor.map(lambda job: (job[0], job[2](job[1], job[3])), jobs)
+            sources = dict(results)
 
     payload = {
         "run_at": run_at.isoformat(),

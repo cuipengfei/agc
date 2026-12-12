@@ -147,6 +147,8 @@ const html = `<!doctype html>
   --unset-fg: #9eb3d6;
   --cred-bg: #321c1c;
   --cred-fg: #ffa198;
+  --cfgonly-bg: #2a2138;
+  --cfgonly-fg: #d2a8ff;
   --ev-ok-bg: #13282e;
   --ev-ok-fg: #79c0ff;
   --ev-stale-bg: #302210;
@@ -176,6 +178,8 @@ const html = `<!doctype html>
   --unset-fg: #424a53;
   --cred-bg: #ffebe9;
   --cred-fg: #a40e26;
+  --cfgonly-bg: #fbefff;
+  --cfgonly-fg: #8250df;
   --ev-ok-bg: #ddf4ff;
   --ev-ok-fg: #0550ae;
   --ev-stale-bg: #fff1dc;
@@ -289,6 +293,7 @@ h1 {
 .dot-explicit { background: var(--explicit-fg); }
 .dot-unset { background: var(--unset-fg); }
 .dot-cred { background: var(--cred-fg); }
+.dot-cfgonly { background: var(--cfgonly-fg); }
 .dot-ev { background: var(--ev-ok-fg); }
 
 .toolbar {
@@ -444,6 +449,13 @@ tr:hover .copy-btn, .copy-btn:focus, .copy-btn.copied { opacity: 1; }
   border-radius: 4px;
   background: var(--cred-bg);
   color: var(--cred-fg);
+}
+.cfg-only-tag {
+  font-size: 10.5px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--cfgonly-bg);
+  color: var(--cfgonly-fg);
 }
 
 .grp-name { font-size: 12px; color: var(--text); }
@@ -626,6 +638,7 @@ tr:hover .copy-btn, .copy-btn:focus, .copy-btn.copied { opacity: 1; }
       <option value="stale">证据版本滞后</option>
     </select>
     <label class="chk"><input type="checkbox" id="creds"> 只看凭据</label>
+    <label class="chk"><input type="checkbox" id="configOnly"> 仅配置文件</label>
     <button class="btn-reset" id="resetBtn" type="button">重置</button>
     <span class="count" id="count"></span>
   </section>
@@ -743,6 +756,7 @@ const counts = {
   explicit: D.settings.filter(s => s.status === "default-explicit").length,
   unset: D.settings.filter(s => s.status === "unset").length,
   creds: D.settings.filter(s => s.credential).length,
+  configOnly: D.settings.filter(s => s.tuiEditable === false).length,
   evCount: D.settings.filter(s => Boolean(evOf(s.id))).length,
   evStale: D.settings.filter(s => isEvStale(evOf(s.id))).length
 };
@@ -754,6 +768,7 @@ const statDefs = [
   { kind: "status:default-explicit", label: "显式默认", num: counts.explicit, dot: "dot-explicit" },
   { kind: "status:unset", label: "未设置", num: counts.unset, dot: "dot-unset" },
   { kind: "creds", label: "凭据", num: counts.creds, dot: "dot-cred" },
+  ...(counts.configOnly ? [{ kind: "configOnly", label: "仅配置文件", num: counts.configOnly, dot: "dot-cfgonly" }] : []),
   ...(counts.evCount ? [{ kind: "ev", label: "有源码证据" + (counts.evStale ? "（" + counts.evStale + " 旧版）" : ""), num: counts.evCount, dot: "dot-ev" }] : [])
 ];
 statsEl.innerHTML = statDefs.map(d =>
@@ -799,6 +814,7 @@ const qClear = document.getElementById("qClear");
 const stSel = document.getElementById("status");
 const evSel = document.getElementById("evFilter");
 const credChk = document.getElementById("creds");
+const cfgOnlyChk = document.getElementById("configOnly");
 
 function syncStatHighlights() {
   statsEl.querySelectorAll(".stat-pill").forEach(btn => {
@@ -806,6 +822,7 @@ function syncStatHighlights() {
     let on = false;
     if (k.startsWith("status:")) on = stSel.value === k.slice(7);
     else if (k === "creds") on = credChk.checked;
+    else if (k === "configOnly") on = cfgOnlyChk.checked;
     else if (k === "ev") on = evSel.value !== "";
     btn.classList.toggle("active", on);
   });
@@ -818,12 +835,14 @@ function render() {
   const gr = gsel.value;
   const evF = evSel.value;
   const cr = credChk.checked;
+  const co = cfgOnlyChk.checked;
   syncStatHighlights();
 
   const rows = D.settings.filter(s => {
     if (st && s.status !== st) return false;
     if (gr && s.group !== gr) return false;
     if (cr && !s.credential) return false;
+    if (co && s.tuiEditable !== false) return false;
     if (evF === "any" && !evOf(s.id)) return false;
     if (evF === "stale" && !isEvStale(evOf(s.id))) return false;
     if (q) {
@@ -869,6 +888,7 @@ function render() {
         '<div class="key-line">' +
           '<code class="key-code">' + esc(s.id) + '</code>' +
           (s.credential ? '<span class="cred-tag">凭据</span>' : '') +
+          (s.tuiEditable === false ? '<span class="cfg-only-tag" title="不在 OMP TUI /settings 面板显示，需改 config.yml、环境变量或经 cfg:// 写入">仅配置</span>' : '') +
           '<button type="button" class="copy-btn" data-copy="' + esc(s.id) + '">复制</button>' +
         '</div>' +
         (lbl ? '<div class="label-sub">' + esc(lbl) + '</div>' : '') +
@@ -900,6 +920,9 @@ statsEl.addEventListener("click", e => {
   } else if (k === "creds") {
     credChk.checked = !credChk.checked;
     render();
+  } else if (k === "configOnly") {
+    cfgOnlyChk.checked = !cfgOnlyChk.checked;
+    render();
   } else if (k === "ev") {
     evSel.value = evSel.value === "any" ? "" : "any";
     render();
@@ -913,10 +936,11 @@ document.getElementById("resetBtn").addEventListener("click", () => {
   gsel.value = "";
   evSel.value = "";
   credChk.checked = false;
+  cfgOnlyChk.checked = false;
   render();
 });
 
-for (const el of [qInput, stSel, gsel, evSel, credChk]) {
+for (const el of [qInput, stSel, gsel, evSel, credChk, cfgOnlyChk]) {
   el.addEventListener("input", render);
   el.addEventListener("change", render);
 }

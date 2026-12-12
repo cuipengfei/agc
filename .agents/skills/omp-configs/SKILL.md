@@ -21,7 +21,7 @@ description: 当需要处理本机 OMP 配置时使用：查询本机配置键�
 | `translations.json` | 翻译层（键名、说明与分组中文译名） | 是 |
 | `behavior-evidence.json` | 消费方证据（按键记录核对版本与源码路径） | 是 |
 
-快照中的配置文件值（`effective`）由 `Settings.loadReadOnly` 解析，仅反映配置文件结果，不含环境变量与命令行覆盖。每个键按配置文件值（`effective`）相对默认值归入三态（`unset` / `default-explicit` / `customized`）。
+快照中的配置文件值（`effective`）由 `Settings.loadReadOnly` 解析，仅反映配置文件结果，不含环境变量与命令行覆盖。每个键按配置文件值（`effective`）相对默认值归入三态（`unset` / `default-explicit` / `customized`）。每个键还带有 `tuiEditable`（`true` / `false`），依据 OMP 的 `config/settings-defs.ts`（`getAllSettingDefs`）确定：没有 `ui` 元数据的键，以及 `ui` 缺少 `options` 的 `number` / `array` 键（`array` 且无 `editor: "json"`），其 `tuiEditable: false`，不会出现在 OMP TUI 的 `/settings` 面板中。
 
 ## 分支 A：回答 OMP 配置问题
 
@@ -35,7 +35,7 @@ description: 当需要处理本机 OMP 配置时使用：查询本机配置键�
 
 ### 输出要求
 
-回答每个键时列出：键名、默认值、可选值（如有）、配置文件值（`effective`）与三态（注明 `OMP_AGENT_DIR` 与 `OMP_PROBE_CWD`）、运行时或环境变量覆盖情况、证据核对版本与源码来源。任一字段未核实时标为 `unknown`。
+回答每个键时列出：键名、默认值、可选值（如有）、配置文件值（`effective`）与三态（注明 `OMP_AGENT_DIR` 与 `OMP_PROBE_CWD`）、是否在 TUI `/settings` 中可编辑（`tuiEditable=false` 时明确标为「仅配置文件」，说明需改 `config.yml`、环境变量或经 `cfg://` 写入）、运行时或环境变量覆盖情况、证据核对版本与源码来源。任一字段未核实时标为 `unknown`。
 
 ### 完成判据
 

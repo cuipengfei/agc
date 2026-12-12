@@ -1,8 +1,8 @@
 # Mnemopi 数据模型与 Recall/Reflect
 
-> Sources: OMP 源码 d49918fab2; 本会话 memory_edit 实测, 2026-09-26
-> Raw: [2026-09-21-mnemopi-data-model](../../raw/omp-mnemopi/2026-09-21-mnemopi-data-model.md); [judgeBatch await 用法](../../raw/omp-mnemopi/2026-09-26-judgebatch-await-usage.md); [2026-10-27 Mnemopi 捕获与 LLM 边界](../../raw/omp-mnemopi/2026-10-27-mnemopi-capture-and-llm-boundaries.md)
-> Updated: 2026-10-27
+> Sources: OMP 源码 d49918fab2; 本会话 memory_edit 实测, 2026-09-26; OMP 19.5.1 mnemopi.denseMinCosine 消费链核对, 2026-12-12
+> Raw: [2026-09-21-mnemopi-data-model](../../raw/omp-mnemopi/2026-09-21-mnemopi-data-model.md); [judgeBatch await 用法](../../raw/omp-mnemopi/2026-09-26-judgebatch-await-usage.md); [2026-10-27 Mnemopi 捕获与 LLM 边界](../../raw/omp-mnemopi/2026-10-27-mnemopi-capture-and-llm-boundaries.md); [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 阈值核查摘录](../../raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md)
+> Updated: 2026-12-12
 
 Mnemopi 的记忆分为主内容表、事实表、关系表和辅助索引表。普通 `recall` 只直接消费主内容表与事实表，辅以 FTS 和 embedding 索引；`triples`、graph、memoria 系列表有独立用途。
 
@@ -73,6 +73,12 @@ working 层及其它层使用 `keyword*kwShare + importance*importanceWeight + k
 默认权重为 `vecWeight 0.5`、`ftsWeight 0.3`、`importanceWeight 0.2`，recency 半衰期 72 小时，最终分数乘 `0.7 + 0.3 * decay`（`recall.ts:705-733`、`beam/index.ts:60-75`）。
 
 开启意图分类后，三路权重先经 `classifyIntent` 识别结果交给 `adjustWeights` 调整（`recall.ts:953-970`）。
+
+## 向量召回的最小余弦阈值（19.5.1 起）
+
+OMP 19.5.1 新增 mnemopi.denseMinCosine，mnemopi/config.ts:122-123 把值原样传入 providerOptions.embeddings.denseMinCosine。pi-mnemopi/core/embeddings.ts:218-236 的 effectiveDenseMinCosine(model) 依次读取运行时 scope 的 embeddings.denseMinCosine、环境变量 MNEMOPI_DENSE_MIN_COSINE 与模型族默认；Qwen3 与 Harrier 嵌入模型默认 0.5，其余模型默认 0.65，非有限或非正值忽略，正值上限截断为 1。
+
+该阈值作用于三处：core/polyphonic-recall.ts:340-341 的向量通道过滤、core/beam/recall.ts:1086 的纯向量候选打分下限，以及 core/beam/recall.ts:1366 的增强召回缓存键。上文的 0.65 就是旧版硬编码的模型族默认；改为可配置后，本机 text-embedding-3-small 经 http://localhost:4140/v1 提供嵌入且未设置该键，因此实际生效值仍是 0.65。这条结论来自源码分支，未做召回质量 A/B。
 
 ## reflect 直接读取哪些表
 
