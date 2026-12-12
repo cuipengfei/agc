@@ -286,14 +286,14 @@
       "updatedAt": "2026-12-05T16:47:20.098Z"
     },
     "diagram-design": {
-      "commit": "00d7c9184b119eb91205d659e19917bd97c5720e",
+      "commit": "65ed6104138fe07f21a5dd044241b81fa58d91a3",
       "installedAt": "2026-09-07T13:20:44.395Z",
-      "skillFolderHash": "6bc707727db73cdb0f2735e3be3118f7764071e7",
+      "skillFolderHash": "61e8f0639dd2c57a512a0b61202780a1e70a8bec",
       "skillPath": "skills/diagram-design/SKILL.md",
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "updatedAt": "2026-12-11T14:33:11.400Z"
+      "updatedAt": "2026-12-12T03:35:41.509Z"
     },
     "domain-modeling": {
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
@@ -854,22 +854,24 @@
       "updatedAt": "2026-10-15T11:07:53.293Z"
     },
     "ponytail-help": {
+      "commit": "ebd1742556064e4e87d94a8060ab19626d48bef8",
       "installedAt": "2026-08-05T15:58:21.829Z",
-      "skillFolderHash": "f293d9e0ecff5da72cb4accf8a9e4717892cf0ad",
+      "skillFolderHash": "ff3eb4f3801c77b95f8f1eae84a4978f5b97c3b7",
       "skillPath": "skills/ponytail-help/SKILL.md",
       "source": "dietrichgebert/ponytail",
       "sourceType": "github",
       "sourceUrl": "https://github.com/dietrichgebert/ponytail.git",
-      "updatedAt": "2026-10-17T03:05:02.524Z"
+      "updatedAt": "2026-12-12T03:35:41.578Z"
     },
     "ponytail-review": {
+      "commit": "ebd1742556064e4e87d94a8060ab19626d48bef8",
       "installedAt": "2026-08-05T15:58:21.830Z",
-      "skillFolderHash": "8ad8430c42a6f8cd18758dddb70cfee399725de6",
+      "skillFolderHash": "9b36c08f8b581ba4ba1c6a77f63b17ba6c91eda9",
       "skillPath": "skills/ponytail-review/SKILL.md",
       "source": "dietrichgebert/ponytail",
       "sourceType": "github",
       "sourceUrl": "https://github.com/dietrichgebert/ponytail.git",
-      "updatedAt": "2026-10-08T16:29:20.168Z"
+      "updatedAt": "2026-12-12T03:35:41.651Z"
     },
     "poteto-help": {
       "commit": "078ec1c5ded3cb9cf14923e2353443af352ba733",
@@ -1586,13 +1588,14 @@
       "updatedAt": "2026-12-05T16:47:20.151Z"
     },
     "writing-skills": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "installedAt": "2026-10-07T15:54:16.444Z",
-      "skillFolderHash": "660ede63b84ce5d07ef28cccc2973165e2ca06e2",
+      "skillFolderHash": "eda2a4705143c5deaf6eb2f705bd474e2a6d7640",
       "skillPath": "skills/writing-skills/SKILL.md",
       "source": "obra/superpowers",
       "sourceType": "github",
       "sourceUrl": "https://github.com/obra/superpowers.git",
-      "updatedAt": "2026-10-22T12:27:26.359Z"
+      "updatedAt": "2026-12-12T03:35:41.788Z"
     }
   },
   "version": 3

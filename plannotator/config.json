@@ -1,6 +1,6 @@
 {
   "diffOptions": {
-    "defaultDiffType": "since-base",
+    "defaultDiffType": "uncommitted",
     "diffStyle": "split",
     "overflow": "wrap",
     "diffIndicators": "bars",
@@ -14,7 +14,7 @@
   },
   "reviewAnalysis": {
     "semanticDiff": true,
-    "callFlow": false
+    "callFlow": true
   },
   "conventionalComments": true,
   "favicon": "totman",
