@@ -1,8 +1,8 @@
 # pstack 与 matt 的同场景选型
 
 > Sources: 本机 skills lock 计数与 SKILL.md frontmatter 逐字读取, 2026-11-20
-> Raw: [同场景配对 frontmatter 摘录](../../raw/ai-coding-agents/2026-11-20-pstack-matt-same-scenario-pairs.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md)
-> Updated: 2026-11-20
+> Raw: [同场景配对 frontmatter 摘录](../../raw/ai-coding-agents/2026-11-20-pstack-matt-same-scenario-pairs.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [Lauren Tan、Matt Pocock 与 Nightshift：长跑和过夜审查工作流摘录](../../raw/ai-coding-agents/2026-12-12-poteto-matt-nightshift-review-workflows.md)
+> Updated: 2026-12-12
 
 ## Overview
 
@@ -48,9 +48,16 @@ principle 的用法以 poteto-help 原文为准："The user rarely invokes one. 
 - 14 组配对只覆盖两族正面相遇的场景；两族各自的单方独有技能（如 pstack 的形式化验证五件、matt 的 wizard）不在此表。
 - frontmatter 逐字内容与 lock 计数的证据见本文 Raw 字段；同场景判据是两份 description 对照后的归类，属从机制推断的结论。
 
+## 2026-12-12 补：挂机前纪律与两条路线
+
+Matt 的路线先用 `/grill-me` 问透需求，经 `/to-spec` 写规格、`/to-tickets` 切票；挂机前运行 `ralph-once.sh`，由人盯住第一轮，检查任务、验证和反馈循环。后续用 `progress.txt` 在各轮之间传递进度，在 Docker 沙盒内运行，并设轮次上限：小活 5–10 轮，大活 30–50 轮。把可逆的双向门决策交给代理推进，不可逆的单向门留给人判断。`/loop-me` 的 Push right 将可自主处理的决策尽量向后推，Brief 则在检查点向人简报。
+
+Lauren 的路线以 `autopilot-full` 驱动更重装的自主推进，配合 `/show-me-your-work` 留下决策与工作记录，再用 `/ketchup` 恢复上下文、接回工作。长跑选型上，明确规格和票、需要沙盒与轮次护栏时偏向 Matt；需要更完整的后台编排和可追溯决策账本时偏向 Lauren。两条路线都不能用挂机替代人的检查与审查。
+
 ## See Also
 
 - [pstack 技能地图与行为](pstack-skill-map-and-behaviors.md)
 - [同名 skill 的遮蔽与选型](same-name-skills-tdd-teach.md)
 - [skill 系统的两种组织轴](skill-system-organization-axes.md)
 - [mattpocock/skills：两轴分类的工程 skill 集](mattpocock-skills-system.md)
+- [长时间自主编码后的审查策略](../harness-engineering/long-running-agent-review-strategies.md)

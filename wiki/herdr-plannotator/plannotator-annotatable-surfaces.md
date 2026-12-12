@@ -1,8 +1,8 @@
 # Plannotator 能标注哪些面：三条终端入口与时效边界
 
 > Sources: 本机 `@plannotator/pi-extension` 源码，2026-09-27；本机 `herdr-annotate` 0.9.10 清单与 README，2026-11-15
-> Raw: [Plannotator OMP 插件 slash command 归属与浏览器服务链路](../../raw/herdr-plannotator/2026-09-27-plannotator-omp-plugin-slash-command-and-serving.md); [Herdr Annotate 0.9.10 升级实测与配置边界](../../raw/herdr-plannotator/2026-11-15-herdr-annotate-0-9-10-upgrade.md)
-> Updated: 2026-11-15
+> Raw: [Plannotator OMP 插件 slash command 归属与浏览器服务链路](../../raw/herdr-plannotator/2026-09-27-plannotator-omp-plugin-slash-command-and-serving.md); [Herdr Annotate 0.9.10 升级实测与配置边界](../../raw/herdr-plannotator/2026-11-15-herdr-annotate-0-9-10-upgrade.md); [Plannotator OMP 扩展命令面、参数解析器与本地原型实测](../../raw/herdr-plannotator/2026-12-12-omp-command-surface-and-probe-results.md)
+> Updated: 2026-12-12
 
 ## 问题
 
@@ -17,6 +17,8 @@
 - 候选列表在命令执行时生成。打开页面之后产生的新消息不会自动进入该页面。
 - 候选是 assistant 的文本消息。用户消息、工具调用与工具结果不在列表内。
 - 一次打开可以在候选之间切换并按同一批次提交反馈，因此「一次打开标注多条近期回复」是可做的。
+
+25 写死在 `index.ts:1565` 与 `plannotator-events.ts:592`；`generated/config.ts` 无 recent/last-message 数量配置键，因此不可配置。
 
 ## Herdr Annotate 侧的入口
 
@@ -53,8 +55,15 @@ Inbox 是 agent 主动发来的消息、问题与文件，它服务「agent 找�
 
 处理器与数量来自本机安装包源码直读。200 行与 11 个 action 来自 `herdr-annotate` 0.9.10 的 README 与清单。未在浏览器或终端界面中实际点开这些入口验证交互，`annotate.terminal` 的目视效果未确认。
 
+## 2026-12-12 补充：多文件 bundle 与 live app
+
+`selectAnnotateTokenTarget` 的本地原型覆盖了 bundle、missing、single、flagged 四种结果：多文件 bundle、缺失目标、单文件目标，以及带 flag 的输入。`--app` 则通过回环地址进行了 HTML 探测，确认可获取页面 HTML；这不等于验证了浏览器内的交互。
+
+浏览器点击、文件切换与提交反馈等操作尚未实测，完整交互链路尚未验证。
+
 ## See Also
 
+- [Plannotator OMP 长审查实战手册](plannotator-long-review-playbook.md)
 - [Plannotator OMP 插件运行机制](plannotator-omp-plugin-mechanism.md)
 - [Plannotator Inbox 与 OMP 接通](plannotator-inbox-omp-connection.md)
 - [Herdr + Plannotator 工具链全量 Reference](toolchain-reference.md)

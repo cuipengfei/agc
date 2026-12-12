@@ -1,8 +1,8 @@
 # Verification Engineering：六级完成度与 maker/checker 工作流
 
 > Sources: distort (@distortgeekin), 2026-11-12; Matt Van Horn, Unknown; The New Stack, Unknown; tenten, Unknown; Lauren Tan × Matt Pocock 访谈, 2026-10-10
-> Raw: [Verification Engineering 全文](../../raw/software-factory/2026-11-12-verification-engineering-distort.md); [Lauren Tan 每月 PR 数量核对摘录](../../raw/software-factory/2026-11-15-lauren-tan-monthly-pr-counts.md)
-> Updated: 2026-11-15
+> Raw: [Verification Engineering 全文](../../raw/software-factory/2026-11-12-verification-engineering-distort.md); [Lauren Tan 每月 PR 数量核对摘录](../../raw/software-factory/2026-11-15-lauren-tan-monthly-pr-counts.md); [长时间自主编码后如何审查：一手来源摘录](../../raw/harness-engineering/2026-12-11-long-running-agent-review-primary-sources.md); [轨迹审计、证据包、奖励作弊与理解债：论文与实证摘录](../../raw/harness-engineering/2026-12-11-trajectory-evidence-and-comprehension-debt.md); [大 AI Diff 审查工具、导览界面与可视化实测摘录](../../raw/harness-engineering/2026-12-11-guided-review-tools-and-diff-ux.md)
+> Updated: 2026-12-12
 
 ## Overview
 
@@ -124,7 +124,18 @@ distort 的《Verification Engineering》把 agent 产出的验收组织成一�
 - Boris Cherny 的 2-3x 说法与 Lauren Tan 的 809/10,926 数字没有找到可核对的原始统计。
 - 未实际运行过 CHECKS.md 工作流。
 
+## 2026-12-12 补：证据包、防作弊与跨模型评审边界
+
+- **证据绑定产物**：Proof-or-Stop 报告的失败数从 31/1800 降到 2/1800；以源码哈希绑定证据，避免把旧版本的通过证据用于新代码，但不保证检查本身充分。
+- **可复验不等于全面验证**：Showboat 的 `verify` 会跳过图片块，图片仍需另行检查；Playwright Trace Viewer 可查看浏览器操作轨迹、截图和网络等信息，为真实运行结果提供审查线索。
+- **轨迹与测试的盲区**：TRACE 报告 45% 与 63% 的结果；PBT-Bench 报告 31.4%–76.7% 与 42.1%–83.4% 的结果。这些结果提示轨迹审计和性质测试都不是可靠性的自动保证，仍需关注检查是否覆盖真实要求及奖励作弊。
+- **跨模型不必然更好**：跨模型评审实验中有 71.6%→89.7% 的提升，也有 91.4%→82.8% 的下降；换一个模型做 checker 不等于必然提高质量。Adversarial Review 的结果为 0.495→0.457→0.533，同时消耗约 4.5 倍 token，收益须与成本一起衡量。
+- **采纳率不是正确率**：OpenAI 报告 46% 的有效评论促成改码，统计口径是评论采纳率；发现缺陷的召回率与代码正确率需另测。
+
+上述论文数字来自各自实验设置，跨任务或跨论文比较需要相同口径；厂商数据还受产品、用户和统计口径限制，未见独立复现。证据包、轨迹和独立评审都应服务于事先写明的验收标准，而非替代人工判断。
+
 ## See Also
 
+- [长时间自主编码后的审查策略](../harness-engineering/long-running-agent-review-strategies.md)
 - [Factory Gate 参照标准](factory-gate-reference.md) — Goossaert 七阶段机械关卡，与本体系的互补对照
 - [Mutation testing、test oracle 与 invariant](../software-testing/mutation-testing-oracles-and-invariants.md) — oracle 概念谱系，本体系「从源头重新计算」的机械 oracle 归属

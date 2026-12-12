@@ -1,12 +1,15 @@
 # Plannotator agent tool 注入与 Quick Labels 机制
 
 > Sources: backnotprop/plannotator 官方源码，2026-10-11；本机 OMP pi-extension 0.28.12 实测，2026-10-11；backnotprop/plannotator v0.29.26 发布说明，2026-12-08
-> Raw: [Plannotator agent tool 注入、Quick Labels 与 config.json 键清单](../../raw/herdr-plannotator/2026-10-11-plannotator-agent-tool-and-quick-labels.md); [本机接通 Inbox 的实测记录（OMP）](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-omp-session-evidence.md); [Plannotator v0.29.23–v0.29.26 发布说明摘录](../../raw/herdr-plannotator/2026-12-08-plannotator-0-29-23-to-0-29-26.md)
-> Updated: 2026-12-08
+> Raw: [Plannotator agent tool 注入、Quick Labels 与 config.json 键清单](../../raw/herdr-plannotator/2026-10-11-plannotator-agent-tool-and-quick-labels.md); [本机接通 Inbox 的实测记录（OMP）](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-omp-session-evidence.md); [Plannotator v0.29.23–v0.29.26 发布说明摘录](../../raw/herdr-plannotator/2026-12-08-plannotator-0-29-23-to-0-29-26.md); [Plannotator OMP 扩展命令面、参数解析器与本地原型实测](../../raw/herdr-plannotator/2026-12-12-omp-command-surface-and-probe-results.md); [Plannotator 配置改动、CallFlow、默认 diff 与 Inbox 状态](../../raw/herdr-plannotator/2026-12-12-config-callflow-default-diff-and-inbox-state.md)
+> Updated: 2026-12-12
 
 ## Overview
 
 Plannotator 在 OMP 上的 agent 工具（`plannotator`）默认关闭（Pi 主机），需环境变量、配置文件或 CLI 打开；Quick Labels 是可自定义的一键标注，存在 cookie 里跨端口持久，但快速栏的 👍 是硬编码例外。`~/.plannotator/config.json` 支持 38 个顶层配置键，未写的键走默认值。
+
+> **Status: Outdated** (2026-12-12)
+> 当前 `pi-host.ts` 区分 `oh-my-pi` 与 `pi`：OMP 默认开启，Pi 默认关闭；本机 `resolveAgentTool(..., "oh-my-pi")` 实测返回 `true`。
 
 ## agent tool 的开关链
 
@@ -50,6 +53,10 @@ Settings → Labels 编辑器支持：改 emoji（严格单 grapheme 校验，ZW
 
 本机 config.json 只写 6 个键（`diffOptions`、`reviewAnalysis`、`conventionalComments`、`favicon`、`theme`、`agentTool`），其余全走默认。
 
+## 2026-12-12 复核：工具 schema 与当前配置
+
+工具 schema 的 `options` 只包含 `base`、`markdown`、`guide`，`diffType` 和 `tailscale` 会被拒绝。本机 `callFlow` 已开启，但仍需 CallDiff 运行时；`defaultDiffType` 已改为 `uncommitted`，`inboxTool.pi` 仍为 `false`。
+
 ## See Also
 
 - [Plannotator OMP 插件运行机制](plannotator-omp-plugin-mechanism.md) — slash command 双通道与 HTTP 服务链路
@@ -58,3 +65,4 @@ Settings → Labels 编辑器支持：改 emoji（严格单 grapheme 校验，ZW
 - [Plannotator 0.29.23–0.29.26 变更汇总](plannotator-0-29-23-to-0-29-26.md) — 每轮工具提醒修正、可编辑提示词与 Antigravity 审查支持
 - [Herdr + Plannotator 工具链全量 Reference](toolchain-reference.md) — CLI flags 与插件生态基线
 - [Plannotator pi-extension 混版故障](pi-extension-mixed-tree-failure.md) — 安装故障取证
+- [Plannotator OMP 长审查实战手册](plannotator-long-review-playbook.md)

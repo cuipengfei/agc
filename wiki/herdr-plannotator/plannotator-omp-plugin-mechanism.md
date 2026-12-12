@@ -1,8 +1,8 @@
 # Plannotator OMP 插件运行机制：slash command 归属、浏览器服务链路与 node-pty 编译门
 
 > Sources: 本机诊断与源码阅读，2026-09-27；本机 OMP pi-extension 0.28.12 实测，2026-10-11；本会话 OMP 19.2.0 与 pi-extension 0.29.3/0.29.4 实测，2026-11-25；本机 OMP 19.2.1 与 pi-extension 0.29.5 实测，2026-11-27
-> Raw: [Plannotator OMP 插件升级失败：node-pty 编译门与 node-gyp 修复](../../raw/herdr-plannotator/2026-09-27-plannotator-node-pty-node-gyp-upgrade-failure.md); [Plannotator OMP 插件 slash command 归属与浏览器服务链路](../../raw/herdr-plannotator/2026-09-27-plannotator-omp-plugin-slash-command-and-serving.md); [Plannotator agent tool 注入、Quick Labels 与 config.json 键清单](../../raw/herdr-plannotator/2026-10-11-plannotator-agent-tool-and-quick-labels.md); [OMP 19.2 legacy pi-tui 拒绝与本机补丁](../../raw/herdr-plannotator/2026-11-25-omp-19-2-pi-tui-rejection-and-local-patch.md); [0.29.5 加载恢复](../../raw/herdr-plannotator/2026-11-27-plannotator-0-29-5-omp-loader-recovery.md)
-> Updated: 2026-11-27
+> Raw: [Plannotator OMP 插件升级失败：node-pty 编译门与 node-gyp 修复](../../raw/herdr-plannotator/2026-09-27-plannotator-node-pty-node-gyp-upgrade-failure.md); [Plannotator OMP 插件 slash command 归属与浏览器服务链路](../../raw/herdr-plannotator/2026-09-27-plannotator-omp-plugin-slash-command-and-serving.md); [Plannotator agent tool 注入、Quick Labels 与 config.json 键清单](../../raw/herdr-plannotator/2026-10-11-plannotator-agent-tool-and-quick-labels.md); [OMP 19.2 legacy pi-tui 拒绝与本机补丁](../../raw/herdr-plannotator/2026-11-25-omp-19-2-pi-tui-rejection-and-local-patch.md); [0.29.5 加载恢复](../../raw/herdr-plannotator/2026-11-27-plannotator-0-29-5-omp-loader-recovery.md); [Plannotator OMP 扩展命令面、参数解析器与本地原型实测](../../raw/herdr-plannotator/2026-12-12-omp-command-surface-and-probe-results.md)
+> Updated: 2026-12-12
 
 ## Overview
 
@@ -11,6 +11,9 @@ Plannotator 以两条互不依赖的通道存在于本机：OMP 插件 `@plannot
 ## 双通道总览
 
 **插件通道（OMP 内）**：`pi-extension` 的 `index.ts` 用 `pi.registerCommand` 注册四个原生 slash command（0.27.21 实测行号）：`plannotator-plan-mode`（663 行）、`plannotator-review`（670 行）、`plannotator-annotate`（770 行）、`plannotator-last`（1071 行）。插件 manifest 只有 `extensions` 与 `skills` 两项——skills 仅一个 `skills/plannotator/SKILL.md`，没有 commands 字段；命令全靠扩展代码在运行时注册。
+
+> **Status: Outdated** (2026-12-12)
+> 以上是 0.27.21 快照；当前 0.29.x 注册 5 个原生命令，见下方 2026-12-12 复核小节。
 
 **skill 通道（~/.claude/skills）**：`~/.claude/skills/plannotator-last/SKILL.md` 声明 `allowed-tools: Bash(plannotator:*)`，正文是 bang 命令 ``!`plannotator annotate-last $ARGUMENTS` ``——agent 以 Bash 执行，PATH 解析到独立 CLI 二进制。家族共四个实体目录（plannotator、plannotator-annotate、plannotator-last、plannotator-review，修改时间 2026-09-27 10:25）加三个软链进 `~/.agents/skills`（plannotator-compound、plannotator-setup-goal、plannotator-visual-explainer）。安装者未验证，仅有软链结构与修改时间证据。
 
@@ -74,9 +77,19 @@ Plannotator 以两条互不依赖的通道存在于本机：OMP 插件 `@plannot
 
 两条通道的结论可能完全不同（本案：插件通道进程内自处理，skill 通道调独立 CLI），只查一条会得出错误归属。
 
+## 2026-12-12 复核：命令面与参数边界
+
+0.29.x 的五个原生命令注册点位于 `index.ts:956/1652/1660/1680/1712`；`auto-reload.ts:369` 的命令仅在 Pi 注册。
+
+- review 参数白名单见 `generated/review-args.ts:87-205`；annotate 参数白名单见 `generated/annotate-args.ts:49-65`。
+- `--patch-file -` 在 `plannotator-browser.ts:774-782` 被拒绝。
+- 内置 `plannotator` 工具的 `options` 只含 `base`、`markdown`、`guide`。
+- 多文件 bundle 与自然语言容错已在 Bun 原型中实测；浏览器点击交互未实测。
+
 ## See Also
 
 - [Plannotator pi-extension 的 OMP 19.2 legacy pi-tui 拒绝](plannotator-pi-extension-omp-19-2-pi-tui-rejection.md)
 - [Herdr + Plannotator 工具链全量 Reference](toolchain-reference.md)
 - [Plannotator 能标注哪些面](plannotator-annotatable-surfaces.md)
 - [Plannotator agent tool 注入与 Quick Labels 机制](plannotator-agent-tool-and-quick-labels.md)
+- [Plannotator OMP 长审查实战手册](plannotator-long-review-playbook.md)

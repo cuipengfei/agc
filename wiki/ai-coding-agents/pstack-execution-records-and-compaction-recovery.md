@@ -1,8 +1,8 @@
 # pstack 执行记录、抗压缩与跨会话恢复
 
 > Sources: 本机 `~/.agents/.skill-lock.json` 与 `~/.agents/skills/` 下 59 个 `backnotprop/pstack` 技能、22 本 playbook、`log.sh` 与 `recipes.md` 静态核查，2026-12-07
-> Raw: [pstack 执行记录、压缩检查点与跨会话恢复原文摘录](../../raw/ai-coding-agents/2026-12-08-pstack-execution-records-and-recovery.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [pstack-skill-behaviors](../../raw/ai-coding-agents/2026-10-29-pstack-skill-behaviors.md)
-> Updated: 2026-12-08
+> Raw: [pstack 执行记录、压缩检查点与跨会话恢复原文摘录](../../raw/ai-coding-agents/2026-12-08-pstack-execution-records-and-recovery.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [pstack-skill-behaviors](../../raw/ai-coding-agents/2026-10-29-pstack-skill-behaviors.md); [Lauren Tan、Matt Pocock 与 Nightshift：长跑和过夜审查工作流摘录](../../raw/ai-coding-agents/2026-12-12-poteto-matt-nightshift-review-workflows.md)
+> Updated: 2026-12-12
 
 ## Overview
 
@@ -94,9 +94,18 @@ TSV 即 Tab-Separated Values（以制表符 `\t` 分隔列）。`show-me-your-wo
 - 核查范围不含本机未安装的 pstack 版 `tdd`（本机由 `mattpocock/skills` 提供）及 Cursor 侧 `automations/benny/` 三个自动化专用指令。
 - TSV 相对 CSV 与 Markdown 的取舍原因、`session-pickup` 改用非推荐措辞的命中行为，均属于基于原文约束与路由机制的推断，原文未作逐项声明。
 
+## 2026-12-12 补：长跑接管与 autopilot-full
+
+`autopilot-full.md` 的原则是「你拥有的是判决权，不是 PR」：每个 PR 只有一个 owner；仅在代码就绪时完整运行一次验证 swarm，只有当前 head 上失败的运行证据才准拦 PR。长跑期间可用 `/loop 1h` 定时巡查。
+
+`/show-me-your-work` 用六列 `decisions.tsv` 留下决策、理由与证据，并由另一家厂商的模型复审；回来接管时可用 `/ketchup` 获取离线期间变化和待拍板事项的简报。
+
+以上基于本机技能文件直读，描述的是文件规定的工作流，并非对长跑、巡查或复审运行效果的实测。
+
 ## See Also
 
 - [pstack 技能地图与行为](pstack-skill-map-and-behaviors.md)
 - [pstack 近期新增能力（0.15.43–0.15.51）：Antigravity 适配、/no-prose、/reframe 与开工前三件套](pstack-0-15-51-additions-and-prompt-prep-trio.md)
 - [pstack 与 matt 的同场景选型](pstack-vs-matt-skill-selection.md)
 - [持久任务库与会话 todo 的分工](../agent-tooling/durable-backlog-vs-session-todo.md)
+- [长时间自主编码后的审查策略](../harness-engineering/long-running-agent-review-strategies.md)

@@ -3612,3 +3612,24 @@
 
 ## [2026-12-12] lint | 662 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 本轮 2 篇新增文章单独复跑 `python3 tools/wiki-check/check_evidence.py . wiki/ai-coding-agents/frontier-coding-models-2026-12-comparison.md wiki/agent-tooling/llm-multicriteria-eval-framework.md`，结果 0 fidelity suspect、0 evidence error、0 unreferenced raw；全库维持 662 条既有 suspect，无新增。
+
+## [2026-12-12] ingest | 长时间自主编码后的审查策略
+- Disposition: New; Update
+- Raw: raw/harness-engineering/2026-12-11-long-running-agent-review-primary-sources.md; raw/harness-engineering/2026-12-11-guided-review-tools-and-diff-ux.md; raw/harness-engineering/2026-12-11-trajectory-evidence-and-comprehension-debt.md; raw/ai-coding-agents/2026-12-12-poteto-matt-nightshift-review-workflows.md
+- Created: wiki/harness-engineering/long-running-agent-review-strategies.md
+- Updated: 文档、测验与 AI 代码库的认知债务; Verification Engineering：六级完成度与 maker/checker 工作流; pstack 执行记录、抗压缩与跨会话恢复; pstack 与 matt 的同场景选型
+
+## [2026-12-12] ingest | Plannotator OMP 长审查实战手册
+- Disposition: New; Update
+- Raw: raw/herdr-plannotator/2026-12-12-omp-command-surface-and-probe-results.md; raw/herdr-plannotator/2026-12-12-config-callflow-default-diff-and-inbox-state.md
+- Created: wiki/herdr-plannotator/plannotator-long-review-playbook.md
+- Updated: Plannotator OMP 插件运行机制; Plannotator agent tool 注入与 Quick Labels 机制; Plannotator Inbox 与 OMP 接通; Plannotator 能标注哪些面
+
+## [2026-12-12] ingest | Plannotator 配置改动、CallFlow 与默认 diff
+- Disposition: Update
+- Raw: raw/herdr-plannotator/2026-12-12-config-callflow-default-diff-and-inbox-state.md
+- Updated: Plannotator agent tool 注入与 Quick Labels 机制; Plannotator Inbox 与 OMP 接通; Plannotator OMP 长审查实战手册
+
+## [2026-12-12] lint | 668 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 本轮 10 篇新增/更新文章单独复跑 `python3 tools/wiki-check/check_evidence.py . <10 篇路径>`，得 24 条 suspect、0 evidence error、0 unreferenced raw；对照 raw 上下文逐条判定，均为既有假阳性形态：版本与日期（`19.2`、`19.2.1`、`0.29`、`0.15.43`、`0.15.51`、`2026-10-11`、`2026-12-03`、`2026-12-12`）、源码行号（`663`、`670`、`770`、`1071`、`1107`、`1148`）、工具版本（`13.0.2`、`24.21.0`）、See Also 链接文本与 raw 中已有的长引文。
+- 全库从 662 条既有 suspect 增至 668 条，新增 6 条均为本轮更新文章的 `2026-12-12` 小节日期或 `0.29` 截断；2 篇新建文章在 scoped 报告中 0 suspect。

@@ -1,8 +1,8 @@
 # 文档、测验与 AI 代码库的认知债务
 
 > Sources: VONNG, 2026-08-29; Martin Alderson, 2026-08-31; Gergely Orosz / Steve Huynh (The Pragmatic Engineer), 2026-12-03
-> Raw: [文档驱动 AI 软件工程](../../raw/harness-engineering/2026-08-29-document-driven-ai-engineering.md); [代码库认知债务测验](../../raw/harness-engineering/2026-08-31-codebase-cognitive-debt-quizzes.md); [The Pulse: Is Amazon’s writing culture collapsing because of AI?](../../raw/harness-engineering/2026-12-03-pragmatic-engineer-amazon-writing-culture-ai.md)
-> Updated: 2026-12-06
+> Raw: [文档驱动 AI 软件工程](../../raw/harness-engineering/2026-08-29-document-driven-ai-engineering.md); [代码库认知债务测验](../../raw/harness-engineering/2026-08-31-codebase-cognitive-debt-quizzes.md); [The Pulse: Is Amazon’s writing culture collapsing because of AI?](../../raw/harness-engineering/2026-12-03-pragmatic-engineer-amazon-writing-culture-ai.md); [轨迹审计、证据包、奖励作弊与理解债：论文与实证摘录](../../raw/harness-engineering/2026-12-11-trajectory-evidence-and-comprehension-debt.md)
+> Updated: 2026-12-12
 
 ## Overview
 
@@ -64,9 +64,18 @@ Gergely Orosz 同时给出反面评估：Amazon 现为成熟巨头，自 Bezos �
 
 **证据边界**：Amazon 内部 “AI;DR” 与六页纸由 AI 生成的描述出自前员工 Steve Huynh 基于个人社区听闻的二手转述，无公司级统计；Day 2 文化下影响有限属于 Gergely Orosz 的个人推断。
 
+## 2026-12-12 补：理解债的实证与轨迹视图
+
+Anthropic 的 52 人实验中，使用 AI 组的理解测验均分为 50%，对照组为 67%，相差约 17 个百分点（Cohen's *d*=0.738，*p*=0.01）。这提示任务完成不等于开发者理解了实现；实验对象为聊天式助手的短期新知识学习。
+
+Karlstad 大学研究分析了 207 名学生的 621 篇项目日记，归结出黑盒接受、上下文错配、依赖弱化、验证绕过四类理解债模式；同时观察到把 AI 当成理解支架、在集成前用来解释和核对代码的正面对照。
+
+微软研究院的轨迹论文发现，提供原始轨迹时，表现从 23.03% 到 25.87%；提炼后的轨迹视图则提高 4.05 到 7.32 个百分点。轨迹需要经过筛选和组织才能帮助审查，而不是越长越好。TypeBack 使用 `Reviewed-by-human` 标记人工审查；标记记录的是审查状态，实际阅读和验证仍由人完成。上述轨迹论文的结果未在真实仓库复现，外推到生产审查需另行验证。
+
 ## See Also
 
 - [专家级 AI 协作、介入规律与问题专用 Harness](expert-ai-collaboration-and-intervention-patterns.md) — 高门槛工作中的人工介入率、两阶段交接与软件退相干。
 - [Harness 格式与上下文载体](harness-formats-and-context-carriers.md) — 长会话中如何保存和压缩上下文。
 - [Better Harness](../better-harness/better-harness.md) — 从会话与配置中诊断工作流缺口。
 - [四 AI Coding Agent 对比](../ai-coding-agents/4-agent-comparison.md) — 不同 harness 如何分配规划、执行与审查职责。
+- [长时间自主编码后的审查策略](long-running-agent-review-strategies.md)

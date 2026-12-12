@@ -1,12 +1,15 @@
 # Plannotator Inbox 与 OMP 接通
 
 > Sources: backnotprop/plannotator 官方指南 `docs/agent-guides/inbox-notifications-and-agents.md`，2026-10-31；本机 `plannotator` 0.28.42 的 `inbox --help` 与 CLI 实测，2026-10-31；本机开关改动与仓库同步，2026-11-04；backnotprop/plannotator v0.29.26 发布说明，2026-12-08
-> Raw: [本机接通 Inbox 的实测记录（OMP）](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-omp-session-evidence.md); [`plannotator inbox --help` 摘录](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-cli-help.md); [Inbox MCP 通道、唤醒与指令同步](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-mcp-guide.md); [Plannotator Inbox 产品页](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-product-page.md); [Inbox 工具关闭的两处改动](../../raw/herdr-plannotator/2026-11-04-inbox-tool-disabled.md); [Plannotator v0.29.23–v0.29.26 发布说明摘录](../../raw/herdr-plannotator/2026-12-08-plannotator-0-29-23-to-0-29-26.md)
-> Updated: 2026-12-08
+> Raw: [本机接通 Inbox 的实测记录（OMP）](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-omp-session-evidence.md); [`plannotator inbox --help` 摘录](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-cli-help.md); [Inbox MCP 通道、唤醒与指令同步](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-mcp-guide.md); [Plannotator Inbox 产品页](../../raw/herdr-plannotator/2026-10-31-plannotator-inbox-product-page.md); [Inbox 工具关闭的两处改动](../../raw/herdr-plannotator/2026-11-04-inbox-tool-disabled.md); [Plannotator v0.29.23–v0.29.26 发布说明摘录](../../raw/herdr-plannotator/2026-12-08-plannotator-0-29-23-to-0-29-26.md); [Plannotator OMP 扩展命令面、参数解析器与本地原型实测](../../raw/herdr-plannotator/2026-12-12-omp-command-surface-and-probe-results.md); [Plannotator 配置改动、CallFlow、默认 diff 与 Inbox 状态](../../raw/herdr-plannotator/2026-12-12-config-callflow-default-diff-and-inbox-state.md)
+> Updated: 2026-12-12
 
 ## Overview
 
 OMP 通过 Plannotator 的 Pi 扩展获得 Inbox 能力：开关按主机解析，Pi 与 OMP 默认关闭；工具只在会话启动时注册，并且要求本机已经运行过一次 Inbox（`inbox/inbox.json` 存在）。工具缺席时可以用 stdio 服务器直接发消息。Inbox 只监听 `127.0.0.1`，线程与答复以文件形式存放在 `~/.plannotator` 下，许可证是 MIT 或 Apache 2.0。
+
+> **Status: Outdated** (2026-12-12)
+> 当前 `inbox.ts` 注释写明 Inbox tool 在 Oh My Pi 默认开、Pi 默认关；本机显式配置 `inboxTool.pi: false`，使 `resolvePiInboxTool(..., "oh-my-pi")` 实测返回 `false`。
 
 ## 开关链
 
@@ -97,9 +100,16 @@ Send one with send_message first, or pass the project_path of a project the Inbo
 
 浏览器界面与新会话的自动注册未验证；`plannotator_inbox` 在本会话后段出现的机制未追踪。stdio 通道的调用用一次性客户端脚本完成，脚本未入库。
 
+## 2026-12-12 状态复核
+
+- `/plannotator-inbox off/on` 是会话级开关。
+- `plannotator inbox status --json` 报告 `stopped`，原因为 `dead_pid`；记录的后台版本为 `0.28.43`，CLI 版本为 `0.29.29`。
+- 本机显式配置 `inboxTool.pi: false`；要开启 Inbox tool，需修改 `inboxTool.pi`。
+
 ## See Also
 
 - [Plannotator Inbox 通知与标注面](plannotator-inbox-notifications-and-annotations.md) — 通知触发、铃声与标注能力
 - [Plannotator 0.29.23–0.29.26 变更汇总](plannotator-0-29-23-to-0-29-26.md) — 每轮提醒检查、Antigravity 交接列表与提示词设置
 - [Plannotator agent tool 注入与 Quick Labels 机制](plannotator-agent-tool-and-quick-labels.md) — agent 工具开关链与 OMP 的 .env 注入通道
 - [Plannotator OMP 插件运行机制](plannotator-omp-plugin-mechanism.md) — 插件注册与 HTTP 服务链路
+- [Plannotator OMP 长审查实战手册](plannotator-long-review-playbook.md)
