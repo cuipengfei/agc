@@ -3633,3 +3633,21 @@
 ## [2026-12-12] lint | 668 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 本轮 10 篇新增/更新文章单独复跑 `python3 tools/wiki-check/check_evidence.py . <10 篇路径>`，得 24 条 suspect、0 evidence error、0 unreferenced raw；对照 raw 上下文逐条判定，均为既有假阳性形态：版本与日期（`19.2`、`19.2.1`、`0.29`、`0.15.43`、`0.15.51`、`2026-10-11`、`2026-12-03`、`2026-12-12`）、源码行号（`663`、`670`、`770`、`1071`、`1107`、`1148`）、工具版本（`13.0.2`、`24.21.0`）、See Also 链接文本与 raw 中已有的长引文。
 - 全库从 662 条既有 suspect 增至 668 条，新增 6 条均为本轮更新文章的 `2026-12-12` 小节日期或 `0.29` 截断；2 篇新建文章在 scoped 报告中 0 suspect。
+
+## [2026-12-12] ingest | Gemini Web2API：Windows Chrome Cookie 自动同步与恢复
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-12-gemini-web2api-chrome-cookie-sync-session.md
+- Created: wiki/gateway-maintenance/gemini-web2api-chrome-cookie-sync.md
+- Updated: Gemini 网页池反代项目对照与工具调用机制
+
+## [2026-12-12] lint | 669 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 本轮 ingest 后运行 `python3 tools/wiki-check/check_evidence.py .`，全库 669 条 suspect、0 evidence error、0 unreferenced raw；较上一轮 668 条新增 1 条。
+- 对新建与更新文章单独复跑同一脚本，得 2 条 suspect：`0.1`（raw 侧写在 fenced code block 里的常量 `STARTUP_DELAY_MIN = 0.1`）与 `2026-04`（反代文章既有的 AIstudioProxyAPI 停更时间，属已有条目）。均对照 raw 上下文判定为假阳性，未自动修改。
+
+## [2026-12-12] ingest | Gemini Web2API：Windows Chrome Cookie 自动同步与恢复
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-12-gemini-web2api-rotate-probe-and-vdesktop.md
+
+## [2026-12-12] lint | 669 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 本轮更新后运行 `python3 tools/wiki-check/check_evidence.py .`，全库 669 条 suspect、0 evidence error、0 unreferenced raw，较上一轮无新增。
+- 对 `wiki/gateway-maintenance/gemini-web2api-chrome-cookie-sync.md` 单独复跑，仅余既有的 `0.1`（第一份 raw fenced code block 中的 `STARTUP_DELAY_MIN = 0.1`），新增的接口边界、SHA-256 前缀与时间线均为 0 suspect。
