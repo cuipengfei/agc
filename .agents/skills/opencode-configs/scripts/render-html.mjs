@@ -1,109 +1,32 @@
-import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-
-// Usage: bun render-html.mjs [settings.json] [out.html]
-// 渲染自包含 HTML（无外部资源，file:// 可开）。数据来自 dump-settings 的
-// 脱敏产物；此处仍做 < 转义防止 JSON 内容顶破 script 标签。
-const ROOT = join(import.meta.dir, "..");
-const settingsPath = process.argv[2] ?? join(ROOT, "cache/settings.json");
-const outPath = process.argv[3] ?? join(ROOT, "cache/settings.html");
-
-const raw = await readFile(settingsPath, "utf8");
-const data = raw.replace(/</g, "\\u003c");
-const trPath = join(ROOT, "translations.json");
-if (!existsSync(trPath)) throw new Error(`translations.json 缺失：${trPath}`);
-
-const statusLabel = {
-  unset: "未设置",
-  "default-explicit": "显式默认",
-  customized: "已修改",
-  declared: "仅声明",
-};
-
-const html = `<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<title>OpenCode V2 配置清单</title>
-<style>
-:root { color-scheme: dark; }
-body { background: #0d1117; color: #e6edf3; font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0; padding: 16px; }
-h1 { font-size: 18px; margin: 0 0 4px; }
-.meta { color: #8b949e; margin-bottom: 12px; }
-.controls { margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
-input, select { background: #161b22; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 6px 10px; font: inherit; }
-input { width: 320px; }
-table { border-collapse: collapse; width: 100%; table-layout: fixed; }
-th, td { border: 1px solid #30363d; padding: 6px 8px; text-align: left; vertical-align: top; word-break: break-word; }
-th { background: #161b22; position: sticky; top: 0; }
-tr:hover td { background: #161b22; }
-.st { white-space: nowrap; }
-.st-unset { color: #8b949e; }
-.st-default-explicit { color: #d29922; }
-.st-customized { color: #58a6ff; }
-.st-declared { color: #d2a8ff; }
-td.v { font-size: 12px; color: #a5d6ff; }
-td.d { font-size: 12px; color: #8b949e; }
-.k { color: #7ee787; }
-summary { cursor: pointer; color: #8b949e; }
-</style>
-</head>
-<body>
-<h1>OpenCode V2 配置清单</h1>
-<div class="meta" id="meta"></div>
-<div class="controls">
-<input id="q" placeholder="按键名或说明筛选…">
-<select id="state">
-<option value="">全部状态</option>
-${Object.entries(statusLabel).map(([value, label]) => `<option value="${value}">${label}</option>`).join("\n")}
-</select>
-</div>
-<table>
-<thead><tr>
-<th style="width:220px">键</th><th style="width:130px">状态</th>
-<th style="width:220px">生效值</th><th style="width:160px">默认值</th><th>说明</th>
-</tr></thead>
-<tbody id="tb"></tbody>
-</table>
-<script id="data" type="application/json">${data}</script>
-<script>
-const STATUS = ${JSON.stringify(statusLabel)};
-const D = JSON.parse(document.getElementById("data").textContent);
-document.getElementById("meta").textContent =
-  "版本 " + D.version + " · 生成于 " + D.generatedAt + " · 共 " + D.counts.total +
-  " 行（未设置 " + D.counts.unset + " / 显式默认 " + D.counts["default-explicit"] +
-  " / 已修改 " + D.counts.customized + " / 仅声明 " + D.counts.declared + "）";
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt = (v) => v === null || v === undefined ? "—" : esc(JSON.stringify(v));
-const tb = document.getElementById("tb");
-function render() {
-  const q = document.getElementById("q").value.toLowerCase();
-  const st = document.getElementById("state").value;
-  tb.innerHTML = "";
-  for (const f of D.fields) {
-    if (st && f.state !== st) continue;
-    if (q && !(f.key.toLowerCase().includes(q) || (f.desc ?? "").toLowerCase().includes(q))) continue;
-    const tr = document.createElement("tr");
-    const def = f.inert ? "<span title='引擎接受但不生效'>不生效</span>"
-      : f.defaultKnown ? fmt(f.default)
-      : f.parent ? "<span title='无独立默认值，状态由子字段推导'>见子字段</span>"
-      : "<span title='" + esc(f.defaultEvidence ?? "") + "'>" + esc(f.behavioral ?? "—") + "</span>";
-    tr.innerHTML =
-      "<td class='k'>" + esc(f.key) + "</td>" +
-      "<td class='st st-" + f.state + "'>" + (STATUS[f.state] ?? f.state) + "</td>" +
-      "<td class='v'>" + fmt(f.effective) + "</td>" +
-      "<td class='d'>" + def + (f.defaultEvidence ? "<br><span title='" + esc(f.defaultEvidence) + "'>📎</span>" : "") + "</td>" +
-      "<td>" + esc(f.desc ?? "") + "</td>";
-    tb.appendChild(tr);
-  }
+import { coverageGaps, redact } from "./lib.mjs";
+export function renderHtml(snapshot, translations) {
+  const gaps = coverageGaps(snapshot, translations);
+  if (gaps.translationMissing.length || gaps.groupMissing.length) throw new Error(`翻译门禁：${[...gaps.translationMissing, ...gaps.groupMissing].join(", ")}`);
+  const data = JSON.stringify(redact(snapshot)).replace(/</g, "\\u003c");
+  const labels = { main: "主配置", tui: "TUI 配置", pluginLinks: "插件联动", slashCommands: "斜杠命令", keybindings: "快捷键", agents: "代理", mentions: "@ 提及", cliCommands: "CLI 子命令", internalTools: "内部工具", internalUrls: "内部地址" };
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenCode V2 配置总览</title><style>
+:root{color-scheme:dark;--bg:#101722;--fg:#e2e8f0;--panel:#1a2535;--line:#38475b;--muted:#a6b5c9}html.light{color-scheme:light;--bg:#f3f6fa;--fg:#182538;--panel:#fff;--line:#bdcbdc;--muted:#52647c}*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui}h1{font-size:24px;margin:0}button,input,select{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}button{cursor:pointer}button[aria-selected=true]{border-color:#6fa7ff}nav,.controls{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.meta{color:var(--muted)}input{flex:1;min-width:200px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:12px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--panel)}code{font-size:12px}details{color:var(--muted)}.cards{display:none}@media(max-width:720px){body{padding:12px}table{display:none}.cards{display:grid;gap:12px}.card{padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.card p{margin:4px 0}}:focus-visible{outline:2px solid #6fa7ff;outline-offset:2px}</style></head><body><header><h1>OpenCode V2 配置总览</h1><p class="meta" id="meta"></p><button id="theme">切换深浅主题</button></header><nav aria-label="对象类型" id="tabs"></nav><div class="controls"><input id="q" aria-label="搜索" placeholder="/ 搜索键名、说明或来源"><select id="state" aria-label="状态"><option value="">全部状态</option><option>unset</option><option>default-explicit</option><option>customized</option><option>declared</option></select><select id="group" aria-label="分组"><option value="">全部分组</option></select><select id="availability" aria-label="消费状态"><option value="">全部消费状态</option><option>consumed</option><option>declared-only</option><option>inactive</option><option>unknown</option><option>notice-only</option></select></div><p class="meta" id="result"></p><table><thead><tr><th>名称 / 稳定 ID</th><th>状态 / 消费</th><th>配置值 / 默认值</th><th>中文说明 / 来源</th></tr></thead><tbody id="rows"></tbody></table><div class="cards" id="cards"></div><script type="application/json" id="data">${data}</script><script>
+const D=JSON.parse(document.getElementById('data').textContent), LABELS=${JSON.stringify(labels)}, TR=${JSON.stringify(translations).replace(/</g, "\\u003c")};
+const el=id=>document.getElementById(id);let active='main';
+const items=name=>name==='main'||name==='tui'?(D.settings||[]).filter(r=>r.id.startsWith('opencode.'+name+':')):name==='pluginLinks'?(D.pluginLinks||[]):(D.surfaces?.[name]?.items||[]);
+const value=v=>v===null||v===undefined?'—':typeof v==='string'?v:JSON.stringify(v);
+function text(parent,tag,content){const node=document.createElement(tag);node.textContent=value(content);parent.append(node);return node}
+function render(){const all=items(active), q=el('q').value.toLowerCase(), state=el('state').value, group=el('group').value, availability=el('availability').value;el('rows').replaceChildren();el('cards').replaceChildren();const list=all.filter(r=>(!state||r.state===state)&&(!group||(r.group||r.origin||r.harness)===group)&&(!availability||r.availability===availability)&&(!q||JSON.stringify(r).toLowerCase().includes(q)));el('result').textContent=list.length+' / '+all.length+' 项 · '+(D.surfaces?.[active]?.status||'ok');for(const r of list){const t=TR[r.id]||TR._surfaces?.[active]?.[r.id]||{},name=t.label||r.label||r.package||r.id,desc=t.desc||r.desc||r.reason||r.description||'仅追踪差异';const values=[name+'\\n'+r.id,(r.state??'unknown')+' / '+(r.availability??'unknown'),value(r.configuredValue??r.defaultKeys??r.entrypoints)+'\\n默认：'+value(r.defaultKnown?r.default:r.behavioral??r.defaultUnavailable??'见子字段'),desc];const row=document.createElement('tr');for(const v of values)text(row,'td',v);const details=text(row.lastChild,'details','');text(details,'summary','类型、允许值与来源');text(details,'pre',JSON.stringify(r.schema??{},null,2)+'\\n'+JSON.stringify(r.evidence??r.defaultEvidenceSources??r.sources??[],null,2)+'\\n'+(r.fingerprint||''));el('rows').append(row);const card=document.createElement('article');card.className='card';text(card,'strong',values[0]);for(const v of values.slice(1))text(card,'p',v);el('cards').append(card)}}
+function select(name){active=name;for(const b of el('tabs').children)b.setAttribute('aria-selected',b.dataset.name===name);el('group').replaceChildren();const option=text(el('group'),'option','全部分组');option.value='';for(const g of [...new Set(items(name).map(r=>r.group||r.origin||r.harness).filter(Boolean))].sort()){const opt=text(el('group'),'option',TR._groups?.[g]||g);opt.value=g}render()}
+for(const [name,label] of Object.entries(LABELS)){const b=text(el('tabs'),'button',label);b.dataset.name=name;b.setAttribute('role','tab');b.onclick=()=>select(name)}for(const id of ['q','state','group','availability'])el(id).addEventListener('input',render);document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();el('q').focus()}});try{document.documentElement.classList.toggle('light',localStorage.getItem('oc-theme')==='light')}catch{}el('theme').onclick=()=>{const light=document.documentElement.classList.toggle('light');try{localStorage.setItem('oc-theme',light?'light':'dark')}catch{}};el('meta').textContent='版本 '+D.version+' · '+(D.generatedAt||'')+' · 配置文档值不等于会话运行值';select('main');
+</script></body></html>`;
 }
-document.getElementById("q").addEventListener("input", render);
-document.getElementById("state").addEventListener("change", render);
-render();
-</script>
-</body>
-</html>`;
-
-await writeFile(outPath, html);
-console.log(`wrote ${outPath} (${html.length} bytes)`);
+if (import.meta.main) {
+  try {
+    const args = process.argv.slice(2);
+    if (args.includes("--help")) { console.log("bun render-html.mjs [settings.json] [out.html] [--translations translations.json]"); process.exit(0); }
+    const index = args.indexOf("--translations"), trPath = index < 0 ? join(import.meta.dir, "../translations.json") : args[index + 1];
+    if (index >= 0) args.splice(index, 2);
+    const snapshot = JSON.parse(await readFile(args[0] ?? join(import.meta.dir, "../cache/settings.json"), "utf8"));
+    const translations = JSON.parse(await readFile(trPath, "utf8"));
+    const html = renderHtml(snapshot, translations), out = args[1] ?? join(import.meta.dir, "../cache/settings.html");
+    await writeFile(out, html); console.log(`wrote ${out} (${Buffer.byteLength(html)} bytes)`);
+  } catch (error) { console.error(redact(error.message)); process.exit(1); }
+}

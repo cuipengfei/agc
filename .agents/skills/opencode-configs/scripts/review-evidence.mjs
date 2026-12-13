@@ -11,7 +11,8 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, join, win32 } from "node:path";
+import { redact } from "./lib.mjs";
 
 const ROOT = join(import.meta.dir, "..");
 const EVIDENCE = join(ROOT, "evidence.json");
@@ -28,6 +29,8 @@ export function loadEvidence(path = EVIDENCE, defaultsPath = DEFAULTS) {
   const sources = evidence.sources ?? {};
   const keys = evidence.keys ?? {};
   for (const [path, entry] of Object.entries(sources)) {
+    if (!path || isAbsolute(path) || win32.isAbsolute(path) || path.split(/[\\/]/).includes(".."))
+      throw new Error(`evidence.json: sources 路径无效："${path}"`);
     if (!entry || !HEX64.test(entry.sha256 ?? ""))
       throw new Error(`evidence.json: sources["${path}"].sha256 必须是完整 64 位十六进制`);
   }
@@ -54,7 +57,11 @@ function ghBytes(repository, ref, path) {
   if (proc.status === 0) return proc.stdout;
   const err = (proc.stderr ?? Buffer.alloc(0)).toString("utf8");
   if (/404|Not Found/i.test(err)) return null;
-  throw new Error(`gh api 获取 ${path} 失败（非 404，按硬错误终止）：${err.trim()}`);
+  const category = proc.error ? "process"
+    : /401|403|unauthorized|forbidden|authentication|credentials|token|login/i.test(err) ? "authentication"
+    : /network|connection|connect|timeout|timed out|dns|resolve|socket|tls/i.test(err) ? "network"
+    : "process";
+  throw new Error(`gh api 获取 ${redact(path)} 失败：status=${proc.status ?? "unavailable"} category=${category}`);
 }
 
 // 核心对比。fetchBytes(path) 返回 Buffer；源不存在返回 null；其他错误抛异常由调用方终止。
@@ -127,6 +134,10 @@ function parseArgs(argv) {
 
 if (import.meta.main) {
   try {
+    if (process.argv.slice(2).includes("--help")) {
+      console.log("bun review-evidence.mjs --version VERSION [--source-dir DIR] [--out report.json] [--evidence evidence.json] [--defaults defaults.json]");
+      process.exit(0);
+    }
     const args = parseArgs(process.argv.slice(2));
     const evidence = loadEvidence(args.evidence, args.defaults);
     // 归一化：输出与 evidence 约定 version 均不带 v（与引擎 info.version 对齐），tag 引用补 v
@@ -149,7 +160,7 @@ if (import.meta.main) {
         `unchanged=${result.unchangedSources.length} affectedKeys=${result.affectedKeys.length}`,
     );
   } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
+    console.error(redact(error instanceof Error ? error.message : String(error)));
     process.exit(1);
   }
 }

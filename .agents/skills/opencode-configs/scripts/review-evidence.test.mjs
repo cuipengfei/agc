@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { createHash, randomBytes } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadEvidence, review } from "./review-evidence.mjs";
@@ -173,7 +174,23 @@ describe("loadEvidence 校验", () => {
 
   test("真实 evidence.json 通过全部结构校验", () => {
     const ev = loadEvidence();
-    expect(ev.version).toBe("2.0.29");
-    expect(Object.keys(ev.keys).length).toBeGreaterThanOrEqual(44);
+    const defaults = JSON.parse(readFileSync(join(import.meta.dir, "../defaults.json"), "utf8"));
+    expect(ev.version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(Object.keys(ev.keys).length).toBe(Object.keys(defaults).length);
   });
+});
+
+test("gh 鉴权失败不回显未知密钥或 Cookie，且保留旧复查产物", () => {
+  const dir = mkdtempSync(join(tmpdir(), "evidence-gh-"));
+  try {
+    const gh = join(dir, "gh"), evidence = join(dir, "evidence.json"), defaults = join(dir, "defaults.json"), out = join(dir, "review.json");
+    writeFileSync(gh, "#!/bin/sh\nprintf '%s\\n' '403 Cookie: arbitrary-cookie-value Custom-Header: arbitrary-secret-value https://public.invalid/path' >&2\nexit 1\n");
+    chmodSync(gh, 0o700);
+    writeFileSync(evidence, JSON.stringify({repository:"anomalyco/opencode",version:"2.5.1",sources:{"a.ts":{sha256:"a".repeat(64)}},keys:{}}));
+    writeFileSync(defaults,"{}"); writeFileSync(out,"previous");
+    const proc=spawnSync(process.execPath,[join(import.meta.dir,"review-evidence.mjs"),"--version","2.5.1","--evidence",evidence,"--defaults",defaults,"--out",out],{encoding:"utf8",env:{...process.env,PATH:dir}});
+    expect(proc.status).toBe(1); expect(proc.stderr).toContain("category=authentication");
+    expect(proc.stderr).not.toContain("arbitrary-cookie-value"); expect(proc.stderr).not.toContain("arbitrary-secret-value"); expect(proc.stderr).not.toContain("public.invalid");
+    expect(readFileSync(out,"utf8")).toBe("previous");
+  } finally { rmSync(dir,{recursive:true,force:true}); }
 });

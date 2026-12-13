@@ -1,88 +1,73 @@
 ---
 name: opencode-configs
-description: 枚举本机 OpenCode V2 主配置、查询默认值与配置状态、复查升级后的 schema 和运行时默认行为、渲染本地 HTML。只覆盖 @opencode/cli 2.x 的 opencode.json(c)，不含 TUI cli.json。
+description: Use when 查询本机 OpenCode V2 主配置或 TUI cli.json、默认值与配置状态、插件联动、斜杠命令、快捷键、内置代理、@ 提及、CLI 子命令、工具或内部地址，或复查升级差异、生成 HTML 总览时。
 ---
 
 # OpenCode V2 配置清单
 
-## 分工与资产
+约定 `S=.agents/skills/opencode-configs`；使用 `bun`，入口参数见各脚本 `--help`。当前证据固定为 `anomalyco/opencode@v2.5.1`，版本不匹配即终止，不沿用相邻版本默认。
 
-确定性脚本负责引擎读取、配置合并、四态分类、脱敏、资产校验、源码指纹比较、快照比较和 HTML 渲染。LLM 负责发生变化的源码行为调查、默认语义判断及中文说明；先运行脚本取得变化清单，再调查对应消费点。
+## 来源与资产
 
-可复用资产保存在 skill 根目录，接受版本管理：
+- 主配置：先只读 `opencode service status`，服务已运行才通过默认 `opencode api GET` 读取 `/api/info`、`/openapi.json`、`/api/config` 和只读插件目录 `/api/plugin`。目录为空时不强制激活插件；TUI 激活状态仍为 unknown。CLI、API、证据版本必须一致。
+- TUI：只读全局 `~/.config/opencode/cli.json`（遵循 `XDG_CONFIG_HOME`），单列 `OPENCODE_CLI_CONFIG_CONTENT` 覆盖。后台服务不拥有此文件；不读取旧 `tui.json(c)` 的内容，也不触发迁移。
+- 插件：按来源顺序应用自动发现、显式增删，解析相对路径、本机安装版本及 server/tui/gui exports；只读 package 元数据，不导入插件或执行 `setup()`。
+- `defaults.json`：精确值、行为默认、仅声明或无法验证的默认；`translations.json`：每个设置和 Tier-1 对象的 `label` + `desc` 及 `_groups`；`evidence.json`：固定版本源码字节 SHA-256、逐键来源、TUI schema 和交互注册表。
+- `cache/settings.json`、`settings-prev.json`、`settings.html`、`evidence-review.json`：本地脱敏产物，不纳入版本管理。覆盖前先保留确为旧版的基线。
+- `--source-dir` 可指定匹配版本源码；先核对包版本及全部已登记文件哈希，再静态抽取。默认直接使用已审核版本资产，无需联网。
 
-- `translations.json`：每行中文 label/desc。
-- `defaults.json`：每个非父行的默认值证据；有独立默认的父行也保存条目。
-- `evidence.json`：取证仓库、审核版本、文件 SHA-256 和配置键到证据文件的关联。
+## 对象与职责
 
-`cache/` 由 gitignore 排除，只保存本机脱敏 JSON、HTML、旧快照与复查报告。源码读取结果和真实配置值不进入这些可复用资产。
+| 对象 | 所有者 / 盘点方式 |
+| --- | --- |
+| 主配置 `opencode.main:*` | OpenCode 主 schema；record/数组整体呈现 |
+| TUI 配置 `opencode.tui:*` | CLI/TUI schema；`keybinds/app.exit` 的 `app.exit` 是一个 literal 属性 |
+| `pluginLinks` | 宿主的插件声明、安装、入口和加载状态；OMO 配置及 schema 链接到 **omo-configs** |
+| `slashCommands` | Tier-1：服务端 init/review 与 TUI 命令分开标来源 |
+| `keybindings` | Tier-1：定义、平台覆盖、配置覆盖及废弃/不消费标记 |
+| `agents` | Tier-1：内置 primary/subagent；没有 OMO category lane |
+| `mentions` | Tier-1：文件、代理、技能的动态 @ 引用 |
+| `cliCommands` | Tier-2：只递归 `--help`，不执行所列操作 |
+| `internalTools` | Tier-2：内置工具注册；源码存在不表示本会话暴露 |
+| `internalUrls` | Tier-2：仅已查证 `opencode:///api`，受 `opencode_api` 和 local/dev 限制 |
 
-## 前置与命令
+Tier-1 翻译放在 `_surfaces.<对象名>.<id>`；缺 `label` 或 `desc` 均阻止 HTML。Tier-2 只追踪增删与指纹，不设翻译门槛。不创建不存在的 magicKeywords/category。
 
-需要 `bun`、PATH 中的 `opencode` 2.x 和可访问的后台服务。源码复查需要 `gh` 访问 `anomalyco/opencode`，也可使用版本对应的本地源码目录。目标 skill 可从仓库位置直接执行；采集时在目标项目目录运行，项目配置由引擎当前目录解析。
+OMO `5.1.48` / `5.1.108` 在 V2 仅有通知适配器，标记 **notice-only**，不能写成 agents/tools/hooks 已运行。审查时实际 loadedVersion 优先于 installedVersion；源码哈希见 `evidence.pluginReviews`。其他版本未经审查则标 unknown。不复制 OMO 默认值，不把全局安装版说成实际 loadedVersion。
+
+## 分支 A：查询配置或交互
+
+1. 读取脱敏快照和翻译；缺失、版本过期或目标项目不同则在目标项目执行 `bun $S/scripts/dump-settings.mjs`（`S` 使用可达路径）。
+2. 按稳定 ID 核对配置值、来源、默认、状态和 availability。指纹覆盖 schema 依赖闭包，不覆盖所有消费行为；需要时查 evidence 关联的同版本消费者。
+3. 回答指定项目、读取版本、配置文档值及未知项，不把配置值冒充会话最终运行值。
+
+**完成判据**：每项有可追溯来源；无法验证的默认/插件加载/功能条件明确标 unknown 或 unavailable。
+
+## 分支 B：生成总览
+
+1. 先检查服务状态。停止时 collector 报 `runtimeUnavailable`；只有已获授权才能由操作者显式运行 `opencode service start`，collector 不负责启动。
+2. 执行 `bun $S/scripts/dump-settings.mjs`，再执行 `bun $S/scripts/report-gaps.mjs $S/cache/settings.json`。
+3. 补齐报告中的设置/Tier-1 翻译与分组，执行 `bun $S/scripts/render-html.mjs`。
+
+**完成判据**：三条命令退出 0；HTML 含主配置、TUI、插件及各真实交互面 Tab，支持搜索、筛选、主题切换和窄屏卡片。门禁失败时旧 HTML 保留。
+
+## 分支 C：版本升级复查
+
+1. 核对当前、旧快照和目标安装版本；只把确为升级前版本的快照保存为 `settings-prev.json`。无旧基线明确报告不可比较；同版基线也不算升级 diff。
+2. 运行 `bun $S/scripts/review-evidence.mjs --version <新版> [--source-dir <源码根>]`。按 `affectedKeyMap` 只复查 changed/missing 来源；新增 schema 字段单独补证据。
+3. 从目标 tag 真实源码字节更新哈希，复核消费条件、默认语义、注册表、平台覆盖，再更新三份版本资产。未知默认用 unavailable，不用 null/false/0 凑数。
+4. 运行 dump，再运行 `bun $S/scripts/report-gaps.mjs --old $S/cache/settings-prev.json $S/cache/settings.json`、render 及下列隔离测试：
 
 ```bash
-S=.agents/skills/opencode-configs
-
-# 取 schema、配置与版本，校验后保存脱敏快照
-bun $S/scripts/dump-settings.mjs
-
-# 从快照渲染自包含 HTML
-bun $S/scripts/render-html.mjs
-
-# 升级前保存基线，升级后比较完整默认语义及证据
-cp $S/cache/settings.json $S/cache/settings-prev.json
-bun $S/scripts/report-gaps.mjs --old $S/cache/settings-prev.json $S/cache/settings.json
-
-# 即使 schema 不变，也对新版消费源码和文档进行复查
-bun $S/scripts/review-evidence.mjs --version 2.x.y --out $S/cache/evidence-review.json
-
-# 行为与资产校验测试
-(cd "$S/scripts" && bun test ./lib.test.mjs ./review-evidence.test.mjs ./upgrade.test.mjs)
+(cd "$S/scripts" && bun test ./lib.test.mjs ./review-evidence.test.mjs ./upgrade.test.mjs ./surfaces.test.mjs)
 ```
 
-## 采集门槛与数据来源
+**完成判据**：所有设置与 Tier-1 缺译、过期译、分组缺译清零；新增/删除/指纹/默认语义/availability 变化均已处理；证据版本、dump、report、render 和离线测试通过。
 
-1. `opencode --version` 与 `GET /api/info` 必须一致，`evidence.json` 审核版本必须与引擎一致；不一致立即终止，保留已有产物。
-2. schema 使用本机 `GET /openapi.json` 的 `Config.InfoEncoded`。固定 properties 递归展开，record 和数组整体显示。schema 子树的 SHA-256 用于识别结构变化。
-3. `GET /api/config` 提供引擎归一化后的配置文档。按返回顺序深合并，后者优先、数组整体替换。引擎将 V1 键改写为 V2 键；报告呈现归一化结果。
-4. 默认资产恰好采用一种形态：`known: true` 并具有 `value`；`inert: true`；或非空 `behavioral` 描述。每条具有非空 evidence 和对应源码文件指纹。未配置字段也接受同样校验。
-5. 每行中文说明必须非空，每个非父行必须有默认条目；任一缺失或资产无效，采集终止且不写产物。
+## 状态、安全与已知边界
 
-默认值优先由匹配版本的运行时消费点取证，其次由该版本源码中的文档或 schema 注解支持。文档证据应明确标明证据等级。例如当前 LSP 默认关闭由文档支持，开源树没有相应客户端实现代码。
-
-## 四态与父行
-
-- `unset`：配置文档中没有该字段。
-- `default-explicit`：显式配置与精确默认值相同。
-- `customized`：与精确默认值不同；behavioral 字段一经配置也归入此类，其说明描述内置行为，不提供精确相等比较。
-- `declared`：引擎接受字段，当前版本不消费其配置。
-
-父行存在配置后代时按 `customized > declared > default-explicit` 推导；父行未配置时为 `unset`。后代全部未配置时，有自身默认条目就比较父行自身值，如 `warming: true` 对默认 `false` 显示已修改；无自身条目的空容器显示显式默认。父行具有精确默认时，默认列显示该值；其他容器提示查看子字段。
-
-## 脱敏与输出
-
-配置值仅在进程内读取和处理，脚本输出仅含计数、键名和路径。写快照前递归脱敏：
-
-- 凭据键 apiKey/api_key/secret/token/password/credential/authorization 的非空值整体替换为 `<redacted>`；`tokens` 计数字段保留。
-- HTTP(S) URL 使用标准 `URL` 解析 hostname，仅 `localhost`、`127.0.0.1`、`::1` 保留。公网 URL，包括 `localhost.example.com`，整体或在说明字符串中的对应 URL 部分替换为 `<redacted>`。本地 URL 若含 username/password 同样遮蔽。
-- `{file:…}` 只显示引用路径，不读取目标文件。
-
-HTML 转义嵌入 JSON 与单元格文本，筛选只提供上述四态。发现遮蔽缺口修改脚本并补充行为回归测试，再重新生成 JSON 与 HTML。
-
-## 升级复查流程
-
-1. 保留旧快照，运行 `review-evidence --version <新版>`。脚本比较已关联源码及文档文件 SHA-256；变化或被删除的文件映射到 affectedKeys，affectedKeyMap 逐键列出该键的 changed/missing/unchanged 来源。网络或鉴权失败明确终止。
-2. LLM 或子代理只针对 affectedKeyMap 里的 changed/missing 来源调查，unchanged 来源的既有取证随映射一并传递、直接复用；新增 schema 字段按覆盖缺项调查。检查相应默认值、是否生效、条件分支与说明文字。源码出现新的调用依赖时，将该依赖加入证据关联。
-3. 审核后更新 `defaults.json`、`translations.json` 和 `evidence.json` 的版本与文件指纹。文件哈希只能来自实际读取的源码字节；复查脚本不自动批准语义、不自动改写审核资产。
-4. 新版本采集成功后运行 `report-gaps --old`。报告新增、删除、schema 指纹变化、完整默认语义变化、状态变化与独立的 evidenceChanged。行为默认描述、known/inert 形态均参加比较。
-5. 执行测试及 dump/render，并在浏览器验证受影响行和状态筛选。全部通过后保留更新的可复用资产；HTML 和配置快照只保留本机。
-
-消费代码的变化可以不改变 schema；源码文件指纹与 schema 指纹承担不同检查职责。文件级检测可能要求复查同文件中未受影响的键，LLM 根据消费点确认语义是否变化。
-
-## 已知边界
-
-- 配置文档合并值不覆盖 `OPENCODE_CONFIG_CONTENT` 与 managed 配置层，报告不代表所有运行时覆盖后的最终值。
-- record/数组整体呈现，用户自定义条目不生成单独配置行。
-- 证据检测覆盖已经登记的文件与依赖，源码调查发现新的依赖时必须补充关联。
-- HTML 使用固定深色主题；浏览器验证应记录实际检查的窗口宽度。
+- 状态四种：unset 未配置、default-explicit 显式默认、customized 修改、declared 仅声明。证据不足不能比较则 state=null / stateReason=unknown。另有 availability：consumed、declared-only、inactive、unknown；两者不可混为一谈。
+- 快照只记录脱敏 configuredValue 与来源；runtimeValue 未观测时明确 unavailable。环境/命令行、动态 provider 与会话状态可能另有覆盖。
+- 每次 API 前均检查 service status：可拦截服务未启动时的自动拉起。**检查与调用之间的极短窗口内若服务恰好退出，上游默认 `opencode api` 仍存在自启竞态，直到上游提供 `--no-autostart`。** 不读取 service.json、不取密码、不用 OPENCODE_PASSWORD 传递密码。
+- 递归遮蔽凭据键、Cookie/Authorization、已知密钥形态、公网 URL、本机 URL 的敏感 query/fragment 和内嵌认证；`tokens` 数量不遮蔽。`{file:…}` 只作引用，不读取目标。此为模式脱敏，不保证识别任意自定义秘密；不能回显原始配置或错误输出。
+- 插件 installedVersion、loadedVersion、activation 分开；loadedVersion 可依据目录观测到的 server 元数据，TUI 状态未观测则为 unknown。静态扫描不触发项目激活。真实 toast、插件功能、浏览器排版和模型连通性须分别验收。

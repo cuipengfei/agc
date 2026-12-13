@@ -139,15 +139,15 @@ describe("redact", () => {
 describe("descGaps 门槛", () => {
   const rows = [{ key: "update" }, { key: "compaction.auto" }];
   test("缺整条与缺 desc 都报", () => {
-    const gaps = descGaps(rows, { update: { desc: "更新策略" } });
+    const gaps = descGaps(rows, { update: { label: "配置", desc: "更新策略" } });
     expect(gaps).toHaveLength(1);
     expect(gaps[0]).toContain("compaction.auto");
   });
   test("空 desc 报缺", () => {
-    expect(descGaps(rows, { update: { desc: "x" }, "compaction.auto": { desc: " " } })).toHaveLength(1);
+    expect(descGaps(rows, { update: { label: "配置", desc: "x" }, "compaction.auto": { label: "配置", desc: " " } })).toHaveLength(1);
   });
   test("全覆盖返回空", () => {
-    expect(descGaps(rows, { update: { desc: "x" }, "compaction.auto": { desc: "y" } })).toHaveLength(0);
+    expect(descGaps(rows, { update: { label: "配置", desc: "x" }, "compaction.auto": { label: "配置", desc: "y" } })).toHaveLength(0);
   });
 });
 

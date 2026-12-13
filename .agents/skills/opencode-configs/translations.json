@@ -1,60 +1,2978 @@
 {
-  "$schema": { "label": "schema 引用", "desc": "编辑器校验用的 JSON Schema 地址。只给编辑器用，运行时忽略。注意官方托管的 config.json 仍是旧键形，指向它对 V2 会误报。" },
-  "shell": { "label": "shell", "desc": "终端与 shell 工具使用的 shell。不给则按系统自动发现（Linux/macOS 上 zsh 或 bash）。可写绝对路径或短名。" },
-  "model": { "label": "默认模型", "desc": "会话与 agent 都没选模型时的默认模型。写 provider/model 字符串或对象形态。根级默认不保留 variant，variant 只能在 agent/command 的模型引用里选。" },
-  "model.providerID": { "label": "模型·provider", "desc": "模型对象形态的 provider ID。支持值两类：models.dev 目录里的 provider ID（完整列表用 opencode models 查看，随目录版本变化），以及 provider 块里自定义的 ID。认证要求随 provider 不同：目录里的云端 provider 一般要 API key 或 opencode auth login 授权，本地 provider 一般不需要；自定义 provider 取决于其端点要求。单个 provider 的具体认证方式未逐一验证。" },
-  "model.model": { "label": "模型·型号", "desc": "模型对象形态的型号名。与 providerID 配套。" },
-  "model.variant": { "label": "模型·变体", "desc": "模型对象形态的变体名（如推理档位）。根级 model 用对象形态才可携带。" },
-  "default_agent": { "label": "默认 agent", "desc": "会话未显式指定时使用的主 agent。必须是 primary agent，写错或写成 subagent 会回退 build 并告警。TUI、CLI、桌面端、GitHub Action 都生效。" },
-  "update": { "label": "更新策略", "desc": "取值 disable / notify / auto：关闭更新检查、提示后手动装、自动装。只在全局配置生效，项目级写法被忽略。自动安装不会重启正在运行的服务。" },
-  "share": { "label": "分享策略", "desc": "manual / auto / disabled。当前版本接受该字段但会话分享功能尚未实现，配了也不产生分享行为。" },
-  "enterprise": { "label": "企业服务", "desc": "企业分享服务的配置块。只有 url 一个子字段。" },
-  "enterprise.url": { "label": "企业服务地址", "desc": "企业分享服务的 URL。不用企业分享就不需要配。" },
-  "username": { "label": "用户名", "desc": "会话中显示的用户名，也用作遥测身份。当前版本接受该字段但不在会话中显示。不配则用系统用户名。" },
-  "permissions": { "label": "权限规则", "desc": "有序规则列表，每条是 action + resource + effect（allow/deny/ask），控制 agent 用工具前是否放行、拒绝或询问。前面的规则先匹配。" },
-  "agents": { "label": "agent 定义", "desc": "按名字覆盖内置 agent 或定义新 agent，可带 model、system、description、mode、permissions 等。文件式定义（agents/ 目录）与此并存。" },
-  "snapshots": { "label": "快照", "desc": "开关文件系统快照，undo/revert 依赖它。关掉之后 agent 改的文件无法通过界面回滚。大仓库或多 submodule 时关掉可避免索引变慢。" },
-  "watcher": { "label": "文件监听", "desc": "版本库监听配置。只有 ignore 一个子字段。监听的是项目版本库头文件（git 的 .git/HEAD、hg 的 .hg/branch），用于检测分支切换，不监听项目源码文件。" },
-  "watcher.ignore": { "label": "监听忽略", "desc": "字符串列表，与版本库目录别名（.git、解析后路径等）精确匹配；命中则整个版本库监听停用。不是 glob，也不作用于普通项目文件。" },
-  "formatter": { "label": "格式化器", "desc": "write/edit/patch 改完文件后跑格式化。true 启用全部内置 formatter，对象形态可禁用某个内置项或定义自定义 formatter（command/environment/extensions）。省略则全部关闭。" },
-  "lsp": { "label": "LSP", "desc": "语言服务器配置。true 启用内置项，对象形态可禁用或自定义（command/extensions/env）。省略则全部关闭。" },
-  "media": { "label": "媒体处理", "desc": "read 工具加载的图片送进模型前的处理配置。只有 image 一个子块。" },
-  "media.image": { "label": "图片处理", "desc": "图片超限时的缩放或拒绝策略块。" },
-  "media.image.auto_resize": { "label": "图片·自动缩放", "desc": "true 时超限图片先缩放再发送；false 时超限直接拒绝。缩放后仍超限的，工具结果图被省略、用户图报错。" },
-  "media.image.max_width": { "label": "图片·最大宽度", "desc": "触发缩放或拒绝的宽度阈值（像素）。" },
-  "media.image.max_height": { "label": "图片·最大高度", "desc": "触发缩放或拒绝的高度阈值（像素）。" },
-  "media.image.max_base64_bytes": { "label": "图片·最大体积", "desc": "base64 编码后的体积阈值（字节），是编码后体积而非原图大小。" },
-  "tool_output": { "label": "工具输出截断", "desc": "工具结果保留的最大行数与字节数。超限后完整输出仍可经特定方式取回。" },
-  "tool_output.max_lines": { "label": "截断·行数", "desc": "工具结果最多保留的行数。" },
-  "tool_output.max_bytes": { "label": "截断·字节", "desc": "工具结果最多保留的字节数。" },
-  "mcp": { "label": "MCP", "desc": "MCP server 配置块，含全局 timeout 与 servers 两项。" },
-  "mcp.timeout": { "label": "MCP·超时", "desc": "MCP 全局超时块，可被单个 server 覆盖。" },
-  "mcp.timeout.startup": { "label": "MCP·启动超时", "desc": "MCP server 启动阶段的超时（毫秒）。" },
-  "mcp.timeout.catalog": { "label": "MCP·目录超时", "desc": "拉取 MCP server 工具/资源目录的超时（毫秒）。" },
-  "mcp.timeout.execution": { "label": "MCP·执行超时", "desc": "MCP 工具单次执行的超时（毫秒）。" },
-  "mcp.servers": { "label": "MCP·服务器", "desc": "按名字定义 MCP server：local 形态给 command 数组，remote 形态给 url，可带 headers、oauth、disabled、timeout。注意 url 与 headers 常带凭据。" },
-  "compaction": { "label": "上下文压缩", "desc": "上下文将满时的压缩行为块：auto 开关、keep 保留量、buffer 余量。provider/model 级可另配 native 压缩，模型级覆盖 provider 级。" },
-  "compaction.auto": { "label": "压缩·自动", "desc": "上下文满时是否自动压缩。设 false 只关新的自动压缩，不丢弃已装的 checkpoint。" },
-  "compaction.buffer": { "label": "压缩·余量", "desc": "压缩触发的预留余量：触发线 = 模型窗口 - buffer。不配时动态预留窗口的 10%（窗口不小于 32000 时至少 16000 token），故默认值无静态值可查。" },
-  "compaction.keep": { "label": "压缩·保留", "desc": "压缩时保留最近多少内容的配置块，只有 tokens 一个子字段。" },
-  "compaction.keep.tokens": { "label": "压缩·保留 token 数", "desc": "本地摘要与 provider checkpoint 共用的保留预算：压缩后保留的最近上下文 token 数。" },
-  "skills": { "label": "技能路径", "desc": "额外的 skill 搜索目录或 URL 列表。.opencode/skills/ 下的技能仍会自动发现，此项是追加。" },
-  "commands": { "label": "命令定义", "desc": "按名字定义 slash 命令模板，可带 template、description、agent、model、subagent/subtask。文件式定义（commands/ 目录）与此并存。" },
-  "instructions": { "label": "指令文件", "desc": "声明额外 instruction 文件、glob 或 URL。当前版本接受该字段但不加载其内容——项目指令请用 AGENTS.md。" },
-  "references": { "label": "外部引用", "desc": "把本地目录或 Git 仓库登记为命名上下文（path 或 repository/branch 形态），供 agent 作为支持材料使用。" },
-  "websearch": { "label": "网页搜索", "desc": "网页搜索 provider 选择。false 关闭搜索；对象形态的 provider 写 random 自动选一个可用 provider，或写具体 provider 名。" },
-  "websearch.provider": { "label": "搜索·provider", "desc": "websearch 对象形态的 provider 字段：random 或具体 provider ID。" },
-  "plugins": { "label": "插件", "desc": "按顺序声明插件：字符串写包名，对象形态 {package, options} 可传插件选项。V2 插件入口是 setup()，V1 插件（server() 入口）不能直接跑。" },
-  "worktree": { "label": "worktree", "desc": "本地 worktree 创建的目录配置，只有 directory 一个子字段。" },
-  "worktree.directory": { "label": "worktree·目录", "desc": "新建 worktree 的父目录。相对路径相对项目的规范检出目录解析，~/ 相对用户主目录。不配则放在服务数据目录的 worktree/ 下。改动不移动已有 worktree。" },
-  "warming": { "label": "会话保温", "desc": "对最近活跃的模型会话周期性发空请求保持温热。false 关闭（默认）；true 用四分钟间隔、三十分钟窗口；对象形态可自定义。会产生真实 API 调用与费用。" },
-  "warming.prompt": { "label": "保温·提示词", "desc": "保温请求发送的内容。官方示例是让对方原样回 OK 的空操作提示。" },
-  "warming.interval": { "label": "保温·间隔", "desc": "两次保温请求的空闲间隔。warming 设 true 时用四分钟。" },
-  "warming.duration": { "label": "保温·窗口", "desc": "会话静默多久后停止保温。warming 设 true 时用三十分钟。" },
-  "providers": { "label": "provider 定义", "desc": "按 ID 配置 provider 或覆盖其模型：settings（超时、transport、压缩策略）、headers、models（limit、variants、cost 等）。settings.apiKey 常含凭据。" },
-  "experimental": { "label": "实验选项", "desc": "开发中选项的容器块：portable_shell_scanner、subagent_depth。policies 已废弃并迁移到顶层 policies。" },
-  "experimental.portable_shell_scanner": { "label": "实验·shell 扫描器", "desc": "shell 工具的权限扫描用哪套解析器：开 = 内置 portable 扫描器，关 = tree-sitter WASM 语法解析。默认按构建渠道：workerd/local/dev 开，stable 关。" },
-  "experimental.subagent_depth": { "label": "实验·子代理深度", "desc": "子代理允许再派子代理的嵌套深度。V1 顶层同名字段已移入 experimental。" },
-  "policies": { "label": "策略", "desc": "有序策略声明（action 限 provider.use/tool.use/integration.use，effect 限 allow/deny），控制 provider 与工具使用，可被范围更大的配置覆盖。与 permissions 不同层：policies 管允许用谁，permissions 管执行前问不问。" },
-  "experimental.policies": { "label": "实验·策略（已废弃）", "desc": "v2.0.29 起废弃，迁移到顶层 policies；引擎仍接受此键但不再消费。语义同顶层 policies。" }
+  "_groups": {
+    "$schema": "Schema 引用",
+    "shell": "shell",
+    "model": "默认模型",
+    "default_agent": "默认 agent",
+    "update": "更新策略",
+    "share": "分享策略",
+    "enterprise": "企业服务",
+    "username": "用户名",
+    "timezone": "计划任务时区",
+    "automations": "自动化任务",
+    "permissions": "权限规则",
+    "policies": "策略",
+    "agents": "agent 定义",
+    "snapshots": "快照",
+    "watcher": "文件监听",
+    "formatter": "格式化器",
+    "lsp": "语言服务器声明",
+    "media": "媒体处理",
+    "tool_output": "工具输出截断",
+    "mcp": "MCP",
+    "compaction": "上下文压缩",
+    "skills": "技能路径",
+    "commands": "命令定义",
+    "instructions": "指令文件",
+    "references": "外部引用",
+    "websearch": "网页搜索",
+    "plugins": "TUI 插件",
+    "worktree": "worktree",
+    "warming": "会话保温",
+    "providers": "provider 定义",
+    "identities": "身份提供方",
+    "experimental": "客户端实验功能",
+    "theme": "配色主题",
+    "keybinds": "键位覆盖",
+    "leader": "前导键行为",
+    "scroll": "滚动",
+    "attention": "提醒",
+    "diffs": "差异视图",
+    "terminal": "终端集成",
+    "prompt": "提示输入",
+    "session": "会话展示",
+    "tabs": "会话标签页",
+    "mini": "Mini界面",
+    "debug": "调试显示",
+    "animations": "界面动画",
+    "highlights": "版本亮点",
+    "mouse": "鼠标捕获",
+    "cursor": "输入光标"
+  },
+  "_surfaces": {
+    "keybindings": {
+      "agent.cycle": {
+        "label": "代理·轮换",
+        "desc": "在相应 TUI 面板中执行「代理·轮换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "agent.cycle.reverse": {
+        "label": "代理·轮换·反向",
+        "desc": "在相应 TUI 面板中执行「代理·轮换·反向」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "agent.list": {
+        "label": "代理·列表",
+        "desc": "在相应 TUI 面板中执行「代理·列表」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "app.clear": {
+        "label": "应用·清空",
+        "desc": "在相应 TUI 面板中执行「应用·清空」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "app.console": {
+        "label": "应用·控制台",
+        "desc": "在相应 TUI 面板中执行「应用·控制台」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "app.debug": {
+        "label": "应用·调试",
+        "desc": "在相应 TUI 面板中执行「应用·调试」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "app.exit": {
+        "label": "应用·退出",
+        "desc": "在相应 TUI 面板中执行「应用·退出」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "app.scrap": {
+        "label": "应用·临时面板",
+        "desc": "在相应 TUI 面板中执行「应用·临时面板」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "app.toggle.animations": {
+        "label": "应用·切换·动画",
+        "desc": "在相应 TUI 面板中执行「应用·切换·动画」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "app.toggle.diffwrap": {
+        "label": "应用·切换·差异换行",
+        "desc": "在相应 TUI 面板中执行「应用·切换·差异换行」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "app.toggle.file_context": {
+        "label": "应用·切换·文件上下文",
+        "desc": "在相应 TUI 面板中执行「应用·切换·文件上下文」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "app.toggle.paste_summary": {
+        "label": "应用·切换·粘贴摘要",
+        "desc": "在相应 TUI 面板中执行「应用·切换·粘贴摘要」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "command.palette.show": {
+        "label": "命令·面板·显示",
+        "desc": "在相应 TUI 面板中执行「命令·面板·显示」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "composer.script.cancel": {
+        "label": "输入区·脚本·取消",
+        "desc": "在相应 TUI 面板中执行「输入区·脚本·取消」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "composer.script.down": {
+        "label": "输入区·脚本·下移",
+        "desc": "在相应 TUI 面板中执行「输入区·脚本·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "composer.script.up": {
+        "label": "输入区·脚本·上移",
+        "desc": "在相应 TUI 面板中执行「输入区·脚本·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "composer.shell.down": {
+        "label": "输入区·Shell·下移",
+        "desc": "在相应 TUI 面板中执行「输入区·Shell·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "composer.shell.kill": {
+        "label": "输入区·Shell·终止",
+        "desc": "在相应 TUI 面板中执行「输入区·Shell·终止」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "composer.shell.select": {
+        "label": "输入区·Shell·选择",
+        "desc": "在相应 TUI 面板中执行「输入区·Shell·选择」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "composer.shell.up": {
+        "label": "输入区·Shell·上移",
+        "desc": "在相应 TUI 面板中执行「输入区·Shell·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "composer.subagent.down": {
+        "label": "输入区·子代理·下移",
+        "desc": "在相应 TUI 面板中执行「输入区·子代理·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "composer.subagent.interrupt": {
+        "label": "输入区·子代理·中断",
+        "desc": "在相应 TUI 面板中执行「输入区·子代理·中断」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "composer.subagent.select": {
+        "label": "输入区·子代理·选择",
+        "desc": "在相应 TUI 面板中执行「输入区·子代理·选择」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "composer.subagent.up": {
+        "label": "输入区·子代理·上移",
+        "desc": "在相应 TUI 面板中执行「输入区·子代理·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "composer.terminal.down": {
+        "label": "输入区·终端·下移",
+        "desc": "在相应 TUI 面板中执行「输入区·终端·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "composer.terminal.select": {
+        "label": "输入区·终端·选择",
+        "desc": "在相应 TUI 面板中执行「输入区·终端·选择」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "composer.terminal.up": {
+        "label": "输入区·终端·上移",
+        "desc": "在相应 TUI 面板中执行「输入区·终端·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.integration.copy": {
+        "label": "对话框·集成·复制",
+        "desc": "在相应 TUI 面板中执行「对话框·集成·复制」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.integration.delete": {
+        "label": "对话框·集成·删除",
+        "desc": "在相应 TUI 面板中执行「对话框·集成·删除」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.integration.rename": {
+        "label": "对话框·集成·重命名",
+        "desc": "在相应 TUI 面板中执行「对话框·集成·重命名」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.mcp.toggle": {
+        "label": "对话框·MCP·切换",
+        "desc": "在相应 TUI 面板中执行「对话框·MCP·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.move_session.delete": {
+        "label": "对话框·会话工作树·删除",
+        "desc": "在相应 TUI 面板中执行「对话框·会话工作树·删除」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.move_session.move": {
+        "label": "对话框·会话工作树·移动",
+        "desc": "在相应 TUI 面板中执行「对话框·会话工作树·移动」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.move_session.new": {
+        "label": "对话框·会话工作树·新建",
+        "desc": "在相应 TUI 面板中执行「对话框·会话工作树·新建」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.move_session.refresh": {
+        "label": "对话框·会话工作树·刷新",
+        "desc": "在相应 TUI 面板中执行「对话框·会话工作树·刷新」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.plugins.check": {
+        "label": "对话框·插件·检查更新",
+        "desc": "在相应 TUI 面板中执行「对话框·插件·检查更新」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.plugins.error": {
+        "label": "对话框·插件·错误",
+        "desc": "在相应 TUI 面板中执行「对话框·插件·错误」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.plugins.update": {
+        "label": "对话框·插件·更新",
+        "desc": "在相应 TUI 面板中执行「对话框·插件·更新」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.prompt.submit": {
+        "label": "对话框·提示输入·提交",
+        "desc": "在相应 TUI 面板中执行「对话框·提示输入·提交」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.select.end": {
+        "label": "对话框·选择·末尾",
+        "desc": "在相应 TUI 面板中执行「对话框·选择·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.select.home": {
+        "label": "对话框·选择·行首",
+        "desc": "在相应 TUI 面板中执行「对话框·选择·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.select.next": {
+        "label": "对话框·选择·下一项",
+        "desc": "在相应 TUI 面板中执行「对话框·选择·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.select.page_down": {
+        "label": "对话框·选择·下一页",
+        "desc": "在相应 TUI 面板中执行「对话框·选择·下一页」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.select.page_up": {
+        "label": "对话框·选择·上一页",
+        "desc": "在相应 TUI 面板中执行「对话框·选择·上一页」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.select.prev": {
+        "label": "对话框·选择·上一项",
+        "desc": "在相应 TUI 面板中执行「对话框·选择·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.select.submit": {
+        "label": "对话框·选择·提交",
+        "desc": "在相应 TUI 面板中执行「对话框·选择·提交」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "dialog.worktree.generate": {
+        "label": "对话框·工作树·生成",
+        "desc": "在相应 TUI 面板中执行「对话框·工作树·生成」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.close": {
+        "label": "差异视图·关闭",
+        "desc": "在相应 TUI 面板中执行「差异视图·关闭」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.collapse": {
+        "label": "差异视图·折叠",
+        "desc": "已废弃：文件树改用鼠标控制，键盘始终操作差异内容；保留旧配置名但不注册该命令。"
+      },
+      "diff.down": {
+        "label": "差异视图·下移",
+        "desc": "在相应 TUI 面板中执行「差异视图·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.expand": {
+        "label": "差异视图·展开",
+        "desc": "已废弃：文件树改用鼠标控制，键盘始终操作差异内容；保留旧配置名但不注册该命令。"
+      },
+      "diff.expand_all": {
+        "label": "差异视图·全部展开",
+        "desc": "已废弃：文件树改用鼠标控制，键盘始终操作差异内容；保留旧配置名但不注册该命令。"
+      },
+      "diff.first": {
+        "label": "差异视图·起始",
+        "desc": "在相应 TUI 面板中执行「差异视图·起始」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.half_page.down": {
+        "label": "差异视图·半页·下移",
+        "desc": "在相应 TUI 面板中执行「差异视图·半页·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.half_page.up": {
+        "label": "差异视图·半页·上移",
+        "desc": "在相应 TUI 面板中执行「差异视图·半页·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.help": {
+        "label": "差异视图·帮助",
+        "desc": "在相应 TUI 面板中执行「差异视图·帮助」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.last": {
+        "label": "差异视图·末尾",
+        "desc": "在相应 TUI 面板中执行「差异视图·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.mark_reviewed": {
+        "label": "差异视图·标记已审查",
+        "desc": "在相应 TUI 面板中执行「差异视图·标记已审查」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.next_file": {
+        "label": "差异视图·下一文件",
+        "desc": "在相应 TUI 面板中执行「差异视图·下一文件」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.next_hunk": {
+        "label": "差异视图·下一变更块",
+        "desc": "在相应 TUI 面板中执行「差异视图·下一变更块」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.open": {
+        "label": "差异视图·打开",
+        "desc": "在相应 TUI 面板中执行「差异视图·打开」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.page.down": {
+        "label": "差异视图·整页·下移",
+        "desc": "在相应 TUI 面板中执行「差异视图·整页·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.page.up": {
+        "label": "差异视图·整页·上移",
+        "desc": "在相应 TUI 面板中执行「差异视图·整页·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.previous_file": {
+        "label": "差异视图·上一文件",
+        "desc": "在相应 TUI 面板中执行「差异视图·上一文件」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.previous_hunk": {
+        "label": "差异视图·上一变更块",
+        "desc": "在相应 TUI 面板中执行「差异视图·上一变更块」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.single_patch": {
+        "label": "差异视图·单补丁模式",
+        "desc": "在相应 TUI 面板中执行「差异视图·单补丁模式」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.switch_focus": {
+        "label": "差异视图·切换焦点",
+        "desc": "已废弃：文件树改用鼠标控制，键盘始终操作差异内容；保留旧配置名但不注册该命令。"
+      },
+      "diff.switch_source": {
+        "label": "差异视图·切换来源",
+        "desc": "在相应 TUI 面板中执行「差异视图·切换来源」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.toggle": {
+        "label": "差异视图·切换",
+        "desc": "已废弃：文件树改用鼠标控制，键盘始终操作差异内容；保留旧配置名但不注册该命令。"
+      },
+      "diff.toggle_file_tree": {
+        "label": "差异视图·切换文件树",
+        "desc": "在相应 TUI 面板中执行「差异视图·切换文件树」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.toggle_fullscreen": {
+        "label": "差异视图·切换全屏",
+        "desc": "在相应 TUI 面板中执行「差异视图·切换全屏」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.toggle_view": {
+        "label": "差异视图·切换布局",
+        "desc": "在相应 TUI 面板中执行「差异视图·切换布局」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "diff.up": {
+        "label": "差异视图·上移",
+        "desc": "在相应 TUI 面板中执行「差异视图·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "docs.open": {
+        "label": "文档·打开",
+        "desc": "在相应 TUI 面板中执行「文档·打开」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "help.show": {
+        "label": "帮助·显示",
+        "desc": "在相应 TUI 面板中执行「帮助·显示」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.backspace": {
+        "label": "输入框·退格",
+        "desc": "在相应 TUI 面板中执行「输入框·退格」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.buffer.end": {
+        "label": "输入框·缓冲区·末尾",
+        "desc": "在相应 TUI 面板中执行「输入框·缓冲区·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.buffer.home": {
+        "label": "输入框·缓冲区·行首",
+        "desc": "在相应 TUI 面板中执行「输入框·缓冲区·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.delete": {
+        "label": "输入框·删除",
+        "desc": "在相应 TUI 面板中执行「输入框·删除」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.delete.line": {
+        "label": "输入框·删除·单行",
+        "desc": "在相应 TUI 面板中执行「输入框·删除·单行」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.delete.to.line.end": {
+        "label": "输入框·删除·至·单行·末尾",
+        "desc": "在相应 TUI 面板中执行「输入框·删除·至·单行·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.delete.to.line.start": {
+        "label": "输入框·删除·至·单行·开头",
+        "desc": "在相应 TUI 面板中执行「输入框·删除·至·单行·开头」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.delete.word.backward": {
+        "label": "输入框·删除·单词·向后",
+        "desc": "在相应 TUI 面板中执行「输入框·删除·单词·向后」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.delete.word.forward": {
+        "label": "输入框·删除·单词·前进",
+        "desc": "在相应 TUI 面板中执行「输入框·删除·单词·前进」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.line.end": {
+        "label": "输入框·单行·末尾",
+        "desc": "在相应 TUI 面板中执行「输入框·单行·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.line.home": {
+        "label": "输入框·单行·行首",
+        "desc": "在相应 TUI 面板中执行「输入框·单行·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.move.down": {
+        "label": "输入框·移动·下移",
+        "desc": "在相应 TUI 面板中执行「输入框·移动·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.move.left": {
+        "label": "输入框·移动·左侧",
+        "desc": "在相应 TUI 面板中执行「输入框·移动·左侧」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.move.right": {
+        "label": "输入框·移动·右侧",
+        "desc": "在相应 TUI 面板中执行「输入框·移动·右侧」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.move.up": {
+        "label": "输入框·移动·上移",
+        "desc": "在相应 TUI 面板中执行「输入框·移动·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.newline": {
+        "label": "输入框·换行",
+        "desc": "在相应 TUI 面板中执行「输入框·换行」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.redo": {
+        "label": "输入框·重做",
+        "desc": "在相应 TUI 面板中执行「输入框·重做」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.select.all": {
+        "label": "输入框·选择·全部",
+        "desc": "在相应 TUI 面板中执行「输入框·选择·全部」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.select.buffer.end": {
+        "label": "输入框·选择·缓冲区·末尾",
+        "desc": "在相应 TUI 面板中执行「输入框·选择·缓冲区·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.select.buffer.home": {
+        "label": "输入框·选择·缓冲区·行首",
+        "desc": "在相应 TUI 面板中执行「输入框·选择·缓冲区·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.select.down": {
+        "label": "输入框·选择·下移",
+        "desc": "在相应 TUI 面板中执行「输入框·选择·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.select.left": {
+        "label": "输入框·选择·左侧",
+        "desc": "在相应 TUI 面板中执行「输入框·选择·左侧」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.select.line.end": {
+        "label": "输入框·选择·单行·末尾",
+        "desc": "在相应 TUI 面板中执行「输入框·选择·单行·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.select.line.home": {
+        "label": "输入框·选择·单行·行首",
+        "desc": "在相应 TUI 面板中执行「输入框·选择·单行·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.select.right": {
+        "label": "输入框·选择·右侧",
+        "desc": "在相应 TUI 面板中执行「输入框·选择·右侧」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.select.up": {
+        "label": "输入框·选择·上移",
+        "desc": "在相应 TUI 面板中执行「输入框·选择·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.select.visual.line.end": {
+        "label": "输入框·选择·可见行·单行·末尾",
+        "desc": "在相应 TUI 面板中执行「输入框·选择·可见行·单行·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.select.visual.line.home": {
+        "label": "输入框·选择·可见行·单行·行首",
+        "desc": "在相应 TUI 面板中执行「输入框·选择·可见行·单行·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.select.word.backward": {
+        "label": "输入框·选择·单词·向后",
+        "desc": "在相应 TUI 面板中执行「输入框·选择·单词·向后」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.select.word.forward": {
+        "label": "输入框·选择·单词·前进",
+        "desc": "在相应 TUI 面板中执行「输入框·选择·单词·前进」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.submit": {
+        "label": "输入框·提交",
+        "desc": "在相应 TUI 面板中执行「输入框·提交」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.undo": {
+        "label": "输入框·撤销",
+        "desc": "在相应 TUI 面板中执行「输入框·撤销」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.visual.line.end": {
+        "label": "输入框·可见行·单行·末尾",
+        "desc": "在相应 TUI 面板中执行「输入框·可见行·单行·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.visual.line.home": {
+        "label": "输入框·可见行·单行·行首",
+        "desc": "在相应 TUI 面板中执行「输入框·可见行·单行·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.word.backward": {
+        "label": "输入框·单词·向后",
+        "desc": "在相应 TUI 面板中执行「输入框·单词·向后」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "input.word.forward": {
+        "label": "输入框·单词·前进",
+        "desc": "在相应 TUI 面板中执行「输入框·单词·前进」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "leader": {
+        "label": "前导键",
+        "desc": "在相应 TUI 面板中执行「前导键」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "location.reload": {
+        "label": "项目位置·重新加载",
+        "desc": "在相应 TUI 面板中执行「项目位置·重新加载」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "mcp.list": {
+        "label": "MCP·列表",
+        "desc": "在相应 TUI 面板中执行「MCP·列表」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "media.pip.close": {
+        "label": "媒体·画中画·关闭",
+        "desc": "在相应 TUI 面板中执行「媒体·画中画·关闭」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "media.pip.expand": {
+        "label": "媒体·画中画·展开",
+        "desc": "在相应 TUI 面板中执行「媒体·画中画·展开」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "media.pip.toggle": {
+        "label": "媒体·画中画·切换",
+        "desc": "在相应 TUI 面板中执行「媒体·画中画·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "messages.copy": {
+        "label": "消息·复制",
+        "desc": "在相应 TUI 面板中执行「消息·复制」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "model.cycle_favorite": {
+        "label": "模型·下一收藏模型",
+        "desc": "在相应 TUI 面板中执行「模型·下一收藏模型」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "model.cycle_favorite_reverse": {
+        "label": "模型·上一收藏模型",
+        "desc": "在相应 TUI 面板中执行「模型·上一收藏模型」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "model.cycle_recent": {
+        "label": "模型·下一最近模型",
+        "desc": "在相应 TUI 面板中执行「模型·下一最近模型」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "model.cycle_recent_reverse": {
+        "label": "模型·上一最近模型",
+        "desc": "在相应 TUI 面板中执行「模型·上一最近模型」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "model.dialog.favorite": {
+        "label": "模型·对话框·收藏",
+        "desc": "在相应 TUI 面板中执行「模型·对话框·收藏」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "model.dialog.provider": {
+        "label": "模型·对话框·提供方",
+        "desc": "在相应 TUI 面板中执行「模型·对话框·提供方」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "model.dialog.usage": {
+        "label": "模型·对话框·用量",
+        "desc": "在相应 TUI 面板中执行「模型·对话框·用量」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "model.list": {
+        "label": "模型·列表",
+        "desc": "在相应 TUI 面板中执行「模型·列表」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "open.menu": {
+        "label": "打开·菜单",
+        "desc": "在相应 TUI 面板中执行「打开·菜单」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "opencode.debug": {
+        "label": "OpenCode·调试",
+        "desc": "在相应 TUI 面板中执行「OpenCode·调试」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "opencode.settings": {
+        "label": "OpenCode·设置",
+        "desc": "在相应 TUI 面板中执行「OpenCode·设置」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "opencode.status": {
+        "label": "OpenCode·状态",
+        "desc": "在相应 TUI 面板中执行「OpenCode·状态」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "pane.focus.left": {
+        "label": "窗格·聚焦·左侧",
+        "desc": "在相应 TUI 面板中执行「窗格·聚焦·左侧」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "pane.focus.right": {
+        "label": "窗格·聚焦·右侧",
+        "desc": "在相应 TUI 面板中执行「窗格·聚焦·右侧」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "permission.prompt.fullscreen": {
+        "label": "权限·提示输入·全屏",
+        "desc": "在相应 TUI 面板中执行「权限·提示输入·全屏」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "plugins.list": {
+        "label": "插件·列表",
+        "desc": "在相应 TUI 面板中执行「插件·列表」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "plugins.toggle": {
+        "label": "插件·切换",
+        "desc": "在相应 TUI 面板中执行「插件·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.autocomplete.complete": {
+        "label": "提示输入·自动补全·补全",
+        "desc": "在相应 TUI 面板中执行「提示输入·自动补全·补全」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.autocomplete.hide": {
+        "label": "提示输入·自动补全·隐藏",
+        "desc": "在相应 TUI 面板中执行「提示输入·自动补全·隐藏」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.autocomplete.next": {
+        "label": "提示输入·自动补全·下一项",
+        "desc": "在相应 TUI 面板中执行「提示输入·自动补全·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.autocomplete.prev": {
+        "label": "提示输入·自动补全·上一项",
+        "desc": "在相应 TUI 面板中执行「提示输入·自动补全·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.autocomplete.select": {
+        "label": "提示输入·自动补全·选择",
+        "desc": "在相应 TUI 面板中执行「提示输入·自动补全·选择」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.clear": {
+        "label": "提示输入·清空",
+        "desc": "在相应 TUI 面板中执行「提示输入·清空」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.editor": {
+        "label": "提示输入·外部编辑器",
+        "desc": "在相应 TUI 面板中执行「提示输入·外部编辑器」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.editor_context.clear": {
+        "label": "提示输入·编辑器上下文·清空",
+        "desc": "在相应 TUI 面板中执行「提示输入·编辑器上下文·清空」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.history.next": {
+        "label": "提示输入·历史·下一项",
+        "desc": "在相应 TUI 面板中执行「提示输入·历史·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.history.previous": {
+        "label": "提示输入·历史·上一项",
+        "desc": "在相应 TUI 面板中执行「提示输入·历史·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.images.view": {
+        "label": "提示输入·图片·查看",
+        "desc": "在相应 TUI 面板中执行「提示输入·图片·查看」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.paste": {
+        "label": "提示输入·粘贴",
+        "desc": "在相应 TUI 面板中执行「提示输入·粘贴」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.queue": {
+        "label": "提示输入·排队",
+        "desc": "在相应 TUI 面板中执行「提示输入·排队」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.skills": {
+        "label": "提示输入·技能",
+        "desc": "在相应 TUI 面板中执行「提示输入·技能」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.stash": {
+        "label": "提示输入·暂存提示",
+        "desc": "在相应 TUI 面板中执行「提示输入·暂存提示」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.stash.list": {
+        "label": "提示输入·暂存提示·列表",
+        "desc": "在相应 TUI 面板中执行「提示输入·暂存提示·列表」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.stash.pop": {
+        "label": "提示输入·暂存提示·取出",
+        "desc": "在相应 TUI 面板中执行「提示输入·暂存提示·取出」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "prompt.submit": {
+        "label": "提示输入·提交",
+        "desc": "在相应 TUI 面板中执行「提示输入·提交」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "provider.connect": {
+        "label": "提供方·连接",
+        "desc": "在相应 TUI 面板中执行「提供方·连接」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "queued_prompt.delete": {
+        "label": "排队提示·删除",
+        "desc": "在相应 TUI 面板中执行「排队提示·删除」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "queued_prompt.undo": {
+        "label": "排队提示·撤销",
+        "desc": "在相应 TUI 面板中执行「排队提示·撤销」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "server.pair": {
+        "label": "服务端·设备配对",
+        "desc": "在相应 TUI 面板中执行「服务端·设备配对」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "service.restart": {
+        "label": "服务·重启",
+        "desc": "在相应 TUI 面板中执行「服务·重启」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.aside": {
+        "label": "会话·旁问",
+        "desc": "在相应 TUI 面板中执行「会话·旁问」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.background": {
+        "label": "会话·转入后台",
+        "desc": "在相应 TUI 面板中执行「会话·转入后台」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.cd": {
+        "label": "会话·更换目录",
+        "desc": "在相应 TUI 面板中执行「会话·更换目录」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.child.first": {
+        "label": "会话·子代理·起始",
+        "desc": "在相应 TUI 面板中执行「会话·子代理·起始」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.child.next": {
+        "label": "会话·子代理·下一项",
+        "desc": "在相应 TUI 面板中执行「会话·子代理·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.child.previous": {
+        "label": "会话·子代理·上一项",
+        "desc": "在相应 TUI 面板中执行「会话·子代理·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.compact": {
+        "label": "会话·压缩",
+        "desc": "在相应 TUI 面板中执行「会话·压缩」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.copy": {
+        "label": "会话·复制",
+        "desc": "在相应 TUI 面板中执行「会话·复制」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.copy.id": {
+        "label": "会话·复制·标识",
+        "desc": "在相应 TUI 面板中执行「会话·复制·标识」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.delete": {
+        "label": "会话·删除",
+        "desc": "在相应 TUI 面板中执行「会话·删除」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.export": {
+        "label": "会话·导出",
+        "desc": "在相应 TUI 面板中执行「会话·导出」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.find": {
+        "label": "会话·搜索",
+        "desc": "在相应 TUI 面板中执行「会话·搜索」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.first": {
+        "label": "会话·起始",
+        "desc": "在相应 TUI 面板中执行「会话·起始」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.fork": {
+        "label": "会话·分叉",
+        "desc": "在相应 TUI 面板中执行「会话·分叉」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.half.page.down": {
+        "label": "会话·半·整页·下移",
+        "desc": "在相应 TUI 面板中执行「会话·半·整页·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.half.page.up": {
+        "label": "会话·半·整页·上移",
+        "desc": "在相应 TUI 面板中执行「会话·半·整页·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.interrupt": {
+        "label": "会话·中断",
+        "desc": "在相应 TUI 面板中执行「会话·中断」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.last": {
+        "label": "会话·末尾",
+        "desc": "在相应 TUI 面板中执行「会话·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.line.down": {
+        "label": "会话·单行·下移",
+        "desc": "在相应 TUI 面板中执行「会话·单行·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.line.up": {
+        "label": "会话·单行·上移",
+        "desc": "在相应 TUI 面板中执行「会话·单行·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.list": {
+        "label": "会话·列表",
+        "desc": "在相应 TUI 面板中执行「会话·列表」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.media.view": {
+        "label": "会话·媒体·查看",
+        "desc": "在相应 TUI 面板中执行「会话·媒体·查看」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.message.next": {
+        "label": "会话·消息·下一项",
+        "desc": "在相应 TUI 面板中执行「会话·消息·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.message.previous": {
+        "label": "会话·消息·上一项",
+        "desc": "在相应 TUI 面板中执行「会话·消息·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.message.user.next": {
+        "label": "会话·消息·用户·下一项",
+        "desc": "在相应 TUI 面板中执行「会话·消息·用户·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.message.user.previous": {
+        "label": "会话·消息·用户·上一项",
+        "desc": "在相应 TUI 面板中执行「会话·消息·用户·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.messages_last_user": {
+        "label": "会话·最后用户消息",
+        "desc": "在相应 TUI 面板中执行「会话·最后用户消息」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.move": {
+        "label": "会话·移动",
+        "desc": "在相应 TUI 面板中执行「会话·移动」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.new": {
+        "label": "会话·新建",
+        "desc": "在相应 TUI 面板中执行「会话·新建」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.page.down": {
+        "label": "会话·整页·下移",
+        "desc": "在相应 TUI 面板中执行「会话·整页·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.page.up": {
+        "label": "会话·整页·上移",
+        "desc": "在相应 TUI 面板中执行「会话·整页·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.parent": {
+        "label": "会话·父会话",
+        "desc": "在相应 TUI 面板中执行「会话·父会话」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.pin.toggle": {
+        "label": "会话·固定·切换",
+        "desc": "在相应 TUI 面板中执行「会话·固定·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.queued_prompts": {
+        "label": "会话·排队提示",
+        "desc": "在相应 TUI 面板中执行「会话·排队提示」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.quick_switch.1": {
+        "label": "会话·快捷槽位·1",
+        "desc": "在相应 TUI 面板中执行「会话·快捷槽位·1」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.quick_switch.2": {
+        "label": "会话·快捷槽位·2",
+        "desc": "在相应 TUI 面板中执行「会话·快捷槽位·2」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.quick_switch.3": {
+        "label": "会话·快捷槽位·3",
+        "desc": "在相应 TUI 面板中执行「会话·快捷槽位·3」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.quick_switch.4": {
+        "label": "会话·快捷槽位·4",
+        "desc": "在相应 TUI 面板中执行「会话·快捷槽位·4」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.quick_switch.5": {
+        "label": "会话·快捷槽位·5",
+        "desc": "在相应 TUI 面板中执行「会话·快捷槽位·5」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.quick_switch.6": {
+        "label": "会话·快捷槽位·6",
+        "desc": "在相应 TUI 面板中执行「会话·快捷槽位·6」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.quick_switch.7": {
+        "label": "会话·快捷槽位·7",
+        "desc": "在相应 TUI 面板中执行「会话·快捷槽位·7」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.quick_switch.8": {
+        "label": "会话·快捷槽位·8",
+        "desc": "在相应 TUI 面板中执行「会话·快捷槽位·8」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.quick_switch.9": {
+        "label": "会话·快捷槽位·9",
+        "desc": "在相应 TUI 面板中执行「会话·快捷槽位·9」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.redo": {
+        "label": "会话·重做",
+        "desc": "在相应 TUI 面板中执行「会话·重做」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.rename": {
+        "label": "会话·重命名",
+        "desc": "在相应 TUI 面板中执行「会话·重命名」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.share": {
+        "label": "会话·分享",
+        "desc": "已废弃：会话分享功能已移除，保留配置名但没有执行命令。"
+      },
+      "session.sidebar.toggle": {
+        "label": "会话·侧栏·切换",
+        "desc": "在相应 TUI 面板中执行「会话·侧栏·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.close": {
+        "label": "会话·标签页·关闭",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·关闭」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.history.back": {
+        "label": "会话·标签页·历史·后退",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·历史·后退」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.history.forward": {
+        "label": "会话·标签页·历史·前进",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·历史·前进」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.next": {
+        "label": "会话·标签页·下一项",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.next_unread": {
+        "label": "会话·标签页·下一未读",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·下一未读」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.previous": {
+        "label": "会话·标签页·上一项",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.previous_unread": {
+        "label": "会话·标签页·上一未读",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·上一未读」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.reopen": {
+        "label": "会话·标签页·重新打开",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·重新打开」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.select.1": {
+        "label": "会话·标签页·选择·1",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·选择·1」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.select.10": {
+        "label": "会话·标签页·选择·10",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·选择·10」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.select.2": {
+        "label": "会话·标签页·选择·2",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·选择·2」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.select.3": {
+        "label": "会话·标签页·选择·3",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·选择·3」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.select.4": {
+        "label": "会话·标签页·选择·4",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·选择·4」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.select.5": {
+        "label": "会话·标签页·选择·5",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·选择·5」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.select.6": {
+        "label": "会话·标签页·选择·6",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·选择·6」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.select.7": {
+        "label": "会话·标签页·选择·7",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·选择·7」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.select.8": {
+        "label": "会话·标签页·选择·8",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·选择·8」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.tab.select.9": {
+        "label": "会话·标签页·选择·9",
+        "desc": "在相应 TUI 面板中执行「会话·标签页·选择·9」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.timeline": {
+        "label": "会话·时间线",
+        "desc": "在相应 TUI 面板中执行「会话·时间线」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.toggle.exploration_grouping": {
+        "label": "会话·切换·探索工具分组",
+        "desc": "在相应 TUI 面板中执行「会话·切换·探索工具分组」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.toggle.scrollbar": {
+        "label": "会话·切换·滚动条",
+        "desc": "在相应 TUI 面板中执行「会话·切换·滚动条」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.toggle.thinking": {
+        "label": "会话·切换·思考内容",
+        "desc": "在相应 TUI 面板中执行「会话·切换·思考内容」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.undo": {
+        "label": "会话·撤销",
+        "desc": "在相应 TUI 面板中执行「会话·撤销」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "session.unshare": {
+        "label": "会话·取消分享",
+        "desc": "已废弃：会话分享功能已移除，保留配置名但没有执行命令。"
+      },
+      "session.verbosity.cycle": {
+        "label": "会话·详细程度·轮换",
+        "desc": "在相应 TUI 面板中执行「会话·详细程度·轮换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "stash.delete": {
+        "label": "暂存提示·删除",
+        "desc": "在相应 TUI 面板中执行「暂存提示·删除」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "terminal.close": {
+        "label": "终端·关闭",
+        "desc": "在相应 TUI 面板中执行「终端·关闭」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "terminal.select": {
+        "label": "终端·选择",
+        "desc": "在相应 TUI 面板中执行「终端·选择」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "terminal.suspend": {
+        "label": "终端·挂起",
+        "desc": "在相应 TUI 面板中执行「终端·挂起」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "terminal.title.toggle": {
+        "label": "终端·标题·切换",
+        "desc": "在相应 TUI 面板中执行「终端·标题·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "terminal.toggle": {
+        "label": "终端·切换",
+        "desc": "在相应 TUI 面板中执行「终端·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "theme.mode.lock": {
+        "label": "主题·模式·锁定",
+        "desc": "在相应 TUI 面板中执行「主题·模式·锁定」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "theme.switch": {
+        "label": "主题·选择",
+        "desc": "在相应 TUI 面板中执行「主题·选择」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "theme.switch_mode": {
+        "label": "主题·切换深浅色",
+        "desc": "在相应 TUI 面板中执行「主题·切换深浅色」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "usage.show": {
+        "label": "用量·显示",
+        "desc": "在相应 TUI 面板中执行「用量·显示」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "variant.cycle": {
+        "label": "变体·轮换",
+        "desc": "在相应 TUI 面板中执行「变体·轮换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "variant.list": {
+        "label": "变体·列表",
+        "desc": "在相应 TUI 面板中执行「变体·列表」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "which-key.end": {
+        "label": "按键提示·末尾",
+        "desc": "在相应 TUI 面板中执行「按键提示·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "which-key.group.next": {
+        "label": "按键提示·分组·下一项",
+        "desc": "在相应 TUI 面板中执行「按键提示·分组·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "which-key.group.previous": {
+        "label": "按键提示·分组·上一项",
+        "desc": "在相应 TUI 面板中执行「按键提示·分组·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "which-key.home": {
+        "label": "按键提示·行首",
+        "desc": "在相应 TUI 面板中执行「按键提示·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "which-key.layout.toggle": {
+        "label": "按键提示·布局·切换",
+        "desc": "在相应 TUI 面板中执行「按键提示·布局·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "which-key.page.down": {
+        "label": "按键提示·整页·下移",
+        "desc": "在相应 TUI 面板中执行「按键提示·整页·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "which-key.page.up": {
+        "label": "按键提示·整页·上移",
+        "desc": "在相应 TUI 面板中执行「按键提示·整页·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "which-key.pending.toggle": {
+        "label": "按键提示·待定序列·切换",
+        "desc": "在相应 TUI 面板中执行「按键提示·待定序列·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "which-key.scroll.down": {
+        "label": "按键提示·滚动·下移",
+        "desc": "在相应 TUI 面板中执行「按键提示·滚动·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "which-key.scroll.up": {
+        "label": "按键提示·滚动·上移",
+        "desc": "在相应 TUI 面板中执行「按键提示·滚动·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      },
+      "which-key.toggle": {
+        "label": "按键提示·切换",
+        "desc": "在相应 TUI 面板中执行「按键提示·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+      }
+    },
+    "slashCommands": {
+      "server:automation": {
+        "label": "自动化任务",
+        "desc": "创建、列出、暂停、恢复或删除本项目自动化，依赖automations开启 由服务端内置命令提供。"
+      },
+      "server:goal": {
+        "label": "持续目标",
+        "desc": "持续工作直到目标满足，可暂停、恢复或清除目标 由服务端内置命令提供。"
+      },
+      "server:init": {
+        "label": "初始化项目指令",
+        "desc": "引导建立或更新项目AGENTS.md。 由服务端内置命令提供。"
+      },
+      "server:review": {
+        "label": "审查变更",
+        "desc": "审查提交、分支或PR；默认未提交变更。 由服务端内置命令提供。"
+      },
+      "tui:agents": {
+        "label": "选择代理",
+        "desc": "查看和选择可用agent。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:btw": {
+        "label": "旁问",
+        "desc": "在当前任务旁提出独立问题。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:cd": {
+        "label": "更换目录",
+        "desc": "更改当前会话工作目录。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:clear": {
+        "label": "清空会话",
+        "desc": "开始清理后的会话上下文。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:compact": {
+        "label": "压缩上下文",
+        "desc": "把当前会话压缩成摘要继续。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:connect": {
+        "label": "连接集成",
+        "desc": "连接模型提供方或集成账号。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:copy": {
+        "label": "复制消息",
+        "desc": "复制最近助手回复。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:debug": {
+        "label": "调试信息",
+        "desc": "查看调试状态信息。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:diff": {
+        "label": "差异查看器",
+        "desc": "打开项目代码差异视图。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:editor": {
+        "label": "外部编辑器",
+        "desc": "使用配置的外部编辑器编辑输入。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:exit": {
+        "label": "退出",
+        "desc": "退出TUI客户端。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:export": {
+        "label": "导出会话",
+        "desc": "把会话导出到编辑器。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:find": {
+        "label": "搜索会话",
+        "desc": "搜索当前对话内容，受session-find实验条件控制。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:fork": {
+        "label": "分叉会话",
+        "desc": "从选中消息创建分支会话。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:help": {
+        "label": "帮助",
+        "desc": "显示命令帮助。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:highlights": {
+        "label": "版本亮点",
+        "desc": "查看当前版本亮点。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:mcps": {
+        "label": "MCP列表",
+        "desc": "查看MCP服务器。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:models": {
+        "label": "选择模型",
+        "desc": "打开模型选择界面。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:new": {
+        "label": "新建会话",
+        "desc": "开始新会话。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:open": {
+        "label": "最近会话与项目",
+        "desc": "打开最近会话和项目菜单。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:pair": {
+        "label": "配对设备",
+        "desc": "打开设备配对界面，可能创建连接授权。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:plugins": {
+        "label": "插件管理",
+        "desc": "查看插件状态及管理入口。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:redo": {
+        "label": "重做",
+        "desc": "恢复撤销的消息。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:reload": {
+        "label": "重新加载配置",
+        "desc": "重新读取当前项目配置。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:rename": {
+        "label": "重命名会话",
+        "desc": "修改当前会话标题，可带标题参数。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:restart": {
+        "label": "重启服务",
+        "desc": "显式重启后台服务。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:sessions": {
+        "label": "切换会话",
+        "desc": "打开会话列表；resume/continue是别名。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:settings": {
+        "label": "设置",
+        "desc": "打开OpenCode设置。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:skills": {
+        "label": "选择技能",
+        "desc": "查看并选择可用技能。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:stats": {
+        "label": "用量统计",
+        "desc": "查看统计信息。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:status": {
+        "label": "运行状态",
+        "desc": "查看当前OpenCode状态。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:terminal": {
+        "label": "终端窗格",
+        "desc": "显示或切换终端。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:themes": {
+        "label": "选择主题",
+        "desc": "查看主题并切换配色。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:timeline": {
+        "label": "会话时间线",
+        "desc": "查看时间线并定位消息。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:undo": {
+        "label": "撤销",
+        "desc": "撤销上一次消息及对应变更。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:update": {
+        "label": "检查更新",
+        "desc": "进入更新操作。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:usage": {
+        "label": "用量额度",
+        "desc": "查看服务提供方用量额度。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:variants": {
+        "label": "模型变体",
+        "desc": "选择模型的推理或其他变体。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      },
+      "tui:worktrees": {
+        "label": "管理工作树",
+        "desc": "管理项目工作树与会话归属。 由TUI内置界面提供，具体可用性依赖当前页面与条件。"
+      }
+    },
+    "agents": {
+      "build": {
+        "label": "主执行代理",
+        "desc": "默认primary代理，按已配置权限执行工具。"
+      },
+      "general": {
+        "label": "通用子代理",
+        "desc": "处理研究与多步骤任务的subagent；默认不能继续派生子代理。"
+      },
+      "explore": {
+        "label": "只读探索子代理",
+        "desc": "专用于代码库搜索分析；允许只读探索工具，不负责修改文件。"
+      },
+      "compaction": {
+        "label": "压缩代理",
+        "desc": "隐藏的primary代理，为会话压缩生成摘要。"
+      },
+      "title": {
+        "label": "标题代理",
+        "desc": "隐藏的primary代理，为会话命名，默认禁止工具。"
+      },
+      "summary": {
+        "label": "总结代理",
+        "desc": "隐藏的primary代理，为会话生成简短工作总结，默认禁止工具。"
+      }
+    },
+    "mentions": {
+      "files": {
+        "label": "文件提及",
+        "desc": "输入@选择项目文件或目录，并加入提示上下文；实际候选依赖当前目录。"
+      },
+      "agents": {
+        "label": "代理提及",
+        "desc": "输入@选择可提及代理，加入结构化代理引用；不是OMP prelude或魔法模式。"
+      },
+      "skills": {
+        "label": "技能提及",
+        "desc": "输入@选择当前可用技能并加入提示；相同技能不会重复添加。"
+      }
+    }
+  },
+  "opencode.main:$schema": {
+    "label": "schema 引用",
+    "desc": "编辑器校验用的 JSON Schema 地址。只给编辑器用，运行时忽略。注意官方托管的 config.json 仍是旧键形，指向它对 V2 会误报。"
+  },
+  "opencode.main:shell": {
+    "label": "shell",
+    "desc": "终端与 shell 工具使用的 shell。不给则按系统自动发现（Linux/macOS 上 zsh 或 bash）。可写绝对路径或短名。"
+  },
+  "opencode.main:model": {
+    "label": "默认模型",
+    "desc": "可指定默认模型的提供方、型号和变体；优先显式默认，否则使用最近未归档顶层会话的可用模型，再回退可用文本模型。"
+  },
+  "opencode.main:model.providerID": {
+    "label": "默认模型·提供方",
+    "desc": "默认模型的提供方：优先显式默认，否则使用最近未归档顶层会话的可用模型，再回退可用文本模型。"
+  },
+  "opencode.main:model.model": {
+    "label": "默认模型·型号",
+    "desc": "默认模型的型号：优先显式默认，否则使用最近未归档顶层会话的可用模型，再回退可用文本模型。"
+  },
+  "opencode.main:model.variant": {
+    "label": "默认模型·变体",
+    "desc": "默认模型的变体：优先显式默认，否则使用最近未归档顶层会话的可用模型，再回退可用文本模型。"
+  },
+  "opencode.main:default_agent": {
+    "label": "默认 agent",
+    "desc": "会话未显式指定时使用的主 agent。必须是 primary agent，写错或写成 subagent 会回退 build 并告警。TUI、CLI、桌面端、GitHub Action 都生效。"
+  },
+  "opencode.main:update": {
+    "label": "更新策略",
+    "desc": "disable / notify / auto：禁用、通知或自动安装。仅全局配置由 CLI 更新器读取；省略默认 notify，项目级同名字段不会改变更新策略。"
+  },
+  "opencode.main:share": {
+    "label": "分享策略",
+    "desc": "manual / auto / disabled。当前版本接受该字段但会话分享功能尚未实现，配了也不产生分享行为。"
+  },
+  "opencode.main:enterprise": {
+    "label": "企业服务",
+    "desc": "企业分享服务的配置块。只有 url 一个子字段。"
+  },
+  "opencode.main:enterprise.url": {
+    "label": "企业服务地址",
+    "desc": "企业分享服务的 URL。不用企业分享就不需要配。"
+  },
+  "opencode.main:username": {
+    "label": "用户名",
+    "desc": "会话中显示的用户名，也用作遥测身份。当前版本接受该字段但不在会话中显示。不配则用系统用户名。"
+  },
+  "opencode.main:timezone": {
+    "label": "计划任务时区",
+    "desc": "计划任务使用的 IANA 时区。未配置时采用服务进程所在系统时区，而不是客户端电脑的时区。"
+  },
+  "opencode.main:automations": {
+    "label": "自动化任务",
+    "desc": "允许按定时、cron 或 MCP 推送事件执行提示、shell 或 Code Mode 动作；默认 true，关闭后不再运行这些自动化任务。"
+  },
+  "opencode.main:permissions": {
+    "label": "工具权限",
+    "desc": "同一有序规则层内最后匹配的规则生效；托管策略的 deny 仍会强制执行，保存的批准只解决 ask 提示。"
+  },
+  "opencode.main:policies": {
+    "label": "访问策略",
+    "desc": "策略动作包括 provider.use、tool.use、integration.connect、integration.use、mcp.use、skill.use、plugin.use、websearch.use，以及 experimental.tool.auto、experimental.permission.save、experimental.server.pair。这些策略控制访问，与 permissions 的权限提示分开。"
+  },
+  "opencode.main:agents": {
+    "label": "agent 定义",
+    "desc": "按名字覆盖内置 agent 或定义新 agent，可带 model、system、description、mode、permissions 等。文件式定义（agents/ 目录）与此并存。"
+  },
+  "opencode.main:snapshots": {
+    "label": "快照",
+    "desc": "开关文件系统快照，undo/revert 依赖它。关掉之后 agent 改的文件无法通过界面回滚。大仓库或多 submodule 时关掉可避免索引变慢。"
+  },
+  "opencode.main:watcher": {
+    "label": "文件监听",
+    "desc": "版本库监听配置。只有 ignore 一个子字段。监听的是项目版本库头文件（git 的 .git/HEAD、hg 的 .hg/branch），用于检测分支切换，不监听项目源码文件。"
+  },
+  "opencode.main:watcher.ignore": {
+    "label": "监听忽略",
+    "desc": "字符串列表，与版本库目录别名（.git、解析后路径等）精确匹配；命中则整个版本库监听停用。不是 glob，也不作用于普通项目文件。"
+  },
+  "opencode.main:formatter": {
+    "label": "格式化器",
+    "desc": "write/edit/patch 改完文件后跑格式化。true 启用全部内置 formatter，对象形态可禁用某个内置项或定义自定义 formatter（command/environment/extensions）。省略则全部关闭。"
+  },
+  "opencode.main:lsp": {
+    "label": "语言服务器声明",
+    "desc": "保留语言服务器配置 schema；本轮未核实 2.5.1 客户端是否消费及其默认，标记 unknown，不能据配置存在声称有诊断工具。"
+  },
+  "opencode.main:media": {
+    "label": "媒体处理",
+    "desc": "read 工具加载的图片送进模型前的处理配置。只有 image 一个子块。"
+  },
+  "opencode.main:media.image": {
+    "label": "图片处理",
+    "desc": "图片超限时的缩放或拒绝策略块。"
+  },
+  "opencode.main:media.image.auto_resize": {
+    "label": "图片·自动缩放",
+    "desc": "true 时超限图片先缩放再发送；false 时超限直接拒绝。缩放后仍超限的，工具结果图被省略、用户图报错。"
+  },
+  "opencode.main:media.image.max_width": {
+    "label": "图片·最大宽度",
+    "desc": "触发缩放或拒绝的宽度阈值（像素）。"
+  },
+  "opencode.main:media.image.max_height": {
+    "label": "图片·最大高度",
+    "desc": "触发缩放或拒绝的高度阈值（像素）。"
+  },
+  "opencode.main:media.image.max_base64_bytes": {
+    "label": "图片·最大体积",
+    "desc": "base64 编码后的体积阈值（字节），是编码后体积而非原图大小。"
+  },
+  "opencode.main:tool_output": {
+    "label": "工具输出截断",
+    "desc": "工具结果保留的最大行数与字节数。超限后完整输出仍可经特定方式取回。"
+  },
+  "opencode.main:tool_output.max_lines": {
+    "label": "截断·行数",
+    "desc": "工具结果最多保留的行数。"
+  },
+  "opencode.main:tool_output.max_bytes": {
+    "label": "截断·字节",
+    "desc": "工具结果最多保留的字节数。"
+  },
+  "opencode.main:mcp": {
+    "label": "MCP",
+    "desc": "MCP server 配置块，含全局 timeout 与 servers 两项。"
+  },
+  "opencode.main:mcp.timeout": {
+    "label": "MCP·超时",
+    "desc": "MCP 全局超时块，可被单个 server 覆盖。"
+  },
+  "opencode.main:mcp.timeout.startup": {
+    "label": "MCP·启动超时",
+    "desc": "MCP server 启动阶段的超时（毫秒）。"
+  },
+  "opencode.main:mcp.timeout.catalog": {
+    "label": "MCP·目录超时",
+    "desc": "拉取 MCP server 工具/资源目录的超时（毫秒）。"
+  },
+  "opencode.main:mcp.timeout.execution": {
+    "label": "MCP·执行超时",
+    "desc": "MCP 工具单次执行的超时（毫秒）。"
+  },
+  "opencode.main:mcp.servers": {
+    "label": "MCP·服务器",
+    "desc": "按名字定义 MCP server：local 形态给 command 数组，remote 形态给 url，可带 headers、oauth、disabled、timeout。注意 url 与 headers 常带凭据。"
+  },
+  "opencode.main:compaction": {
+    "label": "上下文压缩",
+    "desc": "控制自动压缩、后台摘要预计算、最近上下文保留量和触发余量。2.5.1 默认后台预计算开启、动态余量为窗口15%。"
+  },
+  "opencode.main:compaction.auto": {
+    "label": "压缩·自动",
+    "desc": "上下文满时是否自动压缩。设 false 只关新的自动压缩，不丢弃已装的 checkpoint。"
+  },
+  "opencode.main:compaction.background": {
+    "label": "压缩·后台预计算",
+    "desc": "接近上下文阈值时在后台预先生成摘要，触发自动压缩后切换到该摘要，减少等待。默认开启。"
+  },
+  "opencode.main:compaction.keep": {
+    "label": "压缩·保留",
+    "desc": "压缩时保留最近多少内容的配置块，只有 tokens 一个子字段。"
+  },
+  "opencode.main:compaction.keep.tokens": {
+    "label": "压缩·保留 token 数",
+    "desc": "本地摘要与 provider checkpoint 共用的保留预算：压缩后保留的最近上下文 token 数。"
+  },
+  "opencode.main:compaction.buffer": {
+    "label": "压缩·余量",
+    "desc": "自动压缩阈值是模型窗口减去 buffer；可用 token 数或百分比。省略时预留 15%，窗口至少 32000 时至少留 16000 token，较 2.0.x 的 10% 已变化。"
+  },
+  "opencode.main:skills": {
+    "label": "技能路径",
+    "desc": "额外的 skill 搜索目录或 URL 列表。.opencode/skills/ 下的技能仍会自动发现，此项是追加。"
+  },
+  "opencode.main:commands": {
+    "label": "命令",
+    "desc": "内置 init、review 和 goal；automation 受 automations 开关控制。MCP prompts 及配置或文件中的命令另行加入。"
+  },
+  "opencode.main:instructions": {
+    "label": "指令文件",
+    "desc": "加载额外的 instruction 文件、glob 或 URL，加入环境指令。2.5.1 已由 instruction 配置插件消费，不再是仅声明；项目 AGENTS.md 仍独立发现。"
+  },
+  "opencode.main:references": {
+    "label": "外部引用",
+    "desc": "把本地目录或 Git 仓库登记为命名上下文（path 或 repository/branch 形态），供 agent 作为支持材料使用。"
+  },
+  "opencode.main:websearch": {
+    "label": "网页搜索",
+    "desc": "网页搜索 provider 选择。false 关闭搜索；对象形态的 provider 写 random 自动选一个可用 provider，或写具体 provider 名。"
+  },
+  "opencode.main:websearch.provider": {
+    "label": "搜索·provider",
+    "desc": "websearch 对象形态的 provider 字段：random 或具体 provider ID。"
+  },
+  "opencode.main:plugins": {
+    "label": "插件",
+    "desc": "有序增删指令：包名或 {package,options} 添加，-target 移除；相对目录以声明文件为基准，自动发现先应用。安装和声明均不证明当前 setup 成功；OMO V2 仅通知适配器。"
+  },
+  "opencode.main:worktree": {
+    "label": "worktree",
+    "desc": "本地 worktree 创建的目录配置，只有 directory 一个子字段。"
+  },
+  "opencode.main:worktree.directory": {
+    "label": "worktree·目录",
+    "desc": "新建 worktree 的父目录。相对路径相对项目的规范检出目录解析，~/ 相对用户主目录。不配则放在服务数据目录的 worktree/ 下。改动不移动已有 worktree。"
+  },
+  "opencode.main:warming": {
+    "label": "会话保温",
+    "desc": "默认 false。true 或对象形态为最近活跃模型周期性发送真实请求；默认 auto 间隔、三十分钟窗口，可能产生费用。"
+  },
+  "opencode.main:warming.prompt": {
+    "label": "保温·提示词",
+    "desc": "保温请求发送的内容。官方示例是让对方原样回 OK 的空操作提示。"
+  },
+  "opencode.main:warming.interval": {
+    "label": "保温·间隔",
+    "desc": "默认 auto：根据模型缓存 TTL 的 90% 决定间隔，无 TTL 时用四分钟；可显式设置时长。只有保温已开启才会发送有费用的请求。"
+  },
+  "opencode.main:warming.duration": {
+    "label": "保温·窗口",
+    "desc": "会话静默多久后停止保温。warming 设 true 时用三十分钟。"
+  },
+  "opencode.main:providers": {
+    "label": "provider 定义",
+    "desc": "按 ID 配置 provider 或覆盖其模型：settings（超时、transport、压缩策略）、headers、models（limit、variants、cost 等）。settings.apiKey 常含凭据。"
+  },
+  "opencode.main:identities": {
+    "label": "身份提供方",
+    "desc": "命名的公司登录或 token 命令配置，供 provider 与远程 MCP 引用。需要 identities 功能开关；这里不读取或执行凭据获取命令。"
+  },
+  "opencode.main:experimental": {
+    "label": "实验选项",
+    "desc": "按构建渠道、单项配置与 OPENCODE_FLAGS 控制实验能力。旧 portable_shell_scanner/codemode_vm/policies 不再消费；单项开关和依赖见子项。"
+  },
+  "opencode.main:experimental.portable_shell_scanner": {
+    "label": "旧 shell 扫描器开关",
+    "desc": "已废弃且不再消费：内置 shell 权限扫描器现始终开启，设 false 也不关闭扫描。"
+  },
+  "opencode.main:experimental.codemode_vm": {
+    "label": "旧 Code Mode VM 开关",
+    "desc": "已废弃且忽略：Code Mode 始终运行在 VM 中。"
+  },
+  "opencode.main:experimental.all_flags": {
+    "label": "实验·批量开关",
+    "desc": "打开所有非 opt-in-only 实验功能；单项配置优先。todo、env_secrets、model_speeds 仍须明确启用；opencode_api 在 release 中始终不可用。"
+  },
+  "opencode.main:experimental.todo": {
+    "label": "实验·待办工具",
+    "desc": "启用实验性 todowrite 工具；任何渠道都默认关闭，须单独明确启用。"
+  },
+  "opencode.main:experimental.media_blob": {
+    "label": "实验·媒体去重",
+    "desc": "将新会话媒体写入去重 blob 表，避免在每条消息内重复保存。"
+  },
+  "opencode.main:experimental.artifacts": {
+    "label": "实验·产物服务",
+    "desc": "启用由 provider 提供存储的实验性产物功能。"
+  },
+  "opencode.main:experimental.console_watches": {
+    "label": "实验·Console 监听",
+    "desc": "监听 Slack、GitHub 与 MCP 事件，在发生变化时唤醒会话。"
+  },
+  "opencode.main:experimental.model_promotions": {
+    "label": "实验·模型优惠",
+    "desc": "把模型促销信息带入模型目录与选择界面。"
+  },
+  "opencode.main:experimental.model_speeds": {
+    "label": "实验·模型速度档",
+    "desc": "在一个模型条目内切换快慢服务档，而非拆成多个模型；所有构建都须明确启用。"
+  },
+  "opencode.main:experimental.full_codemode": {
+    "label": "实验·完整 Code Mode",
+    "desc": "启用开发中的完整 Code Mode 执行能力。"
+  },
+  "opencode.main:experimental.codemode_repl": {
+    "label": "实验·Code Mode 持久变量",
+    "desc": "在 execute 调用间保留顶层变量，写入 SQLite 并按需卸载；依赖 full_codemode。"
+  },
+  "opencode.main:experimental.codemode_agents": {
+    "label": "实验·Code Mode 代理",
+    "desc": "允许脚本通过 agent()/llm() 派遣子代理或发起单次模型调用，并校验结构化结果。"
+  },
+  "opencode.main:experimental.machines": {
+    "label": "实验·多机器",
+    "desc": "允许工具路径带机器名前缀，对该机器的文件和进程操作。"
+  },
+  "opencode.main:experimental.home_memory": {
+    "label": "实验·共享记忆目录",
+    "desc": "提供全局 memory/docs/scripts 工作区，由每日维护会话整理近期跨项目对话。"
+  },
+  "opencode.main:experimental.project_overlay": {
+    "label": "实验·个人项目覆盖",
+    "desc": "读取全局 project/<project-id> 目录，其优先级高于仓库 .opencode。"
+  },
+  "opencode.main:experimental.opencode_api": {
+    "label": "实验·进程内 API",
+    "desc": "允许 Code Mode fetch 使用 opencode:///api。仅 local/dev 可用，发行版即使设 true 也不启用。"
+  },
+  "opencode.main:experimental.mcp_skills": {
+    "label": "实验·MCP 技能",
+    "desc": "加载支持 skills 协议的 MCP 服务器技能，命名为 server:skill。"
+  },
+  "opencode.main:experimental.compaction_jobs": {
+    "label": "实验·压缩保留作业",
+    "desc": "在压缩检查点中列出子代理会话与后台任务，便于后续继续处理。"
+  },
+  "opencode.main:experimental.sqlite_fts": {
+    "label": "实验·会话全文索引",
+    "desc": "后台建立会话标题与消息全文索引并暴露搜索读取工具；关闭后已建索引仍由 SQLite 维护。"
+  },
+  "opencode.main:experimental.litellm": {
+    "label": "实验·LiteLLM 集成",
+    "desc": "在连接界面提供 LiteLLM 登录和可用模型目录。"
+  },
+  "opencode.main:experimental.browser_stream_tunnel": {
+    "label": "实验·浏览器流隧道",
+    "desc": "将远程浏览器流量通过预热、票据认证的二进制 WebSocket 复用。"
+  },
+  "opencode.main:experimental.identities": {
+    "label": "实验·身份令牌",
+    "desc": "允许 provider 与远程 MCP 引用 identities 中的命名登录并发送 bearer 令牌。"
+  },
+  "opencode.main:experimental.rich_media": {
+    "label": "实验·富媒体",
+    "desc": "在 TUI 内播放视频、全屏查看、画中画及添加视频附件。"
+  },
+  "opencode.main:experimental.mcp_apps": {
+    "label": "实验·MCP 应用",
+    "desc": "桌面端在沙箱中显示 MCP 工具附带的交互界面，工具调用仍受会话权限控制。"
+  },
+  "opencode.main:experimental.env_secrets": {
+    "label": "实验·环境秘密",
+    "desc": "写入后不可读的环境秘密，可注入 shell 并清洗工具输出；所有渠道都默认关闭，须单独明确启用。"
+  },
+  "opencode.main:experimental.video_generate": {
+    "label": "实验·视频生成",
+    "desc": "存在支持相应媒体类型的已连接 provider 时才提供生成工具；false 关闭，对象可指定默认模型。"
+  },
+  "opencode.main:experimental.video_generate.model": {
+    "label": "生成·默认模型",
+    "desc": "工具未选择模型时使用的 provider/model；不可用时自动选择。"
+  },
+  "opencode.main:experimental.video_generate.model.providerID": {
+    "label": "生成模型·提供方",
+    "desc": "生成模型引用的提供方；取值依赖已连接 provider 与模型目录。"
+  },
+  "opencode.main:experimental.video_generate.model.model": {
+    "label": "生成模型·型号",
+    "desc": "生成模型引用的型号；取值依赖已连接 provider 与模型目录。"
+  },
+  "opencode.main:experimental.video_generate.model.variant": {
+    "label": "生成模型·变体",
+    "desc": "生成模型引用的变体；取值依赖已连接 provider 与模型目录。"
+  },
+  "opencode.main:experimental.part_rows": {
+    "label": "实验·独立消息片段行",
+    "desc": "默认 true：每个 assistant part 独立保存为 session_part 行；false 恢复每次事件重写整条消息。"
+  },
+  "opencode.main:experimental.image_generate": {
+    "label": "实验·图片生成",
+    "desc": "存在支持相应媒体类型的已连接 provider 时才提供生成工具；false 关闭，对象可指定默认模型。"
+  },
+  "opencode.main:experimental.image_generate.model": {
+    "label": "生成·默认模型",
+    "desc": "工具未选择模型时使用的 provider/model；不可用时自动选择。"
+  },
+  "opencode.main:experimental.image_generate.model.providerID": {
+    "label": "生成模型·提供方",
+    "desc": "生成模型引用的提供方；取值依赖已连接 provider 与模型目录。"
+  },
+  "opencode.main:experimental.image_generate.model.model": {
+    "label": "生成模型·型号",
+    "desc": "生成模型引用的型号；取值依赖已连接 provider 与模型目录。"
+  },
+  "opencode.main:experimental.image_generate.model.variant": {
+    "label": "生成模型·变体",
+    "desc": "生成模型引用的变体；取值依赖已连接 provider 与模型目录。"
+  },
+  "opencode.main:experimental.subagent_depth": {
+    "label": "实验·子代理深度",
+    "desc": "子代理允许再派子代理的嵌套深度。V1 顶层同名字段已移入 experimental。"
+  },
+  "opencode.main:experimental.location_idle_timeout": {
+    "label": "实验·项目空闲卸载",
+    "desc": "项目位置多久没有会话活动后卸载服务，默认六十分钟；false 禁止卸载。运行中会话和后台任务会保持加载。"
+  },
+  "opencode.main:experimental.machine_relays": {
+    "label": "实验·机器中继",
+    "desc": "机器连接使用的 Iroh 中继 URL。省略使用公共中继，false 或 [] 关闭；自定义列表在服务重启后生效。快照遮蔽非本机地址。"
+  },
+  "opencode.main:experimental.policies": {
+    "label": "实验·策略（已废弃）",
+    "desc": "v2.0.29 起废弃，迁移到顶层 policies；引擎仍接受此键但不再消费。语义同顶层 policies。"
+  },
+  "opencode.tui:keybinds/agent.cycle": {
+    "label": "代理·轮换",
+    "desc": "在相应 TUI 面板中执行「代理·轮换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/agent.cycle.reverse": {
+    "label": "代理·轮换·反向",
+    "desc": "在相应 TUI 面板中执行「代理·轮换·反向」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/agent.list": {
+    "label": "代理·列表",
+    "desc": "在相应 TUI 面板中执行「代理·列表」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/app.clear": {
+    "label": "应用·清空",
+    "desc": "在相应 TUI 面板中执行「应用·清空」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/app.console": {
+    "label": "应用·控制台",
+    "desc": "在相应 TUI 面板中执行「应用·控制台」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/app.debug": {
+    "label": "应用·调试",
+    "desc": "在相应 TUI 面板中执行「应用·调试」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/app.exit": {
+    "label": "应用·退出",
+    "desc": "在相应 TUI 面板中执行「应用·退出」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/app.scrap": {
+    "label": "应用·临时面板",
+    "desc": "在相应 TUI 面板中执行「应用·临时面板」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/app.toggle.animations": {
+    "label": "应用·切换·动画",
+    "desc": "在相应 TUI 面板中执行「应用·切换·动画」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/app.toggle.diffwrap": {
+    "label": "应用·切换·差异换行",
+    "desc": "在相应 TUI 面板中执行「应用·切换·差异换行」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/app.toggle.file_context": {
+    "label": "应用·切换·文件上下文",
+    "desc": "在相应 TUI 面板中执行「应用·切换·文件上下文」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/app.toggle.paste_summary": {
+    "label": "应用·切换·粘贴摘要",
+    "desc": "在相应 TUI 面板中执行「应用·切换·粘贴摘要」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/command.palette.show": {
+    "label": "命令·面板·显示",
+    "desc": "在相应 TUI 面板中执行「命令·面板·显示」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/composer.script.cancel": {
+    "label": "输入区·脚本·取消",
+    "desc": "在相应 TUI 面板中执行「输入区·脚本·取消」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/composer.script.down": {
+    "label": "输入区·脚本·下移",
+    "desc": "在相应 TUI 面板中执行「输入区·脚本·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/composer.script.up": {
+    "label": "输入区·脚本·上移",
+    "desc": "在相应 TUI 面板中执行「输入区·脚本·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/composer.shell.down": {
+    "label": "输入区·Shell·下移",
+    "desc": "在相应 TUI 面板中执行「输入区·Shell·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/composer.shell.kill": {
+    "label": "输入区·Shell·终止",
+    "desc": "在相应 TUI 面板中执行「输入区·Shell·终止」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/composer.shell.select": {
+    "label": "输入区·Shell·选择",
+    "desc": "在相应 TUI 面板中执行「输入区·Shell·选择」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/composer.shell.up": {
+    "label": "输入区·Shell·上移",
+    "desc": "在相应 TUI 面板中执行「输入区·Shell·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/composer.subagent.down": {
+    "label": "输入区·子代理·下移",
+    "desc": "在相应 TUI 面板中执行「输入区·子代理·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/composer.subagent.interrupt": {
+    "label": "输入区·子代理·中断",
+    "desc": "在相应 TUI 面板中执行「输入区·子代理·中断」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/composer.subagent.select": {
+    "label": "输入区·子代理·选择",
+    "desc": "在相应 TUI 面板中执行「输入区·子代理·选择」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/composer.subagent.up": {
+    "label": "输入区·子代理·上移",
+    "desc": "在相应 TUI 面板中执行「输入区·子代理·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/composer.terminal.down": {
+    "label": "输入区·终端·下移",
+    "desc": "在相应 TUI 面板中执行「输入区·终端·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/composer.terminal.select": {
+    "label": "输入区·终端·选择",
+    "desc": "在相应 TUI 面板中执行「输入区·终端·选择」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/composer.terminal.up": {
+    "label": "输入区·终端·上移",
+    "desc": "在相应 TUI 面板中执行「输入区·终端·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.integration.copy": {
+    "label": "对话框·集成·复制",
+    "desc": "在相应 TUI 面板中执行「对话框·集成·复制」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.integration.delete": {
+    "label": "对话框·集成·删除",
+    "desc": "在相应 TUI 面板中执行「对话框·集成·删除」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.integration.rename": {
+    "label": "对话框·集成·重命名",
+    "desc": "在相应 TUI 面板中执行「对话框·集成·重命名」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.mcp.toggle": {
+    "label": "对话框·MCP·切换",
+    "desc": "在相应 TUI 面板中执行「对话框·MCP·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.move_session.delete": {
+    "label": "对话框·会话工作树·删除",
+    "desc": "在相应 TUI 面板中执行「对话框·会话工作树·删除」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.move_session.move": {
+    "label": "对话框·会话工作树·移动",
+    "desc": "在相应 TUI 面板中执行「对话框·会话工作树·移动」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.move_session.new": {
+    "label": "对话框·会话工作树·新建",
+    "desc": "在相应 TUI 面板中执行「对话框·会话工作树·新建」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.move_session.refresh": {
+    "label": "对话框·会话工作树·刷新",
+    "desc": "在相应 TUI 面板中执行「对话框·会话工作树·刷新」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.plugins.check": {
+    "label": "对话框·插件·检查更新",
+    "desc": "在相应 TUI 面板中执行「对话框·插件·检查更新」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.plugins.error": {
+    "label": "对话框·插件·错误",
+    "desc": "在相应 TUI 面板中执行「对话框·插件·错误」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.plugins.update": {
+    "label": "对话框·插件·更新",
+    "desc": "在相应 TUI 面板中执行「对话框·插件·更新」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.prompt.submit": {
+    "label": "对话框·提示输入·提交",
+    "desc": "在相应 TUI 面板中执行「对话框·提示输入·提交」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.select.end": {
+    "label": "对话框·选择·末尾",
+    "desc": "在相应 TUI 面板中执行「对话框·选择·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.select.home": {
+    "label": "对话框·选择·行首",
+    "desc": "在相应 TUI 面板中执行「对话框·选择·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.select.next": {
+    "label": "对话框·选择·下一项",
+    "desc": "在相应 TUI 面板中执行「对话框·选择·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.select.page_down": {
+    "label": "对话框·选择·下一页",
+    "desc": "在相应 TUI 面板中执行「对话框·选择·下一页」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.select.page_up": {
+    "label": "对话框·选择·上一页",
+    "desc": "在相应 TUI 面板中执行「对话框·选择·上一页」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.select.prev": {
+    "label": "对话框·选择·上一项",
+    "desc": "在相应 TUI 面板中执行「对话框·选择·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.select.submit": {
+    "label": "对话框·选择·提交",
+    "desc": "在相应 TUI 面板中执行「对话框·选择·提交」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/dialog.worktree.generate": {
+    "label": "对话框·工作树·生成",
+    "desc": "在相应 TUI 面板中执行「对话框·工作树·生成」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.close": {
+    "label": "差异视图·关闭",
+    "desc": "在相应 TUI 面板中执行「差异视图·关闭」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.collapse": {
+    "label": "差异视图·折叠",
+    "desc": "已废弃：文件树改用鼠标控制，键盘始终操作差异内容；保留旧配置名但不注册该命令。"
+  },
+  "opencode.tui:keybinds/diff.down": {
+    "label": "差异视图·下移",
+    "desc": "在相应 TUI 面板中执行「差异视图·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.expand": {
+    "label": "差异视图·展开",
+    "desc": "已废弃：文件树改用鼠标控制，键盘始终操作差异内容；保留旧配置名但不注册该命令。"
+  },
+  "opencode.tui:keybinds/diff.expand_all": {
+    "label": "差异视图·全部展开",
+    "desc": "已废弃：文件树改用鼠标控制，键盘始终操作差异内容；保留旧配置名但不注册该命令。"
+  },
+  "opencode.tui:keybinds/diff.first": {
+    "label": "差异视图·起始",
+    "desc": "在相应 TUI 面板中执行「差异视图·起始」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.half_page.down": {
+    "label": "差异视图·半页·下移",
+    "desc": "在相应 TUI 面板中执行「差异视图·半页·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.half_page.up": {
+    "label": "差异视图·半页·上移",
+    "desc": "在相应 TUI 面板中执行「差异视图·半页·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.help": {
+    "label": "差异视图·帮助",
+    "desc": "在相应 TUI 面板中执行「差异视图·帮助」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.last": {
+    "label": "差异视图·末尾",
+    "desc": "在相应 TUI 面板中执行「差异视图·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.mark_reviewed": {
+    "label": "差异视图·标记已审查",
+    "desc": "在相应 TUI 面板中执行「差异视图·标记已审查」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.next_file": {
+    "label": "差异视图·下一文件",
+    "desc": "在相应 TUI 面板中执行「差异视图·下一文件」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.next_hunk": {
+    "label": "差异视图·下一变更块",
+    "desc": "在相应 TUI 面板中执行「差异视图·下一变更块」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.open": {
+    "label": "差异视图·打开",
+    "desc": "在相应 TUI 面板中执行「差异视图·打开」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.page.down": {
+    "label": "差异视图·整页·下移",
+    "desc": "在相应 TUI 面板中执行「差异视图·整页·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.page.up": {
+    "label": "差异视图·整页·上移",
+    "desc": "在相应 TUI 面板中执行「差异视图·整页·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.previous_file": {
+    "label": "差异视图·上一文件",
+    "desc": "在相应 TUI 面板中执行「差异视图·上一文件」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.previous_hunk": {
+    "label": "差异视图·上一变更块",
+    "desc": "在相应 TUI 面板中执行「差异视图·上一变更块」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.single_patch": {
+    "label": "差异视图·单补丁模式",
+    "desc": "在相应 TUI 面板中执行「差异视图·单补丁模式」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.switch_focus": {
+    "label": "差异视图·切换焦点",
+    "desc": "已废弃：文件树改用鼠标控制，键盘始终操作差异内容；保留旧配置名但不注册该命令。"
+  },
+  "opencode.tui:keybinds/diff.switch_source": {
+    "label": "差异视图·切换来源",
+    "desc": "在相应 TUI 面板中执行「差异视图·切换来源」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.toggle": {
+    "label": "差异视图·切换",
+    "desc": "已废弃：文件树改用鼠标控制，键盘始终操作差异内容；保留旧配置名但不注册该命令。"
+  },
+  "opencode.tui:keybinds/diff.toggle_file_tree": {
+    "label": "差异视图·切换文件树",
+    "desc": "在相应 TUI 面板中执行「差异视图·切换文件树」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.toggle_fullscreen": {
+    "label": "差异视图·切换全屏",
+    "desc": "在相应 TUI 面板中执行「差异视图·切换全屏」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.toggle_view": {
+    "label": "差异视图·切换布局",
+    "desc": "在相应 TUI 面板中执行「差异视图·切换布局」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/diff.up": {
+    "label": "差异视图·上移",
+    "desc": "在相应 TUI 面板中执行「差异视图·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/docs.open": {
+    "label": "文档·打开",
+    "desc": "在相应 TUI 面板中执行「文档·打开」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/help.show": {
+    "label": "帮助·显示",
+    "desc": "在相应 TUI 面板中执行「帮助·显示」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.backspace": {
+    "label": "输入框·退格",
+    "desc": "在相应 TUI 面板中执行「输入框·退格」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.buffer.end": {
+    "label": "输入框·缓冲区·末尾",
+    "desc": "在相应 TUI 面板中执行「输入框·缓冲区·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.buffer.home": {
+    "label": "输入框·缓冲区·行首",
+    "desc": "在相应 TUI 面板中执行「输入框·缓冲区·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.delete": {
+    "label": "输入框·删除",
+    "desc": "在相应 TUI 面板中执行「输入框·删除」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.delete.line": {
+    "label": "输入框·删除·单行",
+    "desc": "在相应 TUI 面板中执行「输入框·删除·单行」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.delete.to.line.end": {
+    "label": "输入框·删除·至·单行·末尾",
+    "desc": "在相应 TUI 面板中执行「输入框·删除·至·单行·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.delete.to.line.start": {
+    "label": "输入框·删除·至·单行·开头",
+    "desc": "在相应 TUI 面板中执行「输入框·删除·至·单行·开头」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.delete.word.backward": {
+    "label": "输入框·删除·单词·向后",
+    "desc": "在相应 TUI 面板中执行「输入框·删除·单词·向后」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.delete.word.forward": {
+    "label": "输入框·删除·单词·前进",
+    "desc": "在相应 TUI 面板中执行「输入框·删除·单词·前进」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.line.end": {
+    "label": "输入框·单行·末尾",
+    "desc": "在相应 TUI 面板中执行「输入框·单行·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.line.home": {
+    "label": "输入框·单行·行首",
+    "desc": "在相应 TUI 面板中执行「输入框·单行·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.move.down": {
+    "label": "输入框·移动·下移",
+    "desc": "在相应 TUI 面板中执行「输入框·移动·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.move.left": {
+    "label": "输入框·移动·左侧",
+    "desc": "在相应 TUI 面板中执行「输入框·移动·左侧」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.move.right": {
+    "label": "输入框·移动·右侧",
+    "desc": "在相应 TUI 面板中执行「输入框·移动·右侧」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.move.up": {
+    "label": "输入框·移动·上移",
+    "desc": "在相应 TUI 面板中执行「输入框·移动·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.newline": {
+    "label": "输入框·换行",
+    "desc": "在相应 TUI 面板中执行「输入框·换行」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.redo": {
+    "label": "输入框·重做",
+    "desc": "在相应 TUI 面板中执行「输入框·重做」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.select.all": {
+    "label": "输入框·选择·全部",
+    "desc": "在相应 TUI 面板中执行「输入框·选择·全部」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.select.buffer.end": {
+    "label": "输入框·选择·缓冲区·末尾",
+    "desc": "在相应 TUI 面板中执行「输入框·选择·缓冲区·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.select.buffer.home": {
+    "label": "输入框·选择·缓冲区·行首",
+    "desc": "在相应 TUI 面板中执行「输入框·选择·缓冲区·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.select.down": {
+    "label": "输入框·选择·下移",
+    "desc": "在相应 TUI 面板中执行「输入框·选择·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.select.left": {
+    "label": "输入框·选择·左侧",
+    "desc": "在相应 TUI 面板中执行「输入框·选择·左侧」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.select.line.end": {
+    "label": "输入框·选择·单行·末尾",
+    "desc": "在相应 TUI 面板中执行「输入框·选择·单行·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.select.line.home": {
+    "label": "输入框·选择·单行·行首",
+    "desc": "在相应 TUI 面板中执行「输入框·选择·单行·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.select.right": {
+    "label": "输入框·选择·右侧",
+    "desc": "在相应 TUI 面板中执行「输入框·选择·右侧」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.select.up": {
+    "label": "输入框·选择·上移",
+    "desc": "在相应 TUI 面板中执行「输入框·选择·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.select.visual.line.end": {
+    "label": "输入框·选择·可见行·单行·末尾",
+    "desc": "在相应 TUI 面板中执行「输入框·选择·可见行·单行·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.select.visual.line.home": {
+    "label": "输入框·选择·可见行·单行·行首",
+    "desc": "在相应 TUI 面板中执行「输入框·选择·可见行·单行·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.select.word.backward": {
+    "label": "输入框·选择·单词·向后",
+    "desc": "在相应 TUI 面板中执行「输入框·选择·单词·向后」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.select.word.forward": {
+    "label": "输入框·选择·单词·前进",
+    "desc": "在相应 TUI 面板中执行「输入框·选择·单词·前进」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.submit": {
+    "label": "输入框·提交",
+    "desc": "在相应 TUI 面板中执行「输入框·提交」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.undo": {
+    "label": "输入框·撤销",
+    "desc": "在相应 TUI 面板中执行「输入框·撤销」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.visual.line.end": {
+    "label": "输入框·可见行·单行·末尾",
+    "desc": "在相应 TUI 面板中执行「输入框·可见行·单行·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.visual.line.home": {
+    "label": "输入框·可见行·单行·行首",
+    "desc": "在相应 TUI 面板中执行「输入框·可见行·单行·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.word.backward": {
+    "label": "输入框·单词·向后",
+    "desc": "在相应 TUI 面板中执行「输入框·单词·向后」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/input.word.forward": {
+    "label": "输入框·单词·前进",
+    "desc": "在相应 TUI 面板中执行「输入框·单词·前进」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/leader": {
+    "label": "前导键",
+    "desc": "在相应 TUI 面板中执行「前导键」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/location.reload": {
+    "label": "项目位置·重新加载",
+    "desc": "在相应 TUI 面板中执行「项目位置·重新加载」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/mcp.list": {
+    "label": "MCP·列表",
+    "desc": "在相应 TUI 面板中执行「MCP·列表」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/media.pip.close": {
+    "label": "媒体·画中画·关闭",
+    "desc": "在相应 TUI 面板中执行「媒体·画中画·关闭」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/media.pip.expand": {
+    "label": "媒体·画中画·展开",
+    "desc": "在相应 TUI 面板中执行「媒体·画中画·展开」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/media.pip.toggle": {
+    "label": "媒体·画中画·切换",
+    "desc": "在相应 TUI 面板中执行「媒体·画中画·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/messages.copy": {
+    "label": "消息·复制",
+    "desc": "在相应 TUI 面板中执行「消息·复制」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/model.cycle_favorite": {
+    "label": "模型·下一收藏模型",
+    "desc": "在相应 TUI 面板中执行「模型·下一收藏模型」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/model.cycle_favorite_reverse": {
+    "label": "模型·上一收藏模型",
+    "desc": "在相应 TUI 面板中执行「模型·上一收藏模型」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/model.cycle_recent": {
+    "label": "模型·下一最近模型",
+    "desc": "在相应 TUI 面板中执行「模型·下一最近模型」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/model.cycle_recent_reverse": {
+    "label": "模型·上一最近模型",
+    "desc": "在相应 TUI 面板中执行「模型·上一最近模型」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/model.dialog.favorite": {
+    "label": "模型·对话框·收藏",
+    "desc": "在相应 TUI 面板中执行「模型·对话框·收藏」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/model.dialog.provider": {
+    "label": "模型·对话框·提供方",
+    "desc": "在相应 TUI 面板中执行「模型·对话框·提供方」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/model.dialog.usage": {
+    "label": "模型·对话框·用量",
+    "desc": "在相应 TUI 面板中执行「模型·对话框·用量」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/model.list": {
+    "label": "模型·列表",
+    "desc": "在相应 TUI 面板中执行「模型·列表」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/open.menu": {
+    "label": "打开·菜单",
+    "desc": "在相应 TUI 面板中执行「打开·菜单」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/opencode.debug": {
+    "label": "OpenCode·调试",
+    "desc": "在相应 TUI 面板中执行「OpenCode·调试」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/opencode.settings": {
+    "label": "OpenCode·设置",
+    "desc": "在相应 TUI 面板中执行「OpenCode·设置」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/opencode.status": {
+    "label": "OpenCode·状态",
+    "desc": "在相应 TUI 面板中执行「OpenCode·状态」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/pane.focus.left": {
+    "label": "窗格·聚焦·左侧",
+    "desc": "在相应 TUI 面板中执行「窗格·聚焦·左侧」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/pane.focus.right": {
+    "label": "窗格·聚焦·右侧",
+    "desc": "在相应 TUI 面板中执行「窗格·聚焦·右侧」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/permission.prompt.fullscreen": {
+    "label": "权限·提示输入·全屏",
+    "desc": "在相应 TUI 面板中执行「权限·提示输入·全屏」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/plugins.list": {
+    "label": "插件·列表",
+    "desc": "在相应 TUI 面板中执行「插件·列表」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/plugins.toggle": {
+    "label": "插件·切换",
+    "desc": "在相应 TUI 面板中执行「插件·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.autocomplete.complete": {
+    "label": "提示输入·自动补全·补全",
+    "desc": "在相应 TUI 面板中执行「提示输入·自动补全·补全」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.autocomplete.hide": {
+    "label": "提示输入·自动补全·隐藏",
+    "desc": "在相应 TUI 面板中执行「提示输入·自动补全·隐藏」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.autocomplete.next": {
+    "label": "提示输入·自动补全·下一项",
+    "desc": "在相应 TUI 面板中执行「提示输入·自动补全·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.autocomplete.prev": {
+    "label": "提示输入·自动补全·上一项",
+    "desc": "在相应 TUI 面板中执行「提示输入·自动补全·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.autocomplete.select": {
+    "label": "提示输入·自动补全·选择",
+    "desc": "在相应 TUI 面板中执行「提示输入·自动补全·选择」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.clear": {
+    "label": "提示输入·清空",
+    "desc": "在相应 TUI 面板中执行「提示输入·清空」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.editor": {
+    "label": "提示输入·外部编辑器",
+    "desc": "在相应 TUI 面板中执行「提示输入·外部编辑器」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.editor_context.clear": {
+    "label": "提示输入·编辑器上下文·清空",
+    "desc": "在相应 TUI 面板中执行「提示输入·编辑器上下文·清空」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.history.next": {
+    "label": "提示输入·历史·下一项",
+    "desc": "在相应 TUI 面板中执行「提示输入·历史·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.history.previous": {
+    "label": "提示输入·历史·上一项",
+    "desc": "在相应 TUI 面板中执行「提示输入·历史·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.images.view": {
+    "label": "提示输入·图片·查看",
+    "desc": "在相应 TUI 面板中执行「提示输入·图片·查看」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.paste": {
+    "label": "提示输入·粘贴",
+    "desc": "在相应 TUI 面板中执行「提示输入·粘贴」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.queue": {
+    "label": "提示输入·排队",
+    "desc": "在相应 TUI 面板中执行「提示输入·排队」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.skills": {
+    "label": "提示输入·技能",
+    "desc": "在相应 TUI 面板中执行「提示输入·技能」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.stash": {
+    "label": "提示输入·暂存提示",
+    "desc": "在相应 TUI 面板中执行「提示输入·暂存提示」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.stash.list": {
+    "label": "提示输入·暂存提示·列表",
+    "desc": "在相应 TUI 面板中执行「提示输入·暂存提示·列表」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.stash.pop": {
+    "label": "提示输入·暂存提示·取出",
+    "desc": "在相应 TUI 面板中执行「提示输入·暂存提示·取出」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/prompt.submit": {
+    "label": "提示输入·提交",
+    "desc": "在相应 TUI 面板中执行「提示输入·提交」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/provider.connect": {
+    "label": "提供方·连接",
+    "desc": "在相应 TUI 面板中执行「提供方·连接」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/queued_prompt.delete": {
+    "label": "排队提示·删除",
+    "desc": "在相应 TUI 面板中执行「排队提示·删除」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/queued_prompt.undo": {
+    "label": "排队提示·撤销",
+    "desc": "在相应 TUI 面板中执行「排队提示·撤销」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/server.pair": {
+    "label": "服务端·设备配对",
+    "desc": "在相应 TUI 面板中执行「服务端·设备配对」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/service.restart": {
+    "label": "服务·重启",
+    "desc": "在相应 TUI 面板中执行「服务·重启」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.aside": {
+    "label": "会话·旁问",
+    "desc": "在相应 TUI 面板中执行「会话·旁问」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.background": {
+    "label": "会话·转入后台",
+    "desc": "在相应 TUI 面板中执行「会话·转入后台」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.cd": {
+    "label": "会话·更换目录",
+    "desc": "在相应 TUI 面板中执行「会话·更换目录」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.child.first": {
+    "label": "会话·子代理·起始",
+    "desc": "在相应 TUI 面板中执行「会话·子代理·起始」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.child.next": {
+    "label": "会话·子代理·下一项",
+    "desc": "在相应 TUI 面板中执行「会话·子代理·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.child.previous": {
+    "label": "会话·子代理·上一项",
+    "desc": "在相应 TUI 面板中执行「会话·子代理·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.compact": {
+    "label": "会话·压缩",
+    "desc": "在相应 TUI 面板中执行「会话·压缩」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.copy": {
+    "label": "会话·复制",
+    "desc": "在相应 TUI 面板中执行「会话·复制」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.copy.id": {
+    "label": "会话·复制·标识",
+    "desc": "在相应 TUI 面板中执行「会话·复制·标识」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.delete": {
+    "label": "会话·删除",
+    "desc": "在相应 TUI 面板中执行「会话·删除」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.export": {
+    "label": "会话·导出",
+    "desc": "在相应 TUI 面板中执行「会话·导出」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.find": {
+    "label": "会话·搜索",
+    "desc": "在相应 TUI 面板中执行「会话·搜索」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.first": {
+    "label": "会话·起始",
+    "desc": "在相应 TUI 面板中执行「会话·起始」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.fork": {
+    "label": "会话·分叉",
+    "desc": "在相应 TUI 面板中执行「会话·分叉」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.half.page.down": {
+    "label": "会话·半·整页·下移",
+    "desc": "在相应 TUI 面板中执行「会话·半·整页·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.half.page.up": {
+    "label": "会话·半·整页·上移",
+    "desc": "在相应 TUI 面板中执行「会话·半·整页·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.interrupt": {
+    "label": "会话·中断",
+    "desc": "在相应 TUI 面板中执行「会话·中断」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.last": {
+    "label": "会话·末尾",
+    "desc": "在相应 TUI 面板中执行「会话·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.line.down": {
+    "label": "会话·单行·下移",
+    "desc": "在相应 TUI 面板中执行「会话·单行·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.line.up": {
+    "label": "会话·单行·上移",
+    "desc": "在相应 TUI 面板中执行「会话·单行·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.list": {
+    "label": "会话·列表",
+    "desc": "在相应 TUI 面板中执行「会话·列表」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.media.view": {
+    "label": "会话·媒体·查看",
+    "desc": "在相应 TUI 面板中执行「会话·媒体·查看」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.message.next": {
+    "label": "会话·消息·下一项",
+    "desc": "在相应 TUI 面板中执行「会话·消息·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.message.previous": {
+    "label": "会话·消息·上一项",
+    "desc": "在相应 TUI 面板中执行「会话·消息·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.message.user.next": {
+    "label": "会话·消息·用户·下一项",
+    "desc": "在相应 TUI 面板中执行「会话·消息·用户·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.message.user.previous": {
+    "label": "会话·消息·用户·上一项",
+    "desc": "在相应 TUI 面板中执行「会话·消息·用户·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.messages_last_user": {
+    "label": "会话·最后用户消息",
+    "desc": "在相应 TUI 面板中执行「会话·最后用户消息」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.move": {
+    "label": "会话·移动",
+    "desc": "在相应 TUI 面板中执行「会话·移动」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.new": {
+    "label": "会话·新建",
+    "desc": "在相应 TUI 面板中执行「会话·新建」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.page.down": {
+    "label": "会话·整页·下移",
+    "desc": "在相应 TUI 面板中执行「会话·整页·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.page.up": {
+    "label": "会话·整页·上移",
+    "desc": "在相应 TUI 面板中执行「会话·整页·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.parent": {
+    "label": "会话·父会话",
+    "desc": "在相应 TUI 面板中执行「会话·父会话」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.pin.toggle": {
+    "label": "会话·固定·切换",
+    "desc": "在相应 TUI 面板中执行「会话·固定·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.queued_prompts": {
+    "label": "会话·排队提示",
+    "desc": "在相应 TUI 面板中执行「会话·排队提示」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.quick_switch.1": {
+    "label": "会话·快捷槽位·1",
+    "desc": "在相应 TUI 面板中执行「会话·快捷槽位·1」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.quick_switch.2": {
+    "label": "会话·快捷槽位·2",
+    "desc": "在相应 TUI 面板中执行「会话·快捷槽位·2」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.quick_switch.3": {
+    "label": "会话·快捷槽位·3",
+    "desc": "在相应 TUI 面板中执行「会话·快捷槽位·3」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.quick_switch.4": {
+    "label": "会话·快捷槽位·4",
+    "desc": "在相应 TUI 面板中执行「会话·快捷槽位·4」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.quick_switch.5": {
+    "label": "会话·快捷槽位·5",
+    "desc": "在相应 TUI 面板中执行「会话·快捷槽位·5」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.quick_switch.6": {
+    "label": "会话·快捷槽位·6",
+    "desc": "在相应 TUI 面板中执行「会话·快捷槽位·6」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.quick_switch.7": {
+    "label": "会话·快捷槽位·7",
+    "desc": "在相应 TUI 面板中执行「会话·快捷槽位·7」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.quick_switch.8": {
+    "label": "会话·快捷槽位·8",
+    "desc": "在相应 TUI 面板中执行「会话·快捷槽位·8」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.quick_switch.9": {
+    "label": "会话·快捷槽位·9",
+    "desc": "在相应 TUI 面板中执行「会话·快捷槽位·9」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.redo": {
+    "label": "会话·重做",
+    "desc": "在相应 TUI 面板中执行「会话·重做」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.rename": {
+    "label": "会话·重命名",
+    "desc": "在相应 TUI 面板中执行「会话·重命名」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.share": {
+    "label": "会话·分享",
+    "desc": "已废弃：会话分享功能已移除，保留配置名但没有执行命令。"
+  },
+  "opencode.tui:keybinds/session.sidebar.toggle": {
+    "label": "会话·侧栏·切换",
+    "desc": "在相应 TUI 面板中执行「会话·侧栏·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.close": {
+    "label": "会话·标签页·关闭",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·关闭」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.history.back": {
+    "label": "会话·标签页·历史·后退",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·历史·后退」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.history.forward": {
+    "label": "会话·标签页·历史·前进",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·历史·前进」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.next": {
+    "label": "会话·标签页·下一项",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.next_unread": {
+    "label": "会话·标签页·下一未读",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·下一未读」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.previous": {
+    "label": "会话·标签页·上一项",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.previous_unread": {
+    "label": "会话·标签页·上一未读",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·上一未读」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.reopen": {
+    "label": "会话·标签页·重新打开",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·重新打开」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.select.1": {
+    "label": "会话·标签页·选择·1",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·选择·1」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.select.10": {
+    "label": "会话·标签页·选择·10",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·选择·10」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.select.2": {
+    "label": "会话·标签页·选择·2",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·选择·2」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.select.3": {
+    "label": "会话·标签页·选择·3",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·选择·3」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.select.4": {
+    "label": "会话·标签页·选择·4",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·选择·4」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.select.5": {
+    "label": "会话·标签页·选择·5",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·选择·5」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.select.6": {
+    "label": "会话·标签页·选择·6",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·选择·6」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.select.7": {
+    "label": "会话·标签页·选择·7",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·选择·7」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.select.8": {
+    "label": "会话·标签页·选择·8",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·选择·8」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.tab.select.9": {
+    "label": "会话·标签页·选择·9",
+    "desc": "在相应 TUI 面板中执行「会话·标签页·选择·9」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.timeline": {
+    "label": "会话·时间线",
+    "desc": "在相应 TUI 面板中执行「会话·时间线」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.toggle.exploration_grouping": {
+    "label": "会话·切换·探索工具分组",
+    "desc": "在相应 TUI 面板中执行「会话·切换·探索工具分组」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.toggle.scrollbar": {
+    "label": "会话·切换·滚动条",
+    "desc": "在相应 TUI 面板中执行「会话·切换·滚动条」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.toggle.thinking": {
+    "label": "会话·切换·思考内容",
+    "desc": "在相应 TUI 面板中执行「会话·切换·思考内容」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.undo": {
+    "label": "会话·撤销",
+    "desc": "在相应 TUI 面板中执行「会话·撤销」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/session.unshare": {
+    "label": "会话·取消分享",
+    "desc": "已废弃：会话分享功能已移除，保留配置名但没有执行命令。"
+  },
+  "opencode.tui:keybinds/session.verbosity.cycle": {
+    "label": "会话·详细程度·轮换",
+    "desc": "在相应 TUI 面板中执行「会话·详细程度·轮换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/stash.delete": {
+    "label": "暂存提示·删除",
+    "desc": "在相应 TUI 面板中执行「暂存提示·删除」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/terminal.close": {
+    "label": "终端·关闭",
+    "desc": "在相应 TUI 面板中执行「终端·关闭」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/terminal.select": {
+    "label": "终端·选择",
+    "desc": "在相应 TUI 面板中执行「终端·选择」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/terminal.suspend": {
+    "label": "终端·挂起",
+    "desc": "在相应 TUI 面板中执行「终端·挂起」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/terminal.title.toggle": {
+    "label": "终端·标题·切换",
+    "desc": "在相应 TUI 面板中执行「终端·标题·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/terminal.toggle": {
+    "label": "终端·切换",
+    "desc": "在相应 TUI 面板中执行「终端·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/theme.mode.lock": {
+    "label": "主题·模式·锁定",
+    "desc": "在相应 TUI 面板中执行「主题·模式·锁定」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/theme.switch": {
+    "label": "主题·选择",
+    "desc": "在相应 TUI 面板中执行「主题·选择」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/theme.switch_mode": {
+    "label": "主题·切换深浅色",
+    "desc": "在相应 TUI 面板中执行「主题·切换深浅色」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/usage.show": {
+    "label": "用量·显示",
+    "desc": "在相应 TUI 面板中执行「用量·显示」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/variant.cycle": {
+    "label": "变体·轮换",
+    "desc": "在相应 TUI 面板中执行「变体·轮换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/variant.list": {
+    "label": "变体·列表",
+    "desc": "在相应 TUI 面板中执行「变体·列表」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/which-key.end": {
+    "label": "按键提示·末尾",
+    "desc": "在相应 TUI 面板中执行「按键提示·末尾」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/which-key.group.next": {
+    "label": "按键提示·分组·下一项",
+    "desc": "在相应 TUI 面板中执行「按键提示·分组·下一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/which-key.group.previous": {
+    "label": "按键提示·分组·上一项",
+    "desc": "在相应 TUI 面板中执行「按键提示·分组·上一项」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/which-key.home": {
+    "label": "按键提示·行首",
+    "desc": "在相应 TUI 面板中执行「按键提示·行首」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/which-key.layout.toggle": {
+    "label": "按键提示·布局·切换",
+    "desc": "在相应 TUI 面板中执行「按键提示·布局·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/which-key.page.down": {
+    "label": "按键提示·整页·下移",
+    "desc": "在相应 TUI 面板中执行「按键提示·整页·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/which-key.page.up": {
+    "label": "按键提示·整页·上移",
+    "desc": "在相应 TUI 面板中执行「按键提示·整页·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/which-key.pending.toggle": {
+    "label": "按键提示·待定序列·切换",
+    "desc": "在相应 TUI 面板中执行「按键提示·待定序列·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/which-key.scroll.down": {
+    "label": "按键提示·滚动·下移",
+    "desc": "在相应 TUI 面板中执行「按键提示·滚动·下移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/which-key.scroll.up": {
+    "label": "按键提示·滚动·上移",
+    "desc": "在相应 TUI 面板中执行「按键提示·滚动·上移」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:keybinds/which-key.toggle": {
+    "label": "按键提示·切换",
+    "desc": "在相应 TUI 面板中执行「按键提示·切换」。未绑定时可在 cli.json 的 keybinds 中指定；对象或数组键位形态也受支持。"
+  },
+  "opencode.tui:$schema": {
+    "label": "Schema 引用",
+    "desc": "只供编辑器校验的 CLI JSON Schema 地址。"
+  },
+  "opencode.tui:theme": {
+    "label": "配色主题",
+    "desc": "终端的主题名与深浅色选择。"
+  },
+  "opencode.tui:theme/name": {
+    "label": "主题名",
+    "desc": "选择已安装的配色主题。"
+  },
+  "opencode.tui:theme/mode": {
+    "label": "深浅色",
+    "desc": "system 跟随终端，或固定 dark/light。"
+  },
+  "opencode.tui:keybinds": {
+    "label": "键位覆盖",
+    "desc": "按命令 ID 配置键位；app.exit 这样的点名是单个 literal 键，不是嵌套对象。"
+  },
+  "opencode.tui:plugins": {
+    "label": "TUI 插件",
+    "desc": "客户端插件有序声明；通过 package/tui export 加载，不等于服务端插件已激活。"
+  },
+  "opencode.tui:leader": {
+    "label": "前导键行为",
+    "desc": "配置前导键后的等待时间。"
+  },
+  "opencode.tui:leader/timeout": {
+    "label": "前导等待时间",
+    "desc": "前导键后等待下一键的毫秒数；默认2000。"
+  },
+  "opencode.tui:scroll": {
+    "label": "滚动",
+    "desc": "滚动速度和加速。"
+  },
+  "opencode.tui:scroll/speed": {
+    "label": "滚动速度",
+    "desc": "每次输入滚动的距离，须大于等于0.001。"
+  },
+  "opencode.tui:scroll/acceleration": {
+    "label": "滚动加速",
+    "desc": "连续滚动输入是否加速。"
+  },
+  "opencode.tui:attention": {
+    "label": "提醒",
+    "desc": "系统通知与声音提醒。"
+  },
+  "opencode.tui:attention/notifications": {
+    "label": "系统通知",
+    "desc": "使用系统通知提醒，默认关闭。"
+  },
+  "opencode.tui:attention/sound": {
+    "label": "提醒声音",
+    "desc": "播放提醒声音，默认关闭。"
+  },
+  "opencode.tui:attention/volume": {
+    "label": "提醒音量",
+    "desc": "声音音量0到1，默认0.4。"
+  },
+  "opencode.tui:attention/sound_pack": {
+    "label": "声音包",
+    "desc": "活动声音包ID，默认opencode.default。"
+  },
+  "opencode.tui:attention/sounds": {
+    "label": "提醒音效覆盖",
+    "desc": "按事件选择声音文件，只记录路径不读取声音。"
+  },
+  "opencode.tui:diffs": {
+    "label": "差异视图",
+    "desc": "代码差异来源、布局与文件树。"
+  },
+  "opencode.tui:diffs/source": {
+    "label": "差异来源",
+    "desc": "默认branch：分支加未提交变更；turn显示最后一轮，在会话外回退branch。"
+  },
+  "opencode.tui:diffs/wrap": {
+    "label": "差异换行",
+    "desc": "word按词换行，none不换行。"
+  },
+  "opencode.tui:diffs/tree": {
+    "label": "差异文件树",
+    "desc": "显示或隐藏差异文件树。"
+  },
+  "opencode.tui:diffs/single": {
+    "label": "单文件补丁",
+    "desc": "只显示选中文件的补丁。"
+  },
+  "opencode.tui:diffs/fullscreen": {
+    "label": "差异全屏",
+    "desc": "差异侧栏全屏打开，并记住最后一次全屏切换。"
+  },
+  "opencode.tui:diffs/view": {
+    "label": "差异布局",
+    "desc": "auto按宽度选择，或固定split/unified。"
+  },
+  "opencode.tui:terminal": {
+    "label": "终端集成",
+    "desc": "窗口标题和选择复制方式。"
+  },
+  "opencode.tui:terminal/title": {
+    "label": "终端标题",
+    "desc": "允许更新终端窗口标题。"
+  },
+  "opencode.tui:terminal/copy": {
+    "label": "终端复制",
+    "desc": "manual手工复制，select选中立即复制。"
+  },
+  "opencode.tui:prompt": {
+    "label": "提示输入",
+    "desc": "编辑器上下文、粘贴与附件预览。"
+  },
+  "opencode.tui:prompt/editor": {
+    "label": "编辑器上下文",
+    "desc": "自动带上编辑器当前文件或选区。"
+  },
+  "opencode.tui:prompt/paste": {
+    "label": "粘贴展示",
+    "desc": "compact以占位折叠长粘贴，full显示全文。"
+  },
+  "opencode.tui:prompt/image_preview": {
+    "label": "输入图片预览",
+    "desc": "在输入框上方显示图片附件预览。"
+  },
+  "opencode.tui:prompt/hints": {
+    "label": "输入快捷提示",
+    "desc": "显示代理与命令面板的快捷键提示。"
+  },
+  "opencode.tui:session": {
+    "label": "会话展示",
+    "desc": "侧栏、滚动、思考、分组、详细度与权限交互。"
+  },
+  "opencode.tui:session/sidebar": {
+    "label": "会话侧栏",
+    "desc": "auto在空间允许时显示，hide始终隐藏。"
+  },
+  "opencode.tui:session/scrollbar": {
+    "label": "会话滚动条",
+    "desc": "显示对话记录滚动条。"
+  },
+  "opencode.tui:session/submit_scroll": {
+    "label": "发送后滚动",
+    "desc": "bottom发送后跳到最新消息，keep保持当前位置。"
+  },
+  "opencode.tui:session/thinking": {
+    "label": "思考内容",
+    "desc": "show显示模型推理，hide默认折叠。"
+  },
+  "opencode.tui:session/grouping": {
+    "label": "工具分组",
+    "desc": "auto自动分组相关内容，none逐项展示。"
+  },
+  "opencode.tui:session/verbosity": {
+    "label": "对话详细度",
+    "desc": "low汇总工具和思考，medium中等，high展开探索与指令组。"
+  },
+  "opencode.tui:session/image_preview": {
+    "label": "会话图片预览",
+    "desc": "显示用户附件及工具结果的图片。"
+  },
+  "opencode.tui:session/tps": {
+    "label": "输出速度",
+    "desc": "模型流式生成时显示每秒输出token，默认开启。"
+  },
+  "opencode.tui:session/markdown": {
+    "label": "Markdown展示",
+    "desc": "source显示语法符号，rendered隐藏标记并渲染。"
+  },
+  "opencode.tui:session/new_location": {
+    "label": "新会话目录",
+    "desc": "launch采用TUI启动目录，inherit继承当前会话目录。"
+  },
+  "opencode.tui:session/permissions": {
+    "label": "权限交互",
+    "desc": "prompt逐次提示，autoaccept自动批准；后者影响执行安全。"
+  },
+  "opencode.tui:tabs": {
+    "label": "会话标签页",
+    "desc": "控制显示条件、范围、布局和图标。"
+  },
+  "opencode.tui:tabs/mode": {
+    "label": "标签显示条件",
+    "desc": "auto按终端环境启用；on固定开启，off关闭。Herdr中auto不显示。"
+  },
+  "opencode.tui:tabs/enabled": {
+    "label": "旧标签开关",
+    "desc": "旧兼容键，读取时规范化成mode；优先使用mode。"
+  },
+  "opencode.tui:tabs/scope": {
+    "label": "标签共享范围",
+    "desc": "cwd按工作目录隔离，global跨目录共享。"
+  },
+  "opencode.tui:tabs/layout": {
+    "label": "标签布局",
+    "desc": "horizontal横排，vertical侧栏。"
+  },
+  "opencode.tui:tabs/indicators": {
+    "label": "标签标记",
+    "desc": "status显示状态图标，numbers始终显示数字。"
+  },
+  "opencode.tui:mini": {
+    "label": "Mini界面",
+    "desc": "最小界面的内容可见性与历史重放。"
+  },
+  "opencode.tui:mini/thinking": {
+    "label": "Mini思考",
+    "desc": "显示或隐藏推理。"
+  },
+  "opencode.tui:mini/tools": {
+    "label": "Mini工具",
+    "desc": "显示或隐藏工具和其前置助手文字。"
+  },
+  "opencode.tui:mini/shell_output": {
+    "label": "Mini终端输出",
+    "desc": "显示或隐藏原始shell输出。"
+  },
+  "opencode.tui:mini/turn_summary": {
+    "label": "Mini回合摘要",
+    "desc": "显示代理、模型与耗时。"
+  },
+  "opencode.tui:mini/footer": {
+    "label": "Mini底栏",
+    "desc": "显示活动、模型、用量和上下文。"
+  },
+  "opencode.tui:mini/splash": {
+    "label": "Mini启动横幅",
+    "desc": "控制进入和退出的横幅。"
+  },
+  "opencode.tui:mini/work_spinner": {
+    "label": "Mini活动动画",
+    "desc": "工作中底栏动画，默认block-soft-slide。"
+  },
+  "opencode.tui:mini/mono": {
+    "label": "Mini单色",
+    "desc": "使用ASCII单色输出。"
+  },
+  "opencode.tui:mini/replay": {
+    "label": "Mini历史重放",
+    "desc": "恢复会话和改变窗口大小时重绘历史。"
+  },
+  "opencode.tui:mini/replay_limit": {
+    "label": "Mini重放上限",
+    "desc": "重放最近消息的最大条数，必须为正整数。"
+  },
+  "opencode.tui:debug": {
+    "label": "调试显示",
+    "desc": "开发工具、首屏耗时与token诊断。"
+  },
+  "opencode.tui:debug/devtools": {
+    "label": "开发工具条",
+    "desc": "显示DevTools调试栏。"
+  },
+  "opencode.tui:debug/timing": {
+    "label": "首屏耗时",
+    "desc": "显示首屏绘制耗时诊断。"
+  },
+  "opencode.tui:debug/turn_tokens": {
+    "label": "回合token诊断",
+    "desc": "true显示token诊断，verbose还带工具输入，注意数据敏感性。"
+  },
+  "opencode.tui:experimental": {
+    "label": "客户端实验功能",
+    "desc": "按名字配置TUI实验功能，不等于服务端experimental开关。"
+  },
+  "opencode.tui:animations": {
+    "label": "界面动画",
+    "desc": "启用TUI动画。 注意：UI 设置元数据标为 false，但实际消费方回退值为 true。"
+  },
+  "opencode.tui:highlights": {
+    "label": "版本亮点",
+    "desc": "升级后展示一次版本亮点。"
+  },
+  "opencode.tui:mouse": {
+    "label": "鼠标捕获",
+    "desc": "启用终端鼠标事件捕获，默认开启。"
+  },
+  "opencode.tui:cursor": {
+    "label": "输入光标",
+    "desc": "光标形状及闪烁。"
+  },
+  "opencode.tui:cursor/style": {
+    "label": "光标形状",
+    "desc": "block/underline/line，default保留终端设置。"
+  },
+  "opencode.tui:cursor/blinking": {
+    "label": "光标闪烁",
+    "desc": "默认开启；style为default时不改终端设置。"
+  }
 }

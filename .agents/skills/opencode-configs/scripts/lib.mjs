@@ -1,49 +1,47 @@
 // 纯函数库：schema 遍历、合并、四态、脱敏、资产校验与快照比较。
 import { createHash } from "node:crypto";
 
-// 深度优先解析 $ref，返回 components.schemas 里的真实节点
 export function resolveRef(node, schemas) {
-  let n = node;
+  let current = node;
   const seen = new Set();
-  while (n && typeof n === "object" && n.$ref) {
-    const name = n.$ref.split("/").pop();
-    if (seen.has(name)) return {};
+  while (current?.$ref) {
+    const name = current.$ref.split("/").pop().replace(/~1/g, "/").replace(/~0/g, "~");
+    if (seen.has(name)) return { $ref: current.$ref };
     seen.add(name);
-    n = schemas[name] ?? {};
+    if (!Object.hasOwn(schemas, name)) throw new Error(`schema 引用缺失：${name}`);
+    current = { ...schemas[name], ...Object.fromEntries(Object.entries(current).filter(([k]) => k !== "$ref")) };
   }
-  return n && typeof n === "object" ? n : {};
+  return current ?? {};
 }
-
-// 在 anyOf 分支里找带固定 properties 的对象分支（如 warming: boolean | {prompt,...}）
-function objectBranches(node, schemas) {
-  const branches = node.anyOf ?? node.oneOf ?? null;
-  if (!branches) return [];
-  return branches
-    .map((b) => resolveRef(b, schemas))
-    .filter((b) => b.type === "object" && b.properties);
-}
-
-// 遍历 Config.InfoEncoded，产出行清单：
-// - 顶层 28 键各一行
-// - 有固定 properties 的对象（含 anyOf 里的对象分支）递归展开子行，子行 key 用点路径
-// - record（additionalProperties）、数组、标量不再展开
-export function walkSchema(spec) {
-  const schemas = spec.components?.schemas ?? {};
-  const info = resolveRef(schemas["Config.InfoEncoded"], schemas);
-  if (!info.properties) throw new Error("openapi.json 中找不到 Config.InfoEncoded.properties");
+export function walkSchema(spec, { namespace = "opencode.main" } = {}) {
+  const schemas = { ...spec.$defs, ...spec.components?.schemas };
+  const info = spec.components ? resolveRef(schemas["Config.InfoEncoded"], schemas) : spec;
+  if (!info?.properties) throw new Error("schema 中找不到配置 properties");
+  function closure(node, seen = new Set()) {
+    if (Array.isArray(node)) return node.map(n => closure(n, seen));
+    if (!node || typeof node !== "object") return node;
+    if (node.$ref) {
+      if (seen.has(node.$ref)) return { $ref: node.$ref };
+      return closure(resolveRef(node, schemas), new Set([...seen, node.$ref]));
+    }
+    return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, closure(v, seen)]));
+  }
   const rows = [];
-  const visit = (key, path, node) => {
-    const resolved = resolveRef(node, schemas);
-    rows.push({ key, path, schema: resolved, fingerprint: fingerprint(resolved) });
-    const expand = (objNode) => {
-      for (const [sub, subNode] of Object.entries(objNode.properties)) {
-        visit(`${key}.${sub}`, `${path}.${sub}`, subNode);
-      }
-    };
-    if (resolved.type === "object" && resolved.properties) expand(resolved);
-    else for (const b of objectBranches(resolved, schemas)) expand(b);
-  };
-  for (const [key, node] of Object.entries(info.properties)) visit(key, key, node);
+  function visit(pathSegments, node) {
+    const resolved = closure(node);
+    const key = pathSegments.join(namespace === "opencode.tui" ? "/" : ".");
+    const id = `${namespace}:${key}`;
+    rows.push({ id, key, pathSegments, schema: resolved, fingerprint: fingerprint(resolved) });
+    const branches = [resolved, ...(resolved.anyOf ?? []), ...(resolved.oneOf ?? [])];
+    const children = new Map();
+    for (const branch of branches) for (const [name, child] of Object.entries(branch.properties ?? {})) {
+      if (children.has(name)) children.set(name, { anyOf: [children.get(name), child] });
+      else children.set(name, child);
+    }
+    for (const [name, child] of children) visit([...pathSegments, name], child);
+  }
+  for (const [key, node] of Object.entries(info.properties)) visit([key], node);
+  if (new Set(rows.map(r => r.id)).size !== rows.length) throw new Error("schema duplicate ID");
   return rows;
 }
 
@@ -77,7 +75,7 @@ export function mergeDocs(infos) {
 }
 
 export function getPath(obj, path) {
-  return path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), obj);
+  return (Array.isArray(path) ? path : path.split(".")).reduce((o, k) => (o == null ? undefined : o[k]), obj);
 }
 
 // def 三种形态：{known, value} 精确默认 / {inert} 仅声明 / {behavioral: 描述} 内置行为默认。
@@ -85,6 +83,7 @@ export function getPath(obj, path) {
 export function triState(present, value, def) {
   if (!present) return "unset";
   if (def.inert) return "declared";
+  if (def.unavailable) return null;
   if (def.behavioral) return "customized";
   if (!def.known) throw new Error("triState: def 形态未知");
   return valuesEqual(value, def.value) ? "default-explicit" : "customized";
@@ -99,6 +98,7 @@ export function deriveParentState(present, value, def, descendantStates) {
   if (descendantStates.some((s) => s !== "unset")) {
     if (descendantStates.includes("customized")) return "customized";
     if (descendantStates.includes("declared")) return "declared";
+    if (descendantStates.includes(null)) return null;
     return "default-explicit";
   }
   return def ? triState(true, value, def) : "default-explicit";
@@ -108,34 +108,24 @@ export function valuesEqual(a, b) {
   return canonical(a) === canonical(b);
 }
 
-const CREDENTIAL_KEY = /api[-_]?key|secret|token(?!s)|password|credential|authorization/i;
-
-function isLocalURL(value) {
-  const url = new URL(value);
-  return ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) && !url.username && !url.password;
+const CREDENTIAL_KEY = /api[-_]?key|secret|token(?!s)|password|credential|authorization|cookie|private[-_]?key/i;
+const SECRET_LITERAL = /\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9_]{16,}|github_pat_[A-Za-z0-9_]{16,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\b/g;
+function safeURL(value) {
+  try {
+    const url = new URL(value);
+    if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) || url.username || url.password || url.hash || [...url.searchParams.keys()].some(k => CREDENTIAL_KEY.test(k))) return "<redacted>";
+    return value;
+  } catch { return "<redacted>"; }
 }
-
-// 递归脱敏。规则：
-// - 键名命中凭据词表 -> 整个值替换 <redacted>
-// - 字符串值是非本机 http(s) URL -> <redacted>（本机地址保留）
-// - 字符串值内嵌非本机 URL（如带 key 的查询串）-> 替换该 URL 子串
-// - {file:…} 引用保留路径、绝不读取目标
-// 返回新值，不改原对象。
 export function redact(value, keyName = "") {
-  if (CREDENTIAL_KEY.test(keyName)) {
-    return value === undefined || value === null || value === "" ? value : "<redacted>";
-  }
-  if (typeof value === "string") {
-    const t = value.trim();
-    if (/^https?:\/\/\S+$/i.test(t)) return isLocalURL(t) ? value : "<redacted>";
-    return value.replace(/https?:\/\/[^\s"']+/gi, (m) => (isLocalURL(m) ? m : "<redacted>"));
-  }
-  if (Array.isArray(value)) return value.map((v) => redact(v, ""));
-  if (value && typeof value === "object") {
-    const out = {};
-    for (const [k, v] of Object.entries(value)) out[k] = redact(v, k);
-    return out;
-  }
+  if (CREDENTIAL_KEY.test(keyName)) return value === undefined || value === null || value === "" ? value : "<redacted>";
+  if (typeof value === "string") return value.replace(/https?:\/\/[^\s"'<>]+/gi, safeURL)
+    .replace(/(?:Authorization|Cookie|Set-Cookie)\s*:\s*[^\r\n"']+/gi, "<redacted>")
+    .replace(/\bBearer\s+[^\s"']+/gi, "<redacted>")
+    .replace(/\b(?:api[-_]?key|token|password|secret)\s*[=:]\s*[^\s"']+/gi, "<redacted>")
+    .replace(SECRET_LITERAL, "<redacted>");
+  if (Array.isArray(value)) return value.map(v => redact(v));
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [redact(k), redact(v, k)]));
   return value;
 }
 
@@ -143,17 +133,32 @@ export function redact(value, keyName = "") {
 export function descGaps(rows, translations) {
   const gaps = [];
   for (const r of rows) {
-    const t = translations[r.key];
-    if (!t) gaps.push(`${r.key} (整条缺失)`);
-    else if (!t.desc || String(t.desc).trim() === "") gaps.push(`${r.key}.desc`);
+    const id = r.id ?? r.key;
+    const t = translations[id];
+    if (!t) gaps.push(`${id} (整条缺失)`);
+    else for (const field of ["label", "desc"]) if (typeof t[field] !== "string" || !t[field].trim()) gaps.push(`${id}.${field}`);
   }
   return gaps;
+}
+export function coverageGaps(snapshot, translations) {
+  const rows = snapshot.settings ?? snapshot.fields ?? [];
+  const ids = new Set(rows.map(r => r.id ?? r.key));
+  const translationMissing = descGaps(rows, translations);
+  const translationStale = Object.keys(translations).filter(k => !k.startsWith("_") && !ids.has(k));
+  const groupMissing = [...new Set(rows.map(r => r.group).filter(Boolean))].filter(g => !translations._groups?.[g]);
+  for (const [name, surface] of Object.entries(snapshot.surfaces ?? {})) {
+    if (surface.tier !== 1) continue;
+    for (const gap of descGaps(surface.items ?? [], translations._surfaces?.[name] ?? {})) translationMissing.push(`${name}:${gap.replace(/ \(整条缺失\)$/, "")}`);
+    const current = new Set(surface.items.map(r => r.id));
+    for (const id of Object.keys(translations._surfaces?.[name] ?? {})) if (!current.has(id)) translationStale.push(`${name}:${id}`);
+  }
+  return { translationMissing, translationStale, groupMissing };
 }
 
 // 快照 diff：added/removed/fingerprintChanged/defaultChanged/stateChanged
 export function diffSnapshots(prev, fresh) {
-  const prevBy = new Map(prev.fields.map((f) => [f.key, f]));
-  const freshBy = new Map(fresh.fields.map((f) => [f.key, f]));
+  const prevBy = new Map((prev.settings ?? prev.fields ?? []).map((f) => [f.id ?? f.key, f]));
+  const freshBy = new Map((fresh.settings ?? fresh.fields ?? []).map((f) => [f.id ?? f.key, f]));
   const added = [];
   const removed = [];
   const fingerprintChanged = [];
@@ -170,7 +175,7 @@ export function diffSnapshots(prev, fresh) {
     const semantics = (r) => ({ value: r.default ?? null, known: Boolean(r.defaultKnown), inert: Boolean(r.inert), behavioral: r.behavioral ?? null });
     if (!valuesEqual(semantics(p), semantics(f))) defaultChanged.push(key);
     if (!valuesEqual([p.defaultEvidence, p.defaultEvidenceSources], [f.defaultEvidence, f.defaultEvidenceSources])) evidenceChanged.push(key);
-    if (p.state !== f.state) stateChanged.push(key);
+    if (p.state !== f.state || p.availability !== f.availability) stateChanged.push(key);
   }
   for (const key of prevBy.keys()) if (!freshBy.has(key)) removed.push(key);
   return {
@@ -193,6 +198,7 @@ export function diffSnapshots(prev, fresh) {
     defaultChanged: defaultChanged.sort(),
     stateChanged: stateChanged.sort(),
     evidenceChanged: evidenceChanged.sort(),
+    surfaces: Object.fromEntries([...new Set([...Object.keys(prev.surfaces ?? {}), ...Object.keys(fresh.surfaces ?? {})])].map(name => [name, diffSnapshots({version:prev.version,fields:prev.surfaces?.[name]?.items??[]},{version:fresh.version,fields:fresh.surfaces?.[name]?.items??[]})])),
   };
 }
 
@@ -206,9 +212,10 @@ export function validateAssets(defaults, evidence, version, cliVersion = version
   }
   for (const [key, def] of Object.entries(defaults)) {
     if (!def || typeof def !== "object" || Array.isArray(def)) throw new Error(`默认值条目无效：${key}`);
-    const shapes = [Object.hasOwn(def, "known"), Object.hasOwn(def, "inert"), Object.hasOwn(def, "behavioral")];
+    const shapes = [Object.hasOwn(def, "known"), Object.hasOwn(def, "inert"), Object.hasOwn(def, "behavioral"), Object.hasOwn(def, "unavailable")];
     if (shapes.filter(Boolean).length !== 1 || (shapes[0] && (def.known !== true || !Object.hasOwn(def, "value"))) ||
-        (shapes[1] && def.inert !== true) || (shapes[2] && (typeof def.behavioral !== "string" || !def.behavioral.trim())))
+        (shapes[1] && def.inert !== true) || (shapes[2] && (typeof def.behavioral !== "string" || !def.behavioral.trim())) ||
+        (shapes[3] && (typeof def.unavailable !== "string" || !def.unavailable.trim())))
       throw new Error(`默认值形态无效：${key}`);
     if (typeof def.evidence !== "string" || !def.evidence.trim()) throw new Error(`默认值证据缺失：${key}`);
     const paths = evidence.keys?.[key];
@@ -218,34 +225,34 @@ export function validateAssets(defaults, evidence, version, cliVersion = version
 }
 
 // dump 与隔离样本共用同一路径，任何校验失败都发生在产物写入之前。
-export function buildRows(spec, docs, defaults, translations, evidence, version, cliVersion = version) {
+export function buildRows(spec, docs, defaults, translations, evidence, version, cliVersion = version, options = {}) {
   validateAssets(defaults, evidence, version, cliVersion);
-  const schemaRows = walkSchema(spec);
-  const keys = schemaRows.map((r) => r.key);
-  const isParent = (key) => keys.some((k) => k.startsWith(key + "."));
-  const missing = schemaRows.filter((r) => !isParent(r.key) && !Object.hasOwn(defaults, r.key)).map((r) => r.key);
+  const schemaRows = walkSchema(spec, options);
+  const descendant = (p, r) => r.pathSegments.length > p.pathSegments.length && p.pathSegments.every((s, i) => r.pathSegments[i] === s);
+  const isParent = p => schemaRows.some(r => descendant(p, r));
+  const missing = schemaRows.filter(r => !isParent(r) && !Object.hasOwn(defaults, r.id)).map(r => r.id);
   if (missing.length) throw new Error(`defaults.json 覆盖不全：${missing.join(", ")}`);
   const gaps = descGaps(schemaRows, translations);
   if (gaps.length) throw new Error(`translations.json 覆盖不全：${gaps.join(", ")}`);
-  const merged = mergeDocs(docs.filter((d) => d.type === "document" && d.info).map((d) => d.info));
-  const rows = schemaRows.map(({ key, path, fingerprint }) => {
-    const raw = getPath(merged, path);
-    const present = raw !== undefined;
-    const def = defaults[key];
-    const parent = isParent(key);
-    return {
-      key, parent, present, state: parent ? null : triState(present, raw, def),
-      effective: present ? redact(raw, key.split(".").pop()) : null,
-      default: def?.known ? redact(def.value, key.split(".").pop()) : null,
+  const documents = docs.filter(d => d.type === "document" && d.info);
+  const merged = mergeDocs(documents.map(d => d.info));
+  const rows = schemaRows.map(r => {
+    const raw = getPath(merged, r.pathSegments), present = raw !== undefined, def = defaults[r.id], parent = isParent(r);
+    const sourcePaths = evidence.keys[r.id] ?? [];
+    return { ...r, parent, group: r.pathSegments[0], configured: present,
+      state: parent ? null : triState(present, raw, def), stateReason: def?.unavailable ? "unknown" : null,
+      availability: def?.availability ?? (def?.inert ? "declared-only" : def?.unavailable ? "unknown" : "consumed"),
+      configuredValue: present ? redact(raw, r.pathSegments.at(-1)) : null,
+      default: def?.known ? redact(def.value, r.pathSegments.at(-1)) : null,
       defaultKnown: Boolean(def?.known), inert: Boolean(def?.inert), behavioral: def?.behavioral ?? null,
-      defaultEvidence: def?.evidence ?? null,
-      defaultEvidenceSources: (evidence.keys[key] ?? []).map((path) => ({ path, sha256: evidence.sources[path].sha256 })),
-      sources: docs.filter((d) => d.type === "document" && getPath(d.info, path) !== undefined).map((d) => d.path ?? "(inline)"),
-      fingerprint, label: translations[key].label ?? null, desc: translations[key].desc,
-    };
+      defaultUnavailable: def?.unavailable ?? null,
+      runtimeValue: { kind: "unavailable", reason: "配置文档不是会话最终运行值" },
+      defaultEvidence: def?.evidence ?? null, reviewedVersion: version,
+      defaultEvidenceSources: sourcePaths.map(path => ({ path, sha256: evidence.sources[path].sha256 })),
+      sources: documents.filter(d => getPath(d.info, r.pathSegments) !== undefined).map(d => d.path ?? "(inline)"),
+      label: translations[r.id].label, desc: translations[r.id].desc };
   });
-  for (const p of rows.filter((r) => r.parent).sort((a, b) => b.key.split(".").length - a.key.split(".").length)) {
-    p.state = deriveParentState(p.present, getPath(merged, p.key), defaults[p.key], rows.filter((r) => r.key.startsWith(p.key + ".")).map((r) => r.state));
-  }
+  for (const p of rows.filter(r => r.parent).sort((a, b) => b.pathSegments.length - a.pathSegments.length))
+    p.state = deriveParentState(p.configured, getPath(merged, p.pathSegments), defaults[p.id], rows.filter(r => descendant(p, r)).map(r => r.state));
   return rows;
 }

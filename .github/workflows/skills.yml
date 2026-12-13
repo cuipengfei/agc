@@ -27,7 +27,7 @@ jobs:
         run: bun test ./omp-configs.test.ts
         working-directory: .agents/skills/omp-configs/tests
       - name: OpenCode configuration scripts
-        run: bun test ./lib.test.mjs ./review-evidence.test.mjs ./upgrade.test.mjs
+        run: bun test ./lib.test.mjs ./review-evidence.test.mjs ./upgrade.test.mjs ./surfaces.test.mjs
         working-directory: .agents/skills/opencode-configs/scripts
       - name: Herdr configuration scripts
         run: bun .agents/skills/herdr-configs/tests/run.mjs

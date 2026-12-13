@@ -1,40 +1,31 @@
-import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { diffSnapshots } from "./lib.mjs";
-
-// Usage:
-//   bun report-gaps.mjs --old cache/settings-prev.json [cache/settings.json]
-//   bun report-gaps.mjs --out report.json cache/settings.json   （无基线时只出摘要）
-// 升级前把旧 settings.json 留档为 settings-prev.json，升级后重跑 dump 再 diff。
-const args = process.argv.slice(2);
-function opt(name) {
-  const i = args.indexOf(`--${name}`);
-  return i >= 0 ? args[i + 1] : null;
+import { diffSnapshots, coverageGaps, redact } from "./lib.mjs";
+export function gapReport(fresh, translations, previous) {
+  const coverage = coverageGaps(fresh, translations);
+  if (previous?.fields && !previous.settings) {
+    previous = { ...previous, fields: previous.fields.map(field => {
+      const id = field.id ?? field.key;
+      return { ...field, id: id.startsWith("opencode.main:") ? id : `opencode.main:${id}` };
+    }) };
+  }
+  return { version: fresh.version, counts: fresh.counts, coverage,
+    comparison: !previous ? { status: "unavailable", reason: "无旧版本基线，不能判断升级增删；未伪造零变化" }
+      : previous.version === fresh.version ? { status: "same-version", reason: "同版基线不是升级差异；未计算假零变化" }
+      : { status: "compared", ...diffSnapshots(previous, fresh) } };
 }
-const oldPath = opt("old");
-const outPath = opt("out");
-const newPath = args[args.length - 1] && !args[args.length - 1].startsWith("--")
-  ? args[args.length - 1]
-  : join(import.meta.dir, "../cache/settings.json");
-if (args.includes("--old") && !oldPath) throw new Error("--old 需要路径参数");
-if (!existsSync(newPath)) throw new Error(`找不到 ${newPath}，先跑 dump-settings.mjs`);
-
-const fresh = JSON.parse(await readFile(newPath, "utf8"));
-
-if (!oldPath || !existsSync(oldPath)) {
-  const summary = {
-    version: fresh.version,
-    keys: fresh.counts,
-    note: "无 --old 基线，只出摘要。升级前把当前 settings.json 复制为 settings-prev.json 即可获得 diff。",
-  };
-  const text = JSON.stringify(summary, null, 2);
-  if (outPath) await writeFile(outPath, text);
-  else console.log(text);
-} else {
-  const prev = JSON.parse(await readFile(oldPath, "utf8"));
-  const report = diffSnapshots(prev, fresh);
-  const text = JSON.stringify(report, null, 2);
-  if (outPath) await writeFile(outPath, text);
-  else console.log(text);
+if (import.meta.main) {
+  try {
+    const args = process.argv.slice(2), options = {};
+    for (const name of ["old", "out", "translations"]) { const i = args.indexOf(`--${name}`); if (i < 0) continue; if (!args[i+1] || args[i+1].startsWith("--")) throw new Error(`--${name} 需要路径参数`); options[name] = args[i+1]; args.splice(i,2); }
+    if (args.includes("--help")) { console.log("bun report-gaps.mjs [--old old-version.json] [--out report.json] [settings.json]"); process.exit(0); }
+    if (args.length > 1 || args.some(a=>a.startsWith("--"))) throw new Error("未知参数；使用 --help");
+    const load = path => JSON.parse(readFileSync(path, "utf8"));
+    if (options.old && !existsSync(options.old)) throw new Error("指定旧基线不存在");
+    const fresh = load(args[0] ?? join(import.meta.dir, "../cache/settings.json"));
+    const result = gapReport(fresh, load(options.translations ?? join(import.meta.dir, "../translations.json")), options.old ? load(options.old) : undefined);
+    const text = JSON.stringify(redact(result), null, 2) + "\n";
+    if (options.out) writeFileSync(options.out, text); else console.log(text);
+    if (result.coverage.translationMissing.length || result.coverage.translationStale.length || result.coverage.groupMissing.length) process.exitCode = 1;
+  } catch (error) { console.error(redact(error.message)); process.exit(1); }
 }

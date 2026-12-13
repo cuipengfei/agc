@@ -2,12 +2,13 @@ import { describe, expect, test } from "bun:test";
 import { buildRows, validateAssets, diffSnapshots, redact } from "./lib.mjs";
 
 const version = "2.0.28";
-const defaults = {
+const rawDefaults = {
   warming: { known: true, value: false, evidence: "源码默认关闭" },
   "warming.interval": { known: true, value: "4 minutes", evidence: "源码间隔" },
   "enterprise.url": { inert: true, evidence: "源码功能未启用" },
   providers: { behavioral: "内置目录", evidence: "源码目录加载器" },
 };
+const defaults = Object.fromEntries(Object.entries(rawDefaults).map(([key, value]) => [`opencode.main:${key}`, value]));
 const evidence = {
   repository: "anomalyco/opencode", version,
   sources: { "src/config.ts": { sha256: "a".repeat(64) } },
@@ -18,7 +19,7 @@ const spec = { components: { schemas: { "Config.InfoEncoded": { properties: {
   enterprise: { type: "object", properties: { url: { type: "string" } } },
   providers: { type: "object", additionalProperties: true },
 } } } } };
-const translations = Object.fromEntries(["warming", "warming.interval", "enterprise", "enterprise.url", "providers"].map((key) => [key, { desc: "配置行为说明" }]));
+const translations = Object.fromEntries(["warming", "warming.interval", "enterprise", "enterprise.url", "providers"].map((key) => [`opencode.main:${key}`, { label: "配置项", desc: "配置行为说明" }]));
 const rows = (info, table = defaults, asset = evidence) => buildRows(spec, [{ type: "document", path: "sample.json", info }], table, translations, asset, version);
 
 describe("严格 URL 脱敏", () => {
@@ -36,7 +37,7 @@ describe("默认资产信任边界", () => {
     { inert: false, evidence: "证据" }, { behavioral: " ", evidence: "证据" },
     { known: true, value: false, evidence: " " },
   ])("未设置的字段也必须拒绝无效条目 %j", (def) => {
-    expect(() => rows({}, { ...defaults, warming: def })).toThrow();
+    expect(() => rows({}, { ...defaults, "opencode.main:warming": def })).toThrow();
   });
   test("取证版本不匹配终止", () => expect(() => rows({}, defaults, { ...evidence, version: "2.0.27" })).toThrow());
   test("CLI 与服务版本不同终止", () => expect(() => validateAssets(defaults, evidence, version, "2.0.27")).toThrow());
@@ -46,7 +47,7 @@ describe("默认资产信任边界", () => {
     const bad = { ...evidence, sources: { "src/config.ts": { sha256: "a".repeat(64) }, [badPath]: { sha256: "b".repeat(64) } } };
     expect(() => validateAssets(defaults, bad, version)).toThrow();
   });
-  test("新增叶字段必须补齐默认值", () => expect(() => rows({}, { warming: defaults.warming })).toThrow());
+  test("新增叶字段必须补齐默认值", () => expect(() => rows({}, { "opencode.main:warming": defaults["opencode.main:warming"] })).toThrow());
 });
 
 describe("配置文档到脱敏行的组合行为", () => {
@@ -57,7 +58,7 @@ describe("配置文档到脱敏行的组合行为", () => {
     expect(byKey.warming.default).toBe(false);
     expect(byKey["warming.interval"].state).toBe("unset");
     expect(byKey.enterprise.state).toBe("declared");
-    expect(byKey["enterprise.url"].effective).toBe("<redacted>");
+    expect(byKey["enterprise.url"].configuredValue).toBe("<redacted>");
   });
   test("warming 对象显式采用默认间隔", () => {
     expect(rows({ warming: { interval: "4 minutes" } }).find((r) => r.key === "warming").state).toBe("default-explicit");
