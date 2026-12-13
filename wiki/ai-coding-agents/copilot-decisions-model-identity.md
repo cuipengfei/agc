@@ -1,8 +1,8 @@
 # 同一模型名跨两个协议面时的模型 ID 分叉
 
-> Sources: GitHub Copilot 上游目录实测, 2026-11-09; OpenAI Decisions guide 与 Decisions create 参考页, 2026-10-25; `Ashesh3/copilot-api`、`github/gh-aw`、`github/gh-aw-firewall`、`microsoft/vscode` 公开记录, 2026-11-09
-> Raw: [copilot-decisions-live-verification-1109](../../raw/ai-coding-agents/2026-11-09-copilot-decisions-live-verification.md); [gpt-6-luna-decisions-copilot-history](../../raw/ai-coding-agents/2026-11-09-gpt-6-luna-decisions-copilot-history.md); [microsoft-decision-1-1 公开生态](../../raw/ai-coding-agents/2026-11-26-microsoft-decision-1-1-public-usage.md)
-> Updated: 2026-11-26
+> Sources: GitHub Copilot 上游目录实测, 2026-11-09; OpenAI Decisions guide 与 Decisions create 参考页, 2026-10-25; `Ashesh3/copilot-api`、`github/gh-aw`、`github/gh-aw-firewall`、`microsoft/vscode` 公开记录, 2026-11-09; 本机 :4140 目录复核（两个决策条目字段与 0 单价）, 2026-12-13
+> Raw: [copilot-decisions-live-verification-1109](../../raw/ai-coding-agents/2026-11-09-copilot-decisions-live-verification.md); [gpt-6-luna-decisions-copilot-history](../../raw/ai-coding-agents/2026-11-09-gpt-6-luna-decisions-copilot-history.md); [microsoft-decision-1-1 公开生态](../../raw/ai-coding-agents/2026-11-26-microsoft-decision-1-1-public-usage.md); [决策模型计费信号与额度实测](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-billing-signals-and-quota-probe.md)
+> Updated: 2026-12-13
 
 ## Overview
 
@@ -22,8 +22,9 @@ Copilot 上游目录中，两个 ID 各自只有一组端点：
 |---|---|---|---|
 | `gpt-6-luna` | `/responses`、`ws:/responses` | 真 | 生成模型类型 |
 | `gpt-6-luna-decisions` | `/v1/decisions` | **假** | `decisions` |
+| `microsoft-decision-1-1` | `/v1/systemone` | **假** | `decisions` |
 
-专用条目的其余特征：`capabilities.family` 为 `gpt-6-luna`、无 `policy` 字段、`billing.token_prices` 四项单价与 `batch_size` 全为 0、`billing.restricted_to` 覆盖 pro/edu/business/enterprise/max 等档。（[实测 raw](../../raw/ai-coding-agents/2026-11-09-copilot-decisions-live-verification.md) §④）
+专用条目的其余特征：`capabilities.family` 为 `gpt-6-luna`、无 `policy` 字段、`billing.token_prices` 四项单价与 `batch_size` 全为 0、`billing.restricted_to` 覆盖 pro/edu/business/enterprise/max 等档。（[实测 raw](../../raw/ai-coding-agents/2026-11-09-copilot-decisions-live-verification.md) §④）微软条目 `microsoft-decision-1-1` 形态相同：只声明 `/v1/systemone`、不进选择器、无 `policy`、四项单价全为 0，`billing.restricted_to` 同样覆盖 `free` 与 pro/business/enterprise/max 各档（[2026-12-13 目录复核](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-billing-signals-and-quota-probe.md)）。
 
 ## 请求与响应的名称不对称
 

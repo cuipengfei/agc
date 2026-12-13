@@ -1,7 +1,7 @@
 # GitHub Copilot 2026 年 12 月 Changelog 与周边定价动态
 
-> Sources: GitHub Blog Copilot Changelog（2026-11-30 至 2026-12-04）、github/docs 定价文件、OpenCode Go 定价页（via `info-tracker` `20261208T121059.296530Z.json`）, 2026-12-08; GitHub Blog Copilot Changelog 2026-12-09 至 2026-12-11 列表页直查、OpenCode Go 定价 diff 与 7 条 release 核对, 2026-12-12; GitHub Blog Copilot Changelog（2026-12-12）与 `info-tracker` `20261213T034050.533703Z.json` 抓取, 2026-12-13
-> Raw: [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md); [info-tracker 上游版本与定价增量摘录（2026-12-11T14:40Z 至 2026-12-12T04:32Z）](../../raw/agent-tooling/2026-12-12-info-tracker-upstream-release-and-pricing-delta.md); [GitHub Copilot 决策模型公开预览、本机实测与 OpenCode Go 价格变更](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-ga-preview-and-live-check.md)
+> Sources: GitHub Blog Copilot Changelog（2026-11-30 至 2026-12-04）、github/docs 定价文件、OpenCode Go 定价页（via `info-tracker` `20261208T121059.296530Z.json`）, 2026-12-08; GitHub Blog Copilot Changelog 2026-12-09 至 2026-12-11 列表页直查、OpenCode Go 定价 diff 与 7 条 release 核对, 2026-12-12; GitHub Blog Copilot Changelog（2026-12-12）与 `info-tracker` `20261213T034050.533703Z.json` 抓取, 2026-12-13; 本机 :4140 决策模型计费字段与额度探针, 2026-12-13
+> Raw: [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md); [info-tracker 上游版本与定价增量摘录（2026-12-11T14:40Z 至 2026-12-12T04:32Z）](../../raw/agent-tooling/2026-12-12-info-tracker-upstream-release-and-pricing-delta.md); [GitHub Copilot 决策模型公开预览、本机实测与 OpenCode Go 价格变更](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-ga-preview-and-live-check.md); [计费信号与额度实测](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-billing-signals-and-quota-probe.md)
 > Updated: 2026-12-13
 
 ## Overview
@@ -48,7 +48,7 @@
 
 ## 2026-12-12 决策模型公开预览与 2026-12-13 定价核查
 
-- **Copilot Changelog（2026-12-12）**：发布 `Decision models in GitHub Copilot`（`https://blog.github.com/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/`），面向所有 GitHub Copilot 订阅计划开放公开预览，定位为程序化与无头调用场景，不出现在交互式模型选择器中。提供两个入口：Copilot SDK `decisions.ask` RPC（单次请求共享上下文最多 32 个结构化问题，`models.list` 可发现 `gpt-6-luna-decisions` 与 `microsoft-decision-1-1`）以及 `copilot -p --decision`（支持管道 stdin，输出文本或 JSONL）。
+- **Copilot Changelog（2026-12-12）**：发布 `Decision models in GitHub Copilot`（`https://blog.github.com/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/`），面向所有 GitHub Copilot 订阅计划开放公开预览，定位为程序化与无头调用场景，不出现在交互式模型选择器中。提供两个入口：Copilot SDK `decisions.ask` RPC（单次请求共享上下文最多 32 个结构化问题，`models.list` 可发现 `gpt-6-luna-decisions` 与 `microsoft-decision-1-1`）以及 `copilot -p --decision`（支持管道 stdin，输出文本或 JSONL）。公告未公布按次或按题价格、限流、上下文上限与 GA 日期；2026-12-13 的目录单价、套餐可见性与额度前后实测见 [决策模型计费信号](copilot-decision-models-billing.md)。
 - **OpenCode Go（2026-12-13）**：`info-tracker` 运行产物 `20261213T034050.533703Z.json` 显示 `https://opencode.ai/go/` 已移除限时条目 `DeepSeek V4.1 Flash Fast`（原 Go `4,330` 请求 / `$20`，Go Plus `17,300` 请求 / `$80`）；`Beam` 标签由 `Limited regions · Limited time` 微调为 `Limited regionsLimited time`，额度仍为 `∞`。
 - **GitHub Copilot 定价（2026-12-13）**：`github_copilot_pricing` 为 0 项变更。
 

@@ -1,7 +1,7 @@
 # Copilot 网关 systemone 路由与 OMP judge 主备链接入
 
 > Sources: 本会话实测（copilot-api 改动与五道门禁、五账号 /v1/systemone 实测、systemd 重启、jevify 冒烟）, 2026-11-26; GitHub Copilot 决策模型公开预览公告、copilot-api 路由核查与 OMP 19.6.0 createNativeJudge 实测, 2026-12-13
-> Raw: [systemone 路由与重启流程](../../raw/copilot-gateway/2026-11-26-systemone-route-and-restart-procedure.md); [microsoft-decision-1-1 实测](../../raw/omp/2026-11-26-microsoft-decision-1-1-copilot-systemone-live-test.md); [GitHub Copilot 决策模型公开预览、本机实测与 OpenCode Go 价格变更](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-ga-preview-and-live-check.md)
+> Raw: [systemone 路由与重启流程](../../raw/copilot-gateway/2026-11-26-systemone-route-and-restart-procedure.md); [microsoft-decision-1-1 实测](../../raw/omp/2026-11-26-microsoft-decision-1-1-copilot-systemone-live-test.md); [GitHub Copilot 决策模型公开预览、本机实测与 OpenCode Go 价格变更](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-ga-preview-and-live-check.md); [决策模型计费信号与额度实测](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-billing-signals-and-quota-probe.md)
 > Updated: 2026-12-13
 
 ## 8787 网关新增 systemone 路由（2026-11-26）
@@ -32,3 +32,4 @@ Copilot 上游对该模型命名两端不一致：请求 ID 与目录名是 `mic
 
 - `copilot-api/microsoft-decision-1-1`（`api: typesafe`，`baseUrl: http://localhost:4140`）：HTTP `200`，耗时 `523ms`，响应 `model: "microsoft-decision-1.1"`，`corner_cut noul: 0.07394662440749998`，`usage: {input: 173, output: 1, totalTokens: 174, cost: 0}`。
 - `copilot-api/gpt-6-luna-decisions`（`api: openai-decisions`，`baseUrl: http://localhost:4140/v1`）：HTTP `200`，耗时 `598ms`，响应 `model: "gpt-6-luna"`，`corner_cut noul: 0.38`，`usage: {input: 283, output: 0, totalTokens: 283, cost: 0}`。
+- 上面两条 `usage.cost: 0` 来自本机 `models.yml` 写死的配置，不是 Copilot 计费信号；同日另查 Copilot 目录两个条目四项单价均为 0，约 53 万输入 token 的调用前后账户额度未变（缺对照实验），见 [决策模型计费信号](copilot-decision-models-billing.md)。

@@ -3689,3 +3689,9 @@
 - Disposition: Update
 - Raw: raw/copilot-gateway/2026-12-13-copilot-decision-models-ga-preview-and-live-check.md
 - Updated: wiki/copilot-gateway/systemone-route-judge-chain-and-omp-config.md; wiki/copilot-gateway/copilot-changelog-2026-12.md
+
+## [2026-12-13] ingest | Copilot 决策模型的计费信号：目录 0 单价与预览期额度实测
+- Disposition: New; Update
+- Raw: raw/copilot-gateway/2026-12-13-copilot-decision-models-billing-signals-and-quota-probe.md; raw/ai-coding-agents/2026-12-13-decision-models-community-reputation.md
+- Created: wiki/copilot-gateway/copilot-decision-models-billing.md; wiki/ai-coding-agents/decision-models-reputation.md
+- Updated: wiki/ai-coding-agents/copilot-decisions-model-identity.md; wiki/copilot-gateway/systemone-route-judge-chain-and-omp-config.md; wiki/copilot-gateway/copilot-changelog-2026-12.md
