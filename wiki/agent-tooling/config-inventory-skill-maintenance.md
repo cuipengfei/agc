@@ -1,7 +1,7 @@
 # 配置清单类 skill 的证据复用与确定性检查
 
-> Sources: 本仓库 `.agents/skills/{omp-configs,opencode-configs,herdr-configs,omo-configs,info-tracker}` 正文、脚本与测试运行，2026-11-16; `.github/workflows/{skills.yml,tern-maintain.yml}`，2026-11-16; 本仓库 info-tracker 采集器修复与测试运行，2026-12-07; OMP 19.4.8 配置证据补齐与测试运行，2026-12-08; OMP 19.4.11 配置证据补齐、翻译层更新与 `pull.sh` 范围核对，2026-12-10; OMP 19.5.1 配置快照与 TUI 标记、info-tracker 采集器性能修复与测试运行, 2026-12-12; OMP 19.6.0 七面交互清单改造与 23 项测试运行, 2026-12-13
-> Raw: [配置清单类 skill 的证据复用与确定性检查取证](../../raw/agent-tooling/2026-11-16-config-inventory-skill-evidence-and-checks.md); [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md); [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 阈值核查摘录](../../raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md); [info-tracker 采集器性能修复：基线、根因、前后对比与端到端摘录](../../raw/agent-tooling/2026-12-12-info-tracker-collector-performance.md); [OMP 19.6.0 七面交互清单实际抽取](../../raw/omp-config/2026-12-13-omp-interaction-surfaces-inventory.md); [OMP `omp-configs` 七面交互清单改造取证](../../raw/omp-config/2026-12-13-omp-configs-seven-surfaces-upgrade.md)
+> Sources: 本仓库 `.agents/skills/{omp-configs,opencode-configs,herdr-configs,omo-configs,info-tracker}` 正文、脚本与测试运行，2026-11-16; `.github/workflows/{skills.yml,tern-maintain.yml}`，2026-11-16; 本仓库 info-tracker 采集器修复与测试运行，2026-12-07; OMP 19.4.8 配置证据补齐与测试运行，2026-12-08; OMP 19.4.11 配置证据补齐、翻译层更新与 `pull.sh` 范围核对，2026-12-10; OMP 19.5.1 配置快照与 TUI 标记、info-tracker 采集器性能修复与测试运行, 2026-12-12; OMP 19.6.0 七面交互清单改造与 23 项测试运行, 2026-12-13; omo-configs 与 opencode-configs 的静态来源抽取改造, 2026-12-13
+> Raw: [配置清单类 skill 的证据复用与确定性检查取证](../../raw/agent-tooling/2026-11-16-config-inventory-skill-evidence-and-checks.md); [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md); [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 阈值核查摘录](../../raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md); [info-tracker 采集器性能修复：基线、根因、前后对比与端到端摘录](../../raw/agent-tooling/2026-12-12-info-tracker-collector-performance.md); [OMP 19.6.0 七面交互清单实际抽取](../../raw/omp-config/2026-12-13-omp-interaction-surfaces-inventory.md); [OMP `omp-configs` 七面交互清单改造取证](../../raw/omp-config/2026-12-13-omp-configs-seven-surfaces-upgrade.md); [omo-configs 与 opencode-configs 的静态来源抽取改造](../../raw/agent-tooling/2026-12-13-omo-opencode-config-skill-upgrade.md)
 > Updated: 2026-12-13
 
 ## Overview
@@ -19,6 +19,12 @@
 消费方证据与翻译层分开存放，原因是生命周期不同：翻译文本面向读者，按描述符变化更新；证据指向源码位置，按上游版本过期。两类内容混在一处时，版本变化会牵动无关文本。
 
 `omp-configs` 的证据文件已迁至按单键记录核对版本的 v2 schema，2026-12-08 补齐 `19.4.8` 新增键后共收录 40 条键证据（`18.20.3` 期初基线为 22 项）；`herdr-configs` 记录 3 个键与 Herdr `0.9.5`；OpenCode 复用已有 `evidence.json`，输出逐键的 `changed`/`missing`/`unchanged` 映射；OMO 把版本常量与已复核键集合写成模块。
+
+## OMO 与 OpenCode 两份 skill 的静态化（2026-12-13）
+
+两份 skill 从少量手写证据改成「从已安装发行物静态抽取、按版本记录证据」。`omo-configs` 新增 `defaults.json`、`evidence.json`、`translations.json`，把抽取拆到 `scripts/sources/{omo,senpi,opencode-plugin}.mjs` 与 `source-parser.mjs`，删除旧的硬编码证据脚本 `omo-evidence.mjs`；`opencode-configs` `evidence.json` 单文件改动五万余行，新增 `sources/{main,plugins,tui}.mjs` 与 `surfaces.mjs`、`surfaces.test.mjs`。两边的共同点：证据、默认值、翻译分三层存放，格式按来源版本演进；采集只跑只读脚本，不启动完整 agent 或服务。
+
+配套踩到的一个坑在 gitleaks：为合成 fixture 在扩展配置里重声明 `[[rules]]` 的 `id`，会替换内置规则本体而不是只加允许项，导致 `generic-api-key` 漏报。修法是顶层 `[allowlist]` 或规则内允许项，不重建规则。详见 [Agent 配置的脱敏与扫描边界](../agent-auth-boundary/redaction-and-scan-boundaries.md)。
 
 ## 七面交互清单
 

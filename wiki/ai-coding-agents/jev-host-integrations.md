@@ -1,8 +1,8 @@
 # Jev 在 OMP、Codex、OpenCode 的现成集成盘点
 
-> Sources: 本会话只读调查（typesafe-ai 官方 org、GitHub code/issues/repos 搜索、registry 元数据、社区仓库）, 2026-09-19; 本会话只读直读（typesafe-ai/skills、antfu/skills-cli、官方文档页）, 2026-09-19; OpenAI DevDay 2026 recap 与 Decisions API 端点未公开核验, 2026-09-30; jevgrep README 与 docs/architecture.md 抓取（dzhng/jevgrep）, 2026-10-01; OpenAI Decisions API beta 发布与字段级 schema 逐字核验, 2026-10-07; OpenAI Decisions API 当前状态与请求格式核验, 2026-10-15; 本机 OMP judgment wire 源码直读, 2026-11-09; can1357/oh-my-pi PR #19060 与 Google Decisions 文档, 2026-11-12
-> Raw: [jev-ready-made-integrations](../../raw/ai-coding-agents/2026-09-19-jev-ready-made-integrations.md); [jev-three-host-sidecar-integration](../../raw/ai-coding-agents/2026-09-19-jev-three-host-sidecar-integration.md); [jev-official-skill-host-support](../../raw/ai-coding-agents/2026-09-19-jev-official-skill-host-support.md); [jev-channel-pricing-verification](../../raw/ai-coding-agents/2026-09-19-jev-channel-pricing-verification.md); [jev-omp-compatibility-probes](../../raw/ai-coding-agents/2026-09-19-jev-omp-compatibility-probes.md); [openai-decisions-api-announcement](../../raw/ai-coding-agents/2026-09-30-openai-decisions-api-announcement.md); [jevgrep-readme-and-architecture](../../raw/ai-coding-agents/2026-10-01-jevgrep-readme-and-architecture.md); [openai-decisions-api-beta-schema](../../raw/ai-coding-agents/2026-10-07-openai-decisions-api-beta-schema.md); [gemini-decisions-api-and-copilot-support](../../raw/ai-coding-agents/2026-11-13-gemini-decisions-api-and-copilot-support.md)
-> Updated: 2026-11-13
+> Sources: 本会话只读调查（typesafe-ai 官方 org、GitHub code/issues/repos 搜索、registry 元数据、社区仓库）, 2026-09-19; 本会话只读直读（typesafe-ai/skills、antfu/skills-cli、官方文档页）, 2026-09-19; OpenAI DevDay 2026 recap 与 Decisions API 端点未公开核验, 2026-09-30; jevgrep README 与 docs/architecture.md 抓取（dzhng/jevgrep）, 2026-10-01; OpenAI Decisions API beta 发布与字段级 schema 逐字核验, 2026-10-07; OpenAI Decisions API 当前状态与请求格式核验, 2026-10-15; 本机 OMP judgment wire 源码直读, 2026-11-09; can1357/oh-my-pi PR #19060 与 Google Decisions 文档, 2026-11-12; OpenCode 2.5.1 decision 模型包与路径实测, 2026-12-13
+> Raw: [jev-ready-made-integrations](../../raw/ai-coding-agents/2026-09-19-jev-ready-made-integrations.md); [jev-three-host-sidecar-integration](../../raw/ai-coding-agents/2026-09-19-jev-three-host-sidecar-integration.md); [jev-official-skill-host-support](../../raw/ai-coding-agents/2026-09-19-jev-official-skill-host-support.md); [jev-channel-pricing-verification](../../raw/ai-coding-agents/2026-09-19-jev-channel-pricing-verification.md); [jev-omp-compatibility-probes](../../raw/ai-coding-agents/2026-09-19-jev-omp-compatibility-probes.md); [openai-decisions-api-announcement](../../raw/ai-coding-agents/2026-09-30-openai-decisions-api-announcement.md); [jevgrep-readme-and-architecture](../../raw/ai-coding-agents/2026-10-01-jevgrep-readme-and-architecture.md); [openai-decisions-api-beta-schema](../../raw/ai-coding-agents/2026-10-07-openai-decisions-api-beta-schema.md); [gemini-decisions-api-and-copilot-support](../../raw/ai-coding-agents/2026-11-13-gemini-decisions-api-and-copilot-support.md); [OpenCode V2 2.5.1：provider、decision 模型与 MCP 的实测结构](../../raw/opencode/2026-12-13-opencode-v2-provider-decision-and-mcp-schema.md)
+> Updated: 2026-12-13
 
 ## Overview
 
@@ -35,7 +35,13 @@
 ## OpenCode：无原生；复用同一份 jev-mcp（本轮未安装运行）
 
 - 原生支持：code search `typesafe`/`jev` 在 anomalyco/opencode 的命中均为 i18n 子串与测试噪声；在所查范围未找到官方集成或 opencode 插件市场上的 TypeSafe 插件。
-- 协议边界：TypeSafe API 不兼容 OpenAI/Anthropic 协议，**不能靠填 baseURL 直连**。
+
+> **Status: Outdated** (2026-12-13)
+> 「OpenCode 无原生支持」只对「把 Jev 当聊天模型」成立。OpenCode 2.5.1 已原生认识 `type: "decision"` 的模型类，提供 `@opencode/ai/providers/openai/decisions`、`openai-compatible/decisions` 与 `typesafe-ai/decisions` 三套包，decision 模型可直接写进 `providers.<名>.models`。它仍不是聊天 provider。
+
+OpenCode 的 decision 模型走独立类型，不参与主对话。路径上要留意：OMP 的 typesafe wire 在 `baseUrl` 后追加 `/v1/systemone`，OpenCode 只追加 `/systemone`，所以同一网关模型的 `baseURL` 必须写到 `/v1`。2.5.1 下本机已注册 `gpt-6-luna-decisions`、`microsoft-decision-1-1`、`jev-1.13`、`jev-1.13-free` 四个 decision 模型。
+
+- 协议边界：TypeSafe API 不兼容 OpenAI/Anthropic 聊天协议，**不能当聊天 provider 靠填 baseURL 直连**；decision 类型是例外，按 decision 包填 baseURL 即可。
 - 最短路径：`opencode.json` 的 `mcp` map 配与 Codex 完全同一份 `jev-mcp`（宿主无关的 stdio MCP server），MCP tools 自动对 LLM 可见。
 - 其他社区桥：`gamesonrblx/Jevbridge`（TS，13★，ACP/MCP 桥，5 commits）、`flaviusapop/jev-router`（JS，0★，turn-router）；均为 Jev 发布后数日内新建，**生态整体处于早期**。
 

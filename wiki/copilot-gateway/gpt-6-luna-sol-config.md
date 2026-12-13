@@ -1,8 +1,8 @@
 # GPT-6 Luna 与 Sol（8787 Copilot 网关）三宿主接入记录
 
-> Sources: 本机 8787/4140 `/v1/models` 实测与三宿主配置校验, 2026-09-25; OMO native models.json 校验, 2026-09-27; 8787 `/v1/models` 复测, 2026-10-01
-> Raw: [gpt6-three-host-config](../../raw/copilot-gateway/2026-09-25-gpt6-three-host-config.md); [OMO native 模型配置结构与 senpi adapter 集合](../../raw/oh-my-openagent-omo/2026-09-27-omo-native-model-config.md); [8787 实测 limits 与 maxTokens 调整](../../raw/copilot-gateway/2026-10-01-v1-models-live-limits.md); [OMP 本机 provider 端点切换](../../raw/omp-config/2026-11-28-local-provider-8787-to-4140-switch.md)
-> Updated: 2026-11-28
+> Sources: 本机 8787/4140 `/v1/models` 实测与三宿主配置校验, 2026-09-25; OMO native models.json 校验, 2026-09-27; 8787 `/v1/models` 复测, 2026-10-01; 三宿主 provider 改名与模型清单复核, 2026-12-13
+> Raw: [gpt6-three-host-config](../../raw/copilot-gateway/2026-09-25-gpt6-three-host-config.md); [OMO native 模型配置结构与 senpi adapter 集合](../../raw/oh-my-openagent-omo/2026-09-27-omo-native-model-config.md); [8787 实测 limits 与 maxTokens 调整](../../raw/copilot-gateway/2026-10-01-v1-models-live-limits.md); [OMP 本机 provider 端点切换](../../raw/omp-config/2026-11-28-local-provider-8787-to-4140-switch.md); [OpenCode V2 2.5.1：provider、decision 模型与 MCP 的实测结构](../../raw/opencode/2026-12-13-opencode-v2-provider-decision-and-mcp-schema.md); [OMO Native 的 provider 结构、认证绑定与路由改动](../../raw/oh-my-openagent-omo/2026-12-13-omo-native-provider-and-api-boundary.md)
+> Updated: 2026-12-13
 
 ## 一句话
 
@@ -29,6 +29,19 @@
 
 - OMP 两个模型均配置 `compactionModel: c8787/gpt-5.6-luna`、`reasoning: true`、`input: [text, image]`。
 - OpenCode `4140-chat` 与 OMP `c8787-chat` 未加入这两个模型。
+
+> **Status: Outdated** (2026-12-13)
+> 上两表的 provider 名与端口已过时。三宿主的本地网关 provider 现统一为 `copilot-api`（openai-responses）与 `copilot-api-chat`（openai-completions），`baseUrl` 直连 `http://localhost:4140/v1`；`4140`、`c8787` 只是历史名。
+
+## 2026-12-13 的三宿主 provider 快照
+
+| 宿主 | 普通模型 | chat 通道模型 |
+|---|---|---|
+| OMP | `copilot-api`：`gpt-5.3-codex` 272000/24000、`gpt-6-luna` 1000000/128000、`gpt-6.1-sol` 400000/55000、`gpt-6.1-terra` 400000/55000、`gpt-6-astra` 400000/58000 | `copilot-api-chat`：`gemini-3.8-flash`、`gemini-4-argon`，均 1048576/65536 |
+| OMO Native | 与 OMP 相同的 5 个模型 | 与 OMP 相同的 2 个模型 |
+| OpenCode V2 | 与 OMP 相同的 5 个，另加 2 个 `type: "decision"` 模型 | 与 OMP 相同的 2 个 |
+
+OpenCode 的 decision 模型是 `gpt-6-luna-decisions` 与 `microsoft-decision-1-1`；OMO 侧不放这两个，因为 Senpi 的 `api` 不是取值枚举，未知取值能过解析但没有运行时实现。详见 [OpenCode V2 迁移](../opencode/opencode-v2-migration.md) 与 [OMO 独立版](../ai-coding-agents/omo-native-vs-plugin.md)。
 
 ## 验证
 

@@ -1,8 +1,8 @@
-# 三家宿主 MCP 配置、验证阶梯与凭据事故
+# 多宿主 MCP 配置、验证阶梯与凭据事故
 
-> Sources: 本机三家配置文件实际编辑 + tomllib/json5/json.load 解析 + stdio JSON-RPC 探针 + `codex mcp get semgrep` + `opencode mcp list` + OMP 无头会话枚举 + OMP 会话内状态显示, 2026-09-26; SOFA 原生 HTTP OAuth 与逐项工具测试, 2026-10-17
-> Raw: [2026-09-26-mcp-setup-validation-and-credential-incident](../../raw/harness-engineering/2026-09-26-mcp-setup-validation-and-credential-incident.md); [SOFA 原生 OAuth](../../raw/omp-auth/2026-10-17-sofa-http-oauth-session.md); [SOFA 网络验证](../../raw/proxy-ops/2026-10-17-sofa-routing-and-validation.md); [SOFA 逐项测试](../../raw/agent-tooling/2026-10-17-sofa-mcp-smoke-test.md)
-> Updated: 2026-10-17
+> Sources: 本机三家配置文件实际编辑 + tomllib/json5/json.load 解析 + stdio JSON-RPC 探针 + `codex mcp get semgrep` + `opencode mcp list` + OMP 无头会话枚举 + OMP 会话内状态显示, 2026-09-26; SOFA 原生 HTTP OAuth 与逐项工具测试, 2026-10-17; OMO Native 与 OpenCode V2 的 MCP 结构及 13 项对照实测, 2026-12-13
+> Raw: [2026-09-26-mcp-setup-validation-and-credential-incident](../../raw/harness-engineering/2026-09-26-mcp-setup-validation-and-credential-incident.md); [SOFA 原生 OAuth](../../raw/omp-auth/2026-10-17-sofa-http-oauth-session.md); [SOFA 网络验证](../../raw/proxy-ops/2026-10-17-sofa-routing-and-validation.md); [SOFA 逐项测试](../../raw/agent-tooling/2026-10-17-sofa-mcp-smoke-test.md); [三家宿主的 MCP 配置结构与 13 项对照](../../raw/harness-engineering/2026-12-13-cross-host-mcp-schema-and-parity.md)
+> Updated: 2026-12-13
 
 ## Overview
 
@@ -35,6 +35,20 @@ semgrep 路径 `/home/cpf/.local/bin/semgrep`（uv tool 安装）。各家模仿
   }
   ```
 
+## OMO Native 与 OpenCode V2 的写法（2026-12-13）
+
+Codex、OpenCode、OMP 之外，OMO Native 也有独立的 MCP 文件 `~/.omo/agent/mcp.json`。三家的停用机制并不相同：
+
+| 宿主 | 服务器字段 | 停用写法 | OAuth 字段 |
+|---|---|---|---|
+| OMP | `mcpServers.<名>`，`type` 为 `stdio`/`http` | 每项 `enabled: false`；另有顶层 `disabledServers` | `auth: "oauth"` 加 `callbackUrl`/`callbackPort` |
+| OMO Native | `mcpServers.<名>`，`type` 为 `stdio`/`http` | 每项 `enabled: false`，没有顶层 `disabledServers` | 同 OMP |
+| OpenCode V2 | `mcp.servers.<名>`，`type` 为 `local`/`remote` | 每项 `disabled: true` | `oauth.redirect_uri`/`oauth.callback_port` |
+
+OpenCode V2 的旧写法 `mcp.<名>` 加 `enabled` 会在读取时归一化迁移，新写配置应直接用 `mcp.servers`。把一家的 JSON 直接复制给另一家会留下不生效的停用标记。
+
+本机 2026-12-13 的统一清单是 13 项、8 启用 5 停用：启用 `context7`、`deep-wiki`、`search-exa`、`search-tavily`、`codegraph`、`headroom`、`grep-app-github`、`graphify`；停用 `sofa`、`chrome-devtools`、`context-mode`、`excalidraw`、`semgrep`。改前 OMO 与 OpenCode 还保留着 OMP 已没有的 `ddgs`，已删除。
+
 ## 验证阶梯（每级能证明什么）
 
 1. 静态解析：Codex 用 `tomllib`、OpenCode 用真实 JSONC parser（`uv run --with json5`）、OMP 用 `json.load`。手写状态机剥注释再 `json.loads` 违反「禁止手写 parser 解析成熟文件格式」规则，结果作废。
@@ -43,6 +57,14 @@ semgrep 路径 `/home/cpf/.local/bin/semgrep`（uv tool 安装）。各家模仿
 4. `opencode mcp list`：显示 `✓ semgrep connected`，是真实连接。副作用：`MCP.Service.status()` 初始化会连接所有启用的 MCP（含远程服务并启动本地服务）。
 5. OMP 无头会话：`omp -p` 让模型枚举工具列表，报告 8 个可见 MCP server 含 semgrep。端到端证据：配置加载 + MCP 连接 + 工具暴露。
 6. OMP 会话内状态显示：`semgrep ● connected [stdio]`。
+
+## 验证阶梯补充（2026-12-13）
+
+新增 OMO Native 与 OpenCode V2 后，原有三级之外还要加一层「宿主原生解析器加 API」：
+
+- OMO Native：`parseMcpConfigFile` 对 `~/.omo/agent/mcp.json` 报 0 诊断；`omo-ai` doctor 另查 category/agent 引用。
+- OpenCode V2：重启服务后查 MCP 状态端点。本机 7 个启用项 `connected`，`headroom` 为 `failed`（直连 GET 超时，端口保持 8788）。
+- OpenCode 运行时会出现插件内建的 `opencode_console`，它不是 `opencode.jsonc` 里的用户条目，不能算进清单数。
 
 ## filterExa 是设计行为
 

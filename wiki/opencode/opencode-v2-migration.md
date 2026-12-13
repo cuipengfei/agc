@@ -1,8 +1,8 @@
 # OpenCode V2 迁移：发布、破坏变更与本机兼容性
 
-> Sources: OpenCode docs, 2026-09-29; Local investigation, 2026-09-29
-> Raw: [从 V1 迁移（官方）](../../raw/opencode/2026-09-29-opencode-v2-migrate-v1-official.md); [本地迁移调查](../../raw/opencode/2026-09-29-opencode-v2-local-migration-audit.md)
-> Updated: 2026-09-29
+> Sources: OpenCode docs, 2026-09-29; Local investigation, 2026-09-29; 本机 2.5.1 provider、decision 与 MCP 实测, 2026-12-13
+> Raw: [从 V1 迁移（官方）](../../raw/opencode/2026-09-29-opencode-v2-migrate-v1-official.md); [本地迁移调查](../../raw/opencode/2026-09-29-opencode-v2-local-migration-audit.md); [OpenCode V2 2.5.1：provider、decision 模型与 MCP 的实测结构](../../raw/opencode/2026-12-13-opencode-v2-provider-decision-and-mcp-schema.md)
+> Updated: 2026-12-13
 
 ## 概览
 
@@ -72,6 +72,18 @@ OpenCode V2 以新的 npm 包 `@opencode/cli` 发布（latest `2.0.18`，最近�
 
 - shell 默认带 `NODE_TLS_REJECT_UNAUTHORIZED=0`（TLS 校验关闭）。生效期间取得的任何 npm/registry 证据不可信；移除后需重新采集。
 - 用文件读取工具读取未脱敏的 `opencode.jsonc`，把两个 MCP URL 的 API key（Exa、Tavily）泄漏进工具输出。读取 agent 配置只能走脱敏脚本，输出键名与结构，绝不输出原始值。
+
+## 2.5.1 的 provider、decision 与 MCP 形态
+
+2026-12-13 的实测补齐了前文只覆盖 2.0.x 的部分。
+
+**provider 配置。** 顶层是 `providers.<名>`，每项有 `package`（如 `@opencode/ai/providers/openai/responses`）、`settings`（`baseURL`、`apiKey`）、`models`。模型上限用 `limit.context` 与 `limit.output`，推理档位用数组形态的 `variants`。凭据可以内联在 `settings.apiKey`，也可以写 `{env:VAR}` 引用。本机现在的 provider 是 `copilot-api`（5 个普通模型加 2 个 decision）、`copilot-api-chat`（2 个）、`kimi-claw`（3 个）、`sensenova`（覆盖 4 个 ID）、`typesafe-zen`（2 个 decision）、`aistudio-local`（2 个）、`gemini-web-local`（3 个），默认模型仍是 `opencode-go/deepseek-v4.1-flash`。
+
+**decision 模型。** 2.5.1 原生认识 `type: "decision"`，对应 `@opencode/ai/providers/openai/decisions`、`openai-compatible/decisions`、`typesafe-ai/decisions` 三套包。这与「OpenCode 没有 Jev 集成」的旧说法不冲突也不等同：它提供了 decision 模型这一类，不代表 Jev 能当聊天模型。
+
+**MCP。** 规范形态是 `mcp.servers.<名>` 加 `disabled: true`，`timeout` 为对象；旧的 `mcp.<名>` 加 `enabled` 会在读取时归一化迁移。OAuth 字段是 `oauth.redirect_uri` 与 `oauth.callback_port`。
+
+**加载版本。** `/api/plugin?location[directory]=…` 返回实际加载的插件版本。全局安装的 `oh-my-openagent` 是 5.1.108，但早先服务加载的是 5.1.48；重启后该接口报 5.1.108。核对插件版本时以这个接口为准，不要只看全局安装目录。
 
 ## See Also
 

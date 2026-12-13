@@ -3742,6 +3742,21 @@
 - Raw: raw/agent-development-environments/2026-12-13-humanlayer-monorepo-architecture-and-wsl-setup.md
 - Updated: Herdr、Orca 与 Multica：定位、用户画像与开箱真实功能差距; T3 Code、Orca 与 Herdr TUI 的运行形态和本地化边界; pstack 执行记录、抗压缩与跨会话恢复
 
+## [2026-12-13] ingest | OMO 与 OpenCode 的 provider、decision 与 MCP 按 OMP 4140 统一
+- Disposition: Update
+- Raw: raw/opencode/2026-12-13-opencode-v2-provider-decision-and-mcp-schema.md; raw/oh-my-openagent-omo/2026-12-13-omo-native-provider-and-api-boundary.md; raw/harness-engineering/2026-12-13-cross-host-mcp-schema-and-parity.md
+- Updated: OpenCode V2 迁移：发布、破坏变更与本机兼容性; OMO 5.0：独立版（omo-ai）与插件版（oh-my-openagent）; omo native 合法 agent 名册与配置三层; GPT-6 Luna 与 Sol（8787 Copilot 网关）三宿主接入记录; 多宿主 MCP 配置、验证阶梯与凭据事故; Jev 在 OMP、Codex、OpenCode 的现成集成盘点; Copilot 网关 systemone 路由与 OMP judge 主备链接入; OMP 配置语义手册; pstack 在 OMP 的角色模型配置与档位边界; Gemini Thought Summaries 与 OMP reasoning_text 回传链路
+
+## [2026-12-13] ingest | 配置清单 skill 的静态来源抽取与版本化证据
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-13-omo-opencode-config-skill-upgrade.md
+- Updated: 配置清单类 skill 的证据复用与确定性检查
+
+## [2026-12-13] ingest | 占位符脱敏与 gitleaks 允许清单的整值边界
+- Disposition: New; Update
+- Raw: raw/agent-auth-boundary/2026-12-13-env-placeholder-whole-value-redaction-and-gitleaks-allowlist.md
+- Created: Agent 配置的脱敏与扫描边界
+
 ## [2026-12-13] ingest | pstack 技能地图与行为（backnotprop/pstack@25abb38）
 - Disposition: Update
 - Raw: raw/ai-coding-agents/2026-12-13-pstack-recall-ketchup-current-skills.md

@@ -1,8 +1,8 @@
 # pstack 在 OMP 的角色模型配置与档位边界
 
-> Sources: 本机 pstack SKILL.md 与 OMP 会话证据，2026-11-24；最终 `~/.agents/pstack-models.md`，2026-11-24
-> Raw: [pstack-omp-model-settings](../../raw/ai-coding-agents/2026-11-24-pstack-omp-model-settings.md)
-> Updated: 2026-11-24
+> Sources: 本机 pstack SKILL.md 与 OMP 会话证据，2026-11-24；最终 `~/.agents/pstack-models.md`，2026-11-24; OMP provider 改名 copilot-api 的日志与端点记录, 2026-12-05
+> Raw: [pstack-omp-model-settings](../../raw/ai-coding-agents/2026-11-24-pstack-omp-model-settings.md); [advisor fallback 与 provider 改名的旧注册表证据](../../raw/omp-config/2026-12-05-advisor-fallback-stale-registry.md); [OMP 本机 provider 端点切换](../../raw/omp-config/2026-11-28-local-provider-8787-to-4140-switch.md)
+> Updated: 2026-12-13
 
 ## Overview
 
@@ -39,6 +39,9 @@ arena cross-judge pool: c8787/gpt-6.1-sol:high, sensenova/glm-5.3:high, kimi-cod
 swarm workers: opencode-go/deepseek-v4.1-flash:high
 interrogate reviewers: c8787/gpt-6.1-sol:high, kimi-code/k3.1-pro:high, sensenova/glm-5.3:high
 ```
+
+> **Status: Outdated** (2026-12-13)
+> OMP 的本地网关 provider 已由 `c8787` 改名为 `copilot-api`（`c8787-chat` 改为 `copilot-api-chat`），端口直连 4140。上段是当时的全文记录；照抄到现机会得到无法解析的模型名。本机 pstack 配置文件是否已同步改名，本轮未核对。
 
 `arena runners` 与 `interrogate reviewers` 是面板列表，一个条目起一名 subagent，列表长度决定并发席数。`arena cross-judge pool` 也是列表，但只跑一名 judge；Arena 按列表顺序尝试与父会话不同 vendor 的条目，`inherit-parent` 与 `auto` 不担任 judge。当前没有运行过真实的 arena 或 interrogate，所以这里没有已验证的裁判选择结果。
 

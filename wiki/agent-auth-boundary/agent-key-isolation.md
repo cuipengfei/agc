@@ -86,4 +86,5 @@ Apiiro 没有验证这些密钥是否仍然有效，1,122 是「文件里含敏�
 
 - [OMP tool_call 范围防护扩展：执行前阻断危险 Grep](../omp-extensibility/tool-call-range-guard-extension.md)
 - [sandcastle：把 agent 关进进程围栏的编排库](../agent-tooling/sandcastle.md)
+- [Agent 配置的脱敏与扫描边界](redaction-and-scan-boundaries.md) — 占位符白名单与 gitleaks 允许清单的整值匹配
 - [AI Software Factory 概念与真工厂短名单](../software-factory/ai-software-factory-landscape.md)

@@ -85,5 +85,5 @@ raw 和 wiki 均不保存真实凭据及其截断值、身份、私有对象 ID�
 
 ## See Also
 
-- [三家宿主 MCP 配置、验证阶梯与凭据事故](../harness-engineering/mcp-setup-validation.md) — 通用配置与验证方法
+- [多宿主 MCP 配置、验证阶梯与凭据事故](../harness-engineering/mcp-setup-validation.md) — 通用配置与验证方法
 - [LLM API SSE 流式调用：代理链路的机制、影响与配置](../llm-proxy-sse/llm-api-sse-proxy-chain.md) — 通用连接机制与代理配置边界

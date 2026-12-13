@@ -1,8 +1,8 @@
 # Gemini Thought Summaries 与 OMP reasoning_text 回传链路
 
-> Sources: Google AI for Developers 官方文档, 2026-11-21; Google Cloud Vertex AI 官方文档, 2026-11-21; Google AI Developers Forum, 2026-11-21; 本机 `@oh-my-pi/pi-ai`、`@oh-my-pi/pi-catalog`、`copilot-api` 源码与 OMP 会话记录, 2026-11-21
-> Raw: [Gemini thinking 官方文档摘录](../../raw/model-gateway-mismatch/2026-11-21-gemini-thinking-docs-thought-summaries.md); [OMP reasoning_text 采集回传取证](../../raw/model-gateway-mismatch/2026-11-21-omp-reasoning-text-replay-forensics.md)
-> Updated: 2026-11-21
+> Sources: Google AI for Developers 官方文档, 2026-11-21; Google Cloud Vertex AI 官方文档, 2026-11-21; Google AI Developers Forum, 2026-11-21; 本机 `@oh-my-pi/pi-ai`、`@oh-my-pi/pi-catalog`、`copilot-api` 源码与 OMP 会话记录, 2026-11-21; OMP provider 改名记录, 2026-12-05
+> Raw: [Gemini thinking 官方文档摘录](../../raw/model-gateway-mismatch/2026-11-21-gemini-thinking-docs-thought-summaries.md); [OMP reasoning_text 采集回传取证](../../raw/model-gateway-mismatch/2026-11-21-omp-reasoning-text-replay-forensics.md); [advisor fallback 与 provider 改名的旧注册表证据](../../raw/omp-config/2026-12-05-advisor-fallback-stale-registry.md); [OMP 本机 provider 端点切换](../../raw/omp-config/2026-11-28-local-provider-8787-to-4140-switch.md)
+> Updated: 2026-12-13
 
 ## Overview
 
@@ -27,6 +27,9 @@ Gemini 4 Argon 的档位为 `On (medium)`，支持 `low, medium, high`；输入�
 Gemini 3 起强制校验：「If a required thought signature is not returned when using Gemini 3 models, the model will return a `400` error.」Gemini 3.5 Flash 与更新模型默认在服务端保留 thought history。REST 规则要求签名随原 Part 回传、不可合并；无签名的迁移场景可用 `skip_thought_signature_validator`，官方标注为「a last resort as it will negatively impact model performance」。Chat Completions 协议下签名随 tool call 的 `extra_content.google.thought_signature` 携带。
 
 ## OMP 的采集与回传链路
+
+> **Status: Outdated** (2026-12-13)
+> 该段写的 provider 名已过时：`c8787-chat` 现名 `copilot-api-chat`，`baseUrl` 为 `http://localhost:4140/v1`。环回判定看的是地址是否为本机 loopback，改名换端口后仍然命中，`replayReasoningContent` 机制不变。
 
 以本会话（模型 `c8787-chat/gemini-4-argon`）为例，链路分四段：
 

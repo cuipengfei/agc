@@ -1,8 +1,8 @@
 # OMO 5.0：独立版（omo-ai）与插件版（oh-my-openagent）
 
-> Sources: oh-my-openagent v5.0.0 release notes（code-yeongyu，2026-09-26）; npm registry（oh-my-openagent、omo-ai）; 本机实测（omo-ai 5.0.0 / engine senpi 2026.9.26），2026-09-27; oh-my-openagent dev 源码核对，2026-10-27; oh-my-openagent PR #10439, 2026-10-18; v5.1.106 发布说明, 2026-12-11
-> Raw: [OMO 5.0 独立版与插件版区别](../../raw/oh-my-openagent-omo/2026-09-27-omo-5.0-native-vs-plugin.md); [omo 命令面与首启迁移观察](../../raw/oh-my-openagent-omo/2026-09-27-omo-cli-command-surface.md); [Kibitzer/Dream 机制与模型路由直读证据](../../raw/oh-my-openagent-omo/2026-09-27-kibitzer-dream-mechanisms.md); [OMO native 模型配置结构与 senpi adapter 集合](../../raw/oh-my-openagent-omo/2026-09-27-omo-native-model-config.md); [Codex 特性门与 Code Mode 直读](../../raw/ai-coding-agents/2026-09-05-codex-features-and-code-mode.md); [OMO mass ulw 独立版专属证据](../../raw/oh-my-openagent-omo/2026-10-27-mass-ulw-native-only.md); [OMP 本机 provider 端点切换](../../raw/omp-config/2026-11-28-local-provider-8787-to-4140-switch.md); [OmO 与 OpenCode 2：PR #10439 的加载适配与 v5.1.106 回执改名摘录](../../raw/oh-my-openagent-omo/2026-12-11-omo-opencode-v2-load-and-5-1-106.md)
-> Updated: 2026-12-11
+> Sources: oh-my-openagent v5.0.0 release notes（code-yeongyu，2026-09-26）; npm registry（oh-my-openagent、omo-ai）; 本机实测（omo-ai 5.0.0 / engine senpi 2026.9.26），2026-09-27; oh-my-openagent dev 源码核对，2026-10-27; oh-my-openagent PR #10439, 2026-10-18; v5.1.106 发布说明, 2026-12-11; 本机 OMO Native 5.1.108 provider、认证与路由实测, 2026-12-13
+> Raw: [OMO 5.0 独立版与插件版区别](../../raw/oh-my-openagent-omo/2026-09-27-omo-5.0-native-vs-plugin.md); [omo 命令面与首启迁移观察](../../raw/oh-my-openagent-omo/2026-09-27-omo-cli-command-surface.md); [Kibitzer/Dream 机制与模型路由直读证据](../../raw/oh-my-openagent-omo/2026-09-27-kibitzer-dream-mechanisms.md); [OMO native 模型配置结构与 senpi adapter 集合](../../raw/oh-my-openagent-omo/2026-09-27-omo-native-model-config.md); [Codex 特性门与 Code Mode 直读](../../raw/ai-coding-agents/2026-09-05-codex-features-and-code-mode.md); [OMO mass ulw 独立版专属证据](../../raw/oh-my-openagent-omo/2026-10-27-mass-ulw-native-only.md); [OMP 本机 provider 端点切换](../../raw/omp-config/2026-11-28-local-provider-8787-to-4140-switch.md); [OmO 与 OpenCode 2：PR #10439 的加载适配与 v5.1.106 回执改名摘录](../../raw/oh-my-openagent-omo/2026-12-11-omo-opencode-v2-load-and-5-1-106.md); [OMO Native 的 provider 结构、认证绑定与路由改动](../../raw/oh-my-openagent-omo/2026-12-13-omo-native-provider-and-api-boundary.md)
+> Updated: 2026-12-13
 
 术语：**插件版** = 装进宿主里跑的扩展；**独立版** = 自带引擎的独立命令行程序；**lane / category** = omo 按任务类型自动挑模型的通道；**bin** = npm 包声明的可执行命令名。
 
@@ -48,9 +48,16 @@ release notes 给出冷启动 5.8s→850ms、每轮上下文约插件版 0.39x�
 
 ## native 模型配置（models.json）
 
-独立版从 `~/.omo/agent/models.json` 读 provider（senpi dist 内 `ModelConfig.loadSync`）。senpi 是 Pi 的 fork，支持的 api 取值与 pi-ai 的 `BUILTIN_API_IDS` 一致（`openai-responses`、`openai-completions`、`anthropic-messages`、`openai-codex-responses` 等），`docs/models.md` 明列这几个为合法 api。
+独立版从 `~/.omo/agent/models.json` 读 provider（senpi dist 内 `ModelConfig.loadSync`）。senpi 是 Pi 的 fork，api 字段只校验为非空字符串，不是取值枚举；pi-ai 的 `BUILTIN_API_IDS` 只是已知取值（`openai-responses`、`openai-completions`、`anthropic-messages`、`openai-codex-responses` 等），`docs/models.md` 明列这几个为合法 api。
+
+字符串能过解析不代表运行时有实现：写 openai-decisions、typesafe 这类未知 api 不会报 schema 错误，但对应判定/聊天实现不存在。因此 decision 模型不要塞进 OMO 的 models.json。
 
 **按 API 协议分别配置 provider。** opencode 与 OMP 都把同一个 `localhost:8787` 网关按 API 协议分别配置：opencode 用 `4140`（Responses）+ `4140-chat`（chat completions）；OMP 用 `c8787`（openai-responses）+ `c8787-chat`（openai-completions）。本会话按 OMP 参照把 native models.json 重写为 5 provider：`c8787`（openai-responses，9 个 gpt 系）、`c8787-chat`（openai-completions，gemini/kimi 3 个）、`umans`、`justwoker`、`kimi-claw`（均 anthropic-messages）。分组与模型上限经真解析库交叉校验，与 OMP、opencode 源一致。
+
+> **Status: Outdated** (2026-12-13)
+> 该段的 provider 名与端口已过时：`4140`、`4140-chat`、`c8787`、`c8787-chat` 四套重复定义已删除，OMO 与 OpenCode 的 provider 都改名为 `copilot-api`（openai-responses）与 `copilot-api-chat`（openai-completions），`baseUrl` 直连 `http://localhost:4140/v1`。
+
+**当前的 OMO Native 写法。** `models.json` 里 `copilot-api` 挂 5 个普通模型（`gpt-5.3-codex`、`gpt-6-luna`、`gpt-6.1-sol`、`gpt-6.1-terra`、`gpt-6-astra`），`copilot-api-chat` 挂 `gemini-3.8-flash` 与 `gemini-4-argon`；另有 `kimi-claw`（3 个）、`sensenova`（9 个）、`aistudio-local`（2 个，`${AISTUDIO2API_KEY}`）、`gemini-web-local`（3 个，`${GEMINI_WEB2API_KEY}`）。改 provider 名时要一起改 `~/.omo/agent/auth.json` 的按键、`settings.json` 的 `defaultProvider` 与 `enabledModels` 通配、`omo.jsonc` 的 `[native]` 路由与 `[opencode]` 块的 `providerConcurrency` 键；漏一处就留下悬空引用。
 
 **baseUrl 必须带 `/v1`。** senpi 内置 OpenAI SDK 不自动补 `/v1`，追加 `/responses`、`/chat/completions` 前直接用 baseUrl，所以 openai 系 provider 的 baseUrl 写 `http://localhost:8787/v1`；anthropic-messages 的 baseUrl 去尾 `/v1`。这与 [pi-ai 不补 `/v1`](../model-gateway-mismatch/sdk-strictness-on-nonstandard-responses-frames.md) 是同一机制在 fork 上的实例。
 
@@ -58,7 +65,7 @@ release notes 给出冷启动 5.8s→850ms、每轮上下文约插件版 0.39x�
 
 ### Status: Outdated（端点并不相等，2026-11-28）
 
-只有「opencode 的 `4140` provider 指向 8787」成立；8787 是 Headroom proxy，4140 是 copilot-api，两者「相等」的表述作废。
+只有「opencode 的 `4140` provider 指向 8787」成立；8787 是 Headroom proxy，4140 是 copilot-api，两者「相等」的表述作废。2026-12-13 起 opencode 与 OMO 的 provider 名也改成 copilot-api / copilot-api-chat，直接指向 4140，「4140 指向 8787」同样不再成立。
 
 ### Status: Unverified（生效来源与连通）
 
@@ -85,6 +92,8 @@ OpenCode 2 最初拒绝加载插件版，报 `PluginModule.LoadError: Plugin mus
 PR #10439（2026-10-18 合并）在每个 1.x 入口旁补了一个用 `@opencode/plugin` 的 `Plugin.define` 构建的 `setup`。结果是：插件能在 OpenCode 2 上加载，每次启动弹一个指向 OmO Native 的 TUI toast（`bunx oh-my-openagent install --platform=native`）；**该 PR 明确把「在 OpenCode 2 上运行 agents、tools、hooks」列为 out of scope**，它们仍然不激活。OpenCode 1.x 行为不变，仍调用 `server` 与 `tui`。
 
 因此「OpenCode V2 已获完整双宿主支持」不成立，准确说法是「OpenCode 2 上只加载并提示迁移」。
+
+插件版本按加载面核对：`opencode api GET '/api/plugin?location[directory]=…'` 返回实际加载的版本。本机全局安装 oh-my-openagent 5.1.108，早先服务却加载 5.1.48，重启后才变成 5.1.108；只看全局安装目录会误判。
 
 ## v5.1.106：回执字段改名（破坏性）
 
