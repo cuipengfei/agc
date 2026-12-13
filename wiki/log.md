@@ -3741,3 +3741,8 @@
 - Disposition: New; Update
 - Raw: raw/agent-development-environments/2026-12-13-humanlayer-monorepo-architecture-and-wsl-setup.md
 - Updated: Herdr、Orca 与 Multica：定位、用户画像与开箱真实功能差距; T3 Code、Orca 与 Herdr TUI 的运行形态和本地化边界; pstack 执行记录、抗压缩与跨会话恢复
+
+## [2026-12-13] ingest | pstack 技能地图与行为（backnotprop/pstack@25abb38）
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-13-pstack-recall-ketchup-current-skills.md
+- Updated: pstack 执行记录、抗压缩与跨会话恢复

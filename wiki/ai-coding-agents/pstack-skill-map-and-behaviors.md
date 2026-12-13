@@ -1,8 +1,8 @@
 # pstack 技能地图与行为（backnotprop/pstack@25abb38）
 
-> Sources: backnotprop/pstack 仓库树枚举与 SKILL.md 逐个读取（commit 25abb38559ddbabec563646224d09eff9a250eca，2026-10-29）；已安装的 56 个 SKILL.md 与 `~/.agents/.skill-lock.json`（version 3）逐条比对一致，2026-10-29；`teach` 换源为 pstack 版并核对字节，2026-11-07；本机 57 个技能的分层与边表复算（lock 查询 + 23 本 playbook 逐本 grep），2026-11-09；四种口径的可达性闭包（57 个目录、143 个 markdown 文件全量扫描），2026-11-10；上游与本机目录比较，2026-11-15；本机 22 本 playbook 逐本正文读取与 14 组同场景配对 frontmatter，2026-11-20；本机 setup-pstack、poteto-mode、arena、swarm、interrogate 与当前 OMP 配置/会话证据，2026-11-24；backnotprop/pstack 0.15.51（HEAD 0ee0b4e）与本机 lock 清点，2026-12-06
-> Raw: [pstack-skill-graph-extraction](../../raw/ai-coding-agents/2026-10-29-pstack-skill-graph-extraction.md); [pstack-skill-behaviors](../../raw/ai-coding-agents/2026-10-29-pstack-skill-behaviors.md); [poteto-mode 原文摘录](../../raw/ai-coding-agents/2026-10-05-pstack-poteto-mode-skill.md); [tdd 与 teach 四份 SKILL.md 全文与换源记录](../../raw/ai-coding-agents/2026-11-07-tdd-teach-dual-repo-versions.md); [本机 57 个技能的分层与边表](../../raw/ai-coding-agents/2026-11-09-pstack-local-graph-57.md); [可达性的四种口径](../../raw/ai-coding-agents/2026-11-10-pstack-reachability-closures.md); [三仓安装与本机清点](../../raw/ai-coding-agents/pstack-matt-ub-installation-and-inventory.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [pstack 与 matt 同场景配对 frontmatter](../../raw/ai-coding-agents/2026-11-20-pstack-matt-same-scenario-pairs.md); [pstack 在 OMP 的角色模型配置与档位边界](../../raw/ai-coding-agents/2026-11-24-pstack-omp-model-settings.md); [pstack 0.15.43–0.15.51 新增能力、Antigravity 适配与动工前三件套原文摘录](../../raw/ai-coding-agents/2026-12-06-pstack-0-15-51-additions-and-antigravity.md)
-> Updated: 2026-12-09
+> Sources: backnotprop/pstack 仓库树枚举与 SKILL.md 逐个读取（commit 25abb38559ddbabec563646224d09eff9a250eca，2026-10-29）；已安装的 56 个 SKILL.md 与 `~/.agents/.skill-lock.json`（version 3）逐条比对一致，2026-10-29；`teach` 换源为 pstack 版并核对字节，2026-11-07；本机 57 个技能的分层与边表复算（lock 查询 + 23 本 playbook 逐本 grep），2026-11-09；四种口径的可达性闭包（57 个目录、143 个 markdown 文件全量扫描），2026-11-10；上游与本机目录比较，2026-11-15；本机 22 本 playbook 逐本正文读取与 14 组同场景配对 frontmatter，2026-11-20；本机 setup-pstack、poteto-mode、arena、swarm、interrogate 与当前 OMP 配置/会话证据，2026-11-24；backnotprop/pstack 0.15.51（HEAD 0ee0b4e）与本机 lock 清点，2026-12-06; 本机 recall 与 ketchup 现行 SKILL.md 及 59 技能触发边界静态核对，2026-12-13
+> Raw: [pstack-skill-graph-extraction](../../raw/ai-coding-agents/2026-10-29-pstack-skill-graph-extraction.md); [pstack-skill-behaviors](../../raw/ai-coding-agents/2026-10-29-pstack-skill-behaviors.md); [poteto-mode 原文摘录](../../raw/ai-coding-agents/2026-10-05-pstack-poteto-mode-skill.md); [tdd 与 teach 四份 SKILL.md 全文与换源记录](../../raw/ai-coding-agents/2026-11-07-tdd-teach-dual-repo-versions.md); [本机 57 个技能的分层与边表](../../raw/ai-coding-agents/2026-11-09-pstack-local-graph-57.md); [可达性的四种口径](../../raw/ai-coding-agents/2026-11-10-pstack-reachability-closures.md); [三仓安装与本机清点](../../raw/ai-coding-agents/pstack-matt-ub-installation-and-inventory.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [pstack 与 matt 同场景配对 frontmatter](../../raw/ai-coding-agents/2026-11-20-pstack-matt-same-scenario-pairs.md); [pstack 在 OMP 的角色模型配置与档位边界](../../raw/ai-coding-agents/2026-11-24-pstack-omp-model-settings.md); [pstack 0.15.43–0.15.51 新增能力、Antigravity 适配与动工前三件套原文摘录](../../raw/ai-coding-agents/2026-12-06-pstack-0-15-51-additions-and-antigravity.md); [pstack recall 与 ketchup 现行技能原文摘录及本机 59 技能触发边界核对](../../raw/ai-coding-agents/2026-12-13-pstack-recall-ketchup-current-skills.md)
+> Updated: 2026-12-13
 
 ## Overview
 
@@ -126,6 +126,9 @@ playbook 覆盖按调用强度分四档：16 本有执行调用指令；`orchest
 - **teach**：how+why 的讲解包装。自己先读码定向，再并行跑 how 与 why，把发现织成一段按对方节奏的大白话解释；why 的信心 hedge 是发现不是风格，保留（L11-14）；复杂流程画逐步叠图（L17）。
 - **recall**：开工/复工前重建上下文。分片读自己聊天记录（并行子代理，`ls -t` 顺序，拒绝按 UUID 排序）；主题具名时把同一主题交给 why 通道扫用户报症状与回滚史；用 git/gh 核对 PR/分支/工单现状；按 Capsule（≤5 条）/Threads（状态标签）/Problems（≤5 条）/Next move 合同输出（L23-27、L32-37）。
 
+> **Status: Outdated**（2026-12-13）
+> 本条中「把同一主题交给 why 通道」为 2026-10-29（commit 25abb38）口径。2026-12-13 核对本机 `~/.agents/skills/recall/SKILL.md`：第 4 步改为对五类共享记录（source control、the issue tracker、chat and issue channels、long-form docs、error tracking）每源派发一个 agent 模式子代理（readonly 模式会剥离 MCP 访问），与本地 5 个 harness 的聊天历史扇出并行；缺失对应 MCP 时跳过并注明；仅无具名目标的纯活动回顾跳过共享记录扫描。
+
 ### 设计四
 
 - **architect**:五阶段 Ground→Sketch→Agree→Implement→Scrap。Ground 跑 how（必要时 why）做真实心智模型；Sketch 调 arena 出至少两份结构不同的类型/签名/模块草图（用 design-red-flags 筛「下个 agent 只看局部文件会不会写错」与接口深度）；默认不等签字；实现遇摩擦反复出现同一形状（特判重复、类型逃逸舱、调用方懂内部规则）判定草图错了，Scrap 重跑（L13-20、L23、L29-40、L43-47、L59-66、L70-75）。
@@ -147,6 +150,7 @@ playbook 覆盖按调用强度分四档：16 本有执行调用指令；`orchest
 - **no-comments**：派 Comment Sicko 审查 diff 注释与代码异味；接受的发现当场修（需要形状的跑一次 architect 停在 sketch）；`MUST KILL`/`do not remove` 类约束注释先跑 how 或 why 查证再决定去留；能被类型/测试/lint 强制的，提出来等批准后编码再删注释；报告删除数、恢复数、REVIEW keeps、编码提议、未落实约束（L9、L15-24）。
 - **bro**：把上一条消息用大白话重说，去行话（全文一句话，L7）。
 - **ketchup**：接上离开这段时间会话里发生的事，列所有只有你能做的决定；用 bro 的声音但做自己任务；本轮只读；行动项含链接、影响、证据、风险、建议，原则「回复单独就能拍板」（L9-17、L23-33）。
+  - 2026-12-13 补充现行边界（~/.agents/skills/ketchup/SKILL.md）：统计起点限定为 /ketchup 前用户发出的上一条消息（不含系统通知与子代理汇报）；「发生了什么」正文控制在 100 词以内（不含图片）；Visuals 明确规定 Markdown 表格不算图，每张小图最多六个框、每框最多八个词，不画纯状态清单或行动项清单。
 - **ketchup-video**：同 ketchup 收集与决策列举，把「发生了什么」做成带字幕、幻灯式短视频（≤10 张，静默横屏 mp4，字幕烧进帧里，每张 ≥1s/3 词 hold）；渲染失败一行报错、只给行动项（L9、L13、L27、L29）。
 
 ### 生成器与维护五

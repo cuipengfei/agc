@@ -1,8 +1,8 @@
 # pstack 执行记录、抗压缩与跨会话恢复
 
-> Sources: 本机 `~/.agents/.skill-lock.json` 与 `~/.agents/skills/` 下 59 个 `backnotprop/pstack` 技能、22 本 playbook、`log.sh` 与 `recipes.md` 静态核查，2026-12-07
-> Raw: [pstack 执行记录、压缩检查点与跨会话恢复原文摘录](../../raw/ai-coding-agents/2026-12-08-pstack-execution-records-and-recovery.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [pstack-skill-behaviors](../../raw/ai-coding-agents/2026-10-29-pstack-skill-behaviors.md); [Lauren Tan、Matt Pocock 与 Nightshift：长跑和过夜审查工作流摘录](../../raw/ai-coding-agents/2026-12-12-poteto-matt-nightshift-review-workflows.md)
-> Updated: 2026-12-12
+> Sources: 本机 `~/.agents/.skill-lock.json` 与 `~/.agents/skills/` 下 59 个 `backnotprop/pstack` 技能、22 本 playbook、`log.sh` 与 `recipes.md` 静态核查，2026-12-07; 本机 recall 与 ketchup 现行 SKILL.md 静态核对，2026-12-13
+> Raw: [pstack 执行记录、压缩检查点与跨会话恢复原文摘录](../../raw/ai-coding-agents/2026-12-08-pstack-execution-records-and-recovery.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [pstack-skill-behaviors](../../raw/ai-coding-agents/2026-10-29-pstack-skill-behaviors.md); [Lauren Tan、Matt Pocock 与 Nightshift：长跑和过夜审查工作流摘录](../../raw/ai-coding-agents/2026-12-12-poteto-matt-nightshift-review-workflows.md); [pstack recall 与 ketchup 现行技能原文摘录及本机 59 技能触发边界核对](../../raw/ai-coding-agents/2026-12-13-pstack-recall-ketchup-current-skills.md)
+> Updated: 2026-12-13
 
 ## Overview
 
@@ -67,6 +67,18 @@ TSV 即 Tab-Separated Values（以制表符 `\t` 分隔列）。`show-me-your-wo
 | 是否写入文件 | 追加或更正 `decisions.tsv` | 严格只读，不写入任何文件 |
 
 开工前启用 `/show-me-your-work` 属于主用法，确保每步在压缩前写入磁盘；任务结束后再调用则执行 transcript 审计与跨模型复审。若此前从未开启账本，按正文补录规则仍可回读本地 transcript 事后补建 `decisions.tsv`，但还原度受限于 transcript 保留的细节；若只需快速了解结果与待决策事项，直接使用 `/ketchup`。
+
+### /recall 与 /ketchup 的分工及共享记录来源（2026-12-13 补）
+
+| 对比维度 | `recall` | `ketchup` |
+| --- | --- | --- |
+| 适用时机 | 找回近期跨会话的工作背景 | 离开后快速接上当前进展 |
+| 覆盖范围 | 默认近 7 天的多条会话及相关共享记录 | 当前会话的变化与待决事项 |
+| 信息来源 | 本地 transcript 和共享记录 | 当前会话及 PR、CI、agent 状态 |
+| 产出重点 | 汇总主题进度、决策与上下文 | 简述变化并列出需用户拍板的事项 |
+| 视觉约束 | 以文字恢复上下文为主 | 可内联截图、视频或小图，不写文件 |
+
+`recall` 的共享记录（shared record）涵盖五类来源：source control、the issue tracker、chat and issue channels、long-form docs、error tracking。每源派发独立的 agent 模式子代理以保留 MCP 访问；缺失对应 MCP 时跳过并注明。仅无具名目标的纯活动回顾跳过这一共享记录查询步骤。
 
 ## 抗压缩触发边界与按生命周期命令速查
 
