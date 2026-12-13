@@ -2855,5 +2855,662 @@
  "exa.searchMode": {
   "label": "Exa 搜索模式",
   "desc": "使用 API 密钥调用 Exa 时的搜索模式（默认 lite，可选 lite 或 full）。"
+ },
+ "_surfaces": {
+  "slashCommands": {
+   "add-dir": {
+    "desc": "为当前会话添加一个工作区目录（多根工作区）"
+   },
+   "advisor": {
+    "desc": "切换 advisor（由第二个模型审查每轮对话并注入提示备注）"
+   },
+   "agents": {
+    "desc": "打开 agents 中心（逐代理模型、prewalk 与 advisor 设置）"
+   },
+   "branch": {
+    "desc": "回退到之前的某条消息，并把旧路径保留为一个分支"
+   },
+   "browser": {
+    "desc": "切换浏览器 eval-prelude 的无头 / 可见模式"
+   },
+   "btw": {
+    "desc": "提一个插队的小问题，或浏览本会话的 BTW 历史"
+   },
+   "changelog": {
+    "desc": "显示 changelog 条目"
+   },
+   "cleanse": {
+    "desc": "用加权并行子代理检测并修复项目诊断问题"
+   },
+   "clear": {
+    "desc": "原地清空对话上下文，但保留会话"
+   },
+   "collab": {
+    "desc": "通过 relay 实时共享当前会话"
+   },
+   "commit": {
+    "desc": "只提交本 agent 及其子代理做出的改动"
+   },
+   "compact": {
+    "desc": "手动压缩会话上下文"
+   },
+   "computer": {
+    "desc": "为当前会话切换 computer use（计算机操作）能力"
+   },
+   "context": {
+    "desc": "浏览上下文用量与详细内容"
+   },
+   "copy": {
+    "desc": "从对话中挑选文本或代码进行复制"
+   },
+   "debug": {
+    "desc": "打开调试工具选择器"
+   },
+   "delete": {
+    "desc": "删除当前会话并新建一个"
+   },
+   "dirs": {
+    "desc": "列出当前会话的工作区目录"
+   },
+   "dump": {
+    "desc": "把会话转录复制到剪贴板（并把 LLM 请求 JSON 写入 tmp）"
+   },
+   "effort": {
+    "desc": "设置本会话的推理力度（thinking 等级、智能水平）；⇧⇥ 循环切换"
+   },
+   "exit": {
+    "desc": "退出应用"
+   },
+   "export": {
+    "desc": "把会话导出为 HTML 文件"
+   },
+   "extended-context": {
+    "desc": "切换扩展上下文窗口"
+   },
+   "extensions": {
+    "desc": "打开 Extension Control Center 仪表盘"
+   },
+   "fast": {
+    "desc": "切换 fast 服务（优先档位）"
+   },
+   "force": {
+    "desc": "强制下一轮使用指定工具"
+   },
+   "forget-approvals": {
+    "desc": "清空 Ask 与 remember 记录的所有文件和目录批准"
+   },
+   "fork": {
+    "desc": "复制（fork）当前会话，或在多路复用器窗格 / 窗口中打开"
+   },
+   "fresh": {
+    "desc": "重置 provider 流状态，本地转录保持不变"
+   },
+   "git": {
+    "desc": "打开 Git UI（分栏 diff 查看器、暂存与提交编写器）"
+   },
+   "goal": {
+    "desc": "切换 goal 模式（为本会话设定持久自治目标）"
+   },
+   "guided-goal": {
+    "desc": "让 agent 在对话中先访谈你，再配置 goal 模式"
+   },
+   "handoff": {
+    "desc": "压缩并生成交接摘要，或用 --local 导出与模型无关的续接简报"
+   },
+   "hotkeys": {
+    "desc": "显示全部键盘快捷键"
+   },
+   "hub": {
+    "desc": "打开实时 Agent Hub（含已完成的子代理）"
+   },
+   "jobs": {
+    "desc": "显示异步后台任务状态"
+   },
+   "join": {
+    "desc": "加入一个共享 collab 会话"
+   },
+   "leave": {
+    "desc": "离开 collab 会话"
+   },
+   "live": {
+    "desc": "启动 Codex 驱动的实时语音模式"
+   },
+   "local": {
+    "desc": "在 $EDITOR 中打开会话的 local:// 文件（未指定名称时弹出选择器）"
+   },
+   "login": {
+    "desc": "使用 OAuth provider 登录"
+   },
+   "logout": {
+    "desc": "退出 OAuth provider 登录"
+   },
+   "loop": {
+    "desc": "切换 loop 模式。开启后每次 agent 让出即自动重新提交下一次输入；可用次数 / 时长限定，或用 `--until '<cmd>'` / `--while '<cmd>'` 以命令退出状态决定是否继续下一轮；⎋ 暂停进行中的循环；循环运行中输入的消息会转向一次；/loop <prompt> 替换其提示，单独 /loop 关闭。"
+   },
+   "marketplace": {
+    "desc": "管理插件市场源与已安装插件"
+   },
+   "mcp": {
+    "desc": "管理 MCP 服务器（添加、列表、删除、测试）"
+   },
+   "memory": {
+    "desc": "查看并执行记忆维护操作"
+   },
+   "model": {
+    "desc": "切换本会话模型"
+   },
+   "modelpreset": {
+    "desc": "保存并切换模型预设（角色模型 + thinking 等级）"
+   },
+   "move": {
+    "desc": "把当前会话移动到其他目录"
+   },
+   "new": {
+    "desc": "新建会话"
+   },
+   "omfg": {
+    "desc": "把一条抱怨铸成 TTSR 规则，纠正反复出现的行为"
+   },
+   "open": {
+    "desc": "在浏览器中打开对话里的最后一个链接（或用 /copy 挑选）"
+   },
+   "pause": {
+    "desc": "冻结所有 agent（主代理、子代理、advisor）直至恢复"
+   },
+   "perf": {
+    "desc": "显示 CPU 采样报告：占用最高者与最严重的卡顿"
+   },
+   "pin": {
+    "desc": "把会话固定到恢复列表顶部"
+   },
+   "plan": {
+    "desc": "切换 plan 模式（agent 先规划再执行）"
+   },
+   "plan-review": {
+    "desc": "重新打开最新计划的评审（仅限 plan 模式）"
+   },
+   "plugins": {
+    "desc": "查看与管理已安装插件"
+   },
+   "precise": {
+    "desc": "切换 precise 模式（Jev 检测到偷工减料时自动继续）"
+   },
+   "prewalk": {
+    "desc": "装填、重启或取消一次性模型交接（prewalk）"
+   },
+   "queue": {
+    "desc": "排队一条消息，等 agent 让出后发送"
+   },
+   "quit": {
+    "desc": "退出应用"
+   },
+   "ratchet": {
+    "desc": "为一个 LLM 流程构建（或复用）eval，然后无人值守地爬山优化"
+   },
+   "record": {
+    "desc": "开始或停止录制屏幕，生成可回放文件（omp play）"
+   },
+   "reload-plugins": {
+    "desc": "重新加载插件的 skills、commands、agents 与 MCP（extension 钩子 / 工具需重启生效）"
+   },
+   "remove-dir": {
+    "desc": "从当前会话移除一个工作区目录"
+   },
+   "rename": {
+    "desc": "重命名当前会话（省略标题时自动生成）"
+   },
+   "restart": {
+    "desc": "以相同启动参数重启 omp，恢复本会话及其运行中的子代理"
+   },
+   "resume": {
+    "desc": "恢复另一个会话"
+   },
+   "retry": {
+    "desc": "重试上次失败的 agent 回合"
+   },
+   "sampling": {
+    "desc": "显示或设置本会话的采样覆盖（支持程度因 provider 而异）"
+   },
+   "schedule": {
+    "desc": "稍后发送提示：延迟指定时长、到指定时间、或等速率限制重置后"
+   },
+   "secrets": {
+    "desc": "管理已保存与会话密钥（列表、添加、删除）"
+   },
+   "security": {
+    "desc": "规划、运行、查看、导入与对比 OMP 原生安全扫描"
+   },
+   "session": {
+    "desc": "会话管理命令"
+   },
+   "settings": {
+    "desc": "打开设置菜单"
+   },
+   "setup": {
+    "desc": "打开 provider 配置"
+   },
+   "shake": {
+    "desc": "把沉重内容从上下文中甩掉（工具结果、大块文本）"
+   },
+   "share": {
+    "desc": "通过加密链接共享会话（share 服务器或 secret gist）"
+   },
+   "skillful": {
+    "desc": "切换是否在系统提示中列出可用 skills（仅本会话生效）"
+   },
+   "skills": {
+    "desc": "搜索、安装与更新 registry skills，查看学习到的 skills"
+   },
+   "slow": {
+    "desc": "切换 slow 模式：OpenAI/Google 上用 flex 档；Anthropic 上在 Claude 会话额度用尽后以低优先级继续"
+   },
+   "ssh": {
+    "desc": "管理 SSH 主机（添加、列表、删除）"
+   },
+   "stats": {
+    "desc": "启动本地统计仪表盘"
+   },
+   "switch": {
+    "desc": "切换本会话模型（同 Alt+P）；支持模糊 id、provider/id、@role、:level、:speed"
+   },
+   "tan": {
+    "desc": "在后台跑一个完整的旁支 agent"
+   },
+   "todo": {
+    "desc": "查看或修改 agent 的待办列表"
+   },
+   "tools": {
+    "desc": "显示当前对 agent 可见的工具"
+   },
+   "trace": {
+    "desc": "在统计仪表盘中打开本会话的 trace"
+   },
+   "tree": {
+    "desc": "导航会话树（切换分支）"
+   },
+   "ultrafast": {
+    "desc": "在支持的 OpenAI 系模型上切换 Ultrafast 服务"
+   },
+   "unpin": {
+    "desc": "取消会话在恢复列表顶部的固定"
+   },
+   "usage": {
+    "desc": "显示 provider 用量与限额"
+   },
+   "vibe": {
+    "desc": "切换 vibe 模式（直连持久的 fast/good worker 会话；只读工具集）"
+   },
+   "wt": {
+    "desc": "把当前会话（含改动）移入新的 worktree"
+   }
+  },
+  "keybindings": {
+   "app.agents.hub": {
+    "desc": "打开 agent hub"
+   },
+   "app.approval.approve": {
+    "desc": "批准一个待处理的工具调用"
+   },
+   "app.ask.hide": {
+    "desc": "隐藏或显示待处理的 ask 对话框"
+   },
+   "app.ask.note": {
+    "desc": "为高亮的 ask 选项添加或编辑备注"
+   },
+   "app.btw.inject": {
+    "desc": "把 /btw 答案的转向提示发送到主会话"
+   },
+   "app.clear": {
+    "desc": "清屏或取消"
+   },
+   "app.clipboard.copyLine": {
+    "desc": "复制当前行"
+   },
+   "app.clipboard.copyPrompt": {
+    "desc": "复制 prompt"
+   },
+   "app.clipboard.pasteImage": {
+    "desc": "从剪贴板粘贴图片或文本"
+   },
+   "app.clipboard.pasteTextRaw": {
+    "desc": "从剪贴板以原始文本粘贴（不折叠）"
+   },
+   "app.display.reset": {
+    "desc": "重置终端显示"
+   },
+   "app.editor.external": {
+    "desc": "打开外部编辑器"
+   },
+   "app.exit": {
+    "desc": "退出应用"
+   },
+   "app.history.search": {
+    "desc": "搜索历史"
+   },
+   "app.interrupt": {
+    "desc": "中断当前操作"
+   },
+   "app.links.hint": {
+    "desc": "按提示标签选中屏幕上的 extension 链接"
+   },
+   "app.live.toggle": {
+    "desc": "启动或停止 live 语音模式（/live）"
+   },
+   "app.local.open": {
+    "desc": "在外部编辑器中打开 local:// 文件"
+   },
+   "app.message.dequeue": {
+    "desc": "把排队消息取出（出队）"
+   },
+   "app.message.followUp": {
+    "desc": "发送后续消息"
+   },
+   "app.model.cycleBackward": {
+    "desc": "切换到上一个模型"
+   },
+   "app.model.cycleForward": {
+    "desc": "切换到下一个模型"
+   },
+   "app.model.select": {
+    "desc": "选择模型"
+   },
+   "app.model.selectTemporary": {
+    "desc": "为当前会话选择临时模型"
+   },
+   "app.plan.toggle": {
+    "desc": "切换 plan 模式"
+   },
+   "app.retry": {
+    "desc": "重试上次失败的回合，或中止并重试请求中的那一次"
+   },
+   "app.session.delete": {
+    "desc": "删除会话"
+   },
+   "app.session.deleteNoninvasive": {
+    "desc": "删除会话（非侵入式）"
+   },
+   "app.session.family": {
+    "desc": "在恢复选择器中展开 / 折叠所选会话派生出的回退、编辑与重试分支"
+   },
+   "app.session.fork": {
+    "desc": "fork 会话"
+   },
+   "app.session.new": {
+    "desc": "新建会话"
+   },
+   "app.session.observe": {
+    "desc": "打开 agent hub"
+   },
+   "app.session.pin": {
+    "desc": "在恢复选择器中固定所选会话"
+   },
+   "app.session.rename": {
+    "desc": "重命名会话"
+   },
+   "app.session.resume": {
+    "desc": "恢复会话"
+   },
+   "app.session.togglePath": {
+    "desc": "切换会话路径显示"
+   },
+   "app.session.toggleSort": {
+    "desc": "切换会话排序方式"
+   },
+   "app.session.tree": {
+    "desc": "显示会话树"
+   },
+   "app.session.unpin": {
+    "desc": "在恢复选择器中取消固定所选会话"
+   },
+   "app.stt.pushToTalk": {
+    "desc": "按住录音（语音转文字）"
+   },
+   "app.stt.toggle": {
+    "desc": "切换语音转文字录音"
+   },
+   "app.suspend": {
+    "desc": "挂起应用"
+   },
+   "app.thinking.cycle": {
+    "desc": "循环切换 thinking 等级"
+   },
+   "app.thinking.toggle": {
+    "desc": "切换 thinking 模式"
+   },
+   "app.tools.expand": {
+    "desc": "展开工具"
+   },
+   "app.tools.toggleVisibility": {
+    "desc": "循环切换工具活动显示：详细、简洁、隐藏"
+   },
+   "app.transcript.bottom": {
+    "desc": "滚动到全屏转录末尾并跟随新输出"
+   },
+   "app.transcript.clearSelection": {
+    "desc": "清除全屏选择"
+   },
+   "app.transcript.copySelection": {
+    "desc": "复制选中的全屏转录文本"
+   },
+   "app.transcript.halfPageDown": {
+    "desc": "全屏转录向下滚动半页"
+   },
+   "app.transcript.halfPageUp": {
+    "desc": "全屏转录向上滚动半页"
+   },
+   "app.transcript.lineDown": {
+    "desc": "全屏转录向下滚动一行"
+   },
+   "app.transcript.lineUp": {
+    "desc": "全屏转录向上滚动一行"
+   },
+   "app.transcript.nextPrompt": {
+    "desc": "滚动到下一条用户 prompt"
+   },
+   "app.transcript.pageDown": {
+    "desc": "全屏转录向下滚动一页"
+   },
+   "app.transcript.pageUp": {
+    "desc": "全屏转录向上滚动一页"
+   },
+   "app.transcript.previousPrompt": {
+    "desc": "滚动到上一条用户 prompt"
+   },
+   "app.transcript.search": {
+    "desc": "在全屏转录中查找文本"
+   },
+   "app.transcript.selectDown": {
+    "desc": "向下扩展全屏选择"
+   },
+   "app.transcript.selectLeft": {
+    "desc": "向左扩展全屏选择"
+   },
+   "app.transcript.selectLineEnd": {
+    "desc": "扩展全屏选择到行尾"
+   },
+   "app.transcript.selectLineStart": {
+    "desc": "扩展全屏选择到行首"
+   },
+   "app.transcript.selectRight": {
+    "desc": "向右扩展全屏选择"
+   },
+   "app.transcript.selectUp": {
+    "desc": "向上扩展全屏选择"
+   },
+   "app.transcript.top": {
+    "desc": "滚动到全屏转录开头"
+   },
+   "app.tree.graph": {
+    "desc": "在 /tree 的分支图与条目列表之间切换"
+   },
+   "app.tree.nextBranch": {
+    "desc": "跳到 /tree 中的下一个分支"
+   },
+   "app.tree.previousBranch": {
+    "desc": "跳到 /tree 中的上一个分支"
+   },
+   "tui.editor.cursorDown": {
+    "desc": "光标下移"
+   },
+   "tui.editor.cursorLeft": {
+    "desc": "光标左移"
+   },
+   "tui.editor.cursorLineEnd": {
+    "desc": "移到行尾"
+   },
+   "tui.editor.cursorLineStart": {
+    "desc": "移到行首"
+   },
+   "tui.editor.cursorRight": {
+    "desc": "光标右移"
+   },
+   "tui.editor.cursorUp": {
+    "desc": "光标上移"
+   },
+   "tui.editor.cursorWordLeft": {
+    "desc": "光标左移一个词"
+   },
+   "tui.editor.cursorWordRight": {
+    "desc": "光标右移一个词"
+   },
+   "tui.editor.deleteCharBackward": {
+    "desc": "删除光标前一个字符"
+   },
+   "tui.editor.deleteCharForward": {
+    "desc": "删除光标后一个字符"
+   },
+   "tui.editor.deleteToLineEnd": {
+    "desc": "删除到行尾"
+   },
+   "tui.editor.deleteToLineStart": {
+    "desc": "删除到行首"
+   },
+   "tui.editor.deleteWordBackward": {
+    "desc": "删除光标前一个词"
+   },
+   "tui.editor.deleteWordForward": {
+    "desc": "删除光标后一个词"
+   },
+   "tui.editor.jumpBackward": {
+    "desc": "向后跳到指定字符（vim 式跳转）"
+   },
+   "tui.editor.jumpForward": {
+    "desc": "向前跳到指定字符（vim 式跳转）"
+   },
+   "tui.editor.pageDown": {
+    "desc": "向下翻页"
+   },
+   "tui.editor.pageUp": {
+    "desc": "向上翻页"
+   },
+   "tui.editor.redo": {
+    "desc": "在 prompt 编辑器中重做"
+   },
+   "tui.editor.selectAll": {
+    "desc": "全选文本"
+   },
+   "tui.editor.spellingSuggestions": {
+    "desc": "显示拼写替换建议"
+   },
+   "tui.editor.undo": {
+    "desc": "撤销"
+   },
+   "tui.editor.yank": {
+    "desc": "Yank（粘贴剪切环最近一项）"
+   },
+   "tui.editor.yankPop": {
+    "desc": "Yank pop（循环替换粘贴的内容）"
+   },
+   "tui.input.copy": {
+    "desc": "复制选择"
+   },
+   "tui.input.newLine": {
+    "desc": "插入换行"
+   },
+   "tui.input.submit": {
+    "desc": "提交输入"
+   },
+   "tui.input.tab": {
+    "desc": "Tab / 自动补全"
+   },
+   "tui.select.cancel": {
+    "desc": "取消选择"
+   },
+   "tui.select.confirm": {
+    "desc": "确认选择"
+   },
+   "tui.select.down": {
+    "desc": "选择项下移"
+   },
+   "tui.select.pageDown": {
+    "desc": "选择列表向下翻页"
+   },
+   "tui.select.pageUp": {
+    "desc": "选择列表向上翻页"
+   },
+   "tui.select.up": {
+    "desc": "选择项上移"
+   }
+  },
+  "mentions": {
+   "prelude:browser": {
+    "label": "浏览器",
+    "desc": "脚本化浏览器自动化 prelude"
+   },
+   "prelude:computer": {
+    "label": "计算机操作",
+    "desc": "在本机上进行截图、输入与无障碍操作"
+   },
+   "scope:chat": {
+    "label": "对话",
+    "desc": "引用当前对话中的消息与上下文内容"
+   },
+   "scope:files": {
+    "label": "文件",
+    "desc": "引用工作区中的文件与目录"
+   },
+   "scope:git": {
+    "label": "Git",
+    "desc": "引用 Git 提交、分支、diff 等仓库状态"
+   },
+   "scope:integrations": {
+    "label": "集成",
+    "desc": "引用已连接 MCP 资源以及 @browser、@computer 等内置 eval prelude 能力"
+   },
+   "scope:models": {
+    "label": "模型",
+    "desc": "引用可用的模型与 provider"
+   },
+   "scope:secrets": {
+    "label": "密钥",
+    "desc": "引用已保存的密钥与凭据"
+   },
+   "scope:ssh": {
+    "label": "SSH",
+    "desc": "引用 SSH 主机与远程路径"
+   }
+  },
+  "magicKeywords": {
+   "chillax": {
+    "label": "Chillax 关键词",
+    "desc": "单独发送 chillax 时把 thinking 降到模型最低力度（支持逐消息力度的模型，可在回合中途生效）并追加其隐藏提示"
+   },
+   "jevify": {
+    "label": "Jevify 关键词",
+    "desc": "单独发送 jevify 时追加其隐藏的批量判定分类提示"
+   },
+   "orchestrate": {
+    "label": "Orchestrate 关键词",
+    "desc": "单独发送 orchestrate 时追加其隐藏的多代理编排提示"
+   },
+   "ultrathink": {
+    "label": "Ultrathink 关键词",
+    "desc": "单独发送 ultrathink 时请求最大自动 thinking 并追加其隐藏提示"
+   },
+   "workflow": {
+    "label": "Workflow 关键词",
+    "desc": "单独发送 workflowz 时追加其隐藏的 eval 工作流提示"
+   }
+  }
  }
 }
