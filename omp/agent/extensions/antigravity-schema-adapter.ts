@@ -2,11 +2,11 @@ import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import * as path from "node:path";
 import type { Context, Model, Tool } from "@oh-my-pi/pi-ai";
-import { requireSupportedEffort } from "@oh-my-pi/pi-catalog/model-thinking";
-import { streamAntigravityCli } from "@oh-my-pi/pi-ai/providers/antigravity-cli";
+import { type AntigravityCliOptions, streamAntigravityCli } from "@oh-my-pi/pi-ai/providers/antigravity-cli";
 import { normalizeSchemaForMCP, toolWireSchema } from "@oh-my-pi/pi-ai/utils/schema";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import type schemaTraverse from "json-schema-traverse";
+
 const hostRequire = createRequire(Bun.resolveSync("@oh-my-pi/pi-ai", path.resolve(process.env.BUN_INSTALL ?? path.join(homedir(), ".bun"), "install/global")));
 const traverse: typeof schemaTraverse = hostRequire("json-schema-traverse");
 
@@ -44,23 +44,16 @@ export function projectAntigravityTools(tools: Context["tools"]): Context["tools
 }
 
 export default function antigravitySchemaAdapter(pi: ExtensionAPI) {
-    const api = "antigravity-schema-compat";
+    // 使用 ProviderHooks.stream 原位拦截请求，保持 model.api === "antigravity-acp"，
+    // 避免破坏 antigravityCliReplayedDigests 等按 api 判定的宿主逻辑。
     pi.registerProvider("antigravity-cli", {
-        api,
-        streamSimple(model, context, options = {}) {
+        stream(model, context, options) {
             const target = model.provider === "antigravity-cli";
-            const reasoning = options.reasoning && model.reasoning && !options.disableReasoning && !options.forceReasoningOff
-                ? requireSupportedEffort(model, options.reasoning)
-                : undefined;
             return streamAntigravityCli(
-                { ...model, api: "antigravity-acp" } as Model<"antigravity-acp">,
+                model as Model<"antigravity-acp">,
                 target ? { ...context, tools: projectAntigravityTools(context.tools) } : context,
-                { ...options, reasoning },
+                options as AntigravityCliOptions,
             );
         },
-    });
-    pi.on("before_agent_start", async (_event, ctx) => {
-        if (ctx.model?.provider !== "antigravity-cli" || ctx.model.api === api) return;
-        if (!await pi.setModel({ ...ctx.model, api })) throw new Error("Antigravity credentials are unavailable");
     });
 }

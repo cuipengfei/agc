@@ -1,14 +1,10 @@
 import { expect, test } from "bun:test";
 import { homedir } from "node:os";
 import * as path from "node:path";
-import type {
-    BeforeAgentStartEvent,
-    ExtensionAPI,
-    ExtensionContext,
-    ExtensionRuntime,
-} from "@oh-my-pi/pi-coding-agent";
+import type { ExtensionAPI, ExtensionContext, ProviderConfig } from "@oh-my-pi/pi-coding-agent";
 import type antigravitySchemaAdapter from "../extensions/antigravity-schema-adapter.ts";
 import type { projectAntigravityTools as projectAntigravityToolsFn } from "../extensions/antigravity-schema-adapter.ts";
+
 const globalDir = path.resolve(process.env.BUN_INSTALL ?? path.join(homedir(), ".bun"), "install/global");
 // 使用宿主当前安装路径与真实插件加载器，验证用户扩展的模块加载边界。
 const { loadLegacyPiModule } = await import(Bun.resolveSync("@oh-my-pi/pi-coding-agent/extensibility/plugins/legacy-pi-compat", globalDir));
@@ -18,9 +14,12 @@ const { projectAntigravityTools, default: register } = await loadLegacyPiModule(
     default: typeof antigravitySchemaAdapter;
 };
 const { toolWireSchema, normalizeSchemaForMCP } = await import(Bun.resolveSync("@oh-my-pi/pi-ai/utils/schema", globalDir));
-// 从当前安装版本载入真实上下文构造器，避免自行定义事件上下文接口。
-const { ExtensionRunner } = await import(Bun.resolveSync("@oh-my-pi/pi-coding-agent/extensibility/extensions/runner", globalDir));
-const { SessionManager } = await import(Bun.resolveSync("@oh-my-pi/pi-coding-agent/session/session-manager", globalDir));
+const { getProviderHooks, setProviderHooks } = await import(Bun.resolveSync("@oh-my-pi/pi-ai/provider-hooks", globalDir));
+const { streamSimple } = await import(Bun.resolveSync("@oh-my-pi/pi-ai/stream", globalDir));
+const { antigravityCliReplayedDigests } = await import(Bun.resolveSync("@oh-my-pi/pi-ai/providers/antigravity-cli", globalDir));
+const { AgyHost } = await import(Bun.resolveSync("@oh-my-pi/pi-ai/providers/antigravity-cli/host", globalDir));
+const { ModelRegistry } = await import(Bun.resolveSync("@oh-my-pi/pi-coding-agent/config/model-registry", globalDir));
+const { AuthStorage } = await import(Bun.resolveSync("@oh-my-pi/pi-coding-agent/session/auth-storage", globalDir));
 
 test("可空枚举只改变模型声明，保留原始参数与其他工具", () => {
     const source = { type: "object", properties: {
@@ -56,48 +55,15 @@ test("无可空枚举时保持原引用，null-only声明明确失败", () => {
     expect(() => projectAntigravityTools([{ name: "bad", description: "", parameters: { enum: [null] } }])).toThrow("null-only enum");
 });
 
-type Handler = (event: BeforeAgentStartEvent, ctx: ExtensionContext) => Promise<void>;
 type SelectedModel = NonNullable<ExtensionContext["model"]>;
 
-function fixture(setModel: (model: SelectedModel) => Promise<boolean>) {
-    let handler: Handler | undefined;
-    let providerName: string | undefined;
-    let providerApi: string | undefined;
-    const runner = new ExtensionRunner(
-        [],
-        {} as ExtensionRuntime,
-        "/tmp",
-        SessionManager.inMemory("/tmp"),
-        {} as ExtensionContext["modelRegistry"],
-    );
-    register({
-        registerProvider(name: string, spec: { api?: string }) {
-            providerName = name;
-            providerApi = spec.api;
-        },
-        on(event: string, callback: Handler) {
-            if (event === "before_agent_start") handler = callback;
-        },
-        setModel,
-    } as unknown as ExtensionAPI);
-    if (!handler) throw new Error("Schema handler was not registered");
-    const run = handler;
-    return {
-        providerName,
-        providerApi,
-        apply(model?: SelectedModel) {
-            return run({ type: "before_agent_start", prompt: "hello", systemPrompt: [] }, runner.createContext(model));
-        },
-    };
-}
-
 const baseModel = {
-    id: "antigravity/gemini-3-flash-callback",
-    name: "Gemini 3 Flash Callback",
+    id: "gemini-4-neon",
+    name: "Gemini 4 Neon",
     provider: "antigravity-cli",
     api: "antigravity-acp",
     reasoning: true,
-    contextLimit: 1048576,
+    contextWindow: 1048576,
 } as SelectedModel;
 
 test("消费端对投影工具二次转换后嵌套枚举仍无 null，源参数保持 null 可选", () => {
@@ -132,26 +98,137 @@ test("消费端对投影工具二次转换后嵌套枚举仍无 null，源参数
     expect(projectedRead).toBe(tools[1]);
 });
 
-test("before_agent_start 把未兼容的 antigravity-cli 切到兼容 api 且保留元数据，其余不切换", async () => {
-    const calls: SelectedModel[] = [];
-    const f = fixture(async model => { calls.push(model); return true; });
-    expect(f.providerName).toBe("antigravity-cli");
-    expect(f.providerApi).toBe("antigravity-schema-compat");
-    await expect(f.apply(baseModel)).resolves.toBeUndefined();
-    expect(calls).toEqual([{ ...baseModel, api: "antigravity-schema-compat" }]);
-    expect(calls[0]).not.toBe(baseModel);
-    for (const other of [
-        { ...baseModel, provider: "openai" },
-        { ...baseModel, provider: "google-antigravity" },
-        { ...baseModel, api: "antigravity-schema-compat" },
-    ] as SelectedModel[]) {
-        await expect(f.apply(other)).resolves.toBeUndefined();
+test("通过 ProviderHooks.stream 原位注册 antigravity-cli，不改写 model.api 且保留 antigravityCliReplayedDigests 兼容", async () => {
+    const events: string[] = [];
+    let registeredName: string | undefined;
+    let registeredConfig: ProviderConfig | undefined;
+    register({
+        registerProvider(name: string, config: ProviderConfig) {
+            registeredName = name;
+            registeredConfig = config;
+        },
+        on(event: string) {
+            events.push(event);
+        },
+        async setModel() {
+            throw new Error("should not call setModel");
+        },
+    } as unknown as ExtensionAPI);
+
+    expect(registeredName).toBe("antigravity-cli");
+    expect(registeredConfig?.api).toBeUndefined();
+    expect(registeredConfig?.streamSimple).toBeUndefined();
+    expect(typeof registeredConfig?.stream).toBe("function");
+    expect(events).toEqual([]);
+    if (!registeredName || !registeredConfig) throw new Error("Provider config was not registered");
+
+    const auth = await AuthStorage.create(":memory:");
+    const registry = new ModelRegistry(auth);
+    const previousHook = getProviderHooks("antigravity-cli");
+    try {
+        registry.registerProvider(registeredName, registeredConfig, EXTENSION_PATH);
+        expect(getProviderHooks("antigravity-cli")?.stream).toBe(registeredConfig.stream);
+    } finally {
+        setProviderHooks("antigravity-cli", previousHook);
     }
-    await expect(f.apply(undefined)).resolves.toBeUndefined();
-    expect(calls).toHaveLength(1);
+
+    // 回归校验：保留 model.api === "antigravity-acp" 时，宿主能够查询到活跃 AgyHost 的 replayedDigests；
+    // 旧版改写成自定义 api 会令 antigravityCliReplayedDigests 返回 undefined，导致 /shake 误删 thinking。
+    const host = new AgyHost("/tmp/fake-agy-dir");
+    const digests = new Set(["digest-1"]);
+    host.replayedDigests = () => digests;
+    const sessions = new Map([["antigravity-acp:acct:sess-1", host]]);
+    expect(antigravityCliReplayedDigests(baseModel, sessions, "sess-1")).toBe(digests);
+    expect(
+        antigravityCliReplayedDigests({ ...baseModel, api: "antigravity-schema-compat" } as SelectedModel, sessions, "sess-1"),
+    ).toBeUndefined();
 });
 
-test("凭据不可用时 setModel 失败明确上抛而非吞掉", async () => {
-    const f = fixture(async () => false);
-    await expect(f.apply(baseModel)).rejects.toThrow("Antigravity credentials are unavailable");
+test("注册的 stream hook 无凭据时交由 streamAntigravityCli 明确报错，且不篡改原工具参数", async () => {
+    let streamHook: ProviderConfig["stream"];
+    register({
+        registerProvider(_name: string, config: ProviderConfig) {
+            streamHook = config.stream;
+        },
+    } as unknown as ExtensionAPI);
+    if (!streamHook) throw new Error("Stream hook was not registered");
+
+    const source = {
+        type: "object",
+        properties: {
+            topic: { anyOf: [{ type: "string", enum: ["general", "news"] }, { type: "null" }] },
+        },
+    };
+    const stream = streamHook(
+        baseModel,
+        {
+            systemPrompt: [],
+            messages: [],
+            tools: [{ name: "search", description: "Search", parameters: source as never }],
+        },
+        {},
+    );
+    const final = await stream.result();
+    expect(final.stopReason).toBe("error");
+    expect(final.errorMessage).toContain("Antigravity CLI requires sign-in");
+    expect(source.properties.topic.anyOf[1]).toEqual({ type: "null" });
+});
+
+test("真实 streamSimple 经由 ProviderHooks.stream 分发到扩展 hook，保留 antigravity-acp 且正确映射 reasoning", async () => {
+    let registeredName: string | undefined;
+    let registeredConfig: ProviderConfig | undefined;
+    register({
+        registerProvider(name: string, config: ProviderConfig) {
+            registeredName = name;
+            registeredConfig = config;
+        },
+    } as unknown as ExtensionAPI);
+    if (!registeredName || !registeredConfig?.stream) throw new Error("Stream hook was not registered");
+
+    const auth = await AuthStorage.create(":memory:");
+    const registry = new ModelRegistry(auth);
+    const catalogModel = registry.getAll().find(
+        (m: SelectedModel) => m.provider === "antigravity-cli" && m.api === "antigravity-acp" && m.reasoning,
+    );
+    if (!catalogModel) throw new Error("Catalog antigravity-cli model not found");
+
+    const previousHook = getProviderHooks("antigravity-cli");
+    let intercepted: { api?: string; reasoning?: unknown } | undefined;
+    try {
+        registry.registerProvider(registeredName, registeredConfig, EXTENSION_PATH);
+        const installed = getProviderHooks("antigravity-cli")?.stream;
+        if (!installed) throw new Error("Provider hook was not installed");
+
+        // 包装已安装的扩展 hook 以观测 streamSimple -> mapOptionsForApi -> hooks.stream 的真实传参，
+        // 同时真正执行扩展 hook 体（触发 projectAntigravityTools 并交由 streamAntigravityCli 报错）。
+        setProviderHooks("antigravity-cli", {
+            stream(model, context, options) {
+                intercepted = { api: model.api, reasoning: (options as { reasoning?: unknown }).reasoning };
+                return installed(model, context, options);
+            },
+        });
+        const source = {
+            type: "object",
+            properties: {
+                topic: { anyOf: [{ type: "string", enum: ["general", "news"] }, { type: "null" }] },
+            },
+        };
+        const stream = streamSimple(
+            catalogModel,
+            {
+                systemPrompt: [],
+                messages: [],
+                tools: [{ name: "search", description: "Search", parameters: source as never }],
+            },
+            { reasoning: "high" },
+        );
+        const final = await stream.result();
+        expect(intercepted).toEqual({ api: "antigravity-acp", reasoning: "high" });
+        expect(catalogModel.api).toBe("antigravity-acp");
+        expect(final.stopReason).toBe("error");
+        expect(final.errorMessage).toContain("Antigravity CLI requires sign-in");
+        expect(source.properties.topic.anyOf[1]).toEqual({ type: "null" });
+    } finally {
+        setProviderHooks("antigravity-cli", previousHook);
+    }
 });
