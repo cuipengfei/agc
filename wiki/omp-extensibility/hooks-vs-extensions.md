@@ -1,8 +1,8 @@
 # OMP Hooks vs Extensions
 
 > Sources: OMP 18.22.0 与 18.22.2 upstream source code；OMP 19.3.0 本机扩展源码，2026-11-29；OMP 19.4.8 本机扩展源码、`inventory.ts`、`runner.ts`、`host.ts` 与 `reconcile.ts`，2026-12-07 至 12-08 直读; `types.ts:1134-1166` 与 `antigravity-web-search.ts`，2026-12-07 至 12-08；can1357/oh-my-pi v19.4.9 发布说明，2026-12-08
-> Raw: [OMP Hooks vs Extensions 源码取证](../../raw/omp-extensibility/2026-09-09-hooks-vs-extensions-source.md); [OMP Extension 与 Hook 关系修正](../../raw/omp-extensibility/2026-09-09-extension-hook-relationship.md); [模型访问接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [自定义 provider api 与会话级模型切换](../../raw/omp-extensibility/2026-11-18-registerprovider-session-model-switch.md); [当前 Antigravity 兼容扩展](../../raw/omp-auth/2026-11-29-antigravity-compatibility-direct-probe.md); [本机兼容扩展实现与 Babel 修复](../../raw/omp-extensibility/2026-12-08-antigravity-extensions-implementation-and-babel-fix.md); [同架构 ACP 桥接项目源码对照与取舍](../../raw/ai-coding-agents/2026-12-08-antigravity-acp-bridges-audit-and-adoption.md); [OMP `registerTool` `loadMode: "essential"`](../../raw/omp-extensibility/2026-12-08-omp-registertool-essential-loadmode.md); [OMP v19.4.9 发布说明摘录](../../raw/omp/2026-12-08-omp-19-4-9-release-notes.md)
-> Updated: 2026-12-08
+> Raw: [OMP Hooks vs Extensions 源码取证](../../raw/omp-extensibility/2026-09-09-hooks-vs-extensions-source.md); [OMP Extension 与 Hook 关系修正](../../raw/omp-extensibility/2026-09-09-extension-hook-relationship.md); [模型访问接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [自定义 provider api 与会话级模型切换](../../raw/omp-extensibility/2026-11-18-registerprovider-session-model-switch.md); [当前 Antigravity 兼容扩展](../../raw/omp-auth/2026-11-29-antigravity-compatibility-direct-probe.md); [本机兼容扩展实现与 Babel 修复](../../raw/omp-extensibility/2026-12-08-antigravity-extensions-implementation-and-babel-fix.md); [同架构 ACP 桥接项目源码对照与取舍](../../raw/ai-coding-agents/2026-12-08-antigravity-acp-bridges-audit-and-adoption.md); [OMP `registerTool` `loadMode: "essential"`](../../raw/omp-extensibility/2026-12-08-omp-registertool-essential-loadmode.md); [OMP v19.4.9 发布说明摘录](../../raw/omp/2026-12-08-omp-19-4-9-release-notes.md); [ProviderHooks.stream 与按 api 判定逻辑](../../raw/omp-extensibility/2026-12-13-provider-hooks-stream-and-api-keyed-consumers.md)
+> Updated: 2026-12-13
 
 ## 结论
 
@@ -57,11 +57,13 @@ if (ctx.model?.provider !== "antigravity-cli") return;
 
 ## 自定义 provider api 与会话级模型切换
 
-`registerProvider` 可以只提供 `api` 与 `streamSimple`，不改模型目录或认证。内置 api 不能覆盖；`models.yml` 的 `modelOverrides` 中 `api` 只接受已知值，不能用配置新增自定义 api。
+替换某个 provider 的线路调用有两条路：`registerProvider(name, { api, streamSimple })` 注册自定义 api，或 `registerProvider(name, { stream })` 安装 `ProviderHooks.stream`。后者只换线路调用，模型的 `api` 保持不变，选项映射、目录策略、凭据与所有按 `api` 判定的消费者行为照旧；`stream()` 与 `streamSimple()` 都在 custom api registry 之前分派给 hook。
 
-`pi.setModel` 转到 `session.setModel`，`persist` 默认为 `false`，切换只作用于当前会话。`before_agent_start` 中可以按 `ctx.model?.provider` 判断，再调用 `pi.setModel({ ...ctx.model, api })`。
+改 `api` 的代价是静默破坏按 `api` 判定的一整类宿主逻辑。`antigravityCliReplayedDigests()` 第一行就是 `if (model?.api !== "antigravity-acp") return undefined;`，而 `session-maintenance.ts` 用它的结果决定 `/shake` 是否跳过活跃会话已持有的 `thinking` 块；自定义 api 一上，该保护即失效。因此优先用 `ProviderHooks.stream`，只在确实需要新 api 名时才注册 `streamSimple`。
 
-扩展目录由加载器自动发现（`loader.ts:725-800`、`builtin.ts:513-524`），显式配置路径不是必要条件。`streamSimple` 收到的 `context.tools` 可以在代理官方 provider 前替换；上游对应的工具投影在 `host.ts:854-858`。具体 Antigravity 案例见 [ACP provider 文章](../omp-auth/antigravity-cli-acp-provider.md)。
+内置 api 不能覆盖；`models.yml` 的 `modelOverrides` 中 `api` 只接受已知值，不能用配置新增自定义 api。`pi.setModel` 转到 `session.setModel`，`persist` 默认为 `false`，切换只作用于当前会话；`before_agent_start` 中可按 `ctx.model?.provider` 判断再调用它，但会话级切 `api` 会改变后续所有按 `api` 判定的行为。
+
+扩展目录由加载器自动发现（`loader.ts:725-800`、`builtin.ts:513-524`），显式配置路径不是必要条件。`streamSimple` 与 `ProviderHooks.stream` 收到的 `context.tools` 都可以在代理官方 provider 前替换；上游对应的工具投影在 `host.ts:854-858`。具体 Antigravity 案例见 [ACP provider 文章](../omp-auth/antigravity-cli-acp-provider.md)。
 
 ## `registerTool` 的发现级别与审批档位
 

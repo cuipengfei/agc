@@ -3765,3 +3765,11 @@
 ## [2026-12-13] ingest | System Design 与 Software Architecture 的界线及代表流派
 - Disposition: New
 - Raw: raw/software-architecture/2026-12-13-system-design-vs-software-architecture-schools.md
+
+## [2026-12-13] ingest | antigravity-cli 的 150000 字节重放上限：五类触发路径与恢复语义
+- Disposition: New; Update
+- Raw: raw/omp-auth/2026-12-13-antigravity-replay-limit-15-hit-taxonomy.md
+- Raw: raw/omp-extensibility/2026-12-13-provider-hooks-stream-and-api-keyed-consumers.md
+- Created: antigravity-cli 的 150000 字节重放上限：五类触发路径与恢复语义
+- Updated: OMP `antigravity-cli`：把 Google Antigravity CLI 包装成 ACP provider
+- Updated: OMP Hooks vs Extensions
