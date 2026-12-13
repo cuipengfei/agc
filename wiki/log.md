@@ -3717,3 +3717,13 @@
 - Disposition: Update
 - Raw: raw/ai-coding-agents/2026-12-13-aistudio2api-camoufox-control-and-dbsc-vs-aistudio-strategy.md
 - Updated: Gemini Web2API：Windows Chrome Cookie 自动同步与恢复; AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）
+
+## [2026-12-13] ingest | 全局 CLAUDE.md 与 WATCHDOG.md 编码规则外置、@ 导入实测与可读性审查
+- Disposition: Update
+- Raw: raw/harness-engineering/2026-12-13-claude-md-watchdog-split-and-at-import.md
+- Updated: wiki/harness-engineering/instruction-file-structure-and-attention-budget.md; wiki/harness-engineering/agent-expression-coherence-and-claude-md-rules.md; wiki/harness-engineering/watchdog-review-design.md
+
+## [2026-12-13] ingest | pstack 与 mattpocock/skills 事后复盘与持续改进类 Skill 分层盘点
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-13-pstack-matt-retrospective-skills.md
+- Updated: wiki/ai-coding-agents/pstack-vs-matt-skill-selection.md

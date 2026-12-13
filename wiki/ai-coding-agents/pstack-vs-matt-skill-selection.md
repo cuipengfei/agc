@@ -1,12 +1,12 @@
 # pstack 与 matt 的同场景选型
 
-> Sources: 本机 skills lock 计数与 SKILL.md frontmatter 逐字读取, 2026-11-20
-> Raw: [同场景配对 frontmatter 摘录](../../raw/ai-coding-agents/2026-11-20-pstack-matt-same-scenario-pairs.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [Lauren Tan、Matt Pocock 与 Nightshift：长跑和过夜审查工作流摘录](../../raw/ai-coding-agents/2026-12-12-poteto-matt-nightshift-review-workflows.md)
-> Updated: 2026-12-12
+> Sources: 本机 skills lock 计数与 SKILL.md frontmatter 逐字读取, 2026-11-20; 本机 `.skill-lock.json` 计数更新与事后复盘类 Skill 分层盘点, 2026-12-13
+> Raw: [同场景配对 frontmatter 摘录](../../raw/ai-coding-agents/2026-11-20-pstack-matt-same-scenario-pairs.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [Lauren Tan、Matt Pocock 与 Nightshift：长跑和过夜审查工作流摘录](../../raw/ai-coding-agents/2026-12-12-poteto-matt-nightshift-review-workflows.md); [pstack 与 mattpocock/skills 事后复盘与持续改进类 Skill 分层盘点](../../raw/ai-coding-agents/2026-12-13-pstack-matt-retrospective-skills.md)
+> Updated: 2026-12-13
 
 ## Overview
 
-本机同时安装 pstack（lock 计 57 个）与 mattpocock/skills（lock 计 30 个）。两族的技能名几乎不重叠，但用户处境高度重叠：跨会话接力、磨想法、做计划、写测试、并行实现、修 bug、审查、复盘，两边各有对应物。本文按 14 组同场景配对给出选型判据，并先交代两族技能的真实触发档位——frontmatter 的 `disable-model-invocation` 只挡宿主按 description 自动加载，pstack 侧真正的调度者是 `/poteto-mode` 与 playbook 正文；matt 侧无该行的是模型可自动加载。
+本机同时安装 pstack（2026-11-20 记录 57 个，2026-12-13 lock 计 59 个）与 mattpocock/skills（2026-11-20 记录 30 个，2026-12-13 lock 计 34 个）。两族的技能名几乎不重叠，但用户处境高度重叠：跨会话接力、磨想法、做计划、写测试、并行实现、修 bug、审查、复盘，两边各有对应物。本文按 14 组同场景配对给出选型判据，并先交代两族技能的真实触发档位——frontmatter 的 `disable-model-invocation` 只挡宿主按 description 自动加载，pstack 侧真正的调度者是 `/poteto-mode` 与 playbook 正文；matt 侧无该行的是模型可自动加载。
 
 ## 触发档位
 
@@ -53,6 +53,15 @@ principle 的用法以 poteto-help 原文为准："The user rarely invokes one. 
 Matt 的路线先用 `/grill-me` 问透需求，经 `/to-spec` 写规格、`/to-tickets` 切票；挂机前运行 `ralph-once.sh`，由人盯住第一轮，检查任务、验证和反馈循环。后续用 `progress.txt` 在各轮之间传递进度，在 Docker 沙盒内运行，并设轮次上限：小活 5–10 轮，大活 30–50 轮。把可逆的双向门决策交给代理推进，不可逆的单向门留给人判断。`/loop-me` 的 Push right 将可自主处理的决策尽量向后推，Brief 则在检查点向人简报。
 
 Lauren 的路线以 `autopilot-full` 驱动更重装的自主推进，配合 `/show-me-your-work` 留下决策与工作记录，再用 `/ketchup` 恢复上下文、接回工作。长跑选型上，明确规格和票、需要沙盒与轮次护栏时偏向 Matt；需要更完整的后台编排和可追溯决策账本时偏向 Lauren。两条路线都不能用挂机替代人的检查与审查。
+
+## 2026-12-13 补：事后复盘与持续改进的四层认知顺序
+
+围绕「事后回头复盘、改进环境或资产、让下次干活更顺」这一目标，核对 `/home/cpf/.agents/.skill-lock.json` 与两族候选 `SKILL.md` 及 `ask-matt`、`poteto-help` 后，共有 8 个核心 skill、1 条底层原则与 1 个内建复盘循环的编排器，按从单次到长期分为四层：
+
+1. **单次会话复盘（趁热打铁）**：`reflect`（pstack）挖掘当前会话 transcript，把具体摩擦转化为对已有 skill 的定点修改；`retro`（mattpocock）按 7 个维度改进 agent 工作环境而非业务代码；`chief-of-staff`（mattpocock 编排器）每 5 次子 agent 会话抽 1 次运行 `retro`，并把教训按日期与 commit 写进 wiki。
+2. **跨会话模式固化（同类问题反复出现）**：`automate-me`（pstack）多切片挖掘近 2–4 周历史会话，生成或更新个人 `-mode` skill；`correct`（pstack）按「架构 → 类型/lint → 测试 → 文档」的层级封口重复出现两次以上的错误，并用历史失误证明检查有效；底层原则 `principle-encode-lessons-in-structure`（pstack）主张把教训优先编码进结构与自动检查，而非只往提示词里堆文字。
+3. **规则与文档瘦身（积累变臃肿时）**：`no-prose`（pstack）自上而下清理 agent 文本，先把可检查项编码化，再对残余判断类文字做三组盲测消融，验证删掉后是否真的变差。
+4. **地基与验收保鲜（防结构与验证漂移）**：`improve-codebase-architecture`（mattpocock）按 `git log` 热点扫描浅模块并输出 HTML 报告，联动 `GLOSSARY.md` 与 ADR；`maintain-verification-skill`（pstack）校准端到端验证地图；`maintain-formal-verification-skill`（pstack）校准 TLA+/Lean 4 形式化模型。
 
 ## See Also
 

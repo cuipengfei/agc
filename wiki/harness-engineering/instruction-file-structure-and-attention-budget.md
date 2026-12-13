@@ -1,8 +1,8 @@
 # 指令文件的结构审计：字节位置、跨文件冲突与拦截分流
 
-> Sources: 本机 `~/.claude/CLAUDE.md` 与 `~/.omp/agent/WATCHDOG.md` 的字节位置统计，2026-12-08; Lost in the Middle（`arXiv:2307.03172`）; IFScale（`arXiv:2507.11538`）; Chroma Context Rot; Anthropic Effective context engineering for AI agents、Equipping agents with Agent Skills、Demystifying evals for AI agents; Birgitta Böckeler, Harness engineering for coding agent users, 2026-04-02; Claude Code Docs（memory、debug-your-config）
-> Raw: [全局 CLAUDE.md 反模式审计、优先级重排与活人感改写](../../raw/harness-engineering/2026-12-08-claude-md-antipatterns-and-instruction-precedence.md); [WATCHDOG.md 体量压缩与发送路径闭合](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md); [Git 回滚与免责短语两条规则的正则与误报门禁](../../raw/omp-ttsr/2026-12-08-git-rollback-and-cya-rules.md)
-> Updated: 2026-12-08
+> Sources: 本机 `~/.claude/CLAUDE.md` 与 `~/.omp/agent/WATCHDOG.md` 的字节位置统计，2026-12-08; Lost in the Middle（`arXiv:2307.03172`）; IFScale（`arXiv:2507.11538`）; Chroma Context Rot; Anthropic Effective context engineering for AI agents、Equipping agents with Agent Skills、Demystifying evals for AI agents; Birgitta Böckeler, Harness engineering for coding agent users, 2026-04-02; Claude Code Docs（memory、debug-your-config）; 本机规则文件编码外置、@ 导入验证与 RuleRefactorLossAudit 两轮审查（commit `6422818`）, 2026-12-13
+> Raw: [全局 CLAUDE.md 反模式审计、优先级重排与活人感改写](../../raw/harness-engineering/2026-12-08-claude-md-antipatterns-and-instruction-precedence.md); [WATCHDOG.md 体量压缩与发送路径闭合](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md); [Git 回滚与免责短语两条规则的正则与误报门禁](../../raw/omp-ttsr/2026-12-08-git-rollback-and-cya-rules.md); [全局 CLAUDE.md 与 WATCHDOG.md 编码规则外置、@ 导入实测与可读性审查](../../raw/harness-engineering/2026-12-13-claude-md-watchdog-split-and-at-import.md)
+> Updated: 2026-12-13
 
 ## 概述
 
@@ -71,6 +71,14 @@
 ## 七、执行成本
 
 同一次审查耗时 18 分 50 秒，10 次请求。回溯原因不在任务难度，在派发方式：给了 5 个串联步骤加 `effort: hi`，子代理开局又额外加载 6 份辅助 skill，接着三次调用当时尚未停用的 `ctx_execute`（报 `Project source --agent is missing`），最后靠分段 `bash` 补读被截断的原文。只读审查的合理形态是直接 `read` 目标文件加一次 `git show` 对比基线，不需要方法论 skill。
+
+## 八、2026-12-13 后续：编码分支外置、高频红线回补与两轮审查
+
+2026-12-13 用 `writing-for-agents` 与 `no-prose` 复审全局 `/home/cpf/.claude/CLAUDE.md` 与 `/home/cpf/.omp/agent/WATCHDOG.md`（commit `6422818`，5 files changed, 147 insertions(+), 83 deletions(-)），验证了一条常驻预算的分界线：**按场景分支可以外置，高频短红线必须常驻**。
+
+- **编码分支外置**：新建 `/home/cpf/.claude/coding-rules.md`（31 行，3803 bytes，`manifest.json` 新增 `claude-coding-rules`），承接写代码、改配置、查仓库或动 git 时的约束，`CLAUDE.md` 保留按需读取指针。`claude/CLAUDE.md` 由 94 行、19,688 bytes 降至 57 行、12715 bytes（减少 6,973 bytes，降幅 35.4%）。
+- **高频短红线回补**：初版曾把 `--no-verify`、10 句免责套话、25 组禁用词与单字禁字移出主文件；但 OMP 侧两条 TTSR 规则（`block-cya-and-br` 与 `no-git-rollback-or-no-verify`）属 `after-gap`（`repeatGap=5`）事后补救，且不覆盖 Claude Code、Codex、OpenCode、Gemini CLI。评估后将这些红线（含紧凑单行 25 组禁词、6 句说教禁语及「番茄炒蛋（无东坡肉）」反例）回补至 `CLAUDE.md` 常驻，例句与完整对照表留在 `claude/writing-style-reference.md`（89 行，4632 bytes）。
+- **两轮 `RuleRefactorLossAudit`（`copilot-api/gpt-6.1-sol:high`）**：第一轮防丢失审查对照 2026-12-08 基线查出 7 处压缩遗漏或引用不一致（纯文档/配置核验入口、英文词典语法豁免、首次引入概念先解释与比较只写增量、形容词/比喻/医疗警告禁令、改稿保护条目、`WATCHDOG.md` 两条 `nit` 规则、OMP 源码改写为完整绝对路径/URL），全部补回。第二轮真人可读性审查先自查替换 9 处压缩怪词（如「不写过程白」「不反问推进」），并把 `WATCHDOG.md` 一条 200+ 字的 `nit` 长句改为「说话啰嗦或措辞不当」与「用词与引用毛病」两条；审稿人再查出 1 处语义收窄（拟人化范围缩窄为「思考或决定」）、2 处规则正文自踩禁字（「偏」「硬」）与 15 处电报体/公文腔表述，全部改写为自然现代中文。
 
 ## See Also
 

@@ -1,9 +1,9 @@
 # Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册
 
-> Sources: Local `~/.claude/CLAUDE.md` & `~/.agents/.skill-lock.json`, 2026-10-24; Microsoft Research & Salesforce Research (`arXiv:2505.06120v1`), 2025; Meta AI S2A (`arXiv:2311.11829`) & CoVe; skills.sh ecosystem pages, 2026-10-24; Wikipedia `WP:AIDISCLAIMER`、Graphite Research AI Tells、The Strategic Linguist、LessWrong `n=900` 实验, 2026-10-25; 本机全局 Skill 来源记录与用户批注, 2026-10-25; 用户批准的验证条款, 2026-10-25; 三轮 Plannotator 批注与重排定稿, 2026-11-14; OpenAI GPT-6 Astra 提示词指南与 Rethinking skills 博客, 2026-09; 本机 `manifest.json`、`./pull.sh` 与 unittest 实测, 2026-11-21; Herdr 标签栏左对齐提问事故, 2026-11-24
+> Sources: Local `~/.claude/CLAUDE.md` & `~/.agents/.skill-lock.json`, 2026-10-24; Microsoft Research & Salesforce Research (`arXiv:2505.06120v1`), 2025; Meta AI S2A (`arXiv:2311.11829`) & CoVe; skills.sh ecosystem pages, 2026-10-24; Wikipedia `WP:AIDISCLAIMER`、Graphite Research AI Tells、The Strategic Linguist、LessWrong `n=900` 实验, 2026-10-25; 本机全局 Skill 来源记录与用户批注, 2026-10-25; 用户批准的验证条款, 2026-10-25; 三轮 Plannotator 批注与重排定稿, 2026-11-14; OpenAI GPT-6 Astra 提示词指南与 Rethinking skills 博客, 2026-09; 本机 `manifest.json`、`./pull.sh` 与 unittest 实测, 2026-11-21; Herdr 标签栏左对齐提问事故, 2026-11-24; 本机规则文件编码外置、外部路径偏好与 RuleRefactorLossAudit 两轮审查（commit `6422818`）, 2026-12-13
 > Raw: [Agent 多轮表达一致性规则、外部研究与 CLAUDE.md 最终定稿摘录](../../raw/harness-engineering/2026-10-24-claude-md-expression-rules-and-multi-turn-study.md); [「不能证明」免责句式的禁令与 Best Guess 替代规则](../../raw/harness-engineering/2026-10-25-cannot-prove-ban-and-best-guess-rules.md); [不确定性写法条款：缺少什么与下一步确认](../../raw/harness-engineering/2026-10-25-uncertainty-wording-clause.md); [表达规则复刻的 Skill 依赖与来源记录](../../raw/harness-engineering/2026-10-25-expression-skill-dependency-sources.md); [按任务类型与授权范围选择验证方式](../../raw/harness-engineering/2026-10-25-task-scoped-verification-rule.md); [防御式免责表达的治理与规则强化](../../raw/harness-engineering/2026-11-05-anti-cya-disclaimer-governance.md); [主代理与 Advisor 共用的反免责表达标准](../../raw/harness-engineering/2026-11-05-shared-anti-cya-checklist.md); [CLAUDE.md 三轮 Plannotator 批注的重排与定点定稿](../../raw/harness-engineering/2026-11-14-claude-md-reorg-and-annotation-refinements.md); [CLAUDE.md 定稿全文快照（2026-11-14）](../../raw/harness-engineering/2026-11-14-claude-md-final-snapshot.md); [CLAUDE.md 的 GPT-6 反模式硬化与仓库内复刻路径](../../raw/harness-engineering/2026-11-21-claude-md-gpt6-hardening-and-repo-replication.md); [Herdr 标签栏左对齐提问被扩大成源码修改](../../raw/harness-engineering/2026-11-24-herdr-tab-bar-question-overexecution.md); [重述触发范围收窄与输出格式规则新增](../../raw/harness-engineering/2026-11-29-restatement-scope-narrowing-and-output-format-rules.md)
-> Raw: [agy 全局规则加载、尺寸上限与软链接实测](../../raw/ai-coding-agents/2026-12-02-agy-global-rules-loading-and-budget.md); [全局 CLAUDE.md 反模式审计、优先级重排与活人感改写](../../raw/harness-engineering/2026-12-08-claude-md-antipatterns-and-instruction-precedence.md); [WATCHDOG.md 体量压缩与发送路径闭合](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md)
-> Updated: 2026-12-08
+> Raw: [agy 全局规则加载、尺寸上限与软链接实测](../../raw/ai-coding-agents/2026-12-02-agy-global-rules-loading-and-budget.md); [全局 CLAUDE.md 反模式审计、优先级重排与活人感改写](../../raw/harness-engineering/2026-12-08-claude-md-antipatterns-and-instruction-precedence.md); [WATCHDOG.md 体量压缩与发送路径闭合](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md); [全局 CLAUDE.md 与 WATCHDOG.md 编码规则外置、@ 导入实测与可读性审查](../../raw/harness-engineering/2026-12-13-claude-md-watchdog-split-and-at-import.md)
+> Updated: 2026-12-13
 
 ## Overview
 
@@ -315,6 +315,15 @@ skill 里自带的只交改写稿、逐段确认、写文件等流程，只有�
 最终为 94 行、19,688 bytes，距 24,000 bytes 余量 4,312 bytes。
 
 重写过程中出现过的两次回退值得记录。第一次精简把「响应简洁、具体」「处理警告」「修改时覆盖引用与相关文档」「历史召回用宿主记忆工具」「英文词典语法限制只管英文」等条款删掉，审查列出 14 项 findings，其中 8 项属彻底丢失。把七条多轮表达规范整体下沉到参考文件后，日常对话失去必读入口，七条里五条退化成可选参考——指针的触发条件写窄，等于把材料藏起来。
+
+## 2026-12-13：编码分支外置、高频短红线回补与外部路径完整引用
+
+在 2026-12-08 基线（`CLAUDE.md` 94 行、19,688 bytes）上，2026-12-13 使用 `writing-for-agents` 与 `no-prose` 做进一步瘦身并同步入库（commit `6422818`，5 files changed, 147 insertions(+), 83 deletions(-)）：
+
+- **文件布局调整**：`claude/CLAUDE.md` 降至 57 行、12715 bytes（减少 6,973 bytes，降幅 35.4%）；新建 `claude/coding-rules.md`（31 行，3803 bytes，同步至 `/home/cpf/.claude/coding-rules.md`，`manifest.json` 新增 `claude-coding-rules`）承接写代码、改配置、查仓库与 git 规则；`claude/writing-style-reference.md` 扩充至 89 行、4632 bytes，收齐完整 25 组禁用词、10 句免责套话与中英文反例。
+- **新增外部引用偏好**：凡引用当前仓库之外的源代码、配置文件、本地路径或外部项目，一律给出完整绝对路径或完整 URL，不得只写相对片段或简称；当前仓库内文件用相对路径。
+- **高频短红线维持常驻**：`--no-verify`、10 句免责套话、紧凑单行 25 组禁词、单字禁字、6 句说教禁语以及「番茄炒蛋（无东坡肉）」反例均保留在 `CLAUDE.md` 正文，不依赖 OMP 的 `after-gap`（`repeatGap=5`）TTSR 规则（`block-cya-and-br`、`no-git-rollback-or-no-verify`），避免在 Claude Code、Codex、OpenCode、Gemini CLI 等宿主上失效。
+- **两轮 `RuleRefactorLossAudit`（`copilot-api/gpt-6.1-sol:high`）**：第一轮补回 7 处压缩遗漏（纯文档/配置核验入口、英文词典语法豁免、首次引入概念先解释与比较只写增量、形容词/比喻/医疗警告禁令、改稿保护条目、`WATCHDOG.md` 两条 `nit` 规则、OMP 源码改写为完整绝对路径/URL）；第二轮在自查替换 9 处压缩怪词后，再修正 1 处语义收窄（拟人化范围缩窄为「思考或决定」）、2 处正文自踩禁字（「偏」「硬」）与 15 处电报体/公文腔表述。
 
 ## See Also
 

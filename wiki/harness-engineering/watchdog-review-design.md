@@ -1,8 +1,8 @@
 # watchdog-review-design
 
-> Sources: raw/harness-engineering/2026-09-20-watchdog-review-design.md, 2026-09-20; 本会话 WATCHDOG.md 重构记录, 2026-09-26; WATCHDOG.md 免责句式禁令与共用反免责清单, 2026-10-25, 2026-11-05; 表达与审查规则改动, 2026-11-22; WATCHDOG.md 体量压缩与发送路径闭合, 2026-12-08
-> Raw: [watchdog 审查设计笔记摘录](../../raw/harness-engineering/2026-09-20-watchdog-review-design.md); [WATCHDOG.md 重构与 jevify 盘点](../../raw/harness-engineering/2026-09-26-watchdog-md-restructure.md); [「不能证明」免责句式的禁令与 Best Guess 替代规则](../../raw/harness-engineering/2026-10-25-cannot-prove-ban-and-best-guess-rules.md); [防御式免责表达的治理与规则强化](../../raw/harness-engineering/2026-11-05-anti-cya-disclaimer-governance.md); [主代理与 Advisor 共用的反免责表达标准](../../raw/harness-engineering/2026-11-05-shared-anti-cya-checklist.md); [表达与 Watchdog 审查规则改动](../../raw/harness-engineering/2026-11-22-writing-and-watchdog-config-changes.md); [WATCHDOG.md 体量压缩、发送路径闭合与跨文件冲突矩阵](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md)
-> Updated: 2026-12-08
+> Sources: raw/harness-engineering/2026-09-20-watchdog-review-design.md, 2026-09-20; 本会话 WATCHDOG.md 重构记录, 2026-09-26; WATCHDOG.md 免责句式禁令与共用反免责清单, 2026-10-25, 2026-11-05; 表达与审查规则改动, 2026-11-22; WATCHDOG.md 体量压缩与发送路径闭合, 2026-12-08; OMP watchdog.ts/at-imports.ts 源码核验、expandAtImports 测试与 RuleRefactorLossAudit 两轮审查（commit `6422818`）, 2026-12-13
+> Raw: [watchdog 审查设计笔记摘录](../../raw/harness-engineering/2026-09-20-watchdog-review-design.md); [WATCHDOG.md 重构与 jevify 盘点](../../raw/harness-engineering/2026-09-26-watchdog-md-restructure.md); [「不能证明」免责句式的禁令与 Best Guess 替代规则](../../raw/harness-engineering/2026-10-25-cannot-prove-ban-and-best-guess-rules.md); [防御式免责表达的治理与规则强化](../../raw/harness-engineering/2026-11-05-anti-cya-disclaimer-governance.md); [主代理与 Advisor 共用的反免责表达标准](../../raw/harness-engineering/2026-11-05-shared-anti-cya-checklist.md); [表达与 Watchdog 审查规则改动](../../raw/harness-engineering/2026-11-22-writing-and-watchdog-config-changes.md); [WATCHDOG.md 体量压缩、发送路径闭合与跨文件冲突矩阵](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md); [全局 CLAUDE.md 与 WATCHDOG.md 编码规则外置、@ 导入实测与可读性审查](../../raw/harness-engineering/2026-12-13-claude-md-watchdog-split-and-at-import.md)
+> Updated: 2026-12-13
 
 Advisor 自审需要结构化框架，以便区分可观测的会话数据、Advisor 的明确断言，以及缺少可核对证据的部分。
 
@@ -74,6 +74,14 @@ Advisor 的提醒曾反复使用「X 不能证明 Y」这类句式，并把同�
 压缩前查到的六处跨文件冲突：下一步建议新口径未同步到 Advisor；AI 禁用词 25 组对 18 组；「三点排比」单侧存在；模糊归因约束单侧存在；Ponytail 要求结尾报跳过项，而 `CLAUDE.md` 与 `WATCHDOG.md` 都禁止；`WATCHDOG.md` 正文自己踩到「确实」「拆成」「硬套」。
 
 同一轮核查发现硬拦截的缺口：本机审批模式为 `yolo`，既有 5 条 OMP 规则没覆盖 `git` 回滚、`--no-verify`、十句免责短语与 `<br>`；Claude Code 的 `permissions.ask` 覆盖 `git reset --hard`、`git checkout --`、`git clean`，缺 `git restore`、`git revert` 与 `--no-verify`。为此新增两条 TTSR 规则，详见 [TTSR 规则可靠性与误报案例](../omp-ttsr/rule-design-and-false-positive-cases.md)。这类规则是命中后注入提醒，不是硬阻断。
+
+## @ 导入机制核验与可读性改写（2026-12-13）
+
+2026-12-13 重构（commit `6422818`）解决了 `WATCHDOG.md` 引用共享写作清单时的加载语义问题：
+
+- **源码核验**：`/home/cpf/.omp/agent/WATCHDOG.yml` 虽授予 Watchdog `read` 工具，但未配置启动必读触发条件。核查 `/home/cpf/.bun/install/global/node_modules/@oh-my-pi/pi-coding-agent/src/advisor/watchdog.ts` 与 `/home/cpf/.bun/install/global/node_modules/@oh-my-pi/pi-coding-agent/src/discovery/at-imports.ts`（以及 `session-advisors.ts`、`advise-tool.ts`）确认：`discoverWatchdogFiles` 会调用 `expandAtImports` 自动展开独立的 `@path` 导入，但不会展开反引号包裹的普通文件路径。
+- **`expandAtImports` 展开验证**：在 `omp/agent/WATCHDOG.md`（64 行，9021 bytes）末尾接入 `@/home/cpf/.claude/writing-style-reference.md` 后，用 `bun` 直接调用 `expandAtImports` 测试 `/home/cpf/.omp/agent/WATCHDOG.md`，原文件从 9,021 bytes 展开为 13,608 bytes（增长 4,587 bytes），展开内容包含完整 25 组禁用词与 10 句免责话。
+- **审查补齐与可读性改写**：两轮 `RuleRefactorLossAudit`（`copilot-api/gpt-6.1-sol:high`）补回压缩时遗漏的 2 条 `nit` 规则，把一条 200+ 字的 `nit` 长句分为「说话啰嗦或措辞不当」与「用词与引用毛病」两条，并清除了电报体、公文腔与自踩禁字（「偏」「硬」）。
 
 ## 相关
 
