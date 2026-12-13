@@ -287,13 +287,13 @@
   "label": "工具活动显示模式",
   "desc": "控制由模型发起的工具调用在会话记录中的展示方式。可选值 detailed / concise / hidden，默认 detailed；concise 为每次调用绘制单行状态，通过切换工具输出开关可展开完整卡片。"
  },
- "display.showTokenUsage": {
-  "label": "显示 Token 用量",
-  "desc": "在 assistant 消息上显示每一轮的 token 用量"
+ "display.usage.enabled": {
+  "label": "用量行",
+  "desc": "在 assistant 回复下方显示用量信息；具体显示哪些字段由 display.usage.items 决定。"
  },
- "display.showTurnTime": {
-  "label": "显示轮次耗时",
-  "desc": "在 assistant 消息的用量行上显示从提交到返回的总耗时（包括工具调用）"
+ "display.usage.items": {
+  "label": "用量显示项",
+  "desc": "选择用量行包含的字段：turn.* 项在整轮结束的回复下方绘制一行，request.* 项在每次请求下方各绘制一行。"
  },
  "display.cacheMissMarker": {
   "label": "缓存未命中标记",
@@ -541,7 +541,7 @@
  },
  "defaultThinkingLevel": {
   "label": "思维级别",
-  "desc": "具备思维能力的模型的推理深度"
+  "desc": "具备思维能力的模型的推理深度或模式（含仅支持特定 Codex 模型的 persistent 持续推理模式）。"
  },
  "hideThinkingBlock": {
   "label": "隐藏思维块",
@@ -2097,7 +2097,7 @@
  },
  "task.maxEffort": {
   "label": "单次 Spawn 最大 Effort",
-  "desc": "task 工具的单次 spawn effort 提示允许的最大推理 effort。较低的值可阻止调用者把子代理提升到高于此上限；默认值保留模型的完整范围。"
+  "desc": "task 工具的单次 spawn effort 提示或按调用指定模型允许的最大推理 effort；即使设为 max 也会排除 persistent 持续推理模式。"
  },
  "task.disabledAgents": {
   "label": null,
@@ -2261,7 +2261,7 @@
  },
  "extensionHandlers.modeControl": {
   "label": "扩展模式控制",
-  "desc": "允许扩展通过 ctx.sessionModes.set() 进入或退出 plan、vibe、goal 和 loop 模式；关闭后仍可读取模式状态。"
+  "desc": "允许扩展通过 ctx.sessionModes.set() 进入或退出 plan、vibe、precise、goal 和 loop 模式；关闭后仍可读取模式状态。"
  },
  "extensionRenderers.assistantText": {
   "label": "扩展回答渲染",

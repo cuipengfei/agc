@@ -494,6 +494,54 @@
         "daemon/modules/provider-slots.ts",
         "ui/overlays/settings/provider-limits.tsx:20-29,70-100"
       ]
+    },
+    "display.usage.enabled": {
+      "version": "19.6.0",
+      "paths": [
+        "modes/settings.ts:973-983,1015-1017",
+        "modes/interactive-mode.ts:579,855,3814,3884,3913",
+        "ui/transcript/messages/assistant-message.tsx:152,783"
+      ]
+    },
+    "display.usage.items": {
+      "version": "19.6.0",
+      "paths": [
+        "modes/settings.ts:985-1017",
+        "config/settings.ts:3475-3507",
+        "modes/interactive-mode.ts:580,855,3814,3884,3914",
+        "modes/controllers/event-controller.ts:2843",
+        "modes/utils/ui-helpers.ts:607,1216",
+        "ui/transcript/messages/assistant-message.tsx:152,783"
+      ]
+    },
+    "defaultThinkingLevel": {
+      "version": "19.6.0",
+      "paths": [
+        "session/settings.ts:282-294",
+        "thinking/levels.ts:22-56",
+        "session/agent-session.ts:17002-17017",
+        "main.ts:1212-1216",
+        "../../pi-catalog/src/effort.ts:9-26",
+        "../../pi-ai/src/stream.ts:1109,1418"
+      ]
+    },
+    "extensionHandlers.modeControl": {
+      "version": "19.6.0",
+      "paths": [
+        "extensibility/settings.ts:165-176",
+        "modes/interactive-mode.ts:3366,3415-3465",
+        "extensibility/extensions/types.ts:1799,1818",
+        "slash-commands/builtin-modes.ts:375-388"
+      ]
+    },
+    "task.maxEffort": {
+      "version": "19.6.0",
+      "paths": [
+        "task/settings.ts:713-755",
+        "thinking/levels.ts:384-431,446-465",
+        "task/executor.ts:5836",
+        "task/persisted-revive.ts:505-509,584"
+      ]
     }
   }
 }
