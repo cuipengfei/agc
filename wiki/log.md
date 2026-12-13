@@ -3712,3 +3712,8 @@
 - Disposition: Update
 - Raw: raw/omp-tips/2026-12-13-omp-command-semantics-source-audit.md
 - Updated: wiki/omp-tools/builtin-tools-and-internal-urls.md; wiki/omp-modes/modes-and-magic-keywords.md
+
+## [2026-12-13] ingest | AIStudio2API 的账户状态与 Windows 远程续签
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-13-aistudio2api-camoufox-control-and-dbsc-vs-aistudio-strategy.md
+- Updated: Gemini Web2API：Windows Chrome Cookie 自动同步与恢复; AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）

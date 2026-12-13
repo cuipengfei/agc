@@ -1,8 +1,8 @@
 # AIStudio2API 的账户状态与 Windows 远程续签
 
-> Sources: Mag1cFall/AIStudio2API v0.3.17 源码直读（internal/app/admin.go、internal/aistudio/accounts.go、internal/aistudio/service.go、internal/chromeauth/、internal/setup/、internal/api/router.go，commit 5deae85ad37f6073cd475d3f5e5b6c77c6da0181）；仓库 docs/development.md；上游 Issue #137、#193、#374；Google AI Studio 验证官方文档；本机 WSL 服务与 Windows 客户端实测，2026-12-06；本机 Windows 独立实例与 CDP 导入实测，2026-12-07；2026-12-09 续签恢复、最小生成请求与 Camoufox 证据复核
-> Raw: [AIStudio2API 的 verify-account 状态机与 Windows 远程续签](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-account-state-and-pairing.md); [AIStudio2API 验证完成后的收尾与进程形态](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-completion-and-process-topology.md); [AIStudio2API 账号验证风控：上游 Issue #137、#193、#374 原文摘录](../../raw/ai-coding-agents/2026-12-07-aistudio2api-verification-community-signals.md); [AIStudio2API Windows 实例与 CDP 导入实测](../../raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md); [AIStudio2API v0.3.18 升级、续签恢复与验证闸门](../../raw/ai-coding-agents/2026-12-09-aistudio2api-upgrade-renewal-and-verification.md)
-> Updated: 2026-12-09
+> Sources: Mag1cFall/AIStudio2API v0.3.17 源码直读（internal/app/admin.go、internal/aistudio/accounts.go、internal/aistudio/service.go、internal/chromeauth/、internal/setup/、internal/api/router.go，commit 5deae85ad37f6073cd475d3f5e5b6c77c6da0181）；仓库 docs/development.md；上游 Issue #137、#193、#374；Google AI Studio 验证官方文档；本机 WSL 服务与 Windows 客户端实测，2026-12-06；本机 Windows 独立实例与 CDP 导入实测，2026-12-07；2026-12-09 续签恢复、最小生成请求与 Camoufox 证据复核；2026-12-13 v0.4.0 切 camoufox 对照、扫码被拒与定时续签刷状态实测；Google Security Blog DBSC 公告（2026-04-09）与 https://aistudio.google.com/docs/verification 原文
+> Raw: [AIStudio2API 的 verify-account 状态机与 Windows 远程续签](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-account-state-and-pairing.md); [AIStudio2API 验证完成后的收尾与进程形态](../../raw/ai-coding-agents/2026-12-06-aistudio2api-verify-completion-and-process-topology.md); [AIStudio2API 账号验证风控：上游 Issue #137、#193、#374 原文摘录](../../raw/ai-coding-agents/2026-12-07-aistudio2api-verification-community-signals.md); [AIStudio2API Windows 实例与 CDP 导入实测](../../raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md); [AIStudio2API v0.3.18 升级、续签恢复与验证闸门](../../raw/ai-coding-agents/2026-12-09-aistudio2api-upgrade-renewal-and-verification.md); [AIStudio2API Camoufox 对照实测与 DBSC/AI Studio 风控策略官方依据](../../raw/ai-coding-agents/2026-12-13-aistudio2api-camoufox-control-and-dbsc-vs-aistudio-strategy.md)
+> Updated: 2026-12-13
 
 ## Overview
 
@@ -105,9 +105,29 @@ Camoufox 仍不是绕行路径：
 
 推断：只复制 Cookie 不足以迁移放行状态。设备绑定密钥（`device_bound_session`）与请求环境两项都仍可能是差异来源，本次未分离。
 
-未核实：具体是哪一项差异触发校验。`WAA_BACKEND` 保持 `spidermonkey`，未切换到 `camoufox` 对照；未跑满一轮 100 分钟远程续签，无法判断续签后是否再次触发验证。
+未核实：具体是哪一项差异触发校验。（截至 2026-12-09）`WAA_BACKEND` 保持 `spidermonkey`，未切换 `camoufox` 对照（该对照已于 2026-12-13 完成，见下节）；未跑满一轮 100 分钟远程续签，无法判断续签后是否再次触发验证。
 
 上游 Issue #193 的版本回退实验对应的是另一个错误（`code 7: The caller does not have permission`），与本文的 `must be verified` 属于不同闸门，不能直接搬用。该串中另有一名用户报告 `v0.3.12` 仍无法刷新、重新上传 Cookie 可以，属于个案。
+
+## v0.4.0：camoufox 对照与扫码被拒（2026-12-13）
+
+把 `.env` 的 `WAA_BACKEND=spidermonkey` 改成 `camoufox` 并重启 `aistudio2api.service`（`v0.4.0`）后，服务先进入 `LAUNCHING`（`transition: wait_camoufox`），下载 `camoufox-159.0-beta.44-stealth.2-lin.x86_64.tar.zst`，日志记录 `size_mib: 77`，`Camoufox ready` 耗时 `6m5.886s`。
+
+刷新账户时 WAA Worker 完整走完 7 步启动，`page_model` 为 `gemini-4-hydrogen`，`WAA Worker ready` 耗时 `25.631s`；紧接着发出一次生成核对，`27.483s` 后日志为 `Account refresh completed, account is still service restricted`，`/api/accounts` 仍是 `state: restricted`、`verification_required: true`、`benefit_tier: Pro`，53 个模型不变。
+
+`POST /api/accounts/<ACCOUNT>/verify` 返回 202 并创建 `kind: verify` 任务。窗口期服务每约 10 秒读一次验证状态并重载 WAA 页面，单次重载都在数秒内完成。手机扫码后桌面端提示「我们无法通过此设备验证您的账号」，日志记为 `Verification window closed; account still requires verification`，该任务总耗时 `1m20.422s`。
+
+同日 15:33:56 出现 `Account renewed by paired computer`，是 Windows 计划任务那侧的定时续签，不经过生成核对。该行之后读取 `/api/accounts`，表面状态已是 `state: ready`、`verification_required: null`；这次读取只取了 `state`、`message`、`verification_required`，`pairing_renewed_at` 没有重读（扫码前的值为 `2026-12-13T06:49:27.059321242Z`）。两者先后可以确认，续签是否为状态变化的原因本次没有验证，是否真的恢复仍以生成核对为准。
+
+## 为什么 Gemini 网页端的 Cookie 同步够用、AI Studio 不够
+
+2026-04-09 的 Google Security Blog 公告把 DBSC 定位为防会话窃取：原来靠事后特征检测识别被盗凭据，攻击者常能绕过；DBSC 改为用 TPM（macOS 用 Secure Enclave）生成不可导出的密钥对，新短期会话 Cookie 的签发给不给，取决于 Chrome 能否证明自己持有私钥。公告写明该协议在 Chrome 146 面向 Windows 公开可用，并强调 `maintaining complete compatibility with their existing front-end`，浏览器在后台完成加密与轮换，网页仍用标准 Cookie 取用。被点名的威胁是信息窃取木马，例如 LummaC2。
+
+AI Studio 那边的官方口径是另一件事。`https://aistudio.google.com/docs/verification` 原文写这项检查 `helps prevent automated abuse and keeps the free tier available for developers`，触发分两类：项目级免费层返回 403 `FREE_TIER_VERIFICATION_REQUIRED`，账户级是 Google 检测到 `unusual activity`；`Paid tier projects do not require project verification`。设备要求是未 root、未解锁 bootloader 的 Android 或 iOS 16.4 以上的 iPhone，桌面、模拟器与虚拟设备无法完成，单台手机在滚动周期内有验证次数上限，不支持短信、语音与硬件安全密钥。
+
+两条策略的差别有对应关系：聊天端主要防的是被盗 Cookie 在别的机器上被复用，DBSC 恰好把这条路径堵住，而会话在你自己那台 Chrome 里刷新时不受影响，本机 `8083` 的扩展同步因此照常可用；AI Studio 要防的是免费算力被自动化批量消耗，验证绑到实体手机硬件上，与 Cookie 新鲜度无关。Google 没有公开发布过这两款产品的风控对比说明，`gemini.google.com` 面向大众聊天、无免费 API Key，`aistudio.google.com` 提供原生 `GenerateContent` 与免费层项目，产品形态与风控强度的对应属于推断。
+
+本机实验只能确定复制 Cookie 与切换 Camoufox 都不解除限制，设备绑定密钥与请求环境两项差异没有分离，不能据此断言具体是哪种信号触发拒绝。
 
 ## 结论
 
@@ -117,10 +137,11 @@ Camoufox 仍不是绕行路径：
 4. 想彻底绕开网页设备校验，只能用绑定 Cloud Billing 的付费 API key；官方另有充值后仍提示验证的个案，适用条件未完全确定。
 5. 两个进程不是硬性设计：服务端能读到 Chrome OAuth 材料时单进程即可，双进程只为满足「服务端在 WSL、材料在 Windows」这一组合。
 6. 用 `--cdp` 把已验证的 Chrome 会话导入新实例，实测仍返回 503，不能作为恢复手段。
-7. 续签恢复、分流修复与新导入的 OAuth 材料都不足以通过设备验证；`camoufox` 未在本机实测，上游证据显示它同样会触发扫码，不能当作绕行手段。
+7. 续签恢复、分流修复与新导入的 OAuth 材料都不足以通过设备验证；`camoufox` 已在 2026-12-13 实测，同样触发扫码，不能当作绕行手段。
 
 ## See Also
 
 - [华为 GSpace 完成 Google AI Studio 账号设备验证](huawei-gspace-ai-studio-verification.md) — 手机侧怎么过设备验证
 - [Gemini 网页池反代项目对照与工具调用机制](gemini-web-reverse-proxy-ecosystem.md) — 十个项目的认证方式与工具调用实现
 - [Google Gemini API CLI 与 AI Pro 四池 Neon 渠道](google-gemini-api-cli-and-neon-channels.md) — 四个额度池与付费 API key 通道
+- [Gemini 网页端 Chrome Cookie 同步](../gateway-maintenance/gemini-web2api-chrome-cookie-sync.md) — 网页端 Cookie 同步

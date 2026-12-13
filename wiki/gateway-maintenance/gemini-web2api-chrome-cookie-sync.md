@@ -1,8 +1,8 @@
 # Gemini Web2API：Windows Chrome Cookie 自动同步与恢复
 
-> Sources: 本机 agy 会话 `7f8d873c-8dc5-4016-82ef-c2d007c11d97`（标题 `Local Setup And Cookie Automation`）的 transcript、源码摘录与命令输出，2026-12-12 19:09–19:50 +08:00；本机扩展源码与 2026-12-12 20:15–20:28 +08:00 实测输出
-> Raw: [Gemini Web2API 的 Windows Chrome Cookie 自动同步会话摘录](../../raw/ai-coding-agents/2026-12-12-gemini-web2api-chrome-cookie-sync-session.md); [RotateCookiesPage 实测与扩展调用边界](../../raw/ai-coding-agents/2026-12-12-gemini-web2api-rotate-probe-and-vdesktop.md)
-> Updated: 2026-12-12
+> Sources: 本机 agy 会话 `7f8d873c-8dc5-4016-82ef-c2d007c11d97`（标题 `Local Setup And Cookie Automation`）的 transcript、源码摘录与命令输出，2026-12-12 19:09–19:50 +08:00；本机扩展源码与 2026-12-12 20:15–20:28 +08:00 实测输出；Google Security Blog DBSC 公告（2026-04-09）；本机 AIStudio2API v0.4.0 camoufox 对照与扫码被拒实测，2026-12-13
+> Raw: [Gemini Web2API 的 Windows Chrome Cookie 自动同步会话摘录](../../raw/ai-coding-agents/2026-12-12-gemini-web2api-chrome-cookie-sync-session.md); [RotateCookiesPage 实测与扩展调用边界](../../raw/ai-coding-agents/2026-12-12-gemini-web2api-rotate-probe-and-vdesktop.md); [AIStudio2API Camoufox 对照实测与 DBSC/AI Studio 风控策略官方依据](../../raw/ai-coding-agents/2026-12-13-aistudio2api-camoufox-control-and-dbsc-vs-aistudio-strategy.md)
+> Updated: 2026-12-13
 
 ## Overview
 
@@ -18,6 +18,14 @@
 本机 2026-12-03 至 2026-12-12 的 systemd 日志正好落在后者：`SIDCC` 家族刷新 454 次，`__Secure-1PSIDTS` 刷新 0 次。同区间反复出现 `no SNlM0e in page`，账号连续 3 次鉴权失败后被自动停用，随后被删除重建：`#10` 于 20:21:50 新增、22:20:56 停用，`#12` 于 21:02:06 新增、22:58:40 停用，`#14` 于 22:10:15 新增、次日 00:08:50 停用，`#16` 于 16:26:28 新增、18:20:58 停用。账号 `#17` 的 Cookie 键名含 `__Secure-1PSIDRTS` 与 `__Secure-3PSIDRTS`，是设备绑定会话的附带标记；`#7` 在 2026-12-07 直接收到 `RotateCookies 1PSIDTS 返回 HTTP 401`。
 
 判断保活是否有效，要看日志里换了哪几项 Cookie，而不是看轮换请求有没有返回 200。
+
+## 为什么这套同步只能在 8083 成立
+
+Google Security Blog 的 2026-04-09 公告讲清了这条链路的官方前提：DBSC 在 Chrome 146 面向 Windows 公开可用，用 TPM 生成不可导出的密钥对，新短期会话 Cookie 是否签发取决于 Chrome 能证明自己持有私钥；被点名的威胁是 LummaC2 这类信息窃取木马复制 Cookie 后在别的机器上复用。公告强调 `maintaining complete compatibility with their existing front-end`，网页照旧用标准 Cookie。
+
+本机这套同步能成立，正是因为换票动作一直留在持有密钥的那台 Chrome 里：扩展只把换到的新 Cookie 推给 `8083`，`__Secure-1PSIDTS` 仍由 Chrome 自己刷新。同步解决的是静态快照过期，不是让服务端获得设备密钥。
+
+这条结论不能平移到 `2048` 的 AIStudio2API。AI Studio 的生成接口另有自己的账户与风控核对：2026-12-13 在 `v0.4.0` 上把 WAA 后端从 `spidermonkey` 换成完整浏览器 `camoufox`，完成 WAA bootstrap 后生成核对仍返回 `restricted`，扫码被拒的日志为 `Verification window closed; account still requires verification`。Cookie 同步或本地状态显示 `ready` 都不构成生成可用的证据，两个服务要分别用真实生成请求验收；拒绝的具体信号这次没有分离出来。
 
 ## 扩展的触发与自愈
 
@@ -85,3 +93,4 @@
 - [AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）](aistudio2api-dual-process-runbook.md) — 另一套服务的 Windows 续签客户端
 - [uv-bun 多目标网关更新器：三服务接入与安全替换](uv-bun-multi-target-updater.md) — 同一台机器上反代的版本升级与回滚
 - [Agent 凭据隔离：让工具使用密钥而不接触明文](../agent-auth-boundary/agent-key-isolation.md) — 浏览器持 Cookie 的隔离层级
+- [AIStudio2API 的账户状态与 Windows 远程续签](../ai-coding-agents/aistudio2api-account-state-and-pairing.md) — 同样搬 Cookie 但过不了 AI Studio 生成核对的原因
