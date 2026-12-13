@@ -71,7 +71,7 @@ Agent 周边工具、安装配置与工作流 Skill。
 | [ABKit：面向 agent 的 WebKit 浏览器引擎](agent-tooling/abkit-agent-browser-engine.md) | WebKit WPE 派生引擎与 ABHost：`u32` LE 加 JSON 帧、block 操作表、页面身份与 `identity`、macOS `present` 与 `ABView`、Linux/Windows 仅 `capture` 或进程内加载；八目标构建、glibc 2.35 与 musl 1.2.5、`~/.o2/lib/abkit` 安装；omp 18.19.0 优先后端与 Tern 引擎；build.stencil.so 发行 API；omp docs 最轻路径与浏览器自动化边界；2026-11-20 补 19.0.1 接入条件：按需下载并校验大小与 SHA-256，仅显式 `app:"webkit"` 或受管 Chromium 需先下载时触发 | 2026-11-20 |
 | [SkillEvaluator 的计分与门禁机制](agent-tooling/skillevaluator-scoring-and-gating.md) | 三档分工与外部依赖、质量分四维加权与扣分口径、rubric 本地聚合双门槛（≥60 且每条 ≥7）、门禁两条独立失败路径（分数走 fail_gate 不可被 override 豁免、error 级 HIGH 降级即放行）、Tier 3 判定顺序与 lift 判定带；扫描器首次下载与 INCOMPLETE 非零退出、一把 NVIDIA_API_KEY 覆盖三档的边界、docker 自装固定版本 CLI 而 local 才用本机 CLI、支持列表无 OMP | 2026-11-16 |
 | [SkillEvaluator 的效度边界](agent-tooling/skillevaluator-validity-boundaries.md) | 88.8 分纸面复现与分项推导（五条扣分合计 25 分）、四个缺陷变体的命中与盲区（引用不存在的脚本与文实矛盾无感）、947 case 反推 sd≈0.26 与 12–38 个 case 的功效需求、默认 1 个 case 错判约 27%、Wilson 半宽规则最少 21 个 case、grader 自测 15/15 放行 | 2026-11-16 |
-| [配置清单类 skill 的证据复用与确定性检查](agent-tooling/config-inventory-skill-maintenance.md) | 三层证据（运行时快照不进库、消费方证据进库、翻译层随描述符更新）；只查缺项的复用流程与委派时携带版本来源；五个 skill 的隔离测试规模与断言类型；skills.yml 与 tern-maintain 的触发路径差异；Bun 跳过点开头目录；OMO 的版本证据与未核实标记（安装 5.1.72、73 项中 2 项已核对、schemaMissing 16）；info-tracker 29 项测试与 uv 依赖清单；2026-12-08 补 `omp-configs` 40 条证据、14 项测试与旧指纹未变键跳过重查；2026-12-10 补快照基线被并发会话覆写的失效形态与 pull.sh 按 manifest 全量更新的范围；2026-12-12 补 19.5.1 tuiEditable 标记与测试数 16 / 5 | 2026-12-12 |
+| [配置清单类 skill 的证据复用与确定性检查](agent-tooling/config-inventory-skill-maintenance.md) | 三层证据（运行时快照不进库、消费方证据进库、翻译层随描述符更新）；只查缺项的复用流程与委派时携带版本来源；五个 skill 的隔离测试规模与断言类型；skills.yml 与 tern-maintain 的触发路径差异；Bun 跳过点开头目录；OMO 的版本证据与未核实标记（安装 5.1.72、73 项中 2 项已核对、schemaMissing 16）；info-tracker 29 项测试与 uv 依赖清单；2026-12-08 补 `omp-configs` 40 条证据、14 项测试与旧指纹未变键跳过重查；2026-12-10 补快照基线被并发会话覆写的失效形态与 pull.sh 按 manifest 全量更新的范围；2026-12-12 补 19.5.1 tuiEditable 标记与测试数 16 / 5；2026-12-13 扩为七面交互清单（第一档 slashCommands/keybindings/mentions/magicKeywords 纳入翻译门禁，第二档 internalUrls/cliCommands 仅差异追踪），测试增至 23 项 | 2026-12-13 |
 | [Web 信息源变更后的增量采集设计](agent-tooling/web-source-change-and-incremental-collection.md) | 传输、身份、内容、状态四层；canonical 键迁移、cutoff 与列表粒度、正文重抓、失败保留状态、状态机测试；2026-12-08 补生产运行恢复（9 新增、74 条记录差异非等同实质正文改写）；2026-12-10 补正文重抓的成本上限（83 篇存量 + 14 仓 × 3 页，两次 300/90 秒超时）与手工增量降级路径；2026-12-12 补有界复查窗口、8 workers，基线→优化后 93.27→6.05、138.58→13.91，端到端 11.11s | 2026-12-12 |
 | [Clojure CLI 与 uml-viewer 的运行环境](agent-tooling/clojure-cli-and-uml-viewer-runtime.md) | 官方 CLI 与 Ubuntu clojure 启动器差别（clj、-Sdeps 缺席）；rlwrap 只服务 clj；linux-install.sh 1.12.6.1673 的下载物与 SHA-256；headless Zulu 的 libawt_xawt 缺口与 zulu25-ca-jre 修复；全局入口与 get-uml-viewer 的副作用对照；uv 清单只覆盖 Python 工具；Xvfb 1500×920 窗口证据与未验证项 | 2026-11-17 |
 | [Alibaba Open Code Review（ocr）：六阶段审查管线、双模式边界与本机接入](agent-tooling/alibaba-open-code-review.md) | Go 原生 CLI 与六个运行入口（含本地临时目录脚本 `review_pr.py`）；六阶段审查管线中确定性代码与 LLM 的分界（7 步文件筛选、`<4` 文件分组阈值、`50`/`100` 行规划门禁、滑窗行号定位与跨文件转移、五大保护主题豁免的反思过滤）；本仓 3 个提交实测（`.mjs` 与 `test/smoke.js` 排除范围、`.md` 白名单限制、5 类行号纠偏）；Native 与 Delegate 模式差异；本机安装与 8787/4140 网关 `x-session-id={ocr_session_key}` 修复 `ocr llm test` 跨实例 401 | 2026-11-25 |
@@ -289,7 +289,7 @@ OMP 内置命令的机制与动态发现。
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [OMP Cleanse：动态诊断修复](omp-commands/cleanse.md) | 按项目文件和可用 binary 动态发现 checker，多语言支持 | 2026-09-09 |
-| [CLI 子命令全量参考](omp-commands/cli-subcommands-reference.md) | omp v18.10.1 的 launch 入口形态、启动 flags 七组、子命令八组及网页文档差异；browser-relay 行指向 browser prelude 架构 | 2026-10-26 |
+| [CLI 子命令全量参考](omp-commands/cli-subcommands-reference.md) | omp v18.10.1 的 launch 入口形态、启动 flags 七组、子命令八组及网页文档差异；browser-relay 行指向 browser prelude 架构；19.6.0 `cli/command-help.ts` 导出 58 条，第二档仅差异追踪 | 2026-12-13 |
 | [gc 存储垃圾回收](omp-commands/gc-storage-garbage-collection.md) | omp gc 阶段清理：blobs/archive/wal/stale 的路径、阈值与保留额度，加 compress 的文件系统限定（APFS/NTFS，Linux 跳过）与 strip 的 replay 数据剥除、后台自动压缩入口 | 2026-11-16 |
 
 ## omp-config
@@ -298,6 +298,7 @@ OMP 配置项的源码级行为边界。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
+| [OMP 快捷键与 `@` 引用面](omp-config/keybindings-and-mentions.md) | 快捷键 102 项分 `app.*` 68 与 `tui.*` 34，16 项默认未绑键；`keybindings.json` 三态与只读探测；`@` 引用 9 项：7 个 scope 加 `@browser`/`@computer` 两个 prelude 与其关联开关 | 2026-12-13 |
 | [OMP Compaction Model 与 Thinking Level](omp-config/compaction-model.md) | compactionModel 只换压的人，thinking effort 继承自 session thinkingLevel | 2026-09-09 |
 | [OMP Compaction 阈值解析机制](omp-config/compaction-threshold.md) | 阈值基数只有 contextWindow（固定值/百分比/reserve 三模式，默认 -1 走 reserve = max(15%, 16384)）；maxTokens 不参与阈值，只做摘要输出预算 | 2026-10-01 |
 | [OMP Snapcompact 机制](omp-config/snapcompact-mechanics.md) | 无 LLM 位图帧归档：帧=PNG 物理形态、面积计费为何省 token、帧预算表（未知 provider 兜底 5）、methodOrder 偏好链语义、detail:"original" 链与我们 c8787 显式降级；19.0.1 起模型级 snapcompactShape 与形状优先级 | 2026-11-23 |
@@ -353,7 +354,7 @@ OMP 内建工具全集、会话暴露边界、审批类别与内部地址空间�
 
 | Article | Summary | Updated |
 |---------|---------|---------|
-| [OMP 内建工具全集、会话暴露边界与内部地址空间](omp-tools/builtin-tools-and-internal-urls.md) | 30+3 核心常量 vs 文档 6 能力型 vs 会话 27 暴露；分组作用对象/可用性/审批类别表；github gh 登录态、security_scan 受限子代理、report_issue 本地+qa.omp.sh 三机制核验；内部地址 scheme 动作矩阵（2026-11-15 补齐 `xd://<tool>/<topic>`、`xd://propose`、`xd://<tool>` 三类入口）；Unix/一切皆文件设计观察；browser 与 computer 的运行时交叉引用；ast-grep 引擎随 `pi-natives` 发布（`ast-grep-core 0.39.9`）；19.1.0 起 xd:// 工具设备由 tool commands 取代 | 2026-11-23 |
+| [OMP 内建工具全集、会话暴露边界与内部地址空间](omp-tools/builtin-tools-and-internal-urls.md) | 30+3 核心常量 vs 文档 6 能力型 vs 会话 27 暴露；分组作用对象/可用性/审批类别表；github gh 登录态、security_scan 受限子代理、report_issue 本地+qa.omp.sh 三机制核验；内部地址 scheme 动作矩阵（2026-11-15 补齐 `xd://<tool>/<topic>`、`xd://propose`、`xd://<tool>` 三类入口）；Unix/一切皆文件设计观察；browser 与 computer 的运行时交叉引用；ast-grep 引擎随 `pi-natives` 发布（`ast-grep-core 0.39.9`）；19.1.0 起 xd:// 工具设备由 tool commands 取代；19.6.0 补 omp:// 内嵌 136 篇与 vault://（vault.enabled 默认 false、16 种 Vault 级与 9 种文件级操作） | 2026-12-13 |
 | [OMP LSP 工具卡片的 null 参数崩溃与修复版本](omp-tools/lsp-renderer-null-new-name-crash.md) | 旧版 19.2.1 的 new_name null 卡片崩溃；修复 PR #20664 已随 v19.3.0 发布，compare 确认包含合并提交；presenter 使用空值归一化，本机 lsp.enabled 已恢复为 true | 2026-11-29 |
 | [OMP browser prelude 与 relay 架构](omp-tools/browser-prelude-and-relay-architecture.md) | prelude 定位与启用条件；四后端八顺位路由表；relay 端点鉴权矩阵（token 只管 /ext，/cdp 无校验）与 loopback 边界；扩展来源与 Chrome 136 限制；标签页借用与冻结范围；跨系统上传回退与下载 perTab 分支；Kerberos 落在浏览器进程；WSL 双向回环实测与扩展握手待验证；API/CLI 与界面选型顺位；2026-11-12 补 ABKit/WebKit 后端（18.19.0 记录）；2026-11-20 补 19.0.1 路由与下载顺序（系统 Chromium 或缓存就绪则不预装引擎）、`PI_BROWSER_WEBKIT` 硬关闭、`/browser` 只切无头/可见、本机零下载实测 | 2026-11-20 |
 | [OMP 自有浏览器后端：WebKit 与 Chromium 对照](omp-tools/own-browser-backends-webkit-vs-chromium.md) | 两个内建后端的取舍：引擎协议提供的默认读取/输入与无自动化标记、空闲不绘制、Safari 身份；Chromium 的 WebMCP、trace/profile、设备模拟、PDF 布局与可见窗口；两侧共同的指纹注入限制；Linux 软件绘制与未实测项 | 2026-11-20 |
@@ -423,7 +424,7 @@ OMP 模式、Vibe、Task/Hub 与 Magic Keywords。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
-| [OMP 工作模式与 Magic Keywords](omp-modes/modes-and-magic-keywords.md) | 模式触发、能力收窄、组合关系与使用建议；各模式系统指令对照（plan/vibe/goal/orchestrate/workflowz/loop）；orchestrate 的 10 条规则、7 步 workflow、7 条 anti-patterns；Vibe fast/good 固定映射与 agentModelOverrides 共享边界；magic keywords 四词与单开关（含 `magicKeywords.workflow`）、ultrathink 旁路 `autoThinkingMaxEffort`、HTML/XML 元素内容按配对屏蔽与 expanded prompt 匹配；workflowz 以 workpool 规则描述并指向专题 | 2026-11-02 |
+| [OMP 工作模式与 Magic Keywords](omp-modes/modes-and-magic-keywords.md) | 模式触发、能力收窄、组合关系与使用建议；各模式系统指令对照（plan/vibe/goal/orchestrate/workflowz/loop）；orchestrate 的 10 条规则、7 步 workflow、7 条 anti-patterns；Vibe fast/good 固定映射与 agentModelOverrides 共享边界；magic keywords 五词（含 chillax）与单开关（含 `magicKeywords.workflow`）、ultrathink 旁路 `autoThinkingMaxEffort`、HTML/XML 元素内容按配对屏蔽与 expanded prompt 匹配；workflowz 以 workpool 规则描述并指向专题 | 2026-12-13 |
 | [workflowz 运行机制与生命周期](omp-modes/workflowz-runtime-and-lifecycle.md) | 触发与 notice 位置、池对象与批次、配置项默认值、投递与截断、匹配边界、历史与文档/测试落差；交叉引用并行度四道闸门与 maxInFlightRequests 关系；`yield` 的 `key` 必填与空参数失败形态、归因所需的配对 wire 记录 | 2026-11-16 |
 | [OMP `/precise` 模式与防偷工减料门控](omp-modes/precise-mode-and-corner-cut-gating.md) | 与 /plan /vibe /goal 互斥、仅主代理生效、上限 3 次、两阶段预测加 7 项正交阈值与 unexpected stop detection 边界对照 | 2026-12-13 |
 
@@ -458,8 +459,9 @@ OMP 内置 slash 命令的全量枚举与逐命令机制。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
-| [OMP 内置 slash 命令全表（v18.1.10 快照 82 条；当前 core registry 85 条）](omp-slash-commands/builtin-slash-commands.md) | 口径一 v18.1.10 快照 82 条（core 79 + bundled /green /review + SDK /autoresearch）；口径二 2026-10-10 当前 blob core registry 85 条七类：Mode 21 / Collab 11 / Session 19 / Lifecycle 25 / Marketplace 3 / Skills 1 / Control 5；2026-10-10 补 Mode 类 `/slow` `/ratchet` `/modelpreset` `/effort`；19.4.0 增补 `/schedule`；2026-12-06 补 19.4.1–19.4.5 增量；2026-12-08 补 `v19.4.9` `/debug request` 与 `/secrets rm #<n>`；2026-12-12 补 /handoff --local 简报的 @绝对路径附接机制 | 2026-12-12 |
+| [OMP 内置 slash 命令全表（v18.1.10 快照 82 条；当前 core registry 85 条；19.6.0 registry 95 条）](omp-slash-commands/builtin-slash-commands.md) | 口径一 v18.1.10 快照 82 条（core 79 + bundled /green /review + SDK /autoresearch）；口径二 2026-10-10 当前 blob core registry 85 条七类：Mode 21 / Collab 11 / Session 19 / Lifecycle 25 / Marketplace 3 / Skills 1 / Control 5；2026-10-10 补 Mode 类 `/slow` `/ratchet` `/modelpreset` `/effort`；19.4.0 增补 `/schedule`；2026-12-06 补 19.4.1–19.4.5 增量；2026-12-08 补 `v19.4.9` `/debug request` 与 `/secrets rm #<n>`；2026-12-12 补 /handoff --local 简报的 @绝对路径附接机制；2026-12-13 补 19.6.0 模块计数（Mode 24 / Collab 11 / Session 23 / Lifecycle 26 / Commit 1 / Marketplace 3 / Skills 1 / Control 6）、30 条带子命令与 9 个未收录命令 | 2026-12-13 |
 | [OMP Shake 机制](omp-slash-commands/shake-mechanics.md) | 无 LLM 外科裁剪：tool result + 消息内 ≥400 token 围栏/XML 块，散文骨架保留；protectTokens 16000/4000/0 三档、useless 豁免、toolCall 不碰、artifact 占位符可回收；`/shake thinking` 自 18.18.2 起保留原生重放轮次（`openai-responses`、`openai-codex-responses`、默认走 Responses 的 `openrouter`），冷会话按三条件回落，与 copilot-api 的 `belong` 剥除重试无因果；2026-11-28 补原地改写导致前缀截断的实测（102,728→51,527、下标 241 字节 294→133）与保温器未取消的缺口；2026-12-08 补 toolResult 与块区域的落写差异（块不设 prunedAt）及其对消息指纹对账 provider 的影响 | 2026-12-08 |
+| [OMP 命令的等价与不等价](omp-slash-commands/command-equivalents-and-semantics.md) | /fast /ultrafast /slow 只切 Provider 服务档位（priority/ultrafast/flex）不换模型；/branch 与双击 Esc 默认同一选择器但触发条件不同；/fresh 不重发、/retry 重跑失败轮次、F5 在途时中断重发；/queue 是 followUp，直接回车是 steer；/dirs 声明的多根进入系统提示并透传子代理 | 2026-12-13 |
 | [OMP 会话内导航：/branch 与 /tree](omp-slash-commands/branch-vs-tree-navigation.md) | 同一会话文件内的 leaf 移动：`/branch` 回放当前分支最新约 600 条、`a` 展开全部、`f` 过滤、有兄弟分支时左右键导航兄弟条、草稿覆盖编辑器、固定不摘要；`/tree` 五档过滤（`default` 隐藏 `model_change` 等簿记条目）、草稿仅在编辑器为空时回填、摘要受 `branchSummary.enabled` 控制默认关、`ask` 结果重答；双击 Esc 空编辑器按 `doubleEscapeAction` 默认 `rewind`；与 `/fork`、`/resume`、`AgentSession.branch()` 的边界；2026-12-06 补 19.4.6 分支图不再把 usage/sampling/extension state 计作分支 | 2026-12-06 |
 | [OMP /schedule 的存储与投递生命周期](omp-slash-commands/schedule-lifecycle.md) | 一次性延迟投递而非周期任务；时长/时钟/额度重置三种取时；待发送列表落会话文件；计时器 unref 不阻止退出，退出期间不触发，恢复后有界面才武装、过期立即补发；忙碌 2 秒重试与重置后 30 秒宽限 | 2026-12-01 |
 

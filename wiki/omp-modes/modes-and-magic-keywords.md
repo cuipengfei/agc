@@ -1,8 +1,8 @@
 # OMP 工作模式与 Magic Keywords
 
-> Sources: [OMP Vibe Mode 官方文档](../../raw/omp-modes/2026-08-26-omp-vibe-mode.md); [OMP Magic Keywords 官方文档](../../raw/omp-modes/2026-08-26-omp-magic-keywords.md); [OMP Vibe vs Task 对比分析](../../raw/omp-modes/2026-08-26-vibe-vs-task-comparison.md); [OMP 工作模式总览](../../raw/omp-modes/2026-08-26-omp-modes-overview.md); OMP 源码 d49918fab2; oh-my-pi 官方文档与源码，2026-10-10; workflowz 运行时源码与实测，2026-10-27
-> Raw: [OMP Vibe Mode 官方文档](../../raw/omp-modes/2026-08-26-omp-vibe-mode.md); [OMP Magic Keywords 官方文档](../../raw/omp-modes/2026-08-26-omp-magic-keywords.md); [OMP Vibe vs Task 对比分析](../../raw/omp-modes/2026-08-26-vibe-vs-task-comparison.md); [OMP 工作模式总览](../../raw/omp-modes/2026-08-26-omp-modes-overview.md); [OMP Workflowz DAG 修正](../../raw/omp-modes/2026-09-09-workflowz-dag-correction.md); [Magic Keywords jevify](../../raw/omp-modes/2026-09-21-magic-keywords-jevify.md); [OMP Magic Keywords 与 Vibe Mode 官方文档/源码摘录](../../raw/omp-modes/2026-10-10-magic-keywords-vibe-official-docs.md); [workflowz 运行时与生命周期源码摘录](../../raw/omp-modes/2026-10-27-workflowz-runtime-source-excerpts.md); [workflowz 五项池实测](../../raw/omp-modes/2026-10-27-workflowz-live-pool-run.md); [Vibe fast/good 模型映射](../../raw/omp-modes/2026-11-02-vibe-fast-good-model-mapping.md); [各模式系统指令对照](../../raw/omp-modes/2026-11-02-mode-system-instructions.md)
-> Updated: 2026-11-02
+> Sources: [OMP Vibe Mode 官方文档](../../raw/omp-modes/2026-08-26-omp-vibe-mode.md); [OMP Magic Keywords 官方文档](../../raw/omp-modes/2026-08-26-omp-magic-keywords.md); [OMP Vibe vs Task 对比分析](../../raw/omp-modes/2026-08-26-vibe-vs-task-comparison.md); [OMP 工作模式总览](../../raw/omp-modes/2026-08-26-omp-modes-overview.md); OMP 源码 d49918fab2; oh-my-pi 官方文档与源码，2026-10-10; workflowz 运行时源码与实测，2026-10-27; 本机 OMP 19.6.0 `MAGIC_KEYWORDS` 抽取与 5 词核对, 2026-12-13
+> Raw: [OMP Vibe Mode 官方文档](../../raw/omp-modes/2026-08-26-omp-vibe-mode.md); [OMP Magic Keywords 官方文档](../../raw/omp-modes/2026-08-26-omp-magic-keywords.md); [OMP Vibe vs Task 对比分析](../../raw/omp-modes/2026-08-26-vibe-vs-task-comparison.md); [OMP 工作模式总览](../../raw/omp-modes/2026-08-26-omp-modes-overview.md); [OMP Workflowz DAG 修正](../../raw/omp-modes/2026-09-09-workflowz-dag-correction.md); [Magic Keywords jevify](../../raw/omp-modes/2026-09-21-magic-keywords-jevify.md); [OMP Magic Keywords 与 Vibe Mode 官方文档/源码摘录](../../raw/omp-modes/2026-10-10-magic-keywords-vibe-official-docs.md); [workflowz 运行时与生命周期源码摘录](../../raw/omp-modes/2026-10-27-workflowz-runtime-source-excerpts.md); [workflowz 五项池实测](../../raw/omp-modes/2026-10-27-workflowz-live-pool-run.md); [Vibe fast/good 模型映射](../../raw/omp-modes/2026-11-02-vibe-fast-good-model-mapping.md); [各模式系统指令对照](../../raw/omp-modes/2026-11-02-mode-system-instructions.md); [OMP 19.6.0 七面交互清单实际抽取](../../raw/omp-config/2026-12-13-omp-interaction-surfaces-inventory.md)
+> Updated: 2026-12-13
 
 ## 工作流模式
 
@@ -97,16 +97,17 @@ Plan、Goal、Vibe 互斥；官方明确 Vibe 与 active 及 paused 的 plan/goa
 | Keyword | 效果 | 条件 |
 |---|---|---|
 | `ultrathink` | 当前 turn 深度推理；auto-thinking 激活时选择当前模型支持的最高 reasoning effort，绕过 `providers.autoThinkingMaxEffort` | 无 |
+| `chillax` | 把 thinking 降到模型最低力度；支持逐消息力度的模型可在回合中途生效 | 无 |
 | `orchestrate` | 用 `task` subagents 并行执行 | 需要 `task` 工具 |
 | `workflowz` | 在 `eval` 内核用 `workpool()` 建池；依赖链或需要 schema 时用 `agent()` handle；共享 `context` 只在工作者第一回合进入系统提示 | 需要 `task` + `eval` |
 | `jevify` | 追加隐藏提示，引导 agent 在 eval kernel 中调用 `judge()`：先冻结 rubric，再批量分类，最后人工复核低置信度、错误或边界项 | 需要 `eval` 工具；`magicKeywords.jevify` 默认开启，可用 `omp config set magicKeywords.jevify false` 关闭 |
 
 当前触发词是 `workflowz`，源码 id 与设置键是 `workflow`。池、批次、notice 生命周期与匹配边界的详细行为见 [workflowz 运行机制与生命周期](workflowz-runtime-and-lifecycle.md)。
 
-开关（settings key，全局与四个单关键词开关全部默认 `true`）：
+开关（settings key，全局与五个单关键词开关全部默认 `true`）：
 
 - 全局：`magicKeywords.enabled` 控制所有隐藏 notice 与编辑器动画，`omp config set magicKeywords.enabled false` 一次关闭全部。
-- 单关键词：`magicKeywords.ultrathink` / `magicKeywords.orchestrate` / `magicKeywords.workflow` / `magicKeywords.jevify` 各自只控制自己的 notice（以及 ultrathink 的最高 auto-thinking 覆写）。
+- 单关键词：`magicKeywords.ultrathink` / `magicKeywords.chillax` / `magicKeywords.orchestrate` / `magicKeywords.workflow` / `magicKeywords.jevify` 各自只控制自己的 notice（以及 ultrathink 的最高 auto-thinking 覆写）。
 - `workflowz` 的开关 key 是 `magicKeywords.workflow`——源码 `MAGIC_KEYWORDS` 表 `id` 为 `workflow`（不带 z），`omp config set magicKeywords.workflow false` 只关 workflowz。
 
 匹配规则：

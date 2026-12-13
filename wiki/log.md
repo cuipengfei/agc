@@ -3695,3 +3695,20 @@
 - Raw: raw/copilot-gateway/2026-12-13-copilot-decision-models-billing-signals-and-quota-probe.md; raw/ai-coding-agents/2026-12-13-decision-models-community-reputation.md
 - Created: wiki/copilot-gateway/copilot-decision-models-billing.md; wiki/ai-coding-agents/decision-models-reputation.md
 - Updated: wiki/ai-coding-agents/copilot-decisions-model-identity.md; wiki/copilot-gateway/systemone-route-judge-chain-and-omp-config.md; wiki/copilot-gateway/copilot-changelog-2026-12.md
+
+## [2026-12-13] ingest | OMP 七面交互清单：omp-configs 扩展与 19.6.0 实际抽取
+- Disposition: New; Update
+- Raw: raw/omp-config/2026-12-13-omp-configs-seven-surfaces-upgrade.md; raw/omp-config/2026-12-13-omp-interaction-surfaces-inventory.md
+- Created: wiki/omp-config/keybindings-and-mentions.md
+- Updated: wiki/agent-tooling/config-inventory-skill-maintenance.md; wiki/omp-slash-commands/builtin-slash-commands.md; wiki/omp-commands/cli-subcommands-reference.md
+
+## [2026-12-13] ingest | OMP 命令的等价与不等价
+- Disposition: New; Update
+- Raw: raw/omp-tips/2026-12-13-omp-command-semantics-source-audit.md
+- Created: wiki/omp-slash-commands/command-equivalents-and-semantics.md
+- Updated: wiki/omp-config/config-semantics.md
+
+## [2026-12-13] ingest | omp:// 与 vault:// 的内部协议细节
+- Disposition: Update
+- Raw: raw/omp-tips/2026-12-13-omp-command-semantics-source-audit.md
+- Updated: wiki/omp-tools/builtin-tools-and-internal-urls.md; wiki/omp-modes/modes-and-magic-keywords.md

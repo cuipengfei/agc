@@ -224,3 +224,4 @@ models.yml 的 `compat.officialEndpoint: true` 是一个声明性标记，OMP �
 - [Magic Edit：主模型描述、辅助模型修改](../omp-tools/magic-edit.md)
 - [OMP 19.1.1–19.0.1 配置项增量](release-config-changes-19-1-1-to-19-0-1.md)
 - [OMP 工具表面可见性：三种入口、配置组合与中途开启边界](../omp-tools/tool-surface-visibility.md) — 原生工具、Bash 命令与 eval 命名空间三入口及 12 种组合
+- [OMP 命令的等价与不等价](../omp-slash-commands/command-equivalents-and-semantics.md) — /fast 服务档位、/fresh 与 F5、/queue 与直接回车

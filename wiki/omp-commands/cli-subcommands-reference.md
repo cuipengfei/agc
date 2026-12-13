@@ -1,8 +1,8 @@
 # OMP CLI 子命令全量参考
 
-> Sources: 本机 omp v18.10.1 `omp --help` 输出直采; omp.sh/docs/cli 页面 Tavily advanced extract, 2026-10-12
-> Raw: [CLI help 与文档页参考](../../raw/omp-commands/2026-10-12-cli-help-and-docs-reference.md); [OMP v19.4.0 发布说明摘录](../../raw/omp/2026-11-30-omp-19-4-0-release-notes.md)
-> Updated: 2026-12-01
+> Sources: 本机 omp v18.10.1 `omp --help` 输出直采; omp.sh/docs/cli 页面 Tavily advanced extract, 2026-10-12; 本机 OMP 19.6.0 `cli/command-help.ts` 导出抽取（58 条）, 2026-12-13
+> Raw: [CLI help 与文档页参考](../../raw/omp-commands/2026-10-12-cli-help-and-docs-reference.md); [OMP v19.4.0 发布说明摘录](../../raw/omp/2026-11-30-omp-19-4-0-release-notes.md); [OMP 19.6.0 七面交互清单实际抽取](../../raw/omp-config/2026-12-13-omp-interaction-surfaces-inventory.md)
+> Updated: 2026-12-13
 
 ## Overview
 
@@ -134,6 +134,12 @@ OMP 的 shell 接口由一个默认命令 `launch`、约 60 个子命令和 50 �
 | `stats` | 用量统计仪表盘（`-j` 输出 JSON，`-s` 控制台摘要） |
 
 19.4.0 新增 `omp mv <source> <destination>`（同文件系统内搬迁目录，连同会话、保存的提示词与摘要，搬迁前需关闭目录内会话）和 `omp debug profile|report|memory <pid>`（从另一终端检查运行中的会话，`profile` 覆盖主线程与全部子代理工作线程，`--seconds` 默认 10，结果写入 `~/.omp/reports`）。
+
+## 19.6.0 计数口径
+
+`cli/command-help.ts` 在 19.6.0 导出 58 个带 `description` 的 `*Help` 对象，即 58 个有说明的子命令。代表项：`omp render-system`、`omp read`、`omp search`、`omp ttsr`、`omp debug`、`omp render`、`omp toks`、`omp spot`、`omp anonymize`、`omp compress`。
+
+这批条目在 `omp-configs` 里列为第二档：只追踪新增、移除与指纹变化，不要求中文翻译。上方八组分类是人工整理的用途视图，58 是源码导出计数，两者口径不同。
 
 ## 本机 help 与文档页差异
 

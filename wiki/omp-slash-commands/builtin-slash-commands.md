@@ -1,8 +1,8 @@
-# OMP 内置 slash 命令全表（v18.1.10 快照 82 条；2026-10-10 当前 blob core registry 85 条）
+# OMP 内置 slash 命令全表（v18.1.10 快照 82 条；2026-10-10 当前 blob core registry 85 条；19.6.0 registry 95 条）
 
-> Sources: 本机 @oh-my-pi/pi-coding-agent v18.1.10 随包源码直读 + dist/cli.js bundle 对账；DeepWiki/Context7/官方 docs 补设计意图, 2026-09-05；oh-my-pi 当前源码 code search 核实，2026-10-10；can1357/oh-my-pi v19.4.0 至 v19.4.5 与 v19.4.9 发布说明，2026-11-30 至 2026-12-08; can1357/oh-my-pi v19.5.1 /handoff --local 与 @ 文件提及源码核对, 2026-12-12
-> Raw: [注册表定位与枚举](../../raw/omp-slash-commands/2026-09-05-registry-enumeration.md), [modes](../../raw/omp-slash-commands/2026-09-05-scout-modes.md), [collaboration](../../raw/omp-slash-commands/2026-09-05-scout-collaboration.md), [session](../../raw/omp-slash-commands/2026-09-05-scout-session.md), [lifecycle](../../raw/omp-slash-commands/2026-09-05-scout-lifecycle.md), [marketplace+control](../../raw/omp-slash-commands/2026-09-05-scout-marketplace-control.md), [bundled 三条](../../raw/omp-slash-commands/2026-09-05-scout-bundled.md), [外部信源](../../raw/omp-slash-commands/2026-09-05-external-intent.md), [补查 lifecycle](../../raw/omp-slash-commands/2026-09-05-followup-lifecycle.md), [补查 modes](../../raw/omp-slash-commands/2026-09-05-followup-modes.md), [补查 collab](../../raw/omp-slash-commands/2026-09-05-followup-collab.md), [压缩模型解析机制](../../raw/omp-slash-commands/2026-09-06-compaction-model-resolution.md), [ratchet 机制源码摘录](../../raw/omp/2026-10-10-ratchet-mechanics.md), [builtin-modes 注册项增补摘录](../../raw/omp-slash-commands/2026-10-10-builtin-modes-registry-additions.md); [/schedule 存储与投递源码摘录](../../raw/omp-slash-commands/2026-11-30-schedule-lifecycle.md); [OMP v19.4.0 发布说明摘录](../../raw/omp/2026-11-30-omp-19-4-0-release-notes.md); [OMP v19.4.1–v19.4.5 发布说明摘录](../../raw/omp/2026-12-06-omp-19-4-1-to-19-4-5-release-notes.md); [OMP v19.4.9 发布说明摘录](../../raw/omp/2026-12-08-omp-19-4-9-release-notes.md); [OMP 19.5.1 发布变化、技能首轮召回修复与 handoff 文件附接机制摘录](../../raw/omp/2026-12-12-omp-19-5-1-release-and-handoff-attach.md)
-> Updated: 2026-12-12
+> Sources: 本机 @oh-my-pi/pi-coding-agent v18.1.10 随包源码直读 + dist/cli.js bundle 对账；DeepWiki/Context7/官方 docs 补设计意图, 2026-09-05；oh-my-pi 当前源码 code search 核实，2026-10-10；can1357/oh-my-pi v19.4.0 至 v19.4.5 与 v19.4.9 发布说明，2026-11-30 至 2026-12-08; can1357/oh-my-pi v19.5.1 /handoff --local 与 @ 文件提及源码核对, 2026-12-12; 本机 OMP 19.6.0 `BUILTIN_SLASH_COMMANDS` 抽取与模块计数, 2026-12-13
+> Raw: [注册表定位与枚举](../../raw/omp-slash-commands/2026-09-05-registry-enumeration.md), [modes](../../raw/omp-slash-commands/2026-09-05-scout-modes.md), [collaboration](../../raw/omp-slash-commands/2026-09-05-scout-collaboration.md), [session](../../raw/omp-slash-commands/2026-09-05-scout-session.md), [lifecycle](../../raw/omp-slash-commands/2026-09-05-scout-lifecycle.md), [marketplace+control](../../raw/omp-slash-commands/2026-09-05-scout-marketplace-control.md), [bundled 三条](../../raw/omp-slash-commands/2026-09-05-scout-bundled.md), [外部信源](../../raw/omp-slash-commands/2026-09-05-external-intent.md), [补查 lifecycle](../../raw/omp-slash-commands/2026-09-05-followup-lifecycle.md), [补查 modes](../../raw/omp-slash-commands/2026-09-05-followup-modes.md), [补查 collab](../../raw/omp-slash-commands/2026-09-05-followup-collab.md), [压缩模型解析机制](../../raw/omp-slash-commands/2026-09-06-compaction-model-resolution.md), [ratchet 机制源码摘录](../../raw/omp/2026-10-10-ratchet-mechanics.md), [builtin-modes 注册项增补摘录](../../raw/omp-slash-commands/2026-10-10-builtin-modes-registry-additions.md); [/schedule 存储与投递源码摘录](../../raw/omp-slash-commands/2026-11-30-schedule-lifecycle.md); [OMP v19.4.0 发布说明摘录](../../raw/omp/2026-11-30-omp-19-4-0-release-notes.md); [OMP v19.4.1–v19.4.5 发布说明摘录](../../raw/omp/2026-12-06-omp-19-4-1-to-19-4-5-release-notes.md); [OMP v19.4.9 发布说明摘录](../../raw/omp/2026-12-08-omp-19-4-9-release-notes.md); [OMP 19.5.1 发布变化、技能首轮召回修复与 handoff 文件附接机制摘录](../../raw/omp/2026-12-12-omp-19-5-1-release-and-handoff-attach.md); [OMP 19.6.0 七面交互清单实际抽取](../../raw/omp-config/2026-12-13-omp-interaction-surfaces-inventory.md)
+> Updated: 2026-12-13
 
 ## 一句话
 
@@ -136,6 +136,14 @@
 | `/review`       | 交互式代码审查：PR URL 直审或菜单选 PR/base branch/uncommitted/commit/custom；自动排除噪音文件；reviewer 数按 diff 规模给推荐上限（<100 行→1；<500→min(2,文件数)；<2000→min(4,⌈文件数/3⌉)；<5000→min(8,⌈文件数/2⌉)；≥5000→min(16,文件数)，review/index.ts:180-195），由主 agent 以 `agent:"reviewer"` 派 task 子 agent 执行 | PR/提交/工作区审查          | 多源聚合 + 大 diff 自动降级为逐文件指令          |
 | `/autoresearch` | 开关自动研究模式：建 `autoresearch/*` 隔离分支、注入 4 个实验工具、agent_end 自动续跑。SDK 注入仅在 `!restrictToolNames` 分支生效（sdk.ts:2088,2133），受限模式不出现                                                                                                                                                       | 性能调优/超参搜索等反复实验 | 结构化实验生命周期 + 隔离分支 + dashboard        |
 
+## 19.6.0 当前注册表（95 条）
+
+`BUILTIN_SLASH_COMMANDS` 在 19.6.0 共 95 条，按模块计数：Mode 24、Collaboration 11、Session 23、Lifecycle 26、Commit 1、Marketplace 3、Skills 1、Control 6。其中 30 条带子命令。
+
+上方分类表仍是 85 条口径。与 19.6.0 注册表对比，有 9 个命令名未出现在表中：`/commit`、`/delete`、`/forget-approvals`、`/local`、`/perf`、`/precise`、`/record`、`/ultrafast`、`/unpin`。其中 `/precise` 与 `/ultrafast` 为 19.6.0 新增。
+
+`/marketplace` 现有 10 个子命令：`add`、`remove`、`update`、`list`、`discover`、`install`、`uninstall`、`installed`、`upgrade`、`help`。TUI 下不带参数或 `install` 无参打开交互浏览器，`uninstall` 无参打开卸载选择器；文本模式要求显式 `name@marketplace`。
+
 ## 证据边界与已知分歧
 
 - **版本 skew**：Context7/DeepWiki 的 registry 描述与本机 v18.1.10 有出入（如 `/agents` 外部写 "Agent Control Center"、`/branch` 外部写 "Create a new branch"，本机源码分别是 "Open the agents hub (per-agent model, prewalk, and advisor)" 和 "Rewind to a previous message, keeping the old path as a branch"）。**以本机源码为准**，外部描述只作设计意图参考。
@@ -168,3 +176,4 @@
 
 - [OMP 会话内导航：/branch 与 /tree](branch-vs-tree-navigation.md)
 - [OMP /schedule 的存储与投递生命周期](schedule-lifecycle.md)
+- [OMP 命令的等价与不等价](command-equivalents-and-semantics.md) — /fast 家族、/fresh 与 F5、/queue 与直接回车

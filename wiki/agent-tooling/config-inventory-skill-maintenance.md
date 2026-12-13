@@ -1,8 +1,8 @@
 # 配置清单类 skill 的证据复用与确定性检查
 
-> Sources: 本仓库 `.agents/skills/{omp-configs,opencode-configs,herdr-configs,omo-configs,info-tracker}` 正文、脚本与测试运行，2026-11-16; `.github/workflows/{skills.yml,tern-maintain.yml}`，2026-11-16; 本仓库 info-tracker 采集器修复与测试运行，2026-12-07; OMP 19.4.8 配置证据补齐与测试运行，2026-12-08; OMP 19.4.11 配置证据补齐、翻译层更新与 `pull.sh` 范围核对，2026-12-10; OMP 19.5.1 配置快照与 TUI 标记、info-tracker 采集器性能修复与测试运行, 2026-12-12
-> Raw: [配置清单类 skill 的证据复用与确定性检查取证](../../raw/agent-tooling/2026-11-16-config-inventory-skill-evidence-and-checks.md); [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md); [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 阈值核查摘录](../../raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md); [info-tracker 采集器性能修复：基线、根因、前后对比与端到端摘录](../../raw/agent-tooling/2026-12-12-info-tracker-collector-performance.md)
-> Updated: 2026-12-12
+> Sources: 本仓库 `.agents/skills/{omp-configs,opencode-configs,herdr-configs,omo-configs,info-tracker}` 正文、脚本与测试运行，2026-11-16; `.github/workflows/{skills.yml,tern-maintain.yml}`，2026-11-16; 本仓库 info-tracker 采集器修复与测试运行，2026-12-07; OMP 19.4.8 配置证据补齐与测试运行，2026-12-08; OMP 19.4.11 配置证据补齐、翻译层更新与 `pull.sh` 范围核对，2026-12-10; OMP 19.5.1 配置快照与 TUI 标记、info-tracker 采集器性能修复与测试运行, 2026-12-12; OMP 19.6.0 七面交互清单改造与 23 项测试运行, 2026-12-13
+> Raw: [配置清单类 skill 的证据复用与确定性检查取证](../../raw/agent-tooling/2026-11-16-config-inventory-skill-evidence-and-checks.md); [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md); [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 阈值核查摘录](../../raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md); [info-tracker 采集器性能修复：基线、根因、前后对比与端到端摘录](../../raw/agent-tooling/2026-12-12-info-tracker-collector-performance.md); [OMP 19.6.0 七面交互清单实际抽取](../../raw/omp-config/2026-12-13-omp-interaction-surfaces-inventory.md); [OMP `omp-configs` 七面交互清单改造取证](../../raw/omp-config/2026-12-13-omp-configs-seven-surfaces-upgrade.md)
+> Updated: 2026-12-13
 
 ## Overview
 
@@ -19,6 +19,22 @@
 消费方证据与翻译层分开存放，原因是生命周期不同：翻译文本面向读者，按描述符变化更新；证据指向源码位置，按上游版本过期。两类内容混在一处时，版本变化会牵动无关文本。
 
 `omp-configs` 的证据文件已迁至按单键记录核对版本的 v2 schema，2026-12-08 补齐 `19.4.8` 新增键后共收录 40 条键证据（`18.20.3` 期初基线为 22 项）；`herdr-configs` 记录 3 个键与 Herdr `0.9.5`；OpenCode 复用已有 `evidence.json`，输出逐键的 `changed`/`missing`/`unchanged` 映射；OMO 把版本常量与已复核键集合写成模块。
+
+## 七面交互清单
+
+`omp-configs` 在 2026-12-13 从单配置键扩展到 7 个交互面。第一档 4 个面纳入翻译门禁，第二档 2 个面只做差异追踪：
+
+| 面 | 档位 | 19.6.0 条目数 | 来源 |
+|---|---|---:|---|
+| 配置项 | 基础 | 698 | `config/all-settings.ts` |
+| `slashCommands` | 第一档 | 95 | `slash-commands/builtin-registry.ts` |
+| `keybindings` | 第一档 | 102 | `config/keybindings/*` + 只读 `keybindings.json` |
+| `mentions` | 第一档 | 9 | `autocomplete/mentions/index.ts` + `eval/mentionable-preludes.ts` |
+| `magicKeywords` | 第一档 | 5 | `modes/magic-keywords.ts` |
+| `internalUrls` | 第二档 | 20 | `internal-urls/index.ts` |
+| `cliCommands` | 第二档 | 58 | `cli/command-help.ts` |
+
+第一档缺译时 `report-gaps.mjs` 报缺项、`render-html.mjs` 直接非零退出；第二档只报新增、移除与指纹变化。`translations.json` 的 `_surfaces` 是保留键，不参与顶层设置键的过期判定。KEYBINDINGS 取用户覆盖时只读 `keybindings.json`，不写回 `~/.omp/agent`。
 
 ## 只查缺项
 
@@ -38,7 +54,7 @@
 
 | skill | 规模 |
 |---|---:|
-| `omp-configs` | 16 项（2026-12-12 运行 16 pass、324 expect() calls；2026-12-08 为 14 项，初版为 10 项） |
+| `omp-configs` | 23 项（2026-12-13 运行 23 pass、427 expect() calls；2026-12-12 为 16 项，2026-12-08 为 14 项，初版为 10 项） |
 | `opencode-configs` | 72 项 |
 | `herdr-configs` | 3 项 |
 | `omo-configs` | 20 项 |
@@ -46,7 +62,7 @@
 
 19.5.1 的 omp-configs 快照把 TUI 可见性编码成逐键字段 tuiEditable 与 counts.configOnly，判定直接调用 OMP 的 getAllSettingDefs；本机 698 键中 210 项不可在 /settings 面板编辑，HTML 给出「仅配置」标签和筛选。info-tracker 的两个采集器把「少做」与「并发」编码进可配置参数 recheck_days（默认 14）与 max_workers（默认 8），release.py 的 max_workers 默认 8，run.py 并发执行四个来源并保留 sources 顺序。
 
-隔离方式按数据来源分级：`omp-configs` 用假的 OMP 源码树（7 个假设置，覆盖 enum、items、credential、normalize、validate）；`herdr-configs` 在 `PATH` 注入 stub 二进制；`omo-configs` 提供假的 `SettingsManager` 与 `.d.ts`；`opencode-configs` 用临时目录与本地 fixture。
+隔离方式按数据来源分级：`omp-configs` 用假的 OMP 源码树（7 个假设置，覆盖 enum、items、credential、normalize、validate）；2026-12-13 起另有全表面 fixture，覆盖六个交互面的抽取、只读 keybindings.json 与第一/二档门禁；`herdr-configs` 在 `PATH` 注入 stub 二进制；`omo-configs` 提供假的 `SettingsManager` 与 `.d.ts`；`opencode-configs` 用临时目录与本地 fixture。
 
 断言选择集中在这几类：
 
@@ -93,3 +109,5 @@
 - [OMP 配置键全量清单、指纹与凭据遮蔽边界](../omp-config/config-key-census.md) — 键集合、指纹与凭据处理
 - [OMP 19.4.9–19.4.11 配置增量、本机应用与基线教训](../omp-config/release-config-changes-19-4-9-to-19-4-11.md)
 - [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 向量阈值](../omp-config/release-config-changes-19-5-1.md) — tuiEditable 的判定依据与本机数值
+- [OMP 快捷键与 `@` 引用面](../omp-config/keybindings-and-mentions.md) — 第一档两个输入面的结构与三态
+- [OMP 命令的等价与不等价](../omp-slash-commands/command-equivalents-and-semantics.md) — 命令语义与等价边界
