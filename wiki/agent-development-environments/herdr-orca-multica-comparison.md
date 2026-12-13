@@ -2,7 +2,7 @@
 
 > Sources: Herdr 官方文档与源码（v0.9.5 / v0.1.21 / v0.1.23）及第三方扩展 README，2026-12-09 核对；Orca 官方文档与发布记录（v1.4.300），2026-12-09 核对；Multica 官方文档、源码、PR 与许可证（v0.14.3），2026-12-09 核对
 > Raw: [herdr-app-core-mods-and-security](../../raw/herdr-plannotator/2026-12-09-herdr-app-core-mods-and-security.md); [orca-v1-4-300-surfaces-bots-computer-use](../../raw/agent-development-environments/2026-12-09-orca-v1-4-300-surfaces-bots-computer-use.md); [multica-v0-14-3-governance-limits-and-license](../../raw/software-factory/2026-12-09-multica-v0-14-3-governance-limits-and-license.md)
-> Updated: 2026-12-09
+> Updated: 2026-12-13
 
 ## Overview
 
@@ -51,6 +51,10 @@ Herdr、Orca 与 Multica 都能同时驱动多个 coding agent，但三者处在
 - **以共享工单为核心的持久上下文与接力**：支持 31 个本机已装 CLI（含 `omp`、`agy`、`dsh`、`kimi`、`qwen` 等；Gemini CLI 已移除）、v0.13.0 工单阻塞依赖与自动唤醒、Squad leader 路由与成员交接，以及 Slack、中国大陆飞书、社区维护的钉钉/企微/Telegram/微信触发通道。
 - **真实边界**：agent 绑定具体 runtime，机器离线时排队任务不会自动转移到其他机器；成本统计仅为估算值，未上报 token 或缺定价的模型会显示 `$0`；worktree 隔离不等于安全沙箱（进程拥有 daemon 所在 OS 用户权限），撤权对离线机器上已在跑的进程要等重连才生效；无 sprint/cycle/roadmap 与 Linear/Jira 自动同步；根许可证在 Apache License 2.0 外附加了商业托管（即使免费向第三方提供托管）与商业嵌入限制，并非纯 MIT，`server/ee/` 与 `packages/ee/` 采用临时免费许可。
 
+## 跨层参照：HumanLayer
+
+HumanLayer 与 Multica 同属多机 daemon 加数据库同步的协作平台层，与本文中的单人工作台不同层。它以跨会话 task 文档与 RPI 阶段流为主轴，基础设施为 Postgres + Electric + Redis + MinIO + Durable Streams + oRPC API + daemon，官方主推云端账号；机制与 WSL2 试用路径见同目录的 [HumanLayer 协作工作台](humanlayer-collaboration-workspace.md)。
+
 ## 证据边界
 
 - 本文全部结论来自 2026-12-09 对三家官方文档、固定版本源码、changelog、PR 状态、许可证原文及第三方扩展 README 的核对，未在本机对三家全部功能做安装实测。
@@ -61,3 +65,4 @@ Herdr、Orca 与 Multica 都能同时驱动多个 coding agent，但三者处在
 - [T3 Code、Orca 与 Herdr TUI 的运行形态和本地化边界](t3code-orca-herdr-run-surfaces.md)
 - [Herdr App、herdr-core 与手机](../herdr-plannotator/herdr-app-core-mobile.md)
 - [AI Software Factory 概念与真工厂短名单](../software-factory/ai-software-factory-landscape.md)
+- [HumanLayer 协作工作台：多机 daemon 与 WSL2 试用](humanlayer-collaboration-workspace.md)

@@ -3732,3 +3732,12 @@
 - Disposition: New
 - Raw: raw/opencode/2026-12-13-opencode-v2-omo-alternatives-survey.md
 - Updated: wiki/opencode/opencode-v2-migration.md; wiki/ai-coding-agents/omo-native-vs-plugin.md
+
+## [2026-12-13] ingest | HumanLayer 的 rpi 与 show-me：阶段化上下文与最小图形表达
+- Disposition: New
+- Raw: raw/ai-coding-agents/2026-12-13-humanlayer-skills-rpi-and-show-me.md
+
+## [2026-12-13] ingest | HumanLayer 协作工作台：多机 daemon 与 WSL2 试用
+- Disposition: New; Update
+- Raw: raw/agent-development-environments/2026-12-13-humanlayer-monorepo-architecture-and-wsl-setup.md
+- Updated: Herdr、Orca 与 Multica：定位、用户画像与开箱真实功能差距; T3 Code、Orca 与 Herdr TUI 的运行形态和本地化边界; pstack 执行记录、抗压缩与跨会话恢复

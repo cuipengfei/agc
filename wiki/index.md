@@ -156,6 +156,7 @@ AI coding agent、IDE 与 harness 的横向比较。
 | [中文社区转述的 poteto 提示词与 pstack 技能映射](ai-coding-agents/poteto-prompt-plays-and-pstack-mapping.md) | 两篇公众号转述的 100 倍目标四件套、消融评估三组 A/B/C 与审计提示词；逐条映射到 pstack 技能与 playbook；principle 一级目录层级与不可模型触发的边界 | 2026-12-09 |
 | [Claude Code v2.1.339 发布变更要点](ai-coding-agents/claude-code-2-1-339-release.md) | 全平台 AOT 二进制与 Linux/macOS 运行边界、跨账号会话确认、auto mode 安全检查下线警告、Self-hosted runner 破坏性变更、Mods 无 JIT 与 `/btw` 跟随 `promptCacheTtl` | 2026-12-08 |
 | [2026 年 12 月前沿编码模型三维度多源对比（Gemini 4 / GPT Astra / GPT Sol）](ai-coding-agents/frontier-coding-models-2026-12-comparison.md) | Gemini 4 四款、GPT Astra 三代与 GPT Sol 四代共 11 款模型在代码质量、严谨度与人类对话感三项的多源实测、脚手架与思考档位混杂、1–11 综合排序及分场景路由建议 | 2026-12-12 |
+| [HumanLayer 的 rpi 与 show-me：阶段化上下文与最小图形表达](ai-coding-agents/humanlayer-rpi-and-show-me-skills.md) | humanlayer/skills（6.1K stars、1.4K 安装、2026-10-08 收录、MIT）的纯文档型技能集：rpi 七阶段四路径、14 份 process.md、5 个子代理与文档优先级（大纲 > TDD > PRD > 设计讨论 > 研究 > 原始需求）、奥威尔六条与 show-me 自检、Snyk W011 0.10 注入面；show-me 与 pstack 同名 show-me-your-work 的来源区分；本机已装五项与 disable-model-invocation 导致的清单不可见及核验方法 | 2026-12-13 |
 
 ## better-harness
 
@@ -768,7 +769,8 @@ Ubuntu 的 apt 来源优先级、第三方 PPA 回归的定位与长期防护，
 | [Orca 在 Linux/WSL 的安装、serve 与 Web 客户端](agent-development-environments/orca-linux-install-and-web-client.md) | 四产物差异（AppImage/.deb/.rpm/server tar）与 web client 归属；orca-ide serve 默认 6768、绑定地址存在源码回环与实机 0.0.0.0 的 Disputed、Web client URL、Xvfb 回退 Disputed；配置在 profile-state.db（SQLite）与 ~/.orca；WSL serve-only 的 deb/AppImage 取舍；Release 页 Assets 懒加载，deb 直链 225,495,568 bytes；已实装，apt 实际依赖 4 个，sidecar 需 X11 且无 DISPLAY 时未就绪 | 2026-11-29 |
 | [Orca 的实现构成与发行物关系](agent-development-environments/orca-codebase-and-distribution.md) | Electron 45.4.1 + React ~19.2.9 + TypeScript ^7.0.2（TS 95.6%）；main/preload/renderer/CLI/orcad 分层；mobile RN/Expo、cloud Workers、native 模块；桌面包内置 orcad，server tar 为并行子集；npm 无官方包（orca 名字属 Plotly） | 2026-11-28 |
 | [轻量手机远程工具](agent-development-environments/lightweight-mobile-remote-tools.md) | 9 个候选逐仓核实（2026-11-24 star 快照）：手机浏览器终端、原生 App/PWA、消息审批转发三类；手机端形态 × 连接方式 × OMP 支持对比；Codeman 审批仅提醒、Termly 注册表无 omp、better-remote-control 无 LICENSE 文件、yepanywhere 简介 "no database" 已过时；均未实机安装 | 2026-11-24 |
-| [Herdr、Orca 与 Multica：定位、用户画像与开箱真实功能差距](agent-development-environments/herdr-orca-multica-comparison.md) | 截至 2026-12-09（Herdr v0.9.5/v0.1.21/v0.1.23、Orca v1.4.300、Multica v0.14.3）的三家定位、用户画像、四项开箱真实功能差距、架构级独有优势与各自局限对照 | 2026-12-09 |
+| [Herdr、Orca 与 Multica：定位、用户画像与开箱真实功能差距](agent-development-environments/herdr-orca-multica-comparison.md) | 截至 2026-12-09（Herdr v0.9.5/v0.1.21/v0.1.23、Orca v1.4.300、Multica v0.14.3）的三家定位、用户画像、四项开箱真实功能差距、架构级独有优势与各自局限对照；2026-12-13 补跨层参照 HumanLayer（协作平台层，与三家单人工作台不同层） | 2026-12-13 |
+| [HumanLayer 协作工作台：多机 daemon 与 WSL2 试用](agent-development-environments/humanlayer-collaboration-workspace.md) | 自述 multiplayer coding agent workspace（13037 stars、Apache-2.0、约 48 MB、6048 文件）；四层拓扑与 21 apps / 22 packages 分工；task 为单位的跨会话共享文档；与 Herdr/T3/Orca/Multica 的层级对照；WSL2 两条路径（官方云端 Remote Daemon 与参考性 devstack，后者含 5 容器与默认弱密码）；vouch 贡献门禁；nightly tag 与 codelayer 归属更正 | 2026-12-13 |
 
 ## vscode
 

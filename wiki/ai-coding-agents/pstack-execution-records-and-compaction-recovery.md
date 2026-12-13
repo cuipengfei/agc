@@ -109,3 +109,4 @@ TSV 即 Tab-Separated Values（以制表符 `\t` 分隔列）。`show-me-your-wo
 - [pstack 与 matt 的同场景选型](pstack-vs-matt-skill-selection.md)
 - [持久任务库与会话 todo 的分工](../agent-tooling/durable-backlog-vs-session-todo.md)
 - [长时间自主编码后的审查策略](../harness-engineering/long-running-agent-review-strategies.md)
+- [HumanLayer 的 rpi 与 show-me](humanlayer-rpi-and-show-me-skills.md)

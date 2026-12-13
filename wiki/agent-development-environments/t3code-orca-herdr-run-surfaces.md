@@ -132,3 +132,4 @@ Linux/WSL 的四种发行物、serve 默认值、配置路径与 deb/AppImage �
 - [Herdr App、herdr-core 与手机](../herdr-plannotator/herdr-app-core-mobile.md)
 - [Alma 桌面应用与 Herdr 集成](../herdr-plannotator/alma-desktop-and-herdr-integration.md)
 - [Herdr、Orca 与 Multica：定位、用户画像与开箱真实功能差距](herdr-orca-multica-comparison.md)
+- [HumanLayer 协作工作台：多机 daemon 与 WSL2 试用](humanlayer-collaboration-workspace.md)
