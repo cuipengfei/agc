@@ -92,8 +92,10 @@ Windows 续签链路：`connect.ps1` 执行 `setup --remote`；首次配对读�
 Camoufox 仍不是绕行路径：
 
 - `WAA_BACKEND` 只有 `spidermonkey` 与 `camoufox`；当前 `camoufox: {ready:false, preparing:false}`，首次使用要下载约 88.7 MB。
+**Status: Outdated（2026-12-13）**：`v0.4.0` 实测发布的 `camoufox-159.0-beta.44-stealth.2-lin.x86_64.tar.zst` 为 77 MiB（日志 `size_mib: 77`），下载耗时 `6m5.886s`，完成后 `camoufox.ready` 为 `true`。
 - 上游 `#181` 说明 Camoufox 登录同样弹扫码；`#371` 列出 `spidermonkey` 与 Chrome 158 的差异（`Performance.getEntriesByType` 只返回 navigation、`secureConnectionStart=connectEnd` 0 毫秒、`responseEnd=responseStart` 0 毫秒、WebGL 返回 null、Clearcut 1957 缺 CLS 且 LCP=FCP）。
 - 本机没有 `camoufox` 生成实测；切换只是换一个全新的、未验证的 Firefox 实例，不继承 Windows Chrome 的已验证状态。
+**Status: Outdated（2026-12-13）**：本机已补 `camoufox` 生成实测，结论仍是受限，见下节。
 
 单进程与真实 Chrome 的边界不变：服务端可以直接跑在 Windows 上，一个进程就够；`WAA_BACKEND` 没有接管正在使用的 Chrome 发生成请求的模式，`--cdp` 只复制一次 Cookie，之后仍在自己的进程里发请求。
 
