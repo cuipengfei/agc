@@ -8,6 +8,8 @@ const HELP = `Usage: bun report-gaps.mjs [options] [settings.json]
 Compare an OMP settings snapshot against an optional previous snapshot,
 behavior-evidence.json, and translations.json.
 
+Compares the snapshot's surfaces (slashCommands, keybindings, mentions, magicKeywords, internalUrls, cliCommands) against the previous snapshot, and checks Tier-1 surface translations under translations._surfaces.
+
 Arguments:
   settings.json                  Snapshot to inspect (default: ../cache/settings.json)
 
@@ -60,6 +62,7 @@ const freshById = new Map(fresh.settings.map((s) => [s.id, s]));
 
 let prevById = null;
 let prevVersion = null;
+let prevSurfaces = null;
 if (oldPath !== null) {
 	if (!existsSync(oldPath)) {
 		throw new Error(
@@ -69,6 +72,9 @@ if (oldPath !== null) {
 	const prev = JSON.parse(await readFile(oldPath, "utf8"));
 	prevVersion = prev.version;
 	prevById = new Map(prev.settings.map((s) => [s.id, s]));
+	if (prev.surfaces && typeof prev.surfaces === "object") {
+		prevSurfaces = prev.surfaces;
+	}
 }
 
 function loadEvidenceEntries(raw) {
@@ -184,7 +190,7 @@ if (translations && typeof translations === "object") {
 	}
 
 	for (const key of Object.keys(translations)) {
-		if (key === "_groups") continue;
+		if (key === "_groups" || key === "_surfaces") continue;
 		if (!freshById.has(key)) {
 			staleTranslations.push(key);
 		}
@@ -194,6 +200,114 @@ if (translations && typeof translations === "object") {
 missingTranslations.sort();
 missingGroups.sort();
 staleTranslations.sort();
+
+const ALL_SURFACES = [
+	"slashCommands",
+	"keybindings",
+	"mentions",
+	"magicKeywords",
+	"internalUrls",
+	"cliCommands",
+];
+const TRANSLATED_SURFACES = new Set([
+	"slashCommands",
+	"keybindings",
+	"mentions",
+	"magicKeywords",
+]);
+
+const surfaces = {};
+let surfaceMissingTranslations = 0;
+let surfaceStaleTranslations = 0;
+
+for (const surface of ALL_SURFACES) {
+	const tier = TRANSLATED_SURFACES.has(surface) ? 1 : 2;
+	const freshItems = Array.isArray(fresh.surfaces?.[surface]) ? fresh.surfaces[surface] : [];
+	const freshSurfaceById = new Map(freshItems.map((item) => [item.id, item]));
+	const prevItems =
+		prevSurfaces !== null && Array.isArray(prevSurfaces[surface]) ? prevSurfaces[surface] : null;
+
+	const sAdded = [];
+	const sRemoved = [];
+	const sFingerprintChanged = [];
+	if (prevItems !== null) {
+		const prevSurfaceById = new Map(prevItems.map((item) => [item.id, item]));
+		for (const item of freshItems) {
+			const base = prevSurfaceById.get(item.id);
+			if (!base) {
+				sAdded.push(item.id);
+				continue;
+			}
+			if (base.fingerprint !== item.fingerprint) {
+				sFingerprintChanged.push(item.id);
+			}
+		}
+		for (const id of prevSurfaceById.keys()) {
+			if (!freshSurfaceById.has(id)) {
+				sRemoved.push(id);
+			}
+		}
+	}
+
+	const sMissingTranslations = [];
+	const sStaleTranslations = [];
+	if (tier === 1 && translations !== null && typeof translations === "object") {
+		const surfaceTr = translations._surfaces?.[surface];
+		const trMap = surfaceTr && typeof surfaceTr === "object" ? surfaceTr : {};
+		for (const item of freshItems) {
+			const t = trMap[item.id];
+			if (!t || typeof t !== "object") {
+				sMissingTranslations.push(item.id);
+				continue;
+			}
+			if (!isNonEmptyString(t.desc)) {
+				sMissingTranslations.push(`${item.id}.desc`);
+			}
+			if (
+				(surface === "mentions" || surface === "magicKeywords") &&
+				isNonEmptyString(item.label) &&
+				!isNonEmptyString(t.label)
+			) {
+				sMissingTranslations.push(`${item.id}.label`);
+			}
+		}
+		if (fresh.surfaces && typeof fresh.surfaces === "object") {
+			for (const key of Object.keys(trMap)) {
+				if (!freshSurfaceById.has(key)) {
+					sStaleTranslations.push(key);
+				}
+			}
+		}
+	}
+	sAdded.sort();
+	sRemoved.sort();
+	sFingerprintChanged.sort();
+	sMissingTranslations.sort();
+	sStaleTranslations.sort();
+
+	if (tier === 1) {
+		surfaceMissingTranslations += sMissingTranslations.length;
+		surfaceStaleTranslations += sStaleTranslations.length;
+	}
+
+	surfaces[surface] = {
+		tier,
+		counts: {
+			freshKeys: freshItems.length,
+			baselineKeys: prevItems !== null ? prevItems.length : 0,
+			added: sAdded.length,
+			removed: sRemoved.length,
+			fingerprintChanged: sFingerprintChanged.length,
+			missingTranslations: sMissingTranslations.length,
+			staleTranslations: sStaleTranslations.length,
+		},
+		added: sAdded,
+		removed: sRemoved,
+		fingerprintChanged: sFingerprintChanged,
+		missingTranslations: sMissingTranslations,
+		staleTranslations: sStaleTranslations,
+	};
+}
 
 const report = {
 	newVersion: fresh.version,
@@ -212,6 +326,8 @@ const report = {
 		missingTranslations: missingTranslations.length,
 		missingGroups: missingGroups.length,
 		staleTranslations: staleTranslations.length,
+		surfaceMissingTranslations: surfaceMissingTranslations,
+		surfaceStaleTranslations: surfaceStaleTranslations,
 	},
 	added,
 	removed,
@@ -221,6 +337,7 @@ const report = {
 	missingTranslations,
 	missingGroups,
 	staleTranslations,
+	surfaces,
 };
 
 const text = JSON.stringify(report, null, 2);

@@ -1,0 +1,32 @@
+{
+	"app.title": { "label": "应用标题", "desc": "应用窗口标题" },
+	"app.mode": { "label": "模式", "desc": "运行模式" },
+	"app.fruits": { "label": "水果", "desc": "允许的水果" },
+	"app.endpoint": { "label": "端点", "desc": "公网 API 端点" },
+	"app.profile": { "label": "连接配置", "desc": "连接配置档" },
+	"app.apiKey": { "label": "API 密钥", "desc": "服务 API 密钥" },
+	"app.trim": { "label": "裁剪值", "desc": "值会被裁剪" },
+	"_groups": { "general": "常规", "network": "网络" },
+	"_surfaces": {
+		"slashCommands": {
+			"compact": { "desc": "压缩当前会话上下文" },
+			"theme": { "desc": "切换界面主题" },
+			"worktree": { "desc": "管理工作树" }
+		},
+		"keybindings": {
+			"app.openSettings": { "desc": "打开设置面板" },
+			"tui.quit": { "desc": "退出终端界面" },
+			"tui.switchTab": { "desc": "切换到下一个标签页" }
+		},
+		"mentions": {
+			"scope:file": { "label": "文件", "desc": "提及文件路径" },
+			"scope:task": { "label": "任务", "desc": "提及任务" },
+			"prelude:graph": { "label": "图谱", "desc": "知识图谱前奏" },
+			"prelude:memory": { "label": "记忆", "desc": "记忆库前奏" }
+		},
+		"magicKeywords": {
+			"plan": { "label": "计划", "desc": "切换到计划模式" },
+			"review": { "label": "评审", "desc": "切换到评审模式" }
+		}
+	}
+}

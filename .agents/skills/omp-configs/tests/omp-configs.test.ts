@@ -5,6 +5,7 @@ import {
 	mkdtempSync,
 	readFileSync,
 	rmSync,
+	statSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,6 +16,8 @@ const SCRIPTS = join(SKILL_ROOT, "scripts");
 const FIXTURES = join(import.meta.dir, "fixtures");
 const MOCK_SRC = join(FIXTURES, "mock-src");
 const TR_FULL = join(FIXTURES, "translations.json");
+const MOCK_SRC_FULL = join(FIXTURES, "mock-src-full", "src");
+const TR_SURFACES = join(FIXTURES, "translations-full.json");
 
 let tmp: string;
 
@@ -372,6 +375,186 @@ describe("render-html", () => {
 		const html = readFileSync(outHtml, "utf8");
 		expect(html).toContain('id="configOnly"');
 		expect(html).toContain('class="cfg-only-tag"');
+	});
+});
+
+describe("dump-settings (multi-surface)", () => {
+	test("extracts all six surfaces with their counts and fields", () => {
+		const data = dump(makeAgent({}), join(tmp, "full-dump.json"), MOCK_SRC_FULL);
+		expect(data.version).toBe("1.0.0-full");
+		expect(data.counts).toMatchObject({
+			slashCommands: 3, keybindings: 3, keybindingsCustomized: 0,
+			mentions: 4, magicKeywords: 2, internalUrls: 2, cliCommands: 3,
+		});
+		expect(data.surfaces.slashCommands.map((x: { id: string }) => x.id)).toEqual(["compact", "theme", "worktree"]);
+		expect(data.surfaces.keybindings.map((x: { id: string }) => x.id)).toEqual(["app.openSettings", "tui.quit", "tui.switchTab"]);
+		expect(data.surfaces.mentions.map((x: { id: string }) => x.id)).toEqual(["prelude:graph", "prelude:memory", "scope:file", "scope:task"]);
+		expect(data.surfaces.magicKeywords.map((x: { id: string }) => x.id)).toEqual(["plan", "review"]);
+		expect(data.surfaces.internalUrls.map((x: { id: string }) => x.id)).toEqual(["cfg", "omp"]);
+		expect(data.surfaces.cliCommands.map((x: { id: string }) => x.id)).toEqual(["config-list", "services", "version"]);
+		expect(data.surfaces.slashCommands[0]).toMatchObject({
+			id: "compact", name: "compact", aliases: ["/cmp"], description: "Compact the conversation",
+			allowArgs: true, subcommands: [{ name: "status", description: "Show compaction status" }],
+			inlineHint: "compact [status]",
+		});
+		expect(data.surfaces.keybindings[0]).toMatchObject({
+			id: "app.openSettings", scope: "app", description: "Open the settings panel",
+			defaultKeys: ["ctrl+,"], effectiveKeys: ["ctrl+,"], configured: false, isDefault: true, status: "unset",
+		});
+		expect(data.surfaces.mentions[0]).toMatchObject({
+			id: "prelude:graph", kind: "prelude", name: "graph", label: "Graph", namespace: "int",
+			category: "integrations", description: "Knowledge graph prelude", settingId: "app.title",
+		});
+		expect(data.surfaces.mentions[2]).toMatchObject({
+			id: "scope:file", kind: "scope", name: "file", label: "File", namespace: "fs",
+			category: "core", description: null, settingId: null,
+		});
+		expect(data.surfaces.magicKeywords[0]).toMatchObject({
+			id: "plan", word: "PLAN", label: "Plan", description: "Switch to plan mode", settingId: "magicKeywords.plan",
+		});
+		expect(data.surfaces.internalUrls[0]).toMatchObject({ id: "cfg", scheme: "cfg", handler: "CfgProtocolHandler" });
+		expect(data.surfaces.cliCommands[0]).toMatchObject({
+			id: "config-list", name: "config-list", exportName: "configListHelp", description: "List configuration values",
+		});
+		for (const items of Object.values(data.surfaces) as { fingerprint: unknown }[][]) {
+			for (const item of items) expect(typeof item.fingerprint).toBe("string");
+		}
+	});
+
+	test("reads all keybinding states without modifying or migrating keybindings.json", () => {
+		const agent = makeAgent({});
+		const path = join(agent, "keybindings.json");
+		writeFileSync(path, JSON.stringify({ "app.openSettings": "ctrl+,", quit: ["ctrl+alt+q"] }, null, 2));
+		const before = readFileSync(path, "utf8");
+		const mtime = statSync(path).mtimeMs;
+		const data = dump(agent, join(tmp, "full-keybindings.json"), MOCK_SRC_FULL);
+		expect(readFileSync(path, "utf8")).toBe(before);
+		expect(statSync(path).mtimeMs).toBe(mtime);
+		expect(existsSync(join(agent, "keybindings.yml"))).toBe(false);
+		const bindings = Object.fromEntries(data.surfaces.keybindings.map((x: { id: string }) => [x.id, x]));
+		expect(bindings["app.openSettings"]).toMatchObject({ configured: true, isDefault: true, status: "default-explicit", effectiveKeys: ["ctrl+,"] });
+		expect(bindings["tui.quit"]).toMatchObject({ scope: "tui", configured: true, isDefault: false, status: "customized", defaultKeys: ["ctrl+q"], effectiveKeys: ["ctrl+alt+q"] });
+		expect(bindings["tui.switchTab"]).toMatchObject({ configured: false, isDefault: true, status: "unset", effectiveKeys: ["ctrl+t"] });
+		expect(data.counts.keybindingsCustomized).toBe(1);
+	});
+
+	test("changes the affected surface fingerprint when a descriptor changes", () => {
+		const copy = join(tmp, "full-fingerprint-fixture");
+		cpSync(join(FIXTURES, "mock-src-full"), copy, { recursive: true });
+		const path = join(copy, "src/slash-commands/builtin-registry.ts");
+		const original = readFileSync(path, "utf8");
+		if (!original.includes("Compact the conversation")) throw new Error("fixture marker missing");
+		writeFileSync(path, original.replace("Compact the conversation", "Compact the whole conversation"));
+		const a = dump(makeAgent({}), join(tmp, "surface-fp-a.json"), MOCK_SRC_FULL);
+		const b = dump(makeAgent({}), join(tmp, "surface-fp-b.json"), join(copy, "src"));
+		expect(b.surfaces.slashCommands[0].fingerprint).not.toBe(a.surfaces.slashCommands[0].fingerprint);
+		expect(b.surfaces.slashCommands[1].fingerprint).toBe(a.surfaces.slashCommands[1].fingerprint);
+		expect(b.surfaces.keybindings).toEqual(a.surfaces.keybindings);
+	});
+});
+
+describe("report-gaps (multi-surface)", () => {
+	let fresh: string;
+	let evidence: string;
+	beforeAll(() => {
+		fresh = join(tmp, "surface-report-fresh.json");
+		dump(makeAgent({}), fresh, MOCK_SRC_FULL);
+		evidence = join(tmp, "surface-report-evidence.json");
+		writeFileSync(evidence, JSON.stringify({ schemaVersion: 2, settings: {} }));
+	});
+
+	test("detects added, removed and changed fingerprints in both tiers", () => {
+		const previous = JSON.parse(readFileSync(fresh, "utf8"));
+		previous.version = "0.9.0-full";
+		previous.surfaces.slashCommands = previous.surfaces.slashCommands.filter((x: { id: string }) => x.id !== "compact");
+		previous.surfaces.slashCommands.push({ id: "legacy-slash", fingerprint: "old" });
+		previous.surfaces.slashCommands.find((x: { id: string }) => x.id === "theme").fingerprint = "old";
+		previous.surfaces.cliCommands = previous.surfaces.cliCommands.filter((x: { id: string }) => x.id !== "config-list");
+		previous.surfaces.cliCommands.push({ id: "legacy-cli", fingerprint: "old" });
+		previous.surfaces.cliCommands.find((x: { id: string }) => x.id === "version").fingerprint = "old";
+		const old = join(tmp, "surface-report-old.json");
+		writeFileSync(old, JSON.stringify(previous));
+		const res = runScript("report-gaps.mjs", ["--old", old, "--evidence", evidence, "--tr", TR_SURFACES, fresh]);
+		expect(res.exitCode).toBe(0);
+		const report = JSON.parse(res.stdout.toString());
+		expect(report.versionComparison).toBe("upgraded");
+		expect(report.surfaces.slashCommands).toMatchObject({ tier: 1, added: ["compact"], removed: ["legacy-slash"], fingerprintChanged: ["theme"] });
+		expect(report.surfaces.cliCommands).toMatchObject({ tier: 2, added: ["config-list"], removed: ["legacy-cli"], fingerprintChanged: ["version"], missingTranslations: [] });
+		expect(report.counts.surfaceMissingTranslations).toBe(0);
+		expect(report.counts.surfaceStaleTranslations).toBe(0);
+	});
+
+	test("reports Tier-1 translation gaps and stale entries but never requires Tier-2 translations", () => {
+		const translations = JSON.parse(readFileSync(TR_SURFACES, "utf8"));
+		delete translations._surfaces.keybindings;
+		translations._surfaces.mentions = {
+			"scope:file": { desc: "提及文件" },
+			"scope:gone": { label: "旧项", desc: "已删除" },
+		};
+		delete translations._surfaces.magicKeywords;
+		translations["legacy.gone"] = { label: "旧键", desc: "已删除" };
+		const path = join(tmp, "surface-report-tr-partial.json");
+		writeFileSync(path, JSON.stringify(translations));
+		const res = runScript("report-gaps.mjs", ["--evidence", evidence, "--tr", path, fresh]);
+		expect(res.exitCode).toBe(0);
+		const report = JSON.parse(res.stdout.toString());
+		expect(report.surfaces.keybindings.missingTranslations).toEqual(["app.openSettings", "tui.quit", "tui.switchTab"]);
+		expect(report.surfaces.mentions.missingTranslations).toEqual(["prelude:graph", "prelude:memory", "scope:file.label", "scope:task"]);
+		expect(report.surfaces.mentions.staleTranslations).toEqual(["scope:gone"]);
+		expect(report.surfaces.magicKeywords.missingTranslations).toEqual(["plan", "review"]);
+		expect(report.surfaces.internalUrls).toMatchObject({ tier: 2, missingTranslations: [], staleTranslations: [] });
+		expect(report.surfaces.cliCommands).toMatchObject({ tier: 2, missingTranslations: [], staleTranslations: [] });
+		expect(report.staleTranslations).toEqual(["legacy.gone"]);
+		expect(report.missingTranslations).toEqual([]);
+		expect(report.counts.surfaceMissingTranslations).toBe(9);
+		expect(report.counts.surfaceStaleTranslations).toBe(1);
+	});
+});
+
+describe("render-html (multi-surface)", () => {
+	let snapshot: string;
+	let evidence: string;
+	beforeAll(() => {
+		snapshot = join(tmp, "surface-html-src.json");
+		dump(makeAgent({}), snapshot, MOCK_SRC_FULL);
+		evidence = join(tmp, "surface-html-evidence.json");
+		writeFileSync(evidence, JSON.stringify({ schemaVersion: 2, settings: {} }));
+	});
+
+	test("rejects a missing translation from each Tier-1 surface", () => {
+		for (const [surface, id] of [["slashCommands", "compact"], ["keybindings", "app.openSettings"], ["mentions", "scope:file"], ["magicKeywords", "plan"]]) {
+			const translations = JSON.parse(readFileSync(TR_SURFACES, "utf8"));
+			delete translations._surfaces[surface][id];
+			const trPath = join(tmp, `surface-html-${surface}.json`);
+			const out = join(tmp, `surface-html-${surface}.html`);
+			writeFileSync(trPath, JSON.stringify(translations));
+			const res = runScript("render-html.mjs", [snapshot, out, "--tr", trPath, "--evidence", evidence]);
+			expect(res.exitCode).not.toBe(0);
+			expect(res.stderr.toString()).toContain(id);
+			expect(existsSync(out)).toBe(false);
+		}
+	});
+
+	test("renders seven tabs with the complete Tier-1 data and no Tier-2 translations", async () => {
+		const out = join(tmp, "surface-html-complete.html");
+		const res = runScript("render-html.mjs", [snapshot, out, "--tr", TR_SURFACES, "--evidence", evidence]);
+		expect(res.exitCode).toBe(0);
+		const html = readFileSync(out, "utf8");
+		let embeddedData = "";
+		let embeddedTr = "";
+		await new HTMLRewriter()
+			.on("script#data", { text(chunk) { embeddedData += chunk.text; } })
+			.on("script#tr", { text(chunk) { embeddedTr += chunk.text; } })
+			.transform(new Response(html)).text();
+		const data = JSON.parse(readFileSync(snapshot, "utf8"));
+		const translations = JSON.parse(readFileSync(TR_SURFACES, "utf8"));
+		expect(JSON.parse(embeddedData).surfaces).toEqual(data.surfaces);
+		expect(JSON.parse(embeddedTr)._surfaces).toEqual(translations._surfaces);
+		expect(translations._surfaces.internalUrls).toBeUndefined();
+		expect(translations._surfaces.cliCommands).toBeUndefined();
+		for (const label of ["配置项", "斜杠命令", "快捷键", "@ 引用", "魔法词", "内部协议", "CLI 子命令"]) {
+			expect(html).toContain(label);
+		}
 	});
 });
 

@@ -1,86 +1,60 @@
 ---
 name: omp-configs
-description: 当需要处理本机 OMP 配置时使用：查询本机配置键是否存在、默认值与改动状态，解释配置键的行为、生效条件或源码消费位置，对比 OMP 升级后的配置键集合、描述符指纹、翻译层与消费方证据差异，或渲染脱敏的本地 HTML 总览。
+description: 查询本机 OMP 设置、斜杠命令（slash commands）、键位（keybindings）、@ 提及/前奏（mentions/preludes）、魔法关键词（magic keywords）、内部 URL 或 CLI 子命令；对比升级差异，或渲染 HTML 总览时使用。
 ---
 
 # OMP 配置清单
 
-## 环境与路径
+约定 `S=.agents/skills/omp-configs`；运行时为 `bun`，脚本参数见 `--help`。
 
-约定技能根目录变量 `S=.agents/skills/omp-configs`，全部脚本均支持 `--help` 查看完整参数。
+## 环境与资产
 
-- 运行时：`bun`
-- `OMP_SRC`：OMP 源码根目录，默认 `~/.bun/install/global/node_modules/@oh-my-pi/pi-coding-agent/src`
-- `OMP_AGENT_DIR`：读取用户配置的目录，默认 `~/.omp/agent`
-- `OMP_PROBE_CWD`：探测项目级覆盖的工作目录，默认 `/tmp`（避免将当前工作区的项目配置混入全局快照，核查指定项目的项目级覆盖时显式传入该项目路径）
+- `OMP_SRC`：源码根目录，默认 `~/.bun/install/global/node_modules/@oh-my-pi/pi-coding-agent/src`。
+- `OMP_AGENT_DIR`：用户配置目录，默认 `~/.omp/agent`。
+- `OMP_PROBE_CWD`：项目覆盖探测目录，默认 `/tmp`，避免混入当前工作区配置；查特定项目时设为项目路径。
+- `$S/cache/settings.json`：本地脱敏快照；`$S/cache/settings-prev.json`：升级前基线；`$S/cache/settings.html`：本地总览。这些文件不纳入版本管理。
+- `$S/translations.json`：中文翻译；`$S/behavior-evidence.json`：设置消费方证据。两者纳入版本管理。
 
-| 路径（相对 `$S`） | 作用 | 版本管理 |
-| --- | --- | --- |
-| `cache/settings.json` | 脱敏后的本机配置快照 | 否（已 gitignore） |
-| `cache/settings.html` | 自包含本地 HTML 总览 | 否（已 gitignore） |
-| `translations.json` | 翻译层（键名、说明与分组中文译名） | 是 |
-| `behavior-evidence.json` | 消费方证据（按键记录核对版本与源码路径） | 是 |
+## 七类对象
 
-快照中的配置文件值（`effective`）由 `Settings.loadReadOnly` 解析，仅反映配置文件结果，不含环境变量与命令行覆盖。每个键按配置文件值（`effective`）相对默认值归入三态（`unset` / `default-explicit` / `customized`）。每个键还带有 `tuiEditable`（`true` / `false`），依据 OMP 的 `config/settings-defs.ts`（`getAllSettingDefs`）确定：没有 `ui` 元数据的键，以及 `ui` 缺少 `options` 的 `number` / `array` 键（`array` 且无 `editor: "json"`），其 `tuiEditable: false`，不会出现在 OMP TUI 的 `/settings` 面板中。
+| 对象 | 差异与翻译 |
+| --- | --- |
+| 设置 `settings` | 差异；翻译在 `translations.json` 顶层及 `_groups` |
+| 斜杠命令 `slashCommands` | Tier-1：差异；必译 `_surfaces.slashCommands` |
+| 键位 `keybindings` | Tier-1：差异；必译 `_surfaces.keybindings` |
+| @ 提及/前奏 `mentions` | Tier-1：差异；必译 `_surfaces.mentions` |
+| 魔法关键词 `magicKeywords` | Tier-1：差异；必译 `_surfaces.magicKeywords` |
+| 内部 URL `internalUrls` | Tier-2：仅差异，无翻译门槛 |
+| CLI 子命令 `cliCommands` | Tier-2：仅差异，无翻译门槛 |
 
-## 分支 A：回答 OMP 配置问题
+附加对象在快照的 `surfaces` 中；`_surfaces` 位于 `translations.json`。翻译按对象 ID 存放。
 
-### 步骤
+## 分支 A：回答查询
 
-1. 读取 `$S/cache/settings.json`，取得当前 OMP 版本、目标键描述符、三态与脱敏后的配置文件值（`effective`）。快照缺失、过期或需要核查指定目录时，设置 `OMP_AGENT_DIR` 与 `OMP_PROBE_CWD` 后运行 `bun $S/scripts/dump-settings.mjs`。
-2. 读取 `$S/translations.json` 中同名键的中文说明，并读取 `$S/behavior-evidence.json` 中同名键的核对版本与源码路径。
-3. 逐项比对用户问题与现有信息，只对证据缺失或核对版本早于当前快照的消费方查询 `$OMP_SRC` 源码。描述符指纹未变化时，消费方代码仍可能变化。源码行号只作定位线索，结论以当前源码为准。
-4. 委派子代理查询源码时，在任务说明中提供已知 OMP 版本、目标键名、当前结论、已有源码路径和具体缺口，让子代理只核查缺口项。
-5. 将新核对的消费方路径按当前快照版本写入 `$S/behavior-evidence.json` 的 `settings["<id>"]` 条目（`{"version": "<ver>", "paths": [...]}`）。
+1. 读取快照和翻译；缺失、过期或需查指定项目时，设置探测目录并运行 `bun $S/scripts/dump-settings.mjs`。
+2. 按问题核查 `$OMP_SRC` 源码。设置项先查 `behavior-evidence.json` 的版本和路径，仅补查缺口或过期证据；指纹不变也不代表消费方未变。其他对象按需核查源码。
+3. 新核对的设置消费方写入 `behavior-evidence.json` 的 `settings["<id>"]`：`{"version": "<快照版本>", "paths": ["<源码相对路径>:<行号>"]}`。
 
-### 输出要求
+**完成判据**：每个问题均有来源和核对版本；设置项按问题给出默认值、可选值、配置文件值、三态、TUI 可编辑性及运行时覆盖，并注明探测目录；未核实内容标 `unknown`。新核对的设置证据已写入。
 
-回答每个键时列出：键名、默认值、可选值（如有）、配置文件值（`effective`）与三态（注明 `OMP_AGENT_DIR` 与 `OMP_PROBE_CWD`）、是否在 TUI `/settings` 中可编辑（`tuiEditable=false` 时明确标为「仅配置文件」，说明需改 `config.yml`、环境变量或经 `cfg://` 写入）、运行时或环境变量覆盖情况、证据核对版本与源码来源。任一字段未核实时标为 `unknown`。
+## 分支 B：生成 HTML
 
-### 完成判据
+1. 运行 `bun $S/scripts/dump-settings.mjs`，再运行 `bun $S/scripts/render-html.mjs`。
+2. 若翻译缺失阻止渲染，按报告补齐后重跑。
 
-用户询问的每个键均已按输出要求给出有据结论，新增核对的源码路径已按当前版本写入 `$S/behavior-evidence.json`。
+**完成判据**：快照和 HTML 均已生成，两条命令退出码为 0。
 
-## 分支 B：采集当前配置并渲染 HTML 总览
+## 分支 C：升级复查
 
-### 步骤
+1. 核对当前快照、旧基线和 `$OMP_SRC/../package.json` 的版本。若当前快照仍为升级前版本，执行 `cp $S/cache/settings.json $S/cache/settings-prev.json`；若旧基线已是待比较版本，保留并复用。没有旧基线则报告无法比较并停止此分支。
+2. 运行 `bun $S/scripts/dump-settings.mjs`，再运行 `bun $S/scripts/report-gaps.mjs --old $S/cache/settings-prev.json $S/cache/settings.json`。
+3. 根据各类对象的新增、删除和指纹变化更新翻译，删除过期译文；对用户关注或需要复核的过期设置证据，核查源码并更新版本和路径。
+4. 重跑步骤 2 的差异报告，运行 `bun $S/scripts/render-html.mjs` 和 `(cd $S/tests && bun test ./omp-configs.test.ts)`。
 
-1. 采集当前脱敏快照：`bun $S/scripts/dump-settings.mjs`（需核查指定目录时附加 `OMP_AGENT_DIR` 或 `OMP_PROBE_CWD`）。
-2. 渲染自包含本地 HTML：`bun $S/scripts/render-html.mjs`。脚本因翻译层缺项报错终止时，按输出的缺失列表补齐 `$S/translations.json` 后重新运行。
+**完成判据**：差异报告中设置及 Tier-1 对象均无缺失或过期翻译，分组无缺译；渲染和测试通过。不能比较时明确报告基线缺失。
 
-### 完成判据
+## 操作边界
 
-`$S/cache/settings.json` 与 `$S/cache/settings.html` 均已生成，两步命令退出码均为 0。
-
-## 分支 C：OMP 升级后差异复查与资产更新
-
-### 步骤
-
-1. 保留旧基线：先核对 `$S/cache/settings.json`、`$S/cache/settings-prev.json` 与 `$OMP_SRC/../package.json` 的 `version`。当 `settings.json` 仍是升级前版本时，先执行 `cp $S/cache/settings.json $S/cache/settings-prev.json` 留档；若 `settings.json` 已是新版本而 `settings-prev.json` 正是待对比旧版，则直接复用。
-2. 采集新版快照：`bun $S/scripts/dump-settings.mjs`。
-3. 生成差异报告：`bun $S/scripts/report-gaps.mjs --old $S/cache/settings-prev.json $S/cache/settings.json`，检出 `added`、`removed`、`fingerprintChanged`、`staleEvidence`、`missingTranslations`、`missingGroups`、`staleTranslations`。
-4. 更新版本管理资产：按新描述符为 `added`、`fingerprintChanged`、`missingTranslations`、`missingGroups` 补齐或更新 `$S/translations.json`，并删除 `staleTranslations` 对应条目。对用户关注或需要复核的 `staleEvidence` 键重新核对源码消费方，并更新 `$S/behavior-evidence.json` 对应键的 `version` 与 `paths`。
-5. 复验差异、重新渲染并执行离线测试：依次运行 `bun $S/scripts/report-gaps.mjs --old $S/cache/settings-prev.json $S/cache/settings.json`、`bun $S/scripts/render-html.mjs` 与 `(cd $S/tests && bun test ./omp-configs.test.ts)`。
-
-### 完成判据
-
-`report-gaps.mjs` 的 `missingTranslations`、`missingGroups`、`staleTranslations` 计数均为 0，`render-html.mjs` 与离线测试全部通过。
-
-## 参考规范
-
-### 翻译层与消费方证据格式
-
-- **翻译层**（`$S/translations.json`）：格式为 `{"<id>": {"label": "…", "desc": "…"}, "_groups": {"<group>": "<中文>"}}`。`render-html.mjs` 写入前校验每个键的非空 `desc`、源描述符带 `label` 键的非空 `label`，以及每个实际分组的 `_groups` 译名，缺项即终止。源描述符无 `label` 的键可将 `label` 设为 `null`，页面显示键名。
-- **消费方证据**（`$S/behavior-evidence.json`）：v2 结构在 `settings` 对象下按单键保存核对版本与源码路径，每条格式为 `settings["<id>"]: {"version": "<ver>", "paths": ["<rel-path>:<lines>", ...]}`，配合翻译层同名键说明使用。文件只收录已核对过的键，未收录的键表示尚未记录消费方证据。
-- **描述符指纹与基线**：每个键的 `fingerprint` 由所选描述符字段（含 `items`、`validate` 与 `normalize` 源码）计算 SHA-256。未传 `--old` 时 `report-gaps.mjs` 的 `versionComparison` 为 `unknown`，无法判定是否升级。
-
-### 脱敏边界与已知限制
-
-- **凭据键（`isCredential`）**：任意非空字符串或对象值均替换为 `<redacted>`。
-- **已配置键（`configured=true`）**：递归替换非本机 `http(s)` URL 与已知密钥前缀形态的字符串，保留其余结构。默认值中的公网 URL 保留。
-- **盲区修复**：形态匹配无法覆盖全部自定义凭据或消费方拼接地址。发现脱敏遗漏时，修改 `$S/scripts/dump-settings.mjs` 的 `redact()`，补充行为测试并重新生成产物。
-- **环境变量覆盖限制**：`Settings.loadReadOnly` 不解析环境变量与命令行覆盖，涉及运行时覆盖时须结合消费方源码核对。
-
-### 离线测试
-
-运行 `(cd .agents/skills/omp-configs/tests && bun test ./omp-configs.test.ts)`。测试使用隔离 fixture，不读取本机配置，也不调用外部服务。
+- `Settings.loadReadOnly` 不包含环境变量和命令行覆盖；涉及运行时行为须查消费方源码。
+- 键位探测只读 `keybindings.json`，不要通过 OMP 键位管理器写回用户配置。
+- 脱敏依赖凭据标记与字符串形态，可能漏掉自定义凭据或拼接地址；检查产物，发现遗漏时修复脱敏并补行为测试后重生成。

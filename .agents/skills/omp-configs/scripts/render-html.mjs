@@ -6,6 +6,9 @@ import { parseArgs } from "node:util";
 const HELP = `Usage: bun render-html.mjs [options] [settings.json] [out.html]
 
 Render a self-contained local HTML overview from a redacted OMP settings snapshot.
+Tabs cover settings plus slashCommands / keybindings / mentions / magicKeywords /
+internalUrls / cliCommands surfaces; incomplete Tier-1 surface translations
+(_surfaces) abort the render with the missing-entry list.
 
 Options:
   --tr <path>        Path to translations.json (default: ../translations.json)
@@ -83,6 +86,26 @@ for (const s of src.settings) {
 }
 for (const g of new Set(src.settings.map((s) => s.group).filter(Boolean))) {
 	if (!T._groups?.[g]) gaps.push(`group:${g}`);
+}
+// Tier-1 surfaces（斜杠命令/快捷键/@ 引用/魔法词）同样设翻译门槛：快照里有数据的
+// 每一项都必须有非空中文 desc，源里带 label 的还必须有非空中文 label；
+// 快照无 surfaces 或该数组为空（最小 fixture）时跳过；Tier-2（internalUrls/cliCommands）不设门槛。
+const TRANSLATED_SURFACES = ["slashCommands", "keybindings", "mentions", "magicKeywords"];
+const LABEL_SURFACES = new Set(["mentions", "magicKeywords"]);
+for (const surface of TRANSLATED_SURFACES) {
+	const arr = src.surfaces?.[surface];
+	if (!Array.isArray(arr) || arr.length === 0) continue;
+	for (const item of arr) {
+		const t = T._surfaces?.[surface]?.[item.id];
+		if (!t) {
+			gaps.push(`${surface}:${item.id}`);
+			continue;
+		}
+		if (LABEL_SURFACES.has(surface) && item.label && !t.label) {
+			gaps.push(`${surface}:${item.id}.label`);
+		}
+		if (!t.desc) gaps.push(`${surface}:${item.id}.desc`);
+	}
 }
 if (gaps.length) {
 	throw new Error(
@@ -580,6 +603,115 @@ tr:hover .copy-btn, .copy-btn:focus, .copy-btn.copied { opacity: 1; }
   color: var(--text-muted);
 }
 
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.tab strong { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-dim); }
+.tab:hover { color: var(--text); background: var(--surface-hover); }
+.tab.active {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: 0 0 0 2px var(--focus);
+}
+.tab.active strong { color: var(--accent); }
+.surf-view { margin-top: 10px; }
+.surf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.surf-toolbar .search-wrap { flex: 1 1 260px; max-width: 420px; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 10px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.card-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--code-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+  word-break: break-all;
+}
+.card .desc-text { margin-top: 5px; }
+.desc-en {
+  color: var(--text-dim);
+  font-size: 12px;
+  margin-top: 3px;
+  line-height: 1.5;
+}
+.kbd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  border-bottom-width: 2px;
+  color: var(--text);
+}
+.sub-box { margin-top: 7px; }
+.sub-box summary {
+  display: inline-flex;
+  align-items: center;
+  list-style: none;
+  cursor: pointer;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  user-select: none;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  color: var(--text-muted);
+}
+.sub-box summary::-webkit-details-marker { display: none; }
+.sub-box .ev-paths { margin-top: 5px; }
+.link-pill { cursor: pointer; }
+.link-pill:hover { color: var(--accent); border-color: var(--accent); }
+
 @media (max-width: 960px) {
   .page { padding: 12px 12px 28px; }
   .table-wrap { background: transparent; border: none; border-radius: 0; }
@@ -601,6 +733,7 @@ tr:hover .copy-btn, .copy-btn:focus, .copy-btn.copied { opacity: 1; }
   td[data-col="eff"]::before { content: "配置文件值："; color: var(--text-dim); font-size: 11.5px; display: block; margin-bottom: 2px; }
   td[data-col="desc"] { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-subtle); }
   .count { margin-left: 0; width: 100%; }
+  .cards { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -618,6 +751,9 @@ tr:hover .copy-btn, .copy-btn:focus, .copy-btn.copied { opacity: 1; }
     <button class="theme-btn" id="themeBtn" type="button">切换浅色</button>
   </header>
 
+  <nav class="tabs" id="tabs"></nav>
+
+  <div id="view-settings">
   <section class="stats" id="stats"></section>
 
   <section class="toolbar">
@@ -662,6 +798,84 @@ tr:hover .copy-btn, .copy-btn:focus, .copy-btn.copied { opacity: 1; }
       <tbody></tbody>
     </table>
   </div>
+  </div>
+
+  <section class="surf-view" data-surface="slashCommands" hidden>
+    <div class="surf-toolbar">
+      <div class="search-wrap">
+        <input class="surf-q" placeholder="搜索命令 / 别名 / 说明（按 / 聚焦）" autocomplete="off">
+        <button class="search-clear" type="button" title="清空搜索">×</button>
+      </div>
+      <span class="count surf-count"></span>
+    </div>
+    <div class="cards"></div>
+  </section>
+
+  <section class="surf-view" data-surface="keybindings" hidden>
+    <div class="surf-toolbar">
+      <div class="search-wrap">
+        <input class="surf-q" placeholder="搜索动作 / 按键 / 说明（按 / 聚焦）" autocomplete="off">
+        <button class="search-clear" type="button" title="清空搜索">×</button>
+      </div>
+      <select class="surf-f" data-f="scope">
+        <option value="">全部范围</option>
+        <option value="app">app</option>
+        <option value="tui">tui</option>
+      </select>
+      <select class="surf-f" data-f="status">
+        <option value="">全部状态</option>
+        <option value="customized">已修改</option>
+        <option value="default-explicit">显式默认</option>
+        <option value="unset">未设置</option>
+      </select>
+      <span class="count surf-count"></span>
+    </div>
+    <div class="cards"></div>
+  </section>
+
+  <section class="surf-view" data-surface="mentions" hidden>
+    <div class="surf-toolbar">
+      <div class="search-wrap">
+        <input class="surf-q" placeholder="搜索触发词 / 标签 / 说明（按 / 聚焦）" autocomplete="off">
+        <button class="search-clear" type="button" title="清空搜索">×</button>
+      </div>
+      <span class="count surf-count"></span>
+    </div>
+    <div class="cards"></div>
+  </section>
+
+  <section class="surf-view" data-surface="magicKeywords" hidden>
+    <div class="surf-toolbar">
+      <div class="search-wrap">
+        <input class="surf-q" placeholder="搜索魔法词 / 标签 / 说明（按 / 聚焦）" autocomplete="off">
+        <button class="search-clear" type="button" title="清空搜索">×</button>
+      </div>
+      <span class="count surf-count"></span>
+    </div>
+    <div class="cards"></div>
+  </section>
+
+  <section class="surf-view" data-surface="internalUrls" hidden>
+    <div class="surf-toolbar">
+      <div class="search-wrap">
+        <input class="surf-q" placeholder="搜索 scheme / handler（按 / 聚焦）" autocomplete="off">
+        <button class="search-clear" type="button" title="清空搜索">×</button>
+      </div>
+      <span class="count surf-count"></span>
+    </div>
+    <div class="cards"></div>
+  </section>
+
+  <section class="surf-view" data-surface="cliCommands" hidden>
+    <div class="surf-toolbar">
+      <div class="search-wrap">
+        <input class="surf-q" placeholder="搜索子命令 / 说明（按 / 聚焦）" autocomplete="off">
+        <button class="search-clear" type="button" title="清空搜索">×</button>
+      </div>
+      <span class="count surf-count"></span>
+    </div>
+    <div class="cards"></div>
+  </section>
 </div>
 
 <script id="data" type="application/json">${data}</script>
@@ -966,16 +1180,204 @@ document.querySelector("tbody").addEventListener("click", async e => {
   } catch {}
 });
 
+// ===== 多表面 tabs =====
+const TAB_LABELS = {
+  settings: "配置项",
+  slashCommands: "斜杠命令",
+  keybindings: "快捷键",
+  mentions: "@ 引用",
+  magicKeywords: "魔法词",
+  internalUrls: "内部协议",
+  cliCommands: "CLI 子命令"
+};
+const surfItems = k => (D.surfaces && Array.isArray(D.surfaces[k])) ? D.surfaces[k] : [];
+const surfTr = (k, id) => (T._surfaces && T._surfaces[k] && T._surfaces[k][id]) || {};
+
+const tabsEl = document.getElementById("tabs");
+tabsEl.innerHTML = Object.keys(TAB_LABELS).map(k => ({ k: k, n: k === "settings" ? D.settings.length : surfItems(k).length }))
+  .filter(t => t.k === "settings" || t.n > 0)
+  .map(t => '<button type="button" class="tab" data-surface="' + t.k + '">' + esc(TAB_LABELS[t.k]) + '<strong>' + t.n + '</strong></button>')
+  .join("");
+
+const surfaceViews = {};
+for (const v of document.querySelectorAll(".surf-view")) {
+  const key = v.dataset.surface;
+  const st = surfaceViews[key] = {
+    v: v,
+    q: v.querySelector(".surf-q"),
+    clear: v.querySelector(".search-clear"),
+    filters: Array.from(v.querySelectorAll(".surf-f")),
+    cards: v.querySelector(".cards"),
+    count: v.querySelector(".surf-count")
+  };
+  const rerender = () => renderSurface(key);
+  st.q.addEventListener("input", rerender);
+  st.clear.addEventListener("click", () => { st.q.value = ""; st.q.focus(); rerender(); });
+  st.filters.forEach(f => f.addEventListener("change", rerender));
+}
+
+function settingLink(sid) {
+  if (!sid) return "";
+  return '<div class="opts-row"><span class="opts-label">关联设置</span>' +
+    '<button type="button" class="opt-pill link-pill" data-setting="' + esc(sid) + '">' + esc(sid) + '</button></div>';
+}
+
+const kbdChips = keys => (keys || []).map(k => '<kbd>' + esc(k) + '</kbd>').join("");
+
+const RENDERERS = {
+  slashCommands: {
+    hay: it => [
+      it.name, (it.aliases || []).join(" "), it.description || "",
+      surfTr("slashCommands", it.id).desc || "",
+      (it.subcommands || []).map(sc => sc.name + " " + (sc.description || "")).join(" ")
+    ].join(" "),
+    card: it => {
+      const tr = surfTr("slashCommands", it.id);
+      const subs = it.subcommands || [];
+      return '<div class="card">' +
+        '<div class="card-head">' +
+          '<code class="card-code">/' + esc(it.name) + '</code>' +
+          (it.aliases || []).map(a => '<span class="opt-pill">' + esc(a) + '</span>').join("") +
+        '</div>' +
+        '<div class="desc-text">' + esc(tr.desc) + '</div>' +
+        (it.description ? '<div class="desc-en">' + esc(it.description) + '</div>' : "") +
+        ((it.allowArgs || it.inlineHint) ? '<div class="opts-row">' +
+          (it.allowArgs ? '<span class="opt-pill">allowArgs</span>' : "") +
+          (it.inlineHint ? '<span class="opt-pill">' + esc(it.inlineHint) + '</span>' : "") +
+        '</div>' : "") +
+        (subs.length ? '<details class="sub-box"><summary>子命令 ' + subs.length + ' 个</summary>' +
+          '<ul class="ev-paths">' + subs.map(sc => '<li><code>' + esc(sc.name) + '</code>' + (sc.description ? " — " + esc(sc.description) : "") + '</li>').join("") + '</ul></details>' : "") +
+      '</div>';
+    }
+  },
+  keybindings: {
+    hay: it => [
+      it.id, it.description || "", surfTr("keybindings", it.id).desc || "",
+      (it.defaultKeys || []).join(" "), (it.effectiveKeys || []).join(" ")
+    ].join(" "),
+    card: it => {
+      const tr = surfTr("keybindings", it.id);
+      return '<div class="card">' +
+        '<div class="card-head">' +
+          '<code class="card-code">' + esc(it.id) + '</code>' +
+          '<span class="badge b-' + esc(it.status) + '">' + esc(statusLabels[it.status] || it.status) + '</span>' +
+          '<span class="opt-pill">' + esc(it.scope) + '</span>' +
+        '</div>' +
+        '<div class="kbd-row"><span class="opts-label">默认</span>' + (kbdChips(it.defaultKeys) || '<span class="val-muted">—</span>') +
+          '<span class="opts-label">生效</span>' + (kbdChips(it.effectiveKeys) || '<span class="val-muted">未绑定</span>') + '</div>' +
+        '<div class="desc-text">' + esc(tr.desc) + '</div>' +
+        (it.description ? '<div class="desc-en">' + esc(it.description) + '</div>' : "") +
+      '</div>';
+    }
+  },
+  mentions: {
+    hay: it => [
+      it.id, it.name, it.label || "", it.namespace || "", it.category || "",
+      it.description || "", it.settingId || "",
+      surfTr("mentions", it.id).label, surfTr("mentions", it.id).desc
+    ].join(" "),
+    card: it => {
+      const tr = surfTr("mentions", it.id);
+      const trigger = it.kind === "scope" ? "@" + (it.namespace || it.name) + ":" : "@" + it.name;
+      return '<div class="card">' +
+        '<div class="card-head">' +
+          '<code class="card-code">' + esc(trigger) + '</code>' +
+          '<span class="opt-pill">' + esc(it.kind) + '</span>' +
+          (it.category ? '<span class="opt-pill">' + esc(it.category) + '</span>' : "") +
+        '</div>' +
+        (tr.label ? '<div class="label-sub">' + esc(tr.label) + '</div>' : "") +
+        '<div class="desc-text">' + esc(tr.desc) + '</div>' +
+        (it.description ? '<div class="desc-en">' + esc(it.description) + '</div>' : "") +
+        settingLink(it.settingId) +
+      '</div>';
+    }
+  },
+  magicKeywords: {
+    hay: it => [
+      it.id, it.word, it.label || "", it.description || "", it.settingId || "",
+      surfTr("magicKeywords", it.id).label, surfTr("magicKeywords", it.id).desc
+    ].join(" "),
+    card: it => {
+      const tr = surfTr("magicKeywords", it.id);
+      return '<div class="card">' +
+        '<div class="card-head"><code class="card-code">' + esc(it.word) + '</code></div>' +
+        (tr.label ? '<div class="label-sub">' + esc(tr.label) + '</div>' : "") +
+        '<div class="desc-text">' + esc(tr.desc) + '</div>' +
+        (it.description ? '<div class="desc-en">' + esc(it.description) + '</div>' : "") +
+        settingLink(it.settingId) +
+      '</div>';
+    }
+  },
+  internalUrls: {
+    hay: it => [it.id, it.scheme, it.handler].join(" "),
+    card: it => '<div class="card">' +
+      '<div class="card-head"><code class="card-code">' + esc(it.scheme) + '://</code></div>' +
+      '<div class="kbd-row"><span class="opts-label">handler</span><code class="val-code">' + esc(it.handler) + '</code></div>' +
+    '</div>'
+  },
+  cliCommands: {
+    hay: it => [it.id, it.name, it.description || ""].join(" "),
+    card: it => '<div class="card">' +
+      '<div class="card-head"><code class="card-code">omp ' + esc(it.name) + '</code></div>' +
+      (it.description ? '<div class="desc-en">' + esc(it.description) + '</div>' : "") +
+    '</div>'
+  }
+};
+
+function renderSurface(key) {
+  const st = surfaceViews[key];
+  if (!st) return;
+  const items = surfItems(key);
+  const q = st.q.value.trim().toLowerCase();
+  st.clear.classList.toggle("show", q.length > 0);
+  let rows = items;
+  for (const f of st.filters) {
+    if (f.value) rows = rows.filter(it => String(it[f.dataset.f] || "") === f.value);
+  }
+  if (q) rows = rows.filter(it => RENDERERS[key].hay(it).toLowerCase().includes(q));
+  st.count.textContent = "显示 " + rows.length + " / " + items.length + " 项";
+  st.cards.innerHTML = rows.length
+    ? rows.map(RENDERERS[key].card).join("")
+    : '<div class="empty-state">没有匹配项，可清空搜索或调整筛选。</div>';
+}
+
+let activeTab = "settings";
+function activateTab(key) {
+  activeTab = key;
+  tabsEl.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.surface === key));
+  document.getElementById("view-settings").hidden = key !== "settings";
+  for (const k in surfaceViews) surfaceViews[k].v.hidden = k !== key;
+}
+
+tabsEl.addEventListener("click", e => {
+  const b = e.target.closest(".tab");
+  if (b) activateTab(b.dataset.surface);
+});
+
+document.addEventListener("click", e => {
+  const b = e.target.closest(".link-pill");
+  if (!b) return;
+  activateTab("settings");
+  qInput.value = b.dataset.setting;
+  render();
+});
+
 document.addEventListener("keydown", e => {
-  if (e.key === "/" && document.activeElement !== qInput && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
+  const el = document.activeElement;
+  if (e.key === "/" && el !== qInput && !/INPUT|SELECT|TEXTAREA/.test(el.tagName)) {
     e.preventDefault();
-    qInput.focus();
-  } else if (e.key === "Escape" && document.activeElement === qInput) {
+    (activeTab === "settings" ? qInput : surfaceViews[activeTab].q).focus();
+  } else if (e.key === "Escape" && el === qInput) {
     qInput.value = "";
     render();
+  } else if (e.key === "Escape" && el.classList && el.classList.contains("surf-q")) {
+    const view = el.closest(".surf-view");
+    if (view) { el.value = ""; renderSurface(view.dataset.surface); }
   }
 });
 
+activateTab("settings");
+for (const k in surfaceViews) renderSurface(k);
 render();
 </script>
 </body>

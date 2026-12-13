@@ -7,7 +7,9 @@ import { parseArgs } from "node:util";
 
 const HELP = `Usage: bun dump-settings.mjs [--out <path>] [outPath]
 
-Dump all OMP settings descriptors and redacted effective values to JSON.
+Dump all OMP settings descriptors and redacted effective values to JSON,
+plus six extra surfaces: builtin slash commands, keybindings, mentions,
+magic keywords, internal URL schemes, and CLI commands.
 
 Options:
   --out <path>   Output JSON path (default: ../cache/settings.json)
@@ -203,6 +205,140 @@ for (const setting of orderedSettings()) {
 	});
 }
 
+// --- Non-setting surfaces -------------------------------------------------
+// Each surface module is optional (minimal source trees ship mocks): a missing
+// or unimportable module yields an empty surface, never a failed dump.
+async function loadSurface(relPath) {
+	const full = join(SRC, relPath);
+	if (!existsSync(full)) return null;
+	try {
+		return await import(full);
+	} catch {
+		return null;
+	}
+}
+
+function fp(value) {
+	return createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 16);
+}
+
+const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+const withFingerprint = (item) => ({ ...item, fingerprint: fp(item) });
+
+const slashMod = await loadSurface("slash-commands/builtin-registry.ts");
+const slashCommands = (slashMod?.BUILTIN_SLASH_COMMANDS ?? [])
+	.map((c) => ({
+		id: c.name,
+		name: c.name,
+		aliases: Array.isArray(c.aliases) ? [...c.aliases] : [],
+		description: c.description ?? "",
+		allowArgs: Boolean(c.allowArgs),
+		subcommands: Array.isArray(c.subcommands)
+			? c.subcommands.map((s) => ({ name: s.name, description: s.description ?? "" }))
+			: [],
+		inlineHint: typeof c.inlineHint === "string" ? c.inlineHint : null,
+	}))
+	.sort(byId)
+	.map(withFingerprint);
+
+const kbMod = await loadSurface("config/keybindings/app-keybindings.ts");
+const kfMod = await loadSurface("config/keybindings/config-file.ts");
+// No writeBackPath: strictly read-only, keybindings.json is never written back.
+const userBindings = kfMod?.loadKeybindingsFile
+	? kfMod.loadKeybindingsFile(join(agentDir, "keybindings.json")).config
+	: {};
+const normalizeKeys = (v) =>
+	Array.isArray(v) ? v.map(String) : typeof v === "string" && v.length > 0 ? [v] : [];
+const keybindings = Object.entries(kbMod?.KEYBINDINGS ?? {})
+	.map(([id, def]) => {
+		const defaultKeys = normalizeKeys(def.defaultKeys);
+		const configured = Object.prototype.hasOwnProperty.call(userBindings, id);
+		const effectiveKeys = configured ? normalizeKeys(userBindings[id]) : defaultKeys;
+		const isDefault = JSON.stringify(effectiveKeys) === JSON.stringify(defaultKeys);
+		return {
+			id,
+			scope: id.startsWith("tui.") ? "tui" : "app",
+			description: def.description ?? "",
+			defaultKeys,
+			effectiveKeys,
+			configured,
+			isDefault,
+			// unset = never set; default-explicit = set to the default; customized = differs
+			status: isDefault ? (configured ? "default-explicit" : "unset") : "customized",
+		};
+	})
+	.sort(byId)
+	.map((kb) => ({
+		...kb,
+		fingerprint: fp({ id: kb.id, scope: kb.scope, description: kb.description, defaultKeys: kb.defaultKeys }),
+	}));
+
+const mentionMod = await loadSurface("autocomplete/mentions/index.ts");
+const preludeMod = await loadSurface("eval/mentionable-preludes.ts");
+const mentions = [
+	...(mentionMod?.MENTION_SCOPES ?? []).map((s) => ({
+		id: `scope:${s.id}`,
+		kind: "scope",
+		name: s.id,
+		label: s.label ?? s.id,
+		namespace: s.namespace ?? null,
+		category: s.category ?? null,
+		description: null,
+		settingId: null,
+	})),
+	...(preludeMod?.MENTIONABLE_PRELUDES ?? []).map((p) => ({
+		id: `prelude:${p.name}`,
+		kind: "prelude",
+		name: p.name,
+		label: p.label ?? p.name,
+		namespace: "int",
+		category: "integrations",
+		description: p.description ?? null,
+		settingId: p.setting?.id ?? null,
+	})),
+]
+	.sort(byId)
+	.map(withFingerprint);
+
+const magicMod = await loadSurface("modes/magic-keywords.ts");
+const magicKeywords = (magicMod?.MAGIC_KEYWORDS ?? [])
+	.map((k) => ({
+		id: k.id,
+		word: k.word ?? k.id,
+		label: k.label ?? k.id,
+		description: k.description ?? "",
+		settingId: `magicKeywords.${k.id}`,
+	}))
+	.sort(byId)
+	.map(withFingerprint);
+
+const urlsMod = await loadSurface("internal-urls/index.ts");
+const internalUrls = Object.entries(urlsMod ?? {})
+	.filter(([exportName, val]) => exportName.endsWith("ProtocolHandler") && typeof val === "function")
+	.flatMap(([exportName, Ctor]) => {
+		const scheme = String(Ctor).match(/scheme\s*=\s*["']([^"']+)["']/)?.[1];
+		return scheme ? [{ id: scheme, scheme, handler: exportName }] : [];
+	})
+	.sort(byId)
+	.map(withFingerprint);
+
+const cliHelpMod = await loadSurface("cli/command-help.ts");
+const cliCommands = Object.entries(cliHelpMod ?? {})
+	.filter(
+		([exportName, val]) =>
+			exportName.endsWith("Help") &&
+			val && typeof val === "object" &&
+			typeof val.description === "string",
+	)
+	.map(([exportName, val]) => {
+		const name = exportName.replace(/Help$/, "").replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+		return { id: name, name, exportName, description: val.description };
+	})
+	.sort(byId)
+	.map(withFingerprint);
+
+const surfaces = { slashCommands, keybindings, mentions, magicKeywords, internalUrls, cliCommands };
+
 const out = {
 	version,
 	generatedAt: new Date().toISOString(),
@@ -214,12 +350,20 @@ const out = {
 		customized: rows.length - effectiveDefault,
 		credentials: rows.filter((r) => r.credential).length,
 		configOnly: rows.filter((r) => !r.tuiEditable).length,
+		slashCommands: slashCommands.length,
+		keybindings: keybindings.length,
+		keybindingsCustomized: keybindings.filter((k) => k.status === "customized").length,
+		mentions: mentions.length,
+		magicKeywords: magicKeywords.length,
+		internalUrls: internalUrls.length,
+		cliCommands: cliCommands.length,
 	},
 	settings: rows,
+	surfaces,
 };
 
 await mkdir(dirname(outPath), { recursive: true });
 await writeFile(outPath, JSON.stringify(out, null, 2));
 console.log(
-	`wrote ${outPath}: version=${version} total=${out.counts.total} onDefault=${out.counts.effectiveDefault} customized=${out.counts.customized} credentials=${out.counts.credentials} configOnly=${out.counts.configOnly}`,
+	`wrote ${outPath}: version=${version} total=${out.counts.total} onDefault=${out.counts.effectiveDefault} customized=${out.counts.customized} credentials=${out.counts.credentials} configOnly=${out.counts.configOnly} slashCommands=${out.counts.slashCommands} keybindings=${out.counts.keybindings}/${out.counts.keybindingsCustomized} mentions=${out.counts.mentions} magicKeywords=${out.counts.magicKeywords} internalUrls=${out.counts.internalUrls} cliCommands=${out.counts.cliCommands}`,
 );
