@@ -19,3 +19,23 @@ keywords = ["100."]
 description = "redaction placeholders are not leaks"
 regexTarget = "match"
 regexes = ['''<TAILSCALE_IP>''', '''<HOSTNAME>''', '''<USER>''', '''<REDACTED>''']
+
+[[rules]]
+id = "curl-auth-header"
+
+[[rules.allowlists]]
+description = "synthetic bearer fixture"
+condition = "AND"
+regexTarget = "line"
+paths = ['''^\.agents/skills/opencode-configs/scripts/surfaces\.test\.mjs$''']
+regexes = ['''Authorization: Bearer [a]bcdefghijklmnopqrstuvwxyz''']
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "keyboard shortcut, not a credential"
+condition = "AND"
+regexTarget = "line"
+paths = ['''^\.agents/skills/opencode-configs/evidence\.json$''']
+regexes = ['''^\s*"(defaultKeys|baseDefaultKeys)": "alt\+shift\+down",?$''']
