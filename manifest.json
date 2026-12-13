@@ -113,6 +113,12 @@
       "protected": true
     },
     {
+      "name": "omo-agent-mcp",
+      "source": "~/.omo/agent/mcp.json",
+      "repo": "omo/agent/mcp.json",
+      "protected": true
+    },
+    {
       "name": "omp-config",
       "source": "~/.omp/agent/config.yml",
       "repo": "omp/agent/config.yml",

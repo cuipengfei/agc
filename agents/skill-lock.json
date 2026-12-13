@@ -1487,13 +1487,14 @@
       "updatedAt": "2026-11-26T14:19:42.087Z"
     },
     "visual-pr": {
+      "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
       "installedAt": "2026-10-03T15:17:52.459Z",
       "skillFolderHash": "2104d685d33ba9594a4dfe13241f0f7f02190401",
       "skillPath": "plugins/visual-pr/skills/visual-pr/SKILL.md",
       "source": "humanlayer/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/humanlayer/skills.git",
-      "updatedAt": "2026-10-03T15:17:52.459Z"
+      "updatedAt": "2026-12-13T13:21:53.913Z"
     },
     "wait-what": {
       "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",

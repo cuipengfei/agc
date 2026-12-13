@@ -1,13 +1,23 @@
 {
-  "defaultProvider": "kimi-coding",
-  "defaultModel": "k3",
+  "defaultProvider": "copilot-api",
+  "defaultModel": "gpt-6.1-sol",
   "defaultThinkingLevel": "high",
   "enabledModels": [
-    "c8787/*"
+    "copilot-api/*",
+    "copilot-api-chat/*",
+    "kimi-claw/*",
+    "sensenova/*",
+    "aistudio-local/*",
+    "gemini-web-local/*",
+    "opencode/*",
+    "opencode-go/*",
+    "kimi-coding/*",
+    "deepseek/*",
+    "openrouter/*"
   ],
   "extensions": [
-    "/home/cpf/.pi/agent/extensions/rtk.ts",
-    "/home/cpf/.pi/agent/extensions/herdr-omp-agent-state.ts"
+    "/home/cpf/.omo/agent/extensions/rtk.ts",
+    "/home/cpf/.omo/agent/extensions/herdr-omp-agent-state.ts"
   ],
   "hideThinkingBlock": false,
   "steeringMode": "all",
@@ -21,9 +31,41 @@
   },
   "transport": "sse",
   "enableInstallTelemetry": false,
-  "defaultProjectTrust": "always",
+  "defaultProjectTrust": "ask",
+  "compaction": {
+    "enabled": true,
+    "reserveTokens": 27200,
+    "keepRecentTokens": 20000,
+    "speculativeEnabled": false,
+    "idleCompactionEnabled": false,
+    "restorationEnabled": true,
+    "reserveScalingEnabled": true
+  },
+  "retry": {
+    "enabled": true,
+    "maxRetries": 5,
+    "baseDelayMs": 2000,
+    "maxAgentDelayMs": 60000,
+    "provider": {
+      "streamStartTimeoutMs": 45000,
+      "timeoutMs": 120000,
+      "keepAliveTimeoutMs": 120000,
+      "transportSilenceTimeoutMs": 60000,
+      "streamRetryTimeoutMs": 30000
+    }
+  },
+  "httpIdleTimeoutMs": 120000,
+  "enableAnalytics": false,
+  "enableSessionShare": false,
+  "quietStartup": "header",
+  "tips": false,
+  "tools": {
+    "bash": {
+      "redactSecretsInOutput": true
+    }
+  },
   "packages": [
-    "npm:@plannotator/pi-extension"
+    "npm:@plannotator/pi-extension@0.21.4"
   ],
   "showCacheMissNotices": true,
   "collapseChangelog": true,

@@ -3,27 +3,34 @@
     "name": "tokyonight"
   },
   "plugins": [
-    "oh-my-openagent",
-    "./plugins/umans-status-tui.tsx",
+    "oh-my-openagent@5.1.108",
     "./herdr-opencode"
   ],
   "scroll": {
     "acceleration": true
   },
   "diffs": {
-    "wrap": "word"
+    "wrap": "word",
+    "tree": true,
+    "view": "auto"
   },
   "session": {
     "sidebar": "auto",
     "scrollbar": true,
     "thinking": "show",
-    "verbosity": "high"
+    "verbosity": "high",
+    "tps": true,
+    "permissions": "prompt",
+    "markdown": "rendered"
   },
   "animations": true,
   "tabs": {
     "mode": "auto",
     "layout": "horizontal",
     "indicators": "status"
+  },
+  "prompt": {
+    "hints": true
   }
 }
 

@@ -1,0 +1,88 @@
+{
+  "mcpServers": {
+    "deep-wiki": {
+      "type": "http",
+      "url": "https://mcp.deepwiki.com/mcp",
+      "auth": false
+    },
+    "search-exa": {
+      "type": "http",
+      "url": "https://mcp.exa.ai/mcp?exaApiKey=<REDACTED>",
+      "auth": false
+    },
+    "search-tavily": {
+      "type": "http",
+      "url": "https://mcp.tavily.com/mcp/?tavilyApiKey=<REDACTED>",
+      "auth": false
+    },
+    "chrome-devtools": {
+      "type": "stdio",
+      "command": "/home/cpf/.bun/bin/chrome-devtools-mcp",
+      "args": [
+        "--browserUrl",
+        "http://127.0.0.1:9333",
+        "--no-usage-statistics",
+        "--no-performance-crux"
+      ],
+      "enabled": false
+    },
+    "headroom": {
+      "type": "http",
+      "url": "http://127.0.0.1:8788/mcp"
+    },
+    "codegraph": {
+      "type": "stdio",
+      "command": "codegraph",
+      "args": [
+        "serve",
+        "--mcp"
+      ]
+    },
+    "semgrep": {
+      "type": "stdio",
+      "command": "/home/cpf/.local/bin/semgrep",
+      "args": [
+        "mcp"
+      ],
+      "enabled": false
+    },
+    "graphify": {
+      "type": "stdio",
+      "command": "/home/cpf/.local/bin/graphify-mcp"
+    },
+    "context7": {
+      "type": "stdio",
+      "command": "context7-mcp",
+      "args": [
+        "--api-key",
+        "<REDACTED>"
+      ]
+    },
+    "grep-app-github": {
+      "type": "http",
+      "url": "https://mcp.grep.app",
+      "auth": false
+    },
+    "sofa": {
+      "type": "http",
+      "url": "https://agents.stackoverflow.com/mcp",
+      "auth": "oauth",
+      "oauth": {
+        "callbackUrl": "http://127.0.0.1:3000/callback",
+        "callbackPort": 3000
+      },
+      "enabled": false
+    },
+    "context-mode": {
+      "type": "stdio",
+      "command": "context-mode",
+      "enabled": false
+    },
+    "excalidraw": {
+      "type": "stdio",
+      "command": "/home/cpf/.bun/bin/mcp-excalidraw-server",
+      "args": [],
+      "enabled": false
+    }
+  }
+}

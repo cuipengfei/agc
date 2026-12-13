@@ -25,6 +25,41 @@ class SyncTests(unittest.TestCase):
         self.assertIn('Authorization = "Bearer <REDACTED>"', output)
         self.assertNotIn("real-secret", output)
 
+    def test_pull_preserves_env_references_and_redacts_secrets(self):
+        source = (
+            '"apiKey": "${AISTUDIO2API_KEY}"\n'
+            '"apiKey": "{env:OPENCODE_API_KEY}"\n'
+            'apiKey=${AISTUDIO2API_KEY}\n'
+            '"apiKey": "sk-real-secret-value-123"\n'
+        )
+
+        output, count = redact(source)
+
+        self.assertEqual(
+            output,
+            '"apiKey": "${AISTUDIO2API_KEY}"\n'
+            '"apiKey": "{env:OPENCODE_API_KEY}"\n'
+            'apiKey=${AISTUDIO2API_KEY}\n'
+            '"apiKey": "<REDACTED>"\n',
+        )
+        self.assertEqual(count, 1)
+
+    def test_pull_redacts_mixed_env_references(self):
+        for value in (
+            "${ENV_VAR}private-value",
+            "prefix-${ENV_VAR}",
+            "prefix-${ENV_VAR}-suffix",
+            "${ENV_A}${ENV_B}",
+        ):
+            for source, expected in (
+                (f'"apiKey": "{value}"', '"apiKey": "<REDACTED>"'),
+                (f"apiKey={value}", "apiKey=<REDACTED>"),
+            ):
+                with self.subTest(value=value, source=source):
+                    output, count = redact(source)
+                    self.assertEqual(output, expected)
+                    self.assertEqual(count, 1)
+
     def test_pull_redacts_excluded_umans_extension_path(self):
         source = "  - /home/tester/.omp/agent/extensions/umans-status.ts\n"
 
