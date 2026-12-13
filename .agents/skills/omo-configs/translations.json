@@ -1,0 +1,5445 @@
+{
+  "_versions": {
+    "distribution": "5.1.108",
+    "engine": "2026.12.12",
+    "plugin": "5.1.108"
+  },
+  "_groups": {
+    "senpi": "Senpi 引擎",
+    "omo.native": "OMO Native",
+    "omo.opencode": "OMO 插件（OpenCode V2 未激活）",
+    "senpi:providers": "提供方表",
+    "senpi:lastChangelogVersion": "上次 · 更新日志 · 版本",
+    "senpi:changelogSeen": "更新日志 · 已看",
+    "senpi:defaultProvider": "默认 · 提供方",
+    "senpi:defaultModel": "默认 · 模型",
+    "senpi:defaultThinkingLevel": "默认 · 思考 · 级别",
+    "senpi:modelThinkingLevels": "模型 · 思考 · 级别表",
+    "senpi:modelLastOnThinkingLevels": "模型 · 上次 · 开启 · 思考 · 级别表",
+    "senpi:modelServiceTiers": "模型 · 服务 · 档位表",
+    "senpi:transport": "传输",
+    "senpi:steeringMode": "引导 · 模式",
+    "senpi:followUpMode": "跟进 · 向上 · 模式",
+    "senpi:theme": "主题",
+    "senpi:compaction": "上下文压缩",
+    "senpi:contextFiles": "上下文 · 文件列表",
+    "senpi:branchSummary": "分支 · 摘要",
+    "senpi:retry": "重试",
+    "senpi:fallback": "回退",
+    "senpi:hideThinkingBlock": "隐藏 · 思考 · 块",
+    "senpi:smoothStreaming": "平滑 · 流式",
+    "senpi:smoothStreamingFps": "平滑 · 流式 · 帧率",
+    "senpi:showCacheMissNotices": "显示 · 缓存 · 未命中 · 通知",
+    "senpi:externalEditor": "外部 · 编辑器",
+    "senpi:shellPath": "Shell · 路径",
+    "senpi:quietStartup": "静默 · 启动",
+    "senpi:tips": "功能提示",
+    "senpi:reducedMotion": "减少 · 动画",
+    "senpi:tipsHistory": "功能提示 · 历史",
+    "senpi:defaultProjectTrust": "默认 · 项目 · 信任",
+    "senpi:shellCommandPrefix": "Shell · 命令 · 前缀",
+    "senpi:tools": "工具表",
+    "senpi:credentialProxy": "凭据 · 代理转发",
+    "senpi:npmCommand": "npm · 命令",
+    "senpi:collapseChangelog": "折叠 · 更新日志",
+    "senpi:enableInstallTelemetry": "启用 · 安装 · 遥测",
+    "senpi:enableAnalytics": "启用 · 使用分析",
+    "senpi:enableSessionShare": "启用 · 会话 · 分享",
+    "senpi:trackingId": "跟踪 · 标识",
+    "senpi:deviceId": "设备 · 标识",
+    "senpi:packages": "包来源",
+    "senpi:enabledBuiltinExtensions": "启用 · 内置 · 扩展列表",
+    "senpi:disabledBuiltinExtensions": "禁用的 · 内置 · 扩展列表",
+    "senpi:extensions": "扩展列表",
+    "senpi:skills": "技能列表",
+    "senpi:prompts": "提示词列表",
+    "senpi:themes": "主题列表",
+    "senpi:hooks": "钩子列表",
+    "senpi:enableSkillCommands": "启用 · 技能 · 命令表",
+    "senpi:terminal": "终端",
+    "senpi:promptCache": "提示词 · 缓存",
+    "senpi:handoffHint": "交接 · 提示",
+    "senpi:images": "图片",
+    "senpi:lookAt": "视觉查看 · 定位",
+    "senpi:askUser": "询问 · 用户",
+    "senpi:jobWidgets": "作业 · 组件",
+    "senpi:engineTurns": "引擎 · 轮次",
+    "senpi:turn_inactivity_ms": "轮次 · 无活动 · 毫秒",
+    "senpi:turn_max_runtime_ms": "轮次 · 最大 · 运行时 · 毫秒",
+    "senpi:threads": "线程链",
+    "senpi:todo": "待办",
+    "senpi:recommendedModels": "推荐 · 模型表",
+    "senpi:favoriteModels": "收藏 · 模型表",
+    "senpi:enabledModels": "启用 · 模型表",
+    "senpi:defaultTools": "默认 · 工具表",
+    "senpi:doubleEscapeAction": "双击 · Esc · 动作",
+    "senpi:treeFilterMode": "会话树 · 筛选 · 模式",
+    "senpi:thinkingBudgets": "思考 · 预算表",
+    "senpi:editorPaddingX": "编辑器 · 边距 · 横向",
+    "senpi:outputPad": "输出 · 留白",
+    "senpi:autocompleteMaxVisible": "自动完成 · 最大 · 可见",
+    "senpi:showHardwareCursor": "显示 · 硬件 · 光标",
+    "senpi:markdown": "Markdown",
+    "senpi:warnings": "警告表",
+    "senpi:sessionDir": "会话 · 目录",
+    "senpi:openai": "OpenAI",
+    "senpi:httpProxy": "HTTP · 代理转发",
+    "senpi:httpIdleTimeoutMs": "HTTP · 空闲 · 超时 · 毫秒",
+    "senpi:websocketConnectTimeoutMs": "WebSocket · 连接 · 超时 · 毫秒",
+    "senpi:sessionShutdownHandlerWarnMs": "会话 · 关闭 · 处理器 · 警告 · 毫秒",
+    "senpi:sessionShutdownHandlerTimeoutMs": "会话 · 关闭 · 处理器 · 超时 · 毫秒",
+    "senpi:sessionShutdownQuitBudgetMs": "会话 · 关闭 · 退出 · 预算 · 毫秒",
+    "senpi:extensionEventHandlerWarnMs": "扩展 · 事件 · 处理器 · 警告 · 毫秒",
+    "senpi:extensionEventHandlerTimeoutMs": "扩展 · 事件 · 处理器 · 超时 · 毫秒",
+    "senpi:tuiMode": "终端界面 · 模式",
+    "senpi:fullscreenExitOutput": "全屏 · 退出 · 输出",
+    "senpi:fullscreenScrollbar": "全屏 · 滚动条",
+    "senpi:fullscreenCopyOnSelect": "全屏 · 复制 · 开启 · 选择",
+    "senpi:fullscreenWheelScrollLines": "全屏 · 滚轮 · 滚动 · 行数",
+    "omo.native:provenance": "来源追踪",
+    "omo.native:session_wake": "会话 · 唤醒",
+    "omo.native:operator_alerts": "操作者 · 提醒",
+    "omo.native:formatOnMutation": "格式化 · 开启 · 改动",
+    "omo.native:categories": "任务分类表",
+    "omo.native:agents": "代理表",
+    "omo.native:git_master": "Git · 主控",
+    "omo.native:task": "任务",
+    "omo.native:teams": "团队表",
+    "omo.native:models": "模型表",
+    "omo.native:model_profiles": "模型 · 配置档表",
+    "omo.native:model_profile": "模型 · 配置档",
+    "omo.native:model_pad": "模型 · 留白",
+    "omo.native:memory": "记忆",
+    "omo.native:telemetry": "遥测",
+    "omo.native:device_service": "设备 · 服务",
+    "omo.native:side_panel": "侧边 · 面板",
+    "omo.native:computer": "桌面控制",
+    "omo.native:disabled_skills": "禁用的 · 技能列表",
+    "omo.native:enabled_skills": "启用 · 技能列表",
+    "omo.native:keyword_detector": "关键词 · 检测器",
+    "omo.native:github_cli_reminder": "GitHub · 命令行 · 提醒",
+    "omo.native:exclude_models": "排除 · 模型表",
+    "omo.opencode:$schema": "配置结构声明",
+    "omo.opencode:new_task_system_enabled": "新建 · 任务 · 系统 · 启用",
+    "omo.opencode:default_run_agent": "默认 · 运行 · 代理",
+    "omo.opencode:agent_order": "代理 · 顺序",
+    "omo.opencode:agent_definitions": "代理 · 定义",
+    "omo.opencode:disabled_mcps": "禁用的 · MCP 列表",
+    "omo.opencode:disabled_agents": "禁用的 · 代理表",
+    "omo.opencode:disabled_skills": "禁用的 · 技能列表",
+    "omo.opencode:disabled_hooks": "禁用的 · 钩子列表",
+    "omo.opencode:disabled_commands": "禁用的 · 命令表",
+    "omo.opencode:disabled_tools": "禁用的 · 工具表",
+    "omo.opencode:disabled_providers": "禁用的 · 提供方表",
+    "omo.opencode:mcp_env_allowlist": "MCP · 环境 · 允许列表",
+    "omo.opencode:hashline_edit": "行哈希 · 编辑",
+    "omo.opencode:telemetry": "遥测",
+    "omo.opencode:model_fallback": "模型 · 回退",
+    "omo.opencode:agents": "代理表",
+    "omo.opencode:categories": "任务分类表",
+    "omo.opencode:claude_code": "Claude · 代码",
+    "omo.opencode:sisyphus_agent": "Sisyphus · 代理",
+    "omo.opencode:comment_checker": "注释 · 检查器",
+    "omo.opencode:experimental": "实验功能",
+    "omo.opencode:auto_update": "自动 · 更新",
+    "omo.opencode:skills": "技能列表",
+    "omo.opencode:goal": "目标",
+    "omo.opencode:ralph_loop": "Ralph · 循环",
+    "omo.opencode:runtime_fallback": "运行时 · 回退",
+    "omo.opencode:background_task": "后台 · 任务",
+    "omo.opencode:notification": "通知",
+    "omo.opencode:model_capabilities": "模型 · 能力",
+    "omo.opencode:openclaw": "OpenClaw",
+    "omo.opencode:i18n": "国际化",
+    "omo.opencode:monitor": "监控",
+    "omo.opencode:team_mode": "团队 · 模式",
+    "omo.opencode:keyword_detector": "关键词 · 检测器",
+    "omo.opencode:babysitting": "看护",
+    "omo.opencode:git_master": "Git · 主控",
+    "omo.opencode:browser_automation_engine": "浏览器 · 自动化 · 引擎",
+    "omo.opencode:websearch": "网页搜索",
+    "omo.opencode:tmux": "tmux",
+    "omo.opencode:tui": "终端界面",
+    "omo.opencode:sisyphus": "Sisyphus",
+    "omo.opencode:ulw_execute": "高强度执行 · 执行",
+    "omo.opencode:start_work": "开始 · 工作",
+    "omo.opencode:default_mode": "默认 · 模式",
+    "omo.opencode:_migrations": "迁移记录"
+  },
+  "_surfaces": {
+    "slashCommands": {
+      "senpi:settings": {
+        "label": "打开设置菜单",
+        "desc": "/settings：打开设置菜单。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:model": {
+        "label": "选择会话模型",
+        "desc": "/model：选择会话模型。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:tree": {
+        "label": "浏览会话树",
+        "desc": "/tree：浏览会话树。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:thinking": {
+        "label": "设置思考级别",
+        "desc": "/thinking：设置思考级别。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:scoped-models": {
+        "label": "选择轮换模型",
+        "desc": "/scoped-models：选择轮换模型。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:favorite-models": {
+        "label": "管理收藏模型",
+        "desc": "/favorite-models：管理收藏模型。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:export": {
+        "label": "导出会话",
+        "desc": "/export：导出会话。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:import": {
+        "label": "导入并续接会话",
+        "desc": "/import：导入并续接会话。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:share": {
+        "label": "通过私密 Gist 分享会话",
+        "desc": "/share：通过私密 Gist 分享会话。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:copy": {
+        "label": "复制最后回复",
+        "desc": "/copy：复制最后回复。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:rename": {
+        "label": "重命名当前会话",
+        "desc": "/rename：重命名当前会话。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:name": {
+        "label": "重命名会话的别名",
+        "desc": "/name：重命名会话的别名。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:session": {
+        "label": "查看会话信息与统计",
+        "desc": "/session：查看会话信息与统计。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:changelog": {
+        "label": "查看更新日志",
+        "desc": "/changelog：查看更新日志。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:hotkeys": {
+        "label": "查看全部快捷键",
+        "desc": "/hotkeys：查看全部快捷键。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:fork": {
+        "label": "从历史消息分叉会话",
+        "desc": "/fork：从历史消息分叉会话。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:clone": {
+        "label": "复制当前会话",
+        "desc": "/clone：复制当前会话。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:trust": {
+        "label": "保存项目信任决定",
+        "desc": "/trust：保存项目信任决定。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:login": {
+        "label": "配置提供方认证",
+        "desc": "/login：配置提供方认证。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:logout": {
+        "label": "移除提供方认证",
+        "desc": "/logout：移除提供方认证。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:new": {
+        "label": "新建会话",
+        "desc": "/new：新建会话。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:compact": {
+        "label": "手动压缩上下文",
+        "desc": "/compact：手动压缩上下文。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:resume": {
+        "label": "续接历史会话",
+        "desc": "/resume：续接历史会话。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:sessions": {
+        "label": "浏览历史会话的别名",
+        "desc": "/sessions：浏览历史会话的别名。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:reload": {
+        "label": "重新加载资源与配置",
+        "desc": "/reload：重新加载资源与配置。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:quit": {
+        "label": "退出 OMO",
+        "desc": "/quit：退出 OMO。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:exit": {
+        "label": "退出命令的别名",
+        "desc": "/exit：退出命令的别名。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/fast": {
+        "label": "切换快速服务档位",
+        "desc": "/fast：切换快速服务档位。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/account": {
+        "label": "管理提供方账户",
+        "desc": "/account：管理提供方账户。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/claude-account": {
+        "label": "管理 Anthropic 订阅账户",
+        "desc": "/claude-account：管理 Anthropic 订阅账户。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/answer": {
+        "label": "回答待处理问题",
+        "desc": "/answer：回答待处理问题。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/btw": {
+        "label": "并行询问侧边问题",
+        "desc": "/btw：并行询问侧边问题。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/stop": {
+        "label": "停止本会话全部工作",
+        "desc": "/stop：停止本会话全部工作。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/cursor-account": {
+        "label": "管理 Cursor CLI 账户",
+        "desc": "/cursor-account：管理 Cursor CLI 账户。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/diff": {
+        "label": "查看 Git 差异",
+        "desc": "/diff：查看 Git 差异。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/files": {
+        "label": "查看本会话访问的文件",
+        "desc": "/files：查看本会话访问的文件。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/goal": {
+        "label": "管理持久目标",
+        "desc": "/goal：管理持久目标。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/gpt-account": {
+        "label": "管理 ChatGPT 订阅账户",
+        "desc": "/gpt-account：管理 ChatGPT 订阅账户。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/keybindings": {
+        "label": "管理按键绑定",
+        "desc": "/keybindings：管理按键绑定。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/help": {
+        "label": "查看帮助",
+        "desc": "/help：查看帮助。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/history": {
+        "label": "浏览输入历史",
+        "desc": "/history：浏览输入历史。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/hooks": {
+        "label": "管理生命周期钩子",
+        "desc": "/hooks：管理生命周期钩子。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/ir": {
+        "label": "管理指令范围",
+        "desc": "/ir：管理指令范围。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/lookat": {
+        "label": "管理视觉查看工具",
+        "desc": "/lookat：管理视觉查看工具。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/loop": {
+        "label": "管理循环任务",
+        "desc": "/loop：管理循环任务。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/mcp": {
+        "label": "管理 MCP 工具",
+        "desc": "/mcp：管理 MCP 工具。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/fallback": {
+        "label": "管理模型回退",
+        "desc": "/fallback：管理模型回退。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/reasoning": {
+        "label": "管理推理设置",
+        "desc": "/reasoning：管理推理设置。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/efforts": {
+        "label": "查看推理强度",
+        "desc": "/efforts：查看推理强度。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/tui": {
+        "label": "管理终端界面",
+        "desc": "/tui：管理终端界面。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/rules": {
+        "label": "管理指令规则",
+        "desc": "/rules：管理指令规则。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/reload-rules": {
+        "label": "重新加载指令规则",
+        "desc": "/reload-rules：重新加载指令规则。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/todo": {
+        "label": "管理待办列表",
+        "desc": "/todo：管理待办列表。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/ttsr": {
+        "label": "管理流式触发规则",
+        "desc": "/ttsr：管理流式触发规则。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/websearch": {
+        "label": "管理网页搜索",
+        "desc": "/websearch：管理网页搜索。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "senpi:extension/name": {
+        "label": "重命名会话的别名",
+        "desc": "/name：重命名会话的别名。属于引擎内置命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:tasks": {
+        "label": "查看后台任务",
+        "desc": "/tasks：查看后台任务。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:task-kill": {
+        "label": "终止指定任务",
+        "desc": "/task-kill：终止指定任务。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:dag": {
+        "label": "查看任务依赖图",
+        "desc": "/dag：查看任务依赖图。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:memory": {
+        "label": "管理记忆",
+        "desc": "/memory：管理记忆。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:remember": {
+        "label": "保存记忆",
+        "desc": "/remember：保存记忆。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:init": {
+        "label": "初始化记忆上下文",
+        "desc": "/init：初始化记忆上下文。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:recompile": {
+        "label": "重新编译记忆",
+        "desc": "/recompile：重新编译记忆。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:memory-repository": {
+        "label": "管理记忆仓库",
+        "desc": "/memory-repository：管理记忆仓库。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:sleeptime": {
+        "label": "管理空闲记忆整理",
+        "desc": "/sleeptime：管理空闲记忆整理。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:reflect": {
+        "label": "反思已有记忆",
+        "desc": "/reflect：反思已有记忆。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:dream": {
+        "label": "执行记忆整理",
+        "desc": "/dream：执行记忆整理。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:search": {
+        "label": "搜索记忆",
+        "desc": "/search：搜索记忆。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:facts": {
+        "label": "查看记忆事实",
+        "desc": "/facts：查看记忆事实。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:agreements": {
+        "label": "查看记忆约定",
+        "desc": "/agreements：查看记忆约定。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:computer": {
+        "label": "管理桌面控制",
+        "desc": "/computer：管理桌面控制。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:feedback": {
+        "label": "提交反馈",
+        "desc": "/feedback：提交反馈。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:bug": {
+        "label": "报告问题",
+        "desc": "/bug：报告问题。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:memfs": {
+        "label": "管理记忆文件系统",
+        "desc": "/memfs：管理记忆文件系统。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:doctor": {
+        "label": "运行诊断",
+        "desc": "/doctor：运行诊断。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:people": {
+        "label": "管理人员记忆",
+        "desc": "/people：管理人员记忆。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:palace": {
+        "label": "浏览记忆宫殿",
+        "desc": "/palace：浏览记忆宫殿。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:remote": {
+        "label": "管理远程功能",
+        "desc": "/remote：管理远程功能。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      },
+      "omo.native:side-panel-diff": {
+        "label": "查看侧边差异面板",
+        "desc": "/side-panel-diff：查看侧边差异面板。属于OMO 扩展命令；只盘点注册信息，不执行此命令。"
+      }
+    },
+    "agents": {
+      "omo.native:explore": {
+        "label": "代码探索代理",
+        "desc": "只读探索本地代码，定位文件、行为与调用关系。"
+      },
+      "omo.native:librarian": {
+        "label": "资料检索代理",
+        "desc": "查找外部资料和代码证据，为主代理提供可核查信息。"
+      },
+      "omo.native:plan-consultant": {
+        "label": "计划顾问",
+        "desc": "检查计划的需求、遗漏和潜在风险。"
+      },
+      "omo.native:plan-reviewer": {
+        "label": "计划审查代理",
+        "desc": "在执行前审查计划的清晰性与可执行性。"
+      },
+      "omo.native:omo-native-code-reviewer": {
+        "label": "代码质量审查代理",
+        "desc": "最终门禁审查代码差异、测试和风险。"
+      },
+      "omo.native:omo-native-qa-executor": {
+        "label": "验收执行代理",
+        "desc": "执行验收步骤并记录可以复查的证据。"
+      },
+      "omo.native:omo-native-gate-reviewer": {
+        "label": "最终门禁审查代理",
+        "desc": "结合实现与验收证据作出最终验收判断。"
+      }
+    },
+    "categories": {
+      "omo.native:architect": {
+        "label": "架构与广域诊断",
+        "desc": "用于跨来源架构分析和范围较大的故障诊断；是否只给建议取决于调用任务。"
+      },
+      "omo.native:visual-engineering": {
+        "label": "视觉与界面工程",
+        "desc": "用于界面、交互、样式、动画和设计系统任务。"
+      },
+      "omo.native:artistry": {
+        "label": "创造性问题求解",
+        "desc": "用于需要非惯常创意方案的复杂问题。"
+      },
+      "omo.native:writing": {
+        "label": "写作与文档",
+        "desc": "用于文档、文字和技术写作。"
+      },
+      "omo.native:ultrabrain": {
+        "label": "高难推理",
+        "desc": "用于真正困难、以逻辑推理为核心的任务。"
+      },
+      "omo.native:deep": {
+        "label": "深入自主执行",
+        "desc": "接收目标并自主完成需要理解机制的实现任务。"
+      },
+      "omo.native:quick": {
+        "label": "快速小任务",
+        "desc": "用于边界清楚、改动较小的任务。"
+      },
+      "omo.native:unspecified-low": {
+        "label": "常规未分类任务",
+        "desc": "用于不属于专门分类且工作强度较低的任务。"
+      },
+      "omo.native:unspecified-high": {
+        "label": "高强度未分类任务",
+        "desc": "用于不属于专门分类但需要较多工作的任务。"
+      }
+    },
+    "keywords": {
+      "omo.native:ultrawork": {
+        "label": "高强度执行关键词",
+        "desc": "由 keyword_detector 控制是否识别及展开；静态存在不等于当前会话已触发。"
+      },
+      "omo.native:team": {
+        "label": "团队关键词",
+        "desc": "团队工作流关键词；受 keyword_detector 配置限制。"
+      },
+      "omo.native:hyperplan": {
+        "label": "深入规划关键词",
+        "desc": "深入规划工作流关键词；受关键词允许与禁用列表限制。"
+      },
+      "omo.native:hyperplan-ultrawork": {
+        "label": "规划后高强度执行",
+        "desc": "组合规划与执行的关键词类型；受 keyword_detector 配置限制。"
+      }
+    },
+    "keybindings": {
+      "senpi:tui.editor.cursorUp": {
+        "label": "向上移动光标",
+        "desc": "向上移动光标。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.cursorDown": {
+        "label": "向下移动光标",
+        "desc": "向下移动光标。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.historyPrevious": {
+        "label": "上一条输入历史",
+        "desc": "上一条输入历史。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.historyNext": {
+        "label": "下一条输入历史",
+        "desc": "下一条输入历史。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.cursorLeft": {
+        "label": "向左移动光标",
+        "desc": "向左移动光标。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.cursorRight": {
+        "label": "向右移动光标",
+        "desc": "向右移动光标。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.cursorWordLeft": {
+        "label": "向左移动一个词",
+        "desc": "向左移动一个词。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.cursorWordRight": {
+        "label": "向右移动一个词",
+        "desc": "向右移动一个词。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.cursorLineStart": {
+        "label": "移到行首",
+        "desc": "移到行首。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.cursorLineEnd": {
+        "label": "移到行尾",
+        "desc": "移到行尾。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.jumpForward": {
+        "label": "向前跳到字符",
+        "desc": "向前跳到字符。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.jumpBackward": {
+        "label": "向后跳到字符",
+        "desc": "向后跳到字符。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.pageUp": {
+        "label": "向上翻页",
+        "desc": "向上翻页。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.pageDown": {
+        "label": "向下翻页",
+        "desc": "向下翻页。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.deleteCharBackward": {
+        "label": "向后删除字符",
+        "desc": "向后删除字符。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.deleteCharForward": {
+        "label": "向前删除字符",
+        "desc": "向前删除字符。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.deleteWordBackward": {
+        "label": "向后删除一个词",
+        "desc": "向后删除一个词。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.deleteWordForward": {
+        "label": "向前删除一个词",
+        "desc": "向前删除一个词。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.deleteToLineStart": {
+        "label": "删除到行首",
+        "desc": "删除到行首。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.deleteToLineEnd": {
+        "label": "删除到行尾",
+        "desc": "删除到行尾。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.yank": {
+        "label": "粘贴删除内容",
+        "desc": "粘贴删除内容。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.yankPop": {
+        "label": "轮换粘贴内容",
+        "desc": "轮换粘贴内容。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.editor.undo": {
+        "label": "撤销输入编辑",
+        "desc": "撤销输入编辑。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.input.newLine": {
+        "label": "插入换行",
+        "desc": "插入换行。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.input.submit": {
+        "label": "提交输入",
+        "desc": "提交输入。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.input.tab": {
+        "label": "自动完成",
+        "desc": "自动完成。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.input.copy": {
+        "label": "复制输入",
+        "desc": "复制输入。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.select.up": {
+        "label": "选择上一项",
+        "desc": "选择上一项。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.select.down": {
+        "label": "选择下一项",
+        "desc": "选择下一项。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.select.pageUp": {
+        "label": "选择器向上翻页",
+        "desc": "选择器向上翻页。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.select.pageDown": {
+        "label": "选择器向下翻页",
+        "desc": "选择器向下翻页。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.select.confirm": {
+        "label": "确认选择",
+        "desc": "确认选择。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.select.cancel": {
+        "label": "取消选择",
+        "desc": "取消选择。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.altScreen.pageUp": {
+        "label": "全屏向上翻页",
+        "desc": "全屏向上翻页。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.altScreen.pageDown": {
+        "label": "全屏向下翻页",
+        "desc": "全屏向下翻页。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.altScreen.halfPageUp": {
+        "label": "全屏向上半页",
+        "desc": "全屏向上半页。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.altScreen.halfPageDown": {
+        "label": "全屏向下半页",
+        "desc": "全屏向下半页。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.altScreen.lineUp": {
+        "label": "全屏向上一行",
+        "desc": "全屏向上一行。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.altScreen.lineDown": {
+        "label": "全屏向下一行",
+        "desc": "全屏向下一行。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.altScreen.previousPrompt": {
+        "label": "跳到上一条输入",
+        "desc": "跳到上一条输入。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.altScreen.nextPrompt": {
+        "label": "跳到下一条输入",
+        "desc": "跳到下一条输入。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.altScreen.search": {
+        "label": "搜索全屏输出",
+        "desc": "搜索全屏输出。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.altScreen.searchNext": {
+        "label": "下一个搜索结果",
+        "desc": "下一个搜索结果。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.altScreen.searchPrevious": {
+        "label": "上一个搜索结果",
+        "desc": "上一个搜索结果。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.altScreen.searchClose": {
+        "label": "关闭输出搜索",
+        "desc": "关闭输出搜索。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.altScreen.top": {
+        "label": "移到输出顶部",
+        "desc": "移到输出顶部。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:tui.altScreen.bottom": {
+        "label": "移到输出底部",
+        "desc": "移到输出底部。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.interrupt": {
+        "label": "中断当前操作",
+        "desc": "中断当前操作。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.clear": {
+        "label": "清空输入",
+        "desc": "清空输入。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.exit": {
+        "label": "退出程序",
+        "desc": "退出程序。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.suspend": {
+        "label": "挂起程序",
+        "desc": "挂起程序。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.thinking.cycle": {
+        "label": "轮换思考级别",
+        "desc": "轮换思考级别。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.thinking.save": {
+        "label": "保存思考级别",
+        "desc": "保存思考级别。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.model.cycleForward": {
+        "label": "轮换到下个模型",
+        "desc": "轮换到下个模型。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.model.cycleBackward": {
+        "label": "轮换到上个模型",
+        "desc": "轮换到上个模型。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.model.select": {
+        "label": "打开模型选择器",
+        "desc": "打开模型选择器。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.history.search": {
+        "label": "搜索输入历史",
+        "desc": "搜索输入历史。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.tools.expand": {
+        "label": "展开工具调用",
+        "desc": "展开工具调用。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.thinking.toggle": {
+        "label": "切换思考块显示",
+        "desc": "切换思考块显示。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.session.toggleNamedFilter": {
+        "label": "筛选具名会话",
+        "desc": "筛选具名会话。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.editor.external": {
+        "label": "打开外部编辑器",
+        "desc": "打开外部编辑器。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.message.copy": {
+        "label": "复制最后回复",
+        "desc": "复制最后回复。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.message.followUp": {
+        "label": "排队跟进消息",
+        "desc": "排队跟进消息。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.message.dequeue": {
+        "label": "取回排队消息",
+        "desc": "取回排队消息。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.question.answer": {
+        "label": "回答当前问题",
+        "desc": "回答当前问题。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.question.next": {
+        "label": "切换到下一问题",
+        "desc": "切换到下一问题。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.clipboard.pasteImage": {
+        "label": "从剪贴板粘贴图片",
+        "desc": "从剪贴板粘贴图片。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.session.new": {
+        "label": "新建会话",
+        "desc": "新建会话。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.session.tree": {
+        "label": "打开会话树",
+        "desc": "打开会话树。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.session.fork": {
+        "label": "分叉会话",
+        "desc": "分叉会话。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.session.resume": {
+        "label": "续接会话",
+        "desc": "续接会话。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.session.renameCurrent": {
+        "label": "重命名当前会话",
+        "desc": "重命名当前会话。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.tree.foldOrUp": {
+        "label": "折叠树节点或上移",
+        "desc": "折叠树节点或上移。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.tree.unfoldOrDown": {
+        "label": "展开树节点或下移",
+        "desc": "展开树节点或下移。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.tree.editLabel": {
+        "label": "编辑树节点标签",
+        "desc": "编辑树节点标签。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.tree.editMessage": {
+        "label": "编辑历史消息",
+        "desc": "编辑历史消息。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.tree.toggleLabelTimestamp": {
+        "label": "切换标签时间戳",
+        "desc": "切换标签时间戳。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.session.togglePath": {
+        "label": "切换会话路径显示",
+        "desc": "切换会话路径显示。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.session.toggleSort": {
+        "label": "切换会话排序",
+        "desc": "切换会话排序。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.session.rename": {
+        "label": "重命名选中会话",
+        "desc": "重命名选中会话。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.session.delete": {
+        "label": "删除选中会话",
+        "desc": "删除选中会话。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.session.deleteNoninvasive": {
+        "label": "非侵入式删除会话",
+        "desc": "非侵入式删除会话。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.models.save": {
+        "label": "保存模型设置",
+        "desc": "保存模型设置。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.models.toggleFavorite": {
+        "label": "切换模型收藏",
+        "desc": "切换模型收藏。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.models.enableAll": {
+        "label": "启用所有模型",
+        "desc": "启用所有模型。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.models.clearAll": {
+        "label": "清空模型选择",
+        "desc": "清空模型选择。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.models.toggleProvider": {
+        "label": "切换提供方模型",
+        "desc": "切换提供方模型。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.models.reorderUp": {
+        "label": "上移模型排序",
+        "desc": "上移模型排序。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.models.reorderDown": {
+        "label": "下移模型排序",
+        "desc": "下移模型排序。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.tree.filter.default": {
+        "label": "默认树筛选",
+        "desc": "默认树筛选。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.tree.filter.noTools": {
+        "label": "隐藏工具调用筛选",
+        "desc": "隐藏工具调用筛选。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.tree.filter.userOnly": {
+        "label": "仅用户消息筛选",
+        "desc": "仅用户消息筛选。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.tree.filter.labeledOnly": {
+        "label": "仅有标签节点筛选",
+        "desc": "仅有标签节点筛选。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.tree.filter.all": {
+        "label": "显示所有树节点",
+        "desc": "显示所有树节点。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.tree.filter.cycleForward": {
+        "label": "正向轮换树筛选",
+        "desc": "正向轮换树筛选。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      },
+      "senpi:app.tree.filter.cycleBackward": {
+        "label": "反向轮换树筛选",
+        "desc": "反向轮换树筛选。默认按键及本机覆盖见按键栏；Windows/WSL 的平台策略单独列出。"
+      }
+    }
+  },
+  "senpi:providers": {
+    "label": "提供方配置",
+    "desc": "提供方表配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:lastChangelogVersion": {
+    "label": "最后更新日志版本",
+    "desc": "上次 · 更新日志 · 版本配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:changelogSeen": {
+    "label": "更新日志已看",
+    "desc": "更新日志 · 已看配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:defaultProvider": {
+    "label": "默认模型提供方",
+    "desc": "默认 · 提供方配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:defaultModel": {
+    "label": "默认模型",
+    "desc": "默认 · 模型配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:defaultThinkingLevel": {
+    "label": "默认思考级别",
+    "desc": "默认 · 思考 · 级别配置。类型：类型由消费方决定。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:modelThinkingLevels": {
+    "label": "模型思考级别表",
+    "desc": "模型 · 思考 · 级别表配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:modelLastOnThinkingLevels": {
+    "label": "模型最后开启思考级别表",
+    "desc": "模型 · 上次 · 开启 · 思考 · 级别表配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:modelServiceTiers": {
+    "label": "模型服务级别表",
+    "desc": "模型 · 服务 · 档位表配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:transport": {
+    "label": "传输方式",
+    "desc": "传输配置。类型：类型由消费方决定。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:steeringMode": {
+    "label": "引导模式",
+    "desc": "引导 · 模式配置。类型：字符串；可选 all、one-at-a-time。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:followUpMode": {
+    "label": "跟进模式",
+    "desc": "跟进 · 向上 · 模式配置。类型：字符串；可选 all、one-at-a-time。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:theme": {
+    "label": "主题",
+    "desc": "主题配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction": {
+    "label": "压缩设置",
+    "desc": "上下文压缩配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction/enabled": {
+    "label": "启用",
+    "desc": "上下文压缩：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction/reserveTokens": {
+    "label": "预留 · 令牌数",
+    "desc": "上下文压缩：预留 · 令牌数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction/keepRecentTokens": {
+    "label": "保留 · 最近 · 令牌数",
+    "desc": "上下文压缩：保留 · 最近 · 令牌数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction/speculativeEnabled": {
+    "label": "推测性 · 启用",
+    "desc": "上下文压缩：推测性 · 启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction/speculativeFraction": {
+    "label": "推测性 · 比例",
+    "desc": "上下文压缩：推测性 · 比例配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction/speculativeCooldownMs": {
+    "label": "推测性 · 冷却 · 毫秒",
+    "desc": "上下文压缩：推测性 · 冷却 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction/restorationEnabled": {
+    "label": "恢复 · 启用",
+    "desc": "上下文压缩：恢复 · 启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction/restorationMaxItems": {
+    "label": "恢复 · 最大 · 条目",
+    "desc": "上下文压缩：恢复 · 最大 · 条目配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction/restorationMaxTokensPerItem": {
+    "label": "恢复 · 最大 · 令牌数 · 每 · 条目",
+    "desc": "上下文压缩：恢复 · 最大 · 令牌数 · 每 · 条目配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction/restorationMaxTotalTokens": {
+    "label": "恢复 · 最大 · 总计 · 令牌数",
+    "desc": "上下文压缩：恢复 · 最大 · 总计 · 令牌数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction/restorationContextRatio": {
+    "label": "恢复 · 上下文 · 比例",
+    "desc": "上下文压缩：恢复 · 上下文 · 比例配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction/idleCompactionEnabled": {
+    "label": "空闲 · 上下文压缩 · 启用",
+    "desc": "上下文压缩：空闲 · 上下文压缩 · 启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction/summarizationMaxDurationMs": {
+    "label": "摘要生成 · 最大 · 时长 · 毫秒",
+    "desc": "上下文压缩：摘要生成 · 最大 · 时长 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction/modelOverrides": {
+    "label": "模型 · 覆盖表",
+    "desc": "上下文压缩：模型 · 覆盖表配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:compaction/model": {
+    "label": "模型",
+    "desc": "上下文压缩：模型配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:contextFiles": {
+    "label": "上下文文件与指令范围",
+    "desc": "控制 AGENTS.md 等上下文文件的加载范围和体积限制。agentDirOnly 可把指令来源限制在 agent 目录，影响项目指令是否参与会话。"
+  },
+  "senpi:contextFiles/maxBytesPerFile": {
+    "label": "最大 · 字节数 · 每 · 文件",
+    "desc": "上下文 · 文件列表：最大 · 字节数 · 每 · 文件配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:contextFiles/maxTotalBytes": {
+    "label": "最大 · 总计 · 字节数",
+    "desc": "上下文 · 文件列表：最大 · 总计 · 字节数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:contextFiles/globalPath": {
+    "label": "全局 · 路径",
+    "desc": "上下文 · 文件列表：全局 · 路径配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:contextFiles/agentDirOnly": {
+    "label": "代理 · 目录 · 仅",
+    "desc": "上下文 · 文件列表：代理 · 目录 · 仅配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:contextFiles/stopAt": {
+    "label": "停止 · 定位",
+    "desc": "上下文 · 文件列表：停止 · 定位配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:branchSummary": {
+    "label": "分支摘要",
+    "desc": "分支 · 摘要配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:branchSummary/reserveTokens": {
+    "label": "预留 · 令牌数",
+    "desc": "分支 · 摘要：预留 · 令牌数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:branchSummary/skipPrompt": {
+    "label": "跳过 · 提示词",
+    "desc": "分支 · 摘要：跳过 · 提示词配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:retry": {
+    "label": "重试设置",
+    "desc": "重试配置。类型：类型由消费方决定。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:fallback": {
+    "label": "模型回退熔断",
+    "desc": "模型请求失败后的熔断与回退策略，与 retry 的重试次数和退避设置分开。固定默认未证实时保持 unavailable。"
+  },
+  "senpi:hideThinkingBlock": {
+    "label": "隐藏思考块",
+    "desc": "隐藏 · 思考 · 块配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:smoothStreaming": {
+    "label": "平滑流式",
+    "desc": "平滑 · 流式配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:smoothStreamingFps": {
+    "label": "平滑流式帧率",
+    "desc": "平滑 · 流式 · 帧率配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:showCacheMissNotices": {
+    "label": "显示缓存未命中通知",
+    "desc": "显示 · 缓存 · 未命中 · 通知配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:externalEditor": {
+    "label": "外部编辑器",
+    "desc": "外部 · 编辑器配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:shellPath": {
+    "label": "Shell 路径",
+    "desc": "Shell · 路径配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:quietStartup": {
+    "label": "静默启动",
+    "desc": "静默 · 启动配置。类型：联合类型。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:tips": {
+    "label": "提示",
+    "desc": "功能提示配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:reducedMotion": {
+    "label": "减少动画",
+    "desc": "减少终端界面的动态效果；对动画敏感或希望降低视觉干扰时使用。"
+  },
+  "senpi:tipsHistory": {
+    "label": "提示历史",
+    "desc": "功能提示 · 历史配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:defaultProjectTrust": {
+    "label": "默认项目信任",
+    "desc": "默认 · 项目 · 信任配置。类型：字符串；可选 ask、always、never。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:shellCommandPrefix": {
+    "label": "Shell 命令前缀",
+    "desc": "Shell · 命令 · 前缀配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:tools": {
+    "label": "工具行为覆盖",
+    "desc": "工具级行为设置；当前包含 bash 输出的敏感信息遮蔽开关。工具启用名单由 defaultTools 管理。"
+  },
+  "senpi:tools/bash": {
+    "label": "Shell",
+    "desc": "工具表：Shell配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:tools/bash/redactSecretsInOutput": {
+    "label": "脱敏 · 敏感信息 · 内部 · 输出",
+    "desc": "工具表 / Shell：脱敏 · 敏感信息 · 内部 · 输出配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:credentialProxy": {
+    "label": "凭据代理",
+    "desc": "凭据代理配置含 credentials 列表。盘点整块脱敏，不显示凭据内容，也不读取独立认证文件。"
+  },
+  "senpi:credentialProxy/credentials": {
+    "label": "凭据列表",
+    "desc": "凭据 · 代理转发：凭据列表配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:npmCommand": {
+    "label": "npm 命令",
+    "desc": "npm · 命令配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:collapseChangelog": {
+    "label": "折叠更新日志",
+    "desc": "折叠 · 更新日志配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:enableInstallTelemetry": {
+    "label": "安装遥测",
+    "desc": "启用 · 安装 · 遥测配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:enableAnalytics": {
+    "label": "使用分析",
+    "desc": "启用 · 使用分析配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:enableSessionShare": {
+    "label": "允许会话分享",
+    "desc": "控制会话分享功能的可用性。分享会把会话内容交给外部服务；开启前应确认内容可以离开本机。"
+  },
+  "senpi:trackingId": {
+    "label": "跟踪 ID",
+    "desc": "跟踪 · 标识配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:deviceId": {
+    "label": "设备标识",
+    "desc": "引擎保存的设备标识，通常由程序维护，不应为了调试随意生成新标识。"
+  },
+  "senpi:packages": {
+    "label": "包源",
+    "desc": "包来源配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:enabledBuiltinExtensions": {
+    "label": "启用的内置扩展",
+    "desc": "启用 · 内置 · 扩展列表配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:disabledBuiltinExtensions": {
+    "label": "禁用的内置扩展",
+    "desc": "禁用的 · 内置 · 扩展列表配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:extensions": {
+    "label": "扩展",
+    "desc": "扩展列表配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:skills": {
+    "label": "技能",
+    "desc": "技能列表配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:prompts": {
+    "label": "提示模板",
+    "desc": "提示词列表配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:themes": {
+    "label": "主题列表",
+    "desc": "主题列表配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:hooks": {
+    "label": "钩子",
+    "desc": "钩子列表配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:enableSkillCommands": {
+    "label": "启用技能命令",
+    "desc": "启用 · 技能 · 命令表配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal": {
+    "label": "终端设置",
+    "desc": "终端配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/mouse": {
+    "label": "鼠标",
+    "desc": "终端：鼠标配置。类型：类型由消费方决定。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/showImages": {
+    "label": "显示 · 图片",
+    "desc": "终端：显示 · 图片配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/imageWidthCells": {
+    "label": "图片 · 宽度 · 单元",
+    "desc": "终端：图片 · 宽度 · 单元配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/clearOnShrink": {
+    "label": "清空 · 开启 · 收缩",
+    "desc": "终端：清空 · 开启 · 收缩配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/showTerminalProgress": {
+    "label": "显示 · 终端 · 进度",
+    "desc": "终端：显示 · 终端 · 进度配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/hyperlinks": {
+    "label": "超链接",
+    "desc": "终端：超链接配置。类型：联合类型。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/images": {
+    "label": "图片",
+    "desc": "终端：图片配置。类型：字符串；可选 kitty、iterm2、auto、false。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/trueColor": {
+    "label": "真 · 颜色",
+    "desc": "终端：真 · 颜色配置。类型：联合类型。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/defaultCols": {
+    "label": "默认 · 列数",
+    "desc": "终端：默认 · 列数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/defaultRows": {
+    "label": "默认 · 行数",
+    "desc": "终端：默认 · 行数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/scrollback": {
+    "label": "回滚缓冲",
+    "desc": "终端：回滚缓冲配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/maxSessions": {
+    "label": "最大 · 会话列表",
+    "desc": "终端：最大 · 会话列表配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/timeoutAction": {
+    "label": "超时 · 动作",
+    "desc": "终端：超时 · 动作配置。类型：字符串；可选 background、kill。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/notify": {
+    "label": "通知",
+    "desc": "终端：通知配置。类型：字符串；可选 wake、next-turn、off。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/monitorCoalesceWindowMs": {
+    "label": "监控 · 合并 · 窗口 · 毫秒",
+    "desc": "终端：监控 · 合并 · 窗口 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/monitorRateLimitMs": {
+    "label": "监控 · 速率 · 上限 · 毫秒",
+    "desc": "终端：监控 · 速率 · 上限 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/monitorMaxLinesPerInjection": {
+    "label": "监控 · 最大 · 行数 · 每 · 注入",
+    "desc": "终端：监控 · 最大 · 行数 · 每 · 注入配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/monitorMaxCharsPerInjection": {
+    "label": "监控 · 最大 · 字符数 · 每 · 注入",
+    "desc": "终端：监控 · 最大 · 字符数 · 每 · 注入配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/monitorWakeBudget": {
+    "label": "监控 · 唤醒 · 预算",
+    "desc": "终端：监控 · 唤醒 · 预算配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/monitorWakesPerHour": {
+    "label": "监控 · 唤醒 · 每 · 小时",
+    "desc": "终端：监控 · 唤醒 · 每 · 小时配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/monitorRunawayLinesPerMinute": {
+    "label": "监控 · 失控 · 行数 · 每 · 分钟",
+    "desc": "终端：监控 · 失控 · 行数 · 每 · 分钟配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/monitorRunawayMinutes": {
+    "label": "监控 · 失控 · 分钟数",
+    "desc": "终端：监控 · 失控 · 分钟数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/maxDurableMonitors": {
+    "label": "最大 · 持久化 · 监控列表",
+    "desc": "终端：最大 · 持久化 · 监控列表配置。类型：联合类型。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/backgroundAutoReapMinutes": {
+    "label": "后台 · 自动 · 回收 · 分钟数",
+    "desc": "终端：后台 · 自动 · 回收 · 分钟数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:terminal/killGuard": {
+    "label": "终止 · 守卫",
+    "desc": "终端：终止 · 守卫配置。类型：字符串；可选 on、off。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:promptCache": {
+    "label": "提示词 · 缓存",
+    "desc": "提示词 · 缓存配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:promptCache/cacheAwareTimeouts": {
+    "label": "缓存感知超时",
+    "desc": "提示词 · 缓存：缓存 · 感知 · 超时表配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:promptCache/safetyBufferSeconds": {
+    "label": "安全缓冲秒数",
+    "desc": "提示词 · 缓存：安全 · 缓冲 · 秒数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:promptCache/goalBackstopMaxSeconds": {
+    "label": "目标回退上限",
+    "desc": "提示词 · 缓存：目标 · 兜底 · 最大 · 秒数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:promptCache/keepAlive": {
+    "label": "保留 · 存活",
+    "desc": "提示词 · 缓存：保留 · 存活配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:promptCache/keepAlive/enabled": {
+    "label": "保活启用",
+    "desc": "提示词 · 缓存 / 保留 · 存活：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:promptCache/keepAlive/maxRequestsPerSession": {
+    "label": "每会话最大请求数",
+    "desc": "提示词 · 缓存 / 保留 · 存活：最大 · 请求数 · 每 · 会话配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:promptCache/keepAlive/maxCostUsdPerSession": {
+    "label": "每会话最大成本",
+    "desc": "提示词 · 缓存 / 保留 · 存活：最大 · 费用 · 美元 · 每 · 会话配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:promptCache/keepAlive/marginSeconds": {
+    "label": "保活余量秒数",
+    "desc": "提示词 · 缓存 / 保留 · 存活：余量 · 秒数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:promptCache/sessionAffinity": {
+    "label": "会话 · 亲和",
+    "desc": "提示词 · 缓存：会话 · 亲和配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:handoffHint": {
+    "label": "交接提示",
+    "desc": "配置会话交接提示的行为；当前可接受的子字段见 schema，未证明的默认保持未知。"
+  },
+  "senpi:handoffHint/enabled": {
+    "label": "启用",
+    "desc": "交接 · 提示：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:handoffHint/minContextTokens": {
+    "label": "最小 · 上下文 · 令牌数",
+    "desc": "交接 · 提示：最小 · 上下文 · 令牌数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:handoffHint/minSavingUsd": {
+    "label": "最小 · 保存 · 美元",
+    "desc": "交接 · 提示：最小 · 保存 · 美元配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:images": {
+    "label": "图片",
+    "desc": "图片配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:images/autoResize": {
+    "label": "自动缩放",
+    "desc": "图片：自动 · 缩放配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:images/blockImages": {
+    "label": "屏蔽图片",
+    "desc": "图片：块 · 图片配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:images/maxHistoricalImages": {
+    "label": "历史图片上限",
+    "desc": "图片：最大 · 历史 · 图片配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:lookAt": {
+    "label": "look-at 设置",
+    "desc": "视觉查看 · 定位配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:lookAt/enabled": {
+    "label": "启用",
+    "desc": "视觉查看 · 定位：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:lookAt/models": {
+    "label": "模型表",
+    "desc": "视觉查看 · 定位：模型表配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:askUser": {
+    "label": "询问用户",
+    "desc": "询问 · 用户配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:askUser/enabled": {
+    "label": "启用",
+    "desc": "询问 · 用户：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:askUser/bell": {
+    "label": "响铃",
+    "desc": "询问 · 用户：响铃配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:askUser/timeoutMinutes": {
+    "label": "超时 · 分钟数",
+    "desc": "询问 · 用户：超时 · 分钟数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:jobWidgets": {
+    "label": "后台作业组件",
+    "desc": "控制后台作业在终端界面的展示方式；不代表修改后台任务的执行并发。"
+  },
+  "senpi:jobWidgets/enabled": {
+    "label": "启用",
+    "desc": "作业 · 组件：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:jobWidgets/model": {
+    "label": "模型",
+    "desc": "作业 · 组件：模型配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:jobWidgets/authorAfterMs": {
+    "label": "作者 · 之后 · 毫秒",
+    "desc": "作业 · 组件：作者 · 之后 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:engineTurns": {
+    "label": "引擎自主轮次限制",
+    "desc": "限制没有新用户消息时引擎自行启动的轮次：每次用户输入、每分钟无工具轮次和每次续接窗口分别限额。"
+  },
+  "senpi:engineTurns/maxPerUserInput": {
+    "label": "最大 · 每 · 用户 · 输入",
+    "desc": "引擎 · 轮次：最大 · 每 · 用户 · 输入配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:engineTurns/maxToolFreePerMinute": {
+    "label": "最大 · 工具 · 无工具 · 每 · 分钟",
+    "desc": "引擎 · 轮次：最大 · 工具 · 无工具 · 每 · 分钟配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:engineTurns/maxPerResumeWindow": {
+    "label": "最大 · 每 · 续接 · 窗口",
+    "desc": "引擎 · 轮次：最大 · 每 · 续接 · 窗口配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:turn_inactivity_ms": {
+    "label": "轮次无活动超时",
+    "desc": "轮次无活动的时间限制，单位毫秒，与整轮最长运行时间 turn_max_runtime_ms 分开。"
+  },
+  "senpi:turn_max_runtime_ms": {
+    "label": "轮次最长运行时间",
+    "desc": "整轮运行的时间上限，单位毫秒；不是单次工具的 timeout。"
+  },
+  "senpi:threads": {
+    "label": "线程链限制",
+    "desc": "chainCountLimit 限制线程互相调用链的跳数。当前声明说明未设置时不限跳数。"
+  },
+  "senpi:threads/chainCountLimit": {
+    "label": "链 · 数量 · 上限",
+    "desc": "线程链：链 · 数量 · 上限配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:todo": {
+    "label": "待办",
+    "desc": "待办配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:todo/firstTurnPlan": {
+    "label": "首轮计划",
+    "desc": "待办：首次 · 轮次 · 计划配置。类型：字符串；可选 force、remind、off。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:todo/turnEndBackstop": {
+    "label": "轮末兜底",
+    "desc": "待办：轮次 · 结束 · 兜底配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:recommendedModels": {
+    "label": "推荐模型",
+    "desc": "推荐 · 模型表配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:favoriteModels": {
+    "label": "收藏模型",
+    "desc": "收藏 · 模型表配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:enabledModels": {
+    "label": "启用的模型",
+    "desc": "启用 · 模型表配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:defaultTools": {
+    "label": "默认工具",
+    "desc": "默认 · 工具表配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:doubleEscapeAction": {
+    "label": "双击 Esc 动作",
+    "desc": "双击 · Esc · 动作配置。类型：字符串；可选 fork、tree、none。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:treeFilterMode": {
+    "label": "树过滤模式",
+    "desc": "会话树 · 筛选 · 模式配置。类型：字符串；可选 default、no-tools、user-only、labeled-only、all。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:thinkingBudgets": {
+    "label": "思考预算",
+    "desc": "思考 · 预算表配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:thinkingBudgets/minimal": {
+    "label": "最少",
+    "desc": "思考 · 预算表：最少配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:thinkingBudgets/low": {
+    "label": "低",
+    "desc": "思考 · 预算表：低配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:thinkingBudgets/medium": {
+    "label": "中",
+    "desc": "思考 · 预算表：中配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:thinkingBudgets/high": {
+    "label": "高",
+    "desc": "思考 · 预算表：高配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:editorPaddingX": {
+    "label": "编辑器水平边距",
+    "desc": "编辑器 · 边距 · 横向配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:outputPad": {
+    "label": "输出边距",
+    "desc": "输出 · 留白配置。类型：数字；可选 0、1。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:autocompleteMaxVisible": {
+    "label": "自动完成最大可见",
+    "desc": "自动完成 · 最大 · 可见配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:showHardwareCursor": {
+    "label": "显示硬件光标",
+    "desc": "显示 · 硬件 · 光标配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:markdown": {
+    "label": "Markdown",
+    "desc": "Markdown配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:markdown/codeBlockIndent": {
+    "label": "代码块缩进",
+    "desc": "Markdown：代码 · 块 · 缩进配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:markdown/mermaid": {
+    "label": "Mermaid 渲染",
+    "desc": "Markdown：Mermaid 图配置。类型：字符串；可选 off、final、streaming。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:warnings": {
+    "label": "警告设置",
+    "desc": "警告表配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:warnings/anthropicExtraUsage": {
+    "label": "Anthropic · 额外 · 用量",
+    "desc": "警告表：Anthropic · 额外 · 用量配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:warnings/offRecommendedModel": {
+    "label": "关闭 · 推荐 · 模型",
+    "desc": "警告表：关闭 · 推荐 · 模型配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:sessionDir": {
+    "label": "会话目录",
+    "desc": "会话 · 目录配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:openai": {
+    "label": "OpenAI 服务级别",
+    "desc": "OpenAI配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:openai/serviceTier": {
+    "label": "服务 · 服务档位",
+    "desc": "OpenAI：服务 · 服务档位配置。类型：字符串；可选 auto、flex、priority、ultrafast。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:httpProxy": {
+    "label": "HTTP 代理",
+    "desc": "HTTP · 代理转发配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:httpIdleTimeoutMs": {
+    "label": "HTTP 空闲超时",
+    "desc": "HTTP · 空闲 · 超时 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:websocketConnectTimeoutMs": {
+    "label": "WebSocket 连接超时",
+    "desc": "WebSocket · 连接 · 超时 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:sessionShutdownHandlerWarnMs": {
+    "label": "会话关闭处理器警告阈值",
+    "desc": "会话 · 关闭 · 处理器 · 警告 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:sessionShutdownHandlerTimeoutMs": {
+    "label": "会话关闭处理器超时",
+    "desc": "会话 · 关闭 · 处理器 · 超时 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:sessionShutdownQuitBudgetMs": {
+    "label": "退出时关闭处理总预算",
+    "desc": "程序退出时等待全部 session_shutdown 处理器的总预算，单位毫秒，与单个处理器硬超时分开。"
+  },
+  "senpi:extensionEventHandlerWarnMs": {
+    "label": "扩展事件处理警告阈值",
+    "desc": "等待扩展生命周期事件处理器超过此时长发出警告，单位毫秒，适用于会话需要等待的 agent 生命周期事件。"
+  },
+  "senpi:extensionEventHandlerTimeoutMs": {
+    "label": "扩展事件处理硬超时",
+    "desc": "扩展生命周期事件处理器的硬性等待上限，单位毫秒；不要与退出处理器的单独超时混用。"
+  },
+  "senpi:tuiMode": {
+    "label": "TUI 模式",
+    "desc": "终端界面 · 模式配置。类型：类型由消费方决定。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:fullscreenExitOutput": {
+    "label": "全屏退出输出",
+    "desc": "全屏 · 退出 · 输出配置。类型：字符串；可选 transcript、resume-hint。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:fullscreenScrollbar": {
+    "label": "全屏滚动条",
+    "desc": "全屏 · 滚动条配置。类型：类型由消费方决定。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:fullscreenCopyOnSelect": {
+    "label": "全屏选中复制",
+    "desc": "全屏 · 复制 · 开启 · 选择配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "senpi:fullscreenWheelScrollLines": {
+    "label": "全屏滚轮滚动行数",
+    "desc": "全屏界面响应滚轮时移动的行数；不改变普通终端的回滚缓冲。"
+  },
+  "omo.native:provenance": {
+    "label": "来源追踪",
+    "desc": "来源追踪配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:provenance/workspaces": {
+    "label": "工作区",
+    "desc": "来源追踪：工作区配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:session_wake": {
+    "label": "会话 · 唤醒",
+    "desc": "会话 · 唤醒配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:session_wake/same_device": {
+    "label": "相同 · 设备",
+    "desc": "会话 · 唤醒：相同 · 设备配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:session_wake/wake_limit": {
+    "label": "唤醒 · 上限",
+    "desc": "会话 · 唤醒：唤醒 · 上限配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:operator_alerts": {
+    "label": "操作者 · 提醒",
+    "desc": "操作者 · 提醒配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:operator_alerts/error_streak": {
+    "label": "错误 · 连续次数",
+    "desc": "操作者 · 提醒：错误 · 连续次数配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:operator_alerts/error_streak/threshold": {
+    "label": "阈值",
+    "desc": "操作者 · 提醒 / 错误 · 连续次数：阈值配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:operator_alerts/error_streak/realert_minutes": {
+    "label": "再次提醒 · 分钟数",
+    "desc": "操作者 · 提醒 / 错误 · 连续次数：再次提醒 · 分钟数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:operator_alerts/error_streak/threads": {
+    "label": "线程链",
+    "desc": "操作者 · 提醒 / 错误 · 连续次数：线程链配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:operator_alerts/error_streak/webhook_url_env": {
+    "label": "Webhook · 地址 · 环境",
+    "desc": "操作者 · 提醒 / 错误 · 连续次数：Webhook · 地址 · 环境配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:formatOnMutation": {
+    "label": "格式化 · 开启 · 改动",
+    "desc": "格式化 · 开启 · 改动配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:formatOnMutation/mode": {
+    "label": "模式",
+    "desc": "格式化 · 开启 · 改动：模式配置。类型：类型由消费方决定。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:formatOnMutation/languages": {
+    "label": "语言",
+    "desc": "格式化 · 开启 · 改动：语言配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:formatOnMutation/maxFileBytes": {
+    "label": "最大 · 文件 · 字节数",
+    "desc": "格式化 · 开启 · 改动：最大 · 文件 · 字节数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:formatOnMutation/timeoutMs": {
+    "label": "超时 · 毫秒",
+    "desc": "格式化 · 开启 · 改动：超时 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:categories": {
+    "label": "任务分类与模型路线",
+    "desc": "按分类配置模型与回退路线。deep-low/deep-high 当前归一为 deep；若显式 deep 已存在，旧名条目被忽略并报告诊断。"
+  },
+  "omo.native:agents": {
+    "label": "代理覆盖",
+    "desc": "覆盖具名代理的模型等设置。此实配表与内置默认代理 roster 分开展示，自定义名字不自动变成内置代理。"
+  },
+  "omo.native:git_master": {
+    "label": "Git · 主控",
+    "desc": "Git · 主控配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:git_master/commit_footer": {
+    "label": "提交 · 页脚",
+    "desc": "Git · 主控：提交 · 页脚配置。类型：联合类型。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:git_master/include_co_authored_by": {
+    "label": "包含 · 共同 · 撰写 · 依据",
+    "desc": "Git · 主控：包含 · 共同 · 撰写 · 依据配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:git_master/git_env_prefix": {
+    "label": "Git · 环境 · 前缀",
+    "desc": "Git · 主控：Git · 环境 · 前缀配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task": {
+    "label": "子任务引擎",
+    "desc": "配置任务隔离、运行进程、并发、深度、驻留、等待与依赖图。global_concurrency 的 schema 默认和本机并行度公式必须分开看。"
+  },
+  "omo.native:task/isolation": {
+    "label": "隔离",
+    "desc": "任务：隔离配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/isolation/enabled": {
+    "label": "隔离启用",
+    "desc": "任务 / 隔离：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/isolation/backend": {
+    "label": "隔离后端",
+    "desc": "任务 / 隔离：后端配置。类型：字符串；可选 auto、apfs、btrfs、zfs、reflink、overlayfs、block-clone、rcopy。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/isolation/apply": {
+    "label": "隔离应用改动",
+    "desc": "任务 / 隔离：应用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/isolation/merge": {
+    "label": "隔离合并方式",
+    "desc": "任务 / 隔离：合并配置。类型：字符串；可选 patch、branch。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/isolation/commits": {
+    "label": "隔离提交信息",
+    "desc": "任务 / 隔离：提交信息配置。类型：字符串；可选 generic、ai。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/default_execution_mode": {
+    "label": "默认执行模式",
+    "desc": "任务：默认 · 执行 · 模式配置。类型：字符串；可选 auto、in-process、process。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/process_runner": {
+    "label": "进程运行器",
+    "desc": "任务：进程 · 运行器配置。类型：字符串；可选 host、child-process。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/host_engine_policy": {
+    "label": "宿主引擎策略",
+    "desc": "任务：宿主 · 引擎 · 策略配置。类型：字符串；可选 upgrade、fallback。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/host_idle_exit_ms": {
+    "label": "宿主空闲退出",
+    "desc": "任务：宿主 · 空闲 · 退出 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/host_shard_prewarm": {
+    "label": "宿主 · 分片 · 预热",
+    "desc": "任务：宿主 · 分片 · 预热配置。类型：字符串；可选 off、intent、first-turn、session-start。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/default_concurrency": {
+    "label": "默认并发",
+    "desc": "任务：默认 · 并发配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/global_concurrency": {
+    "label": "全局并发",
+    "desc": "任务：全局 · 并发配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/provider_concurrency": {
+    "label": "按提供方并发",
+    "desc": "任务：提供方 · 并发配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/model_concurrency": {
+    "label": "按模型并发",
+    "desc": "任务：模型 · 并发配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/max_depth": {
+    "label": "最大深度",
+    "desc": "任务：最大 · 深度配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/residency_max_children": {
+    "label": "常驻子任务上限",
+    "desc": "任务：驻留 · 最大 · 子任务配置。类型：联合类型。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/resident_idle_timeout_ms": {
+    "label": "常驻空闲超时",
+    "desc": "任务：驻留 · 空闲 · 超时 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/ttl_ms": {
+    "label": "任务存活时长",
+    "desc": "任务：存活时长 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/state_dir": {
+    "label": "状态目录",
+    "desc": "任务：状态 · 目录配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/reattach_on_reconcile": {
+    "label": "重连时重挂载",
+    "desc": "任务：重新连接 · 开启 · 协调配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/resume_children": {
+    "label": "恢复子任务",
+    "desc": "任务：续接 · 子任务配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/warnings": {
+    "label": "警告表",
+    "desc": "任务：警告表配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/warnings/unavailable_categories": {
+    "label": "警告·不可用分类",
+    "desc": "任务 / 警告表：不可用 · 任务分类表配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/wait": {
+    "label": "等待",
+    "desc": "任务：等待配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/wait/min_ms": {
+    "label": "等待最小值",
+    "desc": "任务 / 等待：最小 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/wait/default_ms": {
+    "label": "等待默认值",
+    "desc": "任务 / 等待：默认 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/wait/max_ms": {
+    "label": "等待最大值",
+    "desc": "任务 / 等待：最大 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/team": {
+    "label": "团队",
+    "desc": "任务：团队配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/team/max_members": {
+    "label": "团队最大成员",
+    "desc": "任务 / 团队：最大 · 成员列表配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/team/max_parallel_members": {
+    "label": "团队最大并行成员",
+    "desc": "任务 / 团队：最大 · 并行 · 成员列表配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/team/max_wall_clock_minutes": {
+    "label": "团队墙钟上限",
+    "desc": "任务 / 团队：最大 · 实际耗时 · 时钟 · 分钟数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/dag": {
+    "label": "任务依赖图",
+    "desc": "任务：任务依赖图配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/dag/max_nodes_per_run": {
+    "label": "DAG·每次运行最大节点",
+    "desc": "任务 / 任务依赖图：最大 · 节点 · 每 · 运行配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/dag/max_runs_per_session": {
+    "label": "DAG·每会话最大运行",
+    "desc": "任务 / 任务依赖图：最大 · 运行次数 · 每 · 会话配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/dag/subscriber_ring": {
+    "label": "DAG·订阅环缓冲",
+    "desc": "任务 / 任务依赖图：订阅方 · 环形缓冲配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/dag/heartbeat_ms": {
+    "label": "DAG·心跳间隔",
+    "desc": "任务 / 任务依赖图：心跳 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/dag/history_default_limit": {
+    "label": "DAG·历史默认上限",
+    "desc": "任务 / 任务依赖图：历史 · 默认 · 上限配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/dag/history_max_limit": {
+    "label": "DAG·历史最大上限",
+    "desc": "任务 / 任务依赖图：历史 · 最大 · 上限配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/dag/retention_days": {
+    "label": "DAG·保留天数",
+    "desc": "任务 / 任务依赖图：保留 · 天数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:task/dag/max_prompt_bytes": {
+    "label": "DAG·最大提示字节",
+    "desc": "任务 / 任务依赖图：最大 · 提示词 · 字节数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:teams": {
+    "label": "团队表",
+    "desc": "团队表配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:models": {
+    "label": "模型表",
+    "desc": "模型表配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:model_profiles": {
+    "label": "模型配置档表",
+    "desc": "保存具名模型分配方案，供 model_profile 选择；未启动会话时不声称这些路线已经运行。"
+  },
+  "omo.native:model_profile": {
+    "label": "当前模型配置档",
+    "desc": "选择 model_profiles 中的具名模型配置档；不要与 OMO_PROFILE 选择的整套配置 profile 混淆。"
+  },
+  "omo.native:model_pad": {
+    "label": "模型 · 留白",
+    "desc": "模型 · 留白配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:model_pad/labels": {
+    "label": "标签",
+    "desc": "模型 · 留白：标签配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:model_pad/labels/daily": {
+    "label": "每日",
+    "desc": "模型 · 留白 / 标签：每日配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:model_pad/labels/geeky": {
+    "label": "技术风格",
+    "desc": "模型 · 留白 / 标签：技术风格配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:model_pad/labels/normal": {
+    "label": "常规",
+    "desc": "模型 · 留白 / 标签：常规配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:model_pad/labels/heavy": {
+    "label": "重型",
+    "desc": "模型 · 留白 / 标签：重型配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory": {
+    "label": "持久记忆",
+    "desc": "配置记忆启用、身份、召回、整理与存储策略。采集不读取记忆内容或执行记忆维护。"
+  },
+  "omo.native:memory/enabled": {
+    "label": "记忆总开关",
+    "desc": "记忆：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/agent": {
+    "label": "记忆代理",
+    "desc": "记忆：代理配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/auto_identity": {
+    "label": "自动 · 身份",
+    "desc": "记忆：自动 · 身份配置。类型：字符串；可选 path、git。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/reflection": {
+    "label": "反思",
+    "desc": "记忆：反思配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/reflection/enabled": {
+    "label": "反思启用",
+    "desc": "记忆 / 反思：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/reflection/trigger": {
+    "label": "触发",
+    "desc": "记忆 / 反思：触发配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/reflection/trigger/step_count": {
+    "label": "反思步数触发",
+    "desc": "记忆 / 反思 / 触发：步骤 · 数量配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/reflection/trigger/on_compaction": {
+    "label": "压缩时反思",
+    "desc": "记忆 / 反思 / 触发：开启 · 上下文压缩配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/reflection/merge": {
+    "label": "反思合并模式",
+    "desc": "记忆 / 反思：合并配置。类型：字符串；可选 auto、integration。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/reflection/category": {
+    "label": "反思模型分类",
+    "desc": "记忆 / 反思：任务分类配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/reflection/timeout_minutes": {
+    "label": "反思超时",
+    "desc": "记忆 / 反思：超时 · 分钟数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/reflection/max_concurrent_runs": {
+    "label": "最大 · 同时运行 · 运行次数",
+    "desc": "记忆 / 反思：最大 · 同时运行 · 运行次数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/reflection/sandbox": {
+    "label": "反思沙箱",
+    "desc": "记忆 / 反思：沙箱配置。类型：字符串；可选 auto、required、off。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/nudge": {
+    "label": "提醒",
+    "desc": "记忆：提醒配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/nudge/enabled": {
+    "label": "提醒启用",
+    "desc": "记忆 / 提醒：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/nudge/every_user_turns": {
+    "label": "提醒轮次间隔",
+    "desc": "记忆 / 提醒：每隔 · 用户 · 轮次配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/facts": {
+    "label": "事实",
+    "desc": "记忆：事实配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/facts/enabled": {
+    "label": "事实抽取启用",
+    "desc": "记忆 / 事实：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/facts/debounce_settles": {
+    "label": "事实抽取防抖",
+    "desc": "记忆 / 事实：去抖 · 稳定配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/facts/model": {
+    "label": "模型",
+    "desc": "记忆 / 事实：模型配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/dream": {
+    "label": "记忆整理",
+    "desc": "记忆：记忆整理配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/dream/enabled": {
+    "label": "做梦启用",
+    "desc": "记忆 / 记忆整理：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/dream/idle_minutes": {
+    "label": "做梦空闲触发",
+    "desc": "记忆 / 记忆整理：空闲 · 分钟数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/dream/min_hours_between": {
+    "label": "做梦最小间隔",
+    "desc": "记忆 / 记忆整理：最小 · 小时数 · 间隔配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/dream/shutdown_launch": {
+    "label": "关闭时做梦",
+    "desc": "记忆 / 记忆整理：关闭 · 启动配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/dream/auto_select_max": {
+    "label": "做梦自动选取上限",
+    "desc": "记忆 / 记忆整理：自动 · 选择 · 最大配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/dream/auto_select_max_chars": {
+    "label": "做梦选取字符上限",
+    "desc": "记忆 / 记忆整理：自动 · 选择 · 最大 · 字符数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/people": {
+    "label": "人员",
+    "desc": "记忆：人员配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/people/enabled": {
+    "label": "人物档案启用",
+    "desc": "记忆 / 人员：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/people/max_entries": {
+    "label": "人物档案条数上限",
+    "desc": "记忆 / 人员：最大 · 条目配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/people/max_entry_chars": {
+    "label": "人物档案单条上限",
+    "desc": "记忆 / 人员：最大 · 条目 · 字符数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/agreements": {
+    "label": "约定",
+    "desc": "记忆：约定配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/agreements/enabled": {
+    "label": "启用",
+    "desc": "记忆 / 约定：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/agreements/needs_human_threshold": {
+    "label": "需要 · 人工 · 阈值",
+    "desc": "记忆 / 约定：需要 · 人工 · 阈值配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/agreements/max_items": {
+    "label": "最大 · 条目",
+    "desc": "记忆 / 约定：最大 · 条目配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/soul": {
+    "label": "角色设定",
+    "desc": "记忆：角色设定配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/soul/edit_notice": {
+    "label": "灵魂编辑通知",
+    "desc": "记忆 / 角色设定：编辑 · 通知配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/write_notice": {
+    "label": "写入 · 通知",
+    "desc": "记忆：写入 · 通知配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/write_notice/enabled": {
+    "label": "写记忆提示",
+    "desc": "记忆 / 写入 · 通知：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/sync": {
+    "label": "同步",
+    "desc": "记忆：同步配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/sync/remote": {
+    "label": "远程",
+    "desc": "记忆 / 同步：远程配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/sync/enabled": {
+    "label": "记忆同步",
+    "desc": "记忆 / 同步：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/search": {
+    "label": "搜索",
+    "desc": "记忆：搜索配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/search/enabled": {
+    "label": "记忆检索",
+    "desc": "记忆 / 搜索：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/recall": {
+    "label": "召回",
+    "desc": "记忆：召回配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/recall/enabled": {
+    "label": "召回启用",
+    "desc": "记忆 / 召回：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/recall/max_items": {
+    "label": "召回条数上限",
+    "desc": "记忆 / 召回：最大 · 条目配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/recall/category": {
+    "label": "召回模型分类",
+    "desc": "记忆 / 召回：任务分类配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/recall/event_caps": {
+    "label": "事件 · 上限",
+    "desc": "记忆 / 召回：事件 · 上限配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/recall/event_caps/tool_args": {
+    "label": "召回上限·工具参数",
+    "desc": "记忆 / 召回 / 事件 · 上限：工具 · 参数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/recall/event_caps/result_head": {
+    "label": "召回上限·结果头",
+    "desc": "记忆 / 召回 / 事件 · 上限：结果 · 头部配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/recall/event_caps/assistant": {
+    "label": "召回上限·助手消息",
+    "desc": "记忆 / 召回 / 事件 · 上限：助手配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/recall/event_caps/prompt": {
+    "label": "召回上限·提示",
+    "desc": "记忆 / 召回 / 事件 · 上限：提示词配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/recall/sidecar_max_tokens": {
+    "label": "召回旁路 token 上限",
+    "desc": "记忆 / 召回：伴随进程 · 最大 · 令牌数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/recall/max_concurrent_wakes": {
+    "label": "召回并发唤醒",
+    "desc": "记忆 / 召回：最大 · 同时运行 · 唤醒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/recall/tool_budget": {
+    "label": "召回工具预算",
+    "desc": "记忆 / 召回：工具 · 预算配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/recall/query_expansion": {
+    "label": "查询 · 展开",
+    "desc": "记忆 / 召回：查询 · 展开配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/project_scope": {
+    "label": "项目 · 范围",
+    "desc": "记忆：项目 · 范围配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/project_scope/nudge": {
+    "label": "提醒",
+    "desc": "记忆 / 项目 · 范围：提醒配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/project_scope/recall": {
+    "label": "召回",
+    "desc": "记忆 / 项目 · 范围：召回配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/projection": {
+    "label": "投影",
+    "desc": "记忆：投影配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/projection/max_entries_per_directory": {
+    "label": "最大 · 条目 · 每 · 目录",
+    "desc": "记忆 / 投影：最大 · 条目 · 每 · 目录配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/projection/max_bytes": {
+    "label": "最大 · 字节数",
+    "desc": "记忆 / 投影：最大 · 字节数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/runtime": {
+    "label": "运行时",
+    "desc": "记忆：运行时配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/runtime/retention_days": {
+    "label": "保留 · 天数",
+    "desc": "记忆 / 运行时：保留 · 天数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/runtime/abandoned_journal_days": {
+    "label": "废弃 · 日志 · 天数",
+    "desc": "记忆 / 运行时：废弃 · 日志 · 天数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/runtime/completions_days": {
+    "label": "完成项 · 天数",
+    "desc": "记忆 / 运行时：完成项 · 天数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/runtime/pass_budget_ms": {
+    "label": "通过 · 预算 · 毫秒",
+    "desc": "记忆 / 运行时：通过 · 预算 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/runtime/discard_unreflected_journals": {
+    "label": "丢弃 · 未反思 · 日志列表",
+    "desc": "记忆 / 运行时：丢弃 · 未反思 · 日志列表配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/runtime/max_bytes": {
+    "label": "最大 · 字节数",
+    "desc": "记忆 / 运行时：最大 · 字节数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/compile_warn_tokens": {
+    "label": "记忆编译告警阈值",
+    "desc": "记忆：编译 · 警告 · 令牌数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:memory/agents": {
+    "label": "按代理覆盖",
+    "desc": "记忆：代理表配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:telemetry": {
+    "label": "遥测",
+    "desc": "遥测配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:telemetry/enabled": {
+    "label": "启用",
+    "desc": "遥测：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:telemetry/rawTurnSampleRate": {
+    "label": "原始 · 轮次 · 采样 · 速率",
+    "desc": "遥测：原始 · 轮次 · 采样 · 速率配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:device_service": {
+    "label": "设备 · 服务",
+    "desc": "设备 · 服务配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:device_service/enabled": {
+    "label": "启用",
+    "desc": "设备 · 服务：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:side_panel": {
+    "label": "侧边 · 面板",
+    "desc": "侧边 · 面板配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:side_panel/enabled": {
+    "label": "启用",
+    "desc": "侧边 · 面板：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:side_panel/width": {
+    "label": "宽度",
+    "desc": "侧边 · 面板：宽度配置。类型：联合类型。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:side_panel/min_columns": {
+    "label": "最小 · 列数",
+    "desc": "侧边 · 面板：最小 · 列数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:side_panel/clickable": {
+    "label": "可点击",
+    "desc": "侧边 · 面板：可点击配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:side_panel/usage_poll_seconds": {
+    "label": "用量 · 轮询 · 秒数",
+    "desc": "侧边 · 面板：用量 · 轮询 · 秒数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:side_panel/sections": {
+    "label": "段落",
+    "desc": "侧边 · 面板：段落配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:side_panel/sections/session": {
+    "label": "会话",
+    "desc": "侧边 · 面板 / 段落：会话配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:side_panel/sections/goal": {
+    "label": "目标",
+    "desc": "侧边 · 面板 / 段落：目标配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:side_panel/sections/context": {
+    "label": "上下文",
+    "desc": "侧边 · 面板 / 段落：上下文配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:side_panel/sections/usage": {
+    "label": "用量",
+    "desc": "侧边 · 面板 / 段落：用量配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:side_panel/sections/agents": {
+    "label": "代理表",
+    "desc": "侧边 · 面板 / 段落：代理表配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:side_panel/sections/tools": {
+    "label": "工具表",
+    "desc": "侧边 · 面板 / 段落：工具表配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:side_panel/sections/files": {
+    "label": "文件列表",
+    "desc": "侧边 · 面板 / 段落：文件列表配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:side_panel/sections/memory": {
+    "label": "记忆",
+    "desc": "侧边 · 面板 / 段落：记忆配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer": {
+    "label": "桌面控制",
+    "desc": "桌面控制配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/enabled": {
+    "label": "启用",
+    "desc": "桌面控制：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/display": {
+    "label": "显示",
+    "desc": "桌面控制：显示配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/showCursor": {
+    "label": "显示 · 光标",
+    "desc": "桌面控制：显示 · 光标配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/max_width": {
+    "label": "最大 · 宽度",
+    "desc": "桌面控制：最大 · 宽度配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/max_height": {
+    "label": "最大 · 高度",
+    "desc": "桌面控制：最大 · 高度配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/screenshot_max_bytes": {
+    "label": "截图 · 最大 · 字节数",
+    "desc": "桌面控制：截图 · 最大 · 字节数配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/stop_hotkey": {
+    "label": "停止 · 快捷键",
+    "desc": "桌面控制：停止 · 快捷键配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/allow_host_relay_only_stop": {
+    "label": "允许 · 宿主 · 中继 · 仅 · 停止",
+    "desc": "桌面控制：允许 · 宿主 · 中继 · 仅 · 停止配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/macos_canary": {
+    "label": "macOS · 探针",
+    "desc": "桌面控制：macOS · 探针配置。类型：字符串；可选 session、off。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/audit_log": {
+    "label": "审计 · 日志",
+    "desc": "桌面控制：审计 · 日志配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/audit_log/enabled": {
+    "label": "启用",
+    "desc": "桌面控制 / 审计 · 日志：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/screenshot_gc": {
+    "label": "截图 · 回收",
+    "desc": "桌面控制：截图 · 回收配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/screenshot_gc/enabled": {
+    "label": "启用",
+    "desc": "桌面控制 / 截图 · 回收：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/screenshot_gc/stale_ms": {
+    "label": "过期 · 毫秒",
+    "desc": "桌面控制 / 截图 · 回收：过期 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/screenshot_gc/scan_interval_ms": {
+    "label": "扫描 · 间隔 · 毫秒",
+    "desc": "桌面控制 / 截图 · 回收：扫描 · 间隔 · 毫秒配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/engine_path": {
+    "label": "引擎 · 路径",
+    "desc": "桌面控制：引擎 · 路径配置。类型：字符串。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/cua_adapter": {
+    "label": "桌面操作 · 适配器",
+    "desc": "桌面控制：桌面操作 · 适配器配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/run_sandbox": {
+    "label": "运行 · 沙箱",
+    "desc": "桌面控制：运行 · 沙箱配置。类型：字符串；可选 vm、quickjs。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/intervention": {
+    "label": "干预",
+    "desc": "桌面控制：干预配置。类型：字符串；可选 continue、pause。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/macos_key_priming": {
+    "label": "macOS · 按键 · 预置",
+    "desc": "桌面控制：macOS · 按键 · 预置配置。类型：字符串；可选 on、off。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:computer/trace": {
+    "label": "追踪",
+    "desc": "桌面控制：追踪配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:disabled_skills": {
+    "label": "禁用技能列表",
+    "desc": "跨全局、祖先项目、harness 与激活 profile 取并集；后续层不能用空列表解除上层禁用。"
+  },
+  "omo.native:enabled_skills": {
+    "label": "允许技能列表",
+    "desc": "多个来源都声明允许名单时取交集；显式空列表会把允许集合收为空。"
+  },
+  "omo.native:keyword_detector": {
+    "label": "魔法关键词检测",
+    "desc": "enabled_expansions 选择允许展开的工作流，disabled_keywords 禁用指定关键词。可用类型来自当前 schema。"
+  },
+  "omo.native:keyword_detector/enabled_expansions": {
+    "label": "启用 · 展开项",
+    "desc": "关键词 · 检测器：启用 · 展开项配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:keyword_detector/disabled_keywords": {
+    "label": "禁用的 · 关键词列表",
+    "desc": "关键词 · 检测器：禁用的 · 关键词列表配置。类型：数组。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:github_cli_reminder": {
+    "label": "GitHub · 命令行 · 提醒",
+    "desc": "GitHub · 命令行 · 提醒配置。类型：对象。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:github_cli_reminder/enabled": {
+    "label": "启用",
+    "desc": "GitHub · 命令行 · 提醒：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:exclude_models": {
+    "label": "排除模型列表",
+    "desc": "跨来源取并集的模型排除名单；后续层不会通过覆盖列表解除前层的排除。"
+  },
+  "omo.opencode:$schema": {
+    "label": "配置结构声明",
+    "desc": "配置结构声明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:new_task_system_enabled": {
+    "label": "新建 · 任务 · 系统 · 启用",
+    "desc": "新建 · 任务 · 系统 · 启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:default_run_agent": {
+    "label": "默认 · 运行 · 代理",
+    "desc": "默认 · 运行 · 代理配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agent_order": {
+    "label": "代理 · 顺序",
+    "desc": "代理 · 顺序配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agent_definitions": {
+    "label": "代理 · 定义",
+    "desc": "代理 · 定义配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:disabled_mcps": {
+    "label": "禁用的 · MCP 列表",
+    "desc": "禁用的 · MCP 列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:disabled_agents": {
+    "label": "禁用的 · 代理表",
+    "desc": "禁用的 · 代理表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:disabled_skills": {
+    "label": "禁用的 · 技能列表",
+    "desc": "禁用的 · 技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:disabled_hooks": {
+    "label": "禁用的 · 钩子列表",
+    "desc": "禁用的 · 钩子列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:disabled_commands": {
+    "label": "禁用的 · 命令表",
+    "desc": "禁用的 · 命令表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:disabled_tools": {
+    "label": "禁用的 · 工具表",
+    "desc": "禁用的 · 工具表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:disabled_providers": {
+    "label": "禁用的 · 提供方表",
+    "desc": "禁用的 · 提供方表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:mcp_env_allowlist": {
+    "label": "MCP · 环境 · 允许列表",
+    "desc": "MCP · 环境 · 允许列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:hashline_edit": {
+    "label": "行哈希 · 编辑",
+    "desc": "行哈希 · 编辑配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:telemetry": {
+    "label": "遥测",
+    "desc": "遥测配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:model_fallback": {
+    "label": "模型 · 回退",
+    "desc": "模型 · 回退配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents": {
+    "label": "代理表",
+    "desc": "代理表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build": {
+    "label": "构建",
+    "desc": "代理表：构建配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/model": {
+    "label": "模型",
+    "desc": "代理表 / 构建：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/models": {
+    "label": "模型表",
+    "desc": "代理表 / 构建：模型表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/models_distribution": {
+    "label": "模型表 · 发行",
+    "desc": "代理表 / 构建：模型表 · 发行配置。类型：字符串；可选 sequential、round_robin。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/fallback_models": {
+    "label": "回退 · 模型表",
+    "desc": "代理表 / 构建：回退 · 模型表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 构建：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 构建：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/category": {
+    "label": "任务分类",
+    "desc": "代理表 / 构建：任务分类配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/skills": {
+    "label": "技能列表",
+    "desc": "代理表 / 构建：技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/temperature": {
+    "label": "温度",
+    "desc": "代理表 / 构建：温度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/top_p": {
+    "label": "顶部 · 核采样",
+    "desc": "代理表 / 构建：顶部 · 核采样配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/prompt": {
+    "label": "提示词",
+    "desc": "代理表 / 构建：提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/prompt_append": {
+    "label": "提示词 · 追加",
+    "desc": "代理表 / 构建：提示词 · 追加配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/tools": {
+    "label": "工具表",
+    "desc": "代理表 / 构建：工具表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/disable": {
+    "label": "禁用",
+    "desc": "代理表 / 构建：禁用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/description": {
+    "label": "说明",
+    "desc": "代理表 / 构建：说明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/mode": {
+    "label": "模式",
+    "desc": "代理表 / 构建：模式配置。类型：字符串；可选 subagent、primary、all。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/color": {
+    "label": "颜色",
+    "desc": "代理表 / 构建：颜色配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/displayName": {
+    "label": "显示 · 名称",
+    "desc": "代理表 / 构建：显示 · 名称配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/permission": {
+    "label": "权限",
+    "desc": "代理表 / 构建：权限配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/permission/edit": {
+    "label": "编辑",
+    "desc": "代理表 / 构建 / 权限：编辑配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/permission/bash": {
+    "label": "Shell",
+    "desc": "代理表 / 构建 / 权限：Shell配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/permission/webfetch": {
+    "label": "网页读取",
+    "desc": "代理表 / 构建 / 权限：网页读取配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/permission/task": {
+    "label": "任务",
+    "desc": "代理表 / 构建 / 权限：任务配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/permission/doom_loop": {
+    "label": "循环异常 · 循环",
+    "desc": "代理表 / 构建 / 权限：循环异常 · 循环配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/permission/external_directory": {
+    "label": "外部 · 目录",
+    "desc": "代理表 / 构建 / 权限：外部 · 目录配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/maxTokens": {
+    "label": "最大 · 令牌数",
+    "desc": "代理表 / 构建：最大 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/thinking": {
+    "label": "思考",
+    "desc": "代理表 / 构建：思考配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/thinking/type": {
+    "label": "类型",
+    "desc": "代理表 / 构建 / 思考：类型配置。类型：字符串；可选 enabled、disabled。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/thinking/budgetTokens": {
+    "label": "预算 · 令牌数",
+    "desc": "代理表 / 构建 / 思考：预算 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/reasoningEffort": {
+    "label": "推理 · 推理强度",
+    "desc": "代理表 / 构建：推理 · 推理强度配置。类型：字符串；可选 none、minimal、low、medium、high、xhigh、max。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/textVerbosity": {
+    "label": "文本 · 详细程度",
+    "desc": "代理表 / 构建：文本 · 详细程度配置。类型：字符串；可选 low、medium、high。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/providerOptions": {
+    "label": "提供方 · 选项",
+    "desc": "代理表 / 构建：提供方 · 选项配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/ultrawork": {
+    "label": "高强度执行",
+    "desc": "代理表 / 构建：高强度执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/ultrawork/model": {
+    "label": "模型",
+    "desc": "代理表 / 构建 / 高强度执行：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/ultrawork/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 构建 / 高强度执行：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/ultrawork/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 构建 / 高强度执行：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/compaction": {
+    "label": "上下文压缩",
+    "desc": "代理表 / 构建：上下文压缩配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/compaction/model": {
+    "label": "模型",
+    "desc": "代理表 / 构建 / 上下文压缩：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/compaction/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 构建 / 上下文压缩：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/build/compaction/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 构建 / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan": {
+    "label": "计划",
+    "desc": "代理表：计划配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/model": {
+    "label": "模型",
+    "desc": "代理表 / 计划：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/models": {
+    "label": "模型表",
+    "desc": "代理表 / 计划：模型表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/models_distribution": {
+    "label": "模型表 · 发行",
+    "desc": "代理表 / 计划：模型表 · 发行配置。类型：字符串；可选 sequential、round_robin。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/fallback_models": {
+    "label": "回退 · 模型表",
+    "desc": "代理表 / 计划：回退 · 模型表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 计划：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 计划：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/category": {
+    "label": "任务分类",
+    "desc": "代理表 / 计划：任务分类配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/skills": {
+    "label": "技能列表",
+    "desc": "代理表 / 计划：技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/temperature": {
+    "label": "温度",
+    "desc": "代理表 / 计划：温度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/top_p": {
+    "label": "顶部 · 核采样",
+    "desc": "代理表 / 计划：顶部 · 核采样配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/prompt": {
+    "label": "提示词",
+    "desc": "代理表 / 计划：提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/prompt_append": {
+    "label": "提示词 · 追加",
+    "desc": "代理表 / 计划：提示词 · 追加配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/tools": {
+    "label": "工具表",
+    "desc": "代理表 / 计划：工具表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/disable": {
+    "label": "禁用",
+    "desc": "代理表 / 计划：禁用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/description": {
+    "label": "说明",
+    "desc": "代理表 / 计划：说明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/mode": {
+    "label": "模式",
+    "desc": "代理表 / 计划：模式配置。类型：字符串；可选 subagent、primary、all。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/color": {
+    "label": "颜色",
+    "desc": "代理表 / 计划：颜色配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/displayName": {
+    "label": "显示 · 名称",
+    "desc": "代理表 / 计划：显示 · 名称配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/permission": {
+    "label": "权限",
+    "desc": "代理表 / 计划：权限配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/permission/edit": {
+    "label": "编辑",
+    "desc": "代理表 / 计划 / 权限：编辑配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/permission/bash": {
+    "label": "Shell",
+    "desc": "代理表 / 计划 / 权限：Shell配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/permission/webfetch": {
+    "label": "网页读取",
+    "desc": "代理表 / 计划 / 权限：网页读取配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/permission/task": {
+    "label": "任务",
+    "desc": "代理表 / 计划 / 权限：任务配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/permission/doom_loop": {
+    "label": "循环异常 · 循环",
+    "desc": "代理表 / 计划 / 权限：循环异常 · 循环配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/permission/external_directory": {
+    "label": "外部 · 目录",
+    "desc": "代理表 / 计划 / 权限：外部 · 目录配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/maxTokens": {
+    "label": "最大 · 令牌数",
+    "desc": "代理表 / 计划：最大 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/thinking": {
+    "label": "思考",
+    "desc": "代理表 / 计划：思考配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/thinking/type": {
+    "label": "类型",
+    "desc": "代理表 / 计划 / 思考：类型配置。类型：字符串；可选 enabled、disabled。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/thinking/budgetTokens": {
+    "label": "预算 · 令牌数",
+    "desc": "代理表 / 计划 / 思考：预算 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/reasoningEffort": {
+    "label": "推理 · 推理强度",
+    "desc": "代理表 / 计划：推理 · 推理强度配置。类型：字符串；可选 none、minimal、low、medium、high、xhigh、max。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/textVerbosity": {
+    "label": "文本 · 详细程度",
+    "desc": "代理表 / 计划：文本 · 详细程度配置。类型：字符串；可选 low、medium、high。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/providerOptions": {
+    "label": "提供方 · 选项",
+    "desc": "代理表 / 计划：提供方 · 选项配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/ultrawork": {
+    "label": "高强度执行",
+    "desc": "代理表 / 计划：高强度执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/ultrawork/model": {
+    "label": "模型",
+    "desc": "代理表 / 计划 / 高强度执行：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/ultrawork/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 计划 / 高强度执行：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/ultrawork/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 计划 / 高强度执行：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/compaction": {
+    "label": "上下文压缩",
+    "desc": "代理表 / 计划：上下文压缩配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/compaction/model": {
+    "label": "模型",
+    "desc": "代理表 / 计划 / 上下文压缩：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/compaction/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 计划 / 上下文压缩：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/plan/compaction/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 计划 / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus": {
+    "label": "Sisyphus",
+    "desc": "代理表：Sisyphus配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/model": {
+    "label": "模型",
+    "desc": "代理表 / Sisyphus：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/models": {
+    "label": "模型表",
+    "desc": "代理表 / Sisyphus：模型表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/models_distribution": {
+    "label": "模型表 · 发行",
+    "desc": "代理表 / Sisyphus：模型表 · 发行配置。类型：字符串；可选 sequential、round_robin。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/fallback_models": {
+    "label": "回退 · 模型表",
+    "desc": "代理表 / Sisyphus：回退 · 模型表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Sisyphus：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Sisyphus：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/category": {
+    "label": "任务分类",
+    "desc": "代理表 / Sisyphus：任务分类配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/skills": {
+    "label": "技能列表",
+    "desc": "代理表 / Sisyphus：技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/temperature": {
+    "label": "温度",
+    "desc": "代理表 / Sisyphus：温度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/top_p": {
+    "label": "顶部 · 核采样",
+    "desc": "代理表 / Sisyphus：顶部 · 核采样配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/prompt": {
+    "label": "提示词",
+    "desc": "代理表 / Sisyphus：提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/prompt_append": {
+    "label": "提示词 · 追加",
+    "desc": "代理表 / Sisyphus：提示词 · 追加配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/tools": {
+    "label": "工具表",
+    "desc": "代理表 / Sisyphus：工具表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/disable": {
+    "label": "禁用",
+    "desc": "代理表 / Sisyphus：禁用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/description": {
+    "label": "说明",
+    "desc": "代理表 / Sisyphus：说明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/mode": {
+    "label": "模式",
+    "desc": "代理表 / Sisyphus：模式配置。类型：字符串；可选 subagent、primary、all。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/color": {
+    "label": "颜色",
+    "desc": "代理表 / Sisyphus：颜色配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/displayName": {
+    "label": "显示 · 名称",
+    "desc": "代理表 / Sisyphus：显示 · 名称配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/permission": {
+    "label": "权限",
+    "desc": "代理表 / Sisyphus：权限配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/permission/edit": {
+    "label": "编辑",
+    "desc": "代理表 / Sisyphus / 权限：编辑配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/permission/bash": {
+    "label": "Shell",
+    "desc": "代理表 / Sisyphus / 权限：Shell配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/permission/webfetch": {
+    "label": "网页读取",
+    "desc": "代理表 / Sisyphus / 权限：网页读取配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/permission/task": {
+    "label": "任务",
+    "desc": "代理表 / Sisyphus / 权限：任务配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/permission/doom_loop": {
+    "label": "循环异常 · 循环",
+    "desc": "代理表 / Sisyphus / 权限：循环异常 · 循环配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/permission/external_directory": {
+    "label": "外部 · 目录",
+    "desc": "代理表 / Sisyphus / 权限：外部 · 目录配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/maxTokens": {
+    "label": "最大 · 令牌数",
+    "desc": "代理表 / Sisyphus：最大 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/thinking": {
+    "label": "思考",
+    "desc": "代理表 / Sisyphus：思考配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/thinking/type": {
+    "label": "类型",
+    "desc": "代理表 / Sisyphus / 思考：类型配置。类型：字符串；可选 enabled、disabled。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/thinking/budgetTokens": {
+    "label": "预算 · 令牌数",
+    "desc": "代理表 / Sisyphus / 思考：预算 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/reasoningEffort": {
+    "label": "推理 · 推理强度",
+    "desc": "代理表 / Sisyphus：推理 · 推理强度配置。类型：字符串；可选 none、minimal、low、medium、high、xhigh、max。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/textVerbosity": {
+    "label": "文本 · 详细程度",
+    "desc": "代理表 / Sisyphus：文本 · 详细程度配置。类型：字符串；可选 low、medium、high。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/providerOptions": {
+    "label": "提供方 · 选项",
+    "desc": "代理表 / Sisyphus：提供方 · 选项配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/ultrawork": {
+    "label": "高强度执行",
+    "desc": "代理表 / Sisyphus：高强度执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/ultrawork/model": {
+    "label": "模型",
+    "desc": "代理表 / Sisyphus / 高强度执行：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/ultrawork/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Sisyphus / 高强度执行：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/ultrawork/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Sisyphus / 高强度执行：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/compaction": {
+    "label": "上下文压缩",
+    "desc": "代理表 / Sisyphus：上下文压缩配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/compaction/model": {
+    "label": "模型",
+    "desc": "代理表 / Sisyphus / 上下文压缩：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/compaction/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Sisyphus / 上下文压缩：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus/compaction/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Sisyphus / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus": {
+    "label": "Hephaestus",
+    "desc": "代理表：Hephaestus配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/model": {
+    "label": "模型",
+    "desc": "代理表 / Hephaestus：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/models": {
+    "label": "模型表",
+    "desc": "代理表 / Hephaestus：模型表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/models_distribution": {
+    "label": "模型表 · 发行",
+    "desc": "代理表 / Hephaestus：模型表 · 发行配置。类型：字符串；可选 sequential、round_robin。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/fallback_models": {
+    "label": "回退 · 模型表",
+    "desc": "代理表 / Hephaestus：回退 · 模型表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Hephaestus：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Hephaestus：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/category": {
+    "label": "任务分类",
+    "desc": "代理表 / Hephaestus：任务分类配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/skills": {
+    "label": "技能列表",
+    "desc": "代理表 / Hephaestus：技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/temperature": {
+    "label": "温度",
+    "desc": "代理表 / Hephaestus：温度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/top_p": {
+    "label": "顶部 · 核采样",
+    "desc": "代理表 / Hephaestus：顶部 · 核采样配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/prompt": {
+    "label": "提示词",
+    "desc": "代理表 / Hephaestus：提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/prompt_append": {
+    "label": "提示词 · 追加",
+    "desc": "代理表 / Hephaestus：提示词 · 追加配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/tools": {
+    "label": "工具表",
+    "desc": "代理表 / Hephaestus：工具表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/disable": {
+    "label": "禁用",
+    "desc": "代理表 / Hephaestus：禁用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/description": {
+    "label": "说明",
+    "desc": "代理表 / Hephaestus：说明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/mode": {
+    "label": "模式",
+    "desc": "代理表 / Hephaestus：模式配置。类型：字符串；可选 subagent、primary、all。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/color": {
+    "label": "颜色",
+    "desc": "代理表 / Hephaestus：颜色配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/displayName": {
+    "label": "显示 · 名称",
+    "desc": "代理表 / Hephaestus：显示 · 名称配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/permission": {
+    "label": "权限",
+    "desc": "代理表 / Hephaestus：权限配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/permission/edit": {
+    "label": "编辑",
+    "desc": "代理表 / Hephaestus / 权限：编辑配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/permission/bash": {
+    "label": "Shell",
+    "desc": "代理表 / Hephaestus / 权限：Shell配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/permission/webfetch": {
+    "label": "网页读取",
+    "desc": "代理表 / Hephaestus / 权限：网页读取配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/permission/task": {
+    "label": "任务",
+    "desc": "代理表 / Hephaestus / 权限：任务配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/permission/doom_loop": {
+    "label": "循环异常 · 循环",
+    "desc": "代理表 / Hephaestus / 权限：循环异常 · 循环配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/permission/external_directory": {
+    "label": "外部 · 目录",
+    "desc": "代理表 / Hephaestus / 权限：外部 · 目录配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/maxTokens": {
+    "label": "最大 · 令牌数",
+    "desc": "代理表 / Hephaestus：最大 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/thinking": {
+    "label": "思考",
+    "desc": "代理表 / Hephaestus：思考配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/thinking/type": {
+    "label": "类型",
+    "desc": "代理表 / Hephaestus / 思考：类型配置。类型：字符串；可选 enabled、disabled。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/thinking/budgetTokens": {
+    "label": "预算 · 令牌数",
+    "desc": "代理表 / Hephaestus / 思考：预算 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/reasoningEffort": {
+    "label": "推理 · 推理强度",
+    "desc": "代理表 / Hephaestus：推理 · 推理强度配置。类型：字符串；可选 none、minimal、low、medium、high、xhigh、max。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/textVerbosity": {
+    "label": "文本 · 详细程度",
+    "desc": "代理表 / Hephaestus：文本 · 详细程度配置。类型：字符串；可选 low、medium、high。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/providerOptions": {
+    "label": "提供方 · 选项",
+    "desc": "代理表 / Hephaestus：提供方 · 选项配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/ultrawork": {
+    "label": "高强度执行",
+    "desc": "代理表 / Hephaestus：高强度执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/ultrawork/model": {
+    "label": "模型",
+    "desc": "代理表 / Hephaestus / 高强度执行：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/ultrawork/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Hephaestus / 高强度执行：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/ultrawork/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Hephaestus / 高强度执行：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/compaction": {
+    "label": "上下文压缩",
+    "desc": "代理表 / Hephaestus：上下文压缩配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/compaction/model": {
+    "label": "模型",
+    "desc": "代理表 / Hephaestus / 上下文压缩：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/compaction/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Hephaestus / 上下文压缩：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/compaction/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Hephaestus / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/hephaestus/allow_non_gpt_model": {
+    "label": "允许 · 非 · GPT · 模型",
+    "desc": "代理表 / Hephaestus：允许 · 非 · GPT · 模型配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior": {
+    "label": "Sisyphus Junior",
+    "desc": "代理表：Sisyphus Junior配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/model": {
+    "label": "模型",
+    "desc": "代理表 / Sisyphus Junior：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/models": {
+    "label": "模型表",
+    "desc": "代理表 / Sisyphus Junior：模型表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/models_distribution": {
+    "label": "模型表 · 发行",
+    "desc": "代理表 / Sisyphus Junior：模型表 · 发行配置。类型：字符串；可选 sequential、round_robin。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/fallback_models": {
+    "label": "回退 · 模型表",
+    "desc": "代理表 / Sisyphus Junior：回退 · 模型表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Sisyphus Junior：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Sisyphus Junior：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/category": {
+    "label": "任务分类",
+    "desc": "代理表 / Sisyphus Junior：任务分类配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/skills": {
+    "label": "技能列表",
+    "desc": "代理表 / Sisyphus Junior：技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/temperature": {
+    "label": "温度",
+    "desc": "代理表 / Sisyphus Junior：温度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/top_p": {
+    "label": "顶部 · 核采样",
+    "desc": "代理表 / Sisyphus Junior：顶部 · 核采样配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/prompt": {
+    "label": "提示词",
+    "desc": "代理表 / Sisyphus Junior：提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/prompt_append": {
+    "label": "提示词 · 追加",
+    "desc": "代理表 / Sisyphus Junior：提示词 · 追加配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/tools": {
+    "label": "工具表",
+    "desc": "代理表 / Sisyphus Junior：工具表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/disable": {
+    "label": "禁用",
+    "desc": "代理表 / Sisyphus Junior：禁用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/description": {
+    "label": "说明",
+    "desc": "代理表 / Sisyphus Junior：说明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/mode": {
+    "label": "模式",
+    "desc": "代理表 / Sisyphus Junior：模式配置。类型：字符串；可选 subagent、primary、all。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/color": {
+    "label": "颜色",
+    "desc": "代理表 / Sisyphus Junior：颜色配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/displayName": {
+    "label": "显示 · 名称",
+    "desc": "代理表 / Sisyphus Junior：显示 · 名称配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/permission": {
+    "label": "权限",
+    "desc": "代理表 / Sisyphus Junior：权限配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/permission/edit": {
+    "label": "编辑",
+    "desc": "代理表 / Sisyphus Junior / 权限：编辑配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/permission/bash": {
+    "label": "Shell",
+    "desc": "代理表 / Sisyphus Junior / 权限：Shell配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/permission/webfetch": {
+    "label": "网页读取",
+    "desc": "代理表 / Sisyphus Junior / 权限：网页读取配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/permission/task": {
+    "label": "任务",
+    "desc": "代理表 / Sisyphus Junior / 权限：任务配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/permission/doom_loop": {
+    "label": "循环异常 · 循环",
+    "desc": "代理表 / Sisyphus Junior / 权限：循环异常 · 循环配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/permission/external_directory": {
+    "label": "外部 · 目录",
+    "desc": "代理表 / Sisyphus Junior / 权限：外部 · 目录配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/maxTokens": {
+    "label": "最大 · 令牌数",
+    "desc": "代理表 / Sisyphus Junior：最大 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/thinking": {
+    "label": "思考",
+    "desc": "代理表 / Sisyphus Junior：思考配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/thinking/type": {
+    "label": "类型",
+    "desc": "代理表 / Sisyphus Junior / 思考：类型配置。类型：字符串；可选 enabled、disabled。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/thinking/budgetTokens": {
+    "label": "预算 · 令牌数",
+    "desc": "代理表 / Sisyphus Junior / 思考：预算 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/reasoningEffort": {
+    "label": "推理 · 推理强度",
+    "desc": "代理表 / Sisyphus Junior：推理 · 推理强度配置。类型：字符串；可选 none、minimal、low、medium、high、xhigh、max。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/textVerbosity": {
+    "label": "文本 · 详细程度",
+    "desc": "代理表 / Sisyphus Junior：文本 · 详细程度配置。类型：字符串；可选 low、medium、high。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/providerOptions": {
+    "label": "提供方 · 选项",
+    "desc": "代理表 / Sisyphus Junior：提供方 · 选项配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/ultrawork": {
+    "label": "高强度执行",
+    "desc": "代理表 / Sisyphus Junior：高强度执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/ultrawork/model": {
+    "label": "模型",
+    "desc": "代理表 / Sisyphus Junior / 高强度执行：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/ultrawork/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Sisyphus Junior / 高强度执行：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/ultrawork/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Sisyphus Junior / 高强度执行：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/compaction": {
+    "label": "上下文压缩",
+    "desc": "代理表 / Sisyphus Junior：上下文压缩配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/compaction/model": {
+    "label": "模型",
+    "desc": "代理表 / Sisyphus Junior / 上下文压缩：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/compaction/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Sisyphus Junior / 上下文压缩：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/sisyphus-junior/compaction/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Sisyphus Junior / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder": {
+    "label": "打开 · 代码构建器",
+    "desc": "代理表：打开 · 代码构建器配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/model": {
+    "label": "模型",
+    "desc": "代理表 / 打开 · 代码构建器：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/models": {
+    "label": "模型表",
+    "desc": "代理表 / 打开 · 代码构建器：模型表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/models_distribution": {
+    "label": "模型表 · 发行",
+    "desc": "代理表 / 打开 · 代码构建器：模型表 · 发行配置。类型：字符串；可选 sequential、round_robin。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/fallback_models": {
+    "label": "回退 · 模型表",
+    "desc": "代理表 / 打开 · 代码构建器：回退 · 模型表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 打开 · 代码构建器：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 打开 · 代码构建器：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/category": {
+    "label": "任务分类",
+    "desc": "代理表 / 打开 · 代码构建器：任务分类配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/skills": {
+    "label": "技能列表",
+    "desc": "代理表 / 打开 · 代码构建器：技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/temperature": {
+    "label": "温度",
+    "desc": "代理表 / 打开 · 代码构建器：温度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/top_p": {
+    "label": "顶部 · 核采样",
+    "desc": "代理表 / 打开 · 代码构建器：顶部 · 核采样配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/prompt": {
+    "label": "提示词",
+    "desc": "代理表 / 打开 · 代码构建器：提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/prompt_append": {
+    "label": "提示词 · 追加",
+    "desc": "代理表 / 打开 · 代码构建器：提示词 · 追加配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/tools": {
+    "label": "工具表",
+    "desc": "代理表 / 打开 · 代码构建器：工具表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/disable": {
+    "label": "禁用",
+    "desc": "代理表 / 打开 · 代码构建器：禁用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/description": {
+    "label": "说明",
+    "desc": "代理表 / 打开 · 代码构建器：说明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/mode": {
+    "label": "模式",
+    "desc": "代理表 / 打开 · 代码构建器：模式配置。类型：字符串；可选 subagent、primary、all。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/color": {
+    "label": "颜色",
+    "desc": "代理表 / 打开 · 代码构建器：颜色配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/displayName": {
+    "label": "显示 · 名称",
+    "desc": "代理表 / 打开 · 代码构建器：显示 · 名称配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/permission": {
+    "label": "权限",
+    "desc": "代理表 / 打开 · 代码构建器：权限配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/permission/edit": {
+    "label": "编辑",
+    "desc": "代理表 / 打开 · 代码构建器 / 权限：编辑配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/permission/bash": {
+    "label": "Shell",
+    "desc": "代理表 / 打开 · 代码构建器 / 权限：Shell配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/permission/webfetch": {
+    "label": "网页读取",
+    "desc": "代理表 / 打开 · 代码构建器 / 权限：网页读取配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/permission/task": {
+    "label": "任务",
+    "desc": "代理表 / 打开 · 代码构建器 / 权限：任务配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/permission/doom_loop": {
+    "label": "循环异常 · 循环",
+    "desc": "代理表 / 打开 · 代码构建器 / 权限：循环异常 · 循环配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/permission/external_directory": {
+    "label": "外部 · 目录",
+    "desc": "代理表 / 打开 · 代码构建器 / 权限：外部 · 目录配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/maxTokens": {
+    "label": "最大 · 令牌数",
+    "desc": "代理表 / 打开 · 代码构建器：最大 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/thinking": {
+    "label": "思考",
+    "desc": "代理表 / 打开 · 代码构建器：思考配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/thinking/type": {
+    "label": "类型",
+    "desc": "代理表 / 打开 · 代码构建器 / 思考：类型配置。类型：字符串；可选 enabled、disabled。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/thinking/budgetTokens": {
+    "label": "预算 · 令牌数",
+    "desc": "代理表 / 打开 · 代码构建器 / 思考：预算 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/reasoningEffort": {
+    "label": "推理 · 推理强度",
+    "desc": "代理表 / 打开 · 代码构建器：推理 · 推理强度配置。类型：字符串；可选 none、minimal、low、medium、high、xhigh、max。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/textVerbosity": {
+    "label": "文本 · 详细程度",
+    "desc": "代理表 / 打开 · 代码构建器：文本 · 详细程度配置。类型：字符串；可选 low、medium、high。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/providerOptions": {
+    "label": "提供方 · 选项",
+    "desc": "代理表 / 打开 · 代码构建器：提供方 · 选项配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/ultrawork": {
+    "label": "高强度执行",
+    "desc": "代理表 / 打开 · 代码构建器：高强度执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/ultrawork/model": {
+    "label": "模型",
+    "desc": "代理表 / 打开 · 代码构建器 / 高强度执行：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/ultrawork/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 打开 · 代码构建器 / 高强度执行：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/ultrawork/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 打开 · 代码构建器 / 高强度执行：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/compaction": {
+    "label": "上下文压缩",
+    "desc": "代理表 / 打开 · 代码构建器：上下文压缩配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/compaction/model": {
+    "label": "模型",
+    "desc": "代理表 / 打开 · 代码构建器 / 上下文压缩：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/compaction/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 打开 · 代码构建器 / 上下文压缩：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/OpenCode-Builder/compaction/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 打开 · 代码构建器 / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus": {
+    "label": "Prometheus",
+    "desc": "代理表：Prometheus配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/model": {
+    "label": "模型",
+    "desc": "代理表 / Prometheus：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/models": {
+    "label": "模型表",
+    "desc": "代理表 / Prometheus：模型表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/models_distribution": {
+    "label": "模型表 · 发行",
+    "desc": "代理表 / Prometheus：模型表 · 发行配置。类型：字符串；可选 sequential、round_robin。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/fallback_models": {
+    "label": "回退 · 模型表",
+    "desc": "代理表 / Prometheus：回退 · 模型表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Prometheus：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Prometheus：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/category": {
+    "label": "任务分类",
+    "desc": "代理表 / Prometheus：任务分类配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/skills": {
+    "label": "技能列表",
+    "desc": "代理表 / Prometheus：技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/temperature": {
+    "label": "温度",
+    "desc": "代理表 / Prometheus：温度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/top_p": {
+    "label": "顶部 · 核采样",
+    "desc": "代理表 / Prometheus：顶部 · 核采样配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/prompt": {
+    "label": "提示词",
+    "desc": "代理表 / Prometheus：提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/prompt_append": {
+    "label": "提示词 · 追加",
+    "desc": "代理表 / Prometheus：提示词 · 追加配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/tools": {
+    "label": "工具表",
+    "desc": "代理表 / Prometheus：工具表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/disable": {
+    "label": "禁用",
+    "desc": "代理表 / Prometheus：禁用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/description": {
+    "label": "说明",
+    "desc": "代理表 / Prometheus：说明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/mode": {
+    "label": "模式",
+    "desc": "代理表 / Prometheus：模式配置。类型：字符串；可选 subagent、primary、all。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/color": {
+    "label": "颜色",
+    "desc": "代理表 / Prometheus：颜色配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/displayName": {
+    "label": "显示 · 名称",
+    "desc": "代理表 / Prometheus：显示 · 名称配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/permission": {
+    "label": "权限",
+    "desc": "代理表 / Prometheus：权限配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/permission/edit": {
+    "label": "编辑",
+    "desc": "代理表 / Prometheus / 权限：编辑配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/permission/bash": {
+    "label": "Shell",
+    "desc": "代理表 / Prometheus / 权限：Shell配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/permission/webfetch": {
+    "label": "网页读取",
+    "desc": "代理表 / Prometheus / 权限：网页读取配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/permission/task": {
+    "label": "任务",
+    "desc": "代理表 / Prometheus / 权限：任务配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/permission/doom_loop": {
+    "label": "循环异常 · 循环",
+    "desc": "代理表 / Prometheus / 权限：循环异常 · 循环配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/permission/external_directory": {
+    "label": "外部 · 目录",
+    "desc": "代理表 / Prometheus / 权限：外部 · 目录配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/maxTokens": {
+    "label": "最大 · 令牌数",
+    "desc": "代理表 / Prometheus：最大 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/thinking": {
+    "label": "思考",
+    "desc": "代理表 / Prometheus：思考配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/thinking/type": {
+    "label": "类型",
+    "desc": "代理表 / Prometheus / 思考：类型配置。类型：字符串；可选 enabled、disabled。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/thinking/budgetTokens": {
+    "label": "预算 · 令牌数",
+    "desc": "代理表 / Prometheus / 思考：预算 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/reasoningEffort": {
+    "label": "推理 · 推理强度",
+    "desc": "代理表 / Prometheus：推理 · 推理强度配置。类型：字符串；可选 none、minimal、low、medium、high、xhigh、max。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/textVerbosity": {
+    "label": "文本 · 详细程度",
+    "desc": "代理表 / Prometheus：文本 · 详细程度配置。类型：字符串；可选 low、medium、high。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/providerOptions": {
+    "label": "提供方 · 选项",
+    "desc": "代理表 / Prometheus：提供方 · 选项配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/ultrawork": {
+    "label": "高强度执行",
+    "desc": "代理表 / Prometheus：高强度执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/ultrawork/model": {
+    "label": "模型",
+    "desc": "代理表 / Prometheus / 高强度执行：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/ultrawork/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Prometheus / 高强度执行：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/ultrawork/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Prometheus / 高强度执行：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/compaction": {
+    "label": "上下文压缩",
+    "desc": "代理表 / Prometheus：上下文压缩配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/compaction/model": {
+    "label": "模型",
+    "desc": "代理表 / Prometheus / 上下文压缩：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/compaction/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Prometheus / 上下文压缩：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/prometheus/compaction/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Prometheus / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis": {
+    "label": "Metis",
+    "desc": "代理表：Metis配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/model": {
+    "label": "模型",
+    "desc": "代理表 / Metis：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/models": {
+    "label": "模型表",
+    "desc": "代理表 / Metis：模型表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/models_distribution": {
+    "label": "模型表 · 发行",
+    "desc": "代理表 / Metis：模型表 · 发行配置。类型：字符串；可选 sequential、round_robin。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/fallback_models": {
+    "label": "回退 · 模型表",
+    "desc": "代理表 / Metis：回退 · 模型表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Metis：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Metis：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/category": {
+    "label": "任务分类",
+    "desc": "代理表 / Metis：任务分类配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/skills": {
+    "label": "技能列表",
+    "desc": "代理表 / Metis：技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/temperature": {
+    "label": "温度",
+    "desc": "代理表 / Metis：温度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/top_p": {
+    "label": "顶部 · 核采样",
+    "desc": "代理表 / Metis：顶部 · 核采样配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/prompt": {
+    "label": "提示词",
+    "desc": "代理表 / Metis：提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/prompt_append": {
+    "label": "提示词 · 追加",
+    "desc": "代理表 / Metis：提示词 · 追加配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/tools": {
+    "label": "工具表",
+    "desc": "代理表 / Metis：工具表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/disable": {
+    "label": "禁用",
+    "desc": "代理表 / Metis：禁用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/description": {
+    "label": "说明",
+    "desc": "代理表 / Metis：说明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/mode": {
+    "label": "模式",
+    "desc": "代理表 / Metis：模式配置。类型：字符串；可选 subagent、primary、all。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/color": {
+    "label": "颜色",
+    "desc": "代理表 / Metis：颜色配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/displayName": {
+    "label": "显示 · 名称",
+    "desc": "代理表 / Metis：显示 · 名称配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/permission": {
+    "label": "权限",
+    "desc": "代理表 / Metis：权限配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/permission/edit": {
+    "label": "编辑",
+    "desc": "代理表 / Metis / 权限：编辑配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/permission/bash": {
+    "label": "Shell",
+    "desc": "代理表 / Metis / 权限：Shell配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/permission/webfetch": {
+    "label": "网页读取",
+    "desc": "代理表 / Metis / 权限：网页读取配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/permission/task": {
+    "label": "任务",
+    "desc": "代理表 / Metis / 权限：任务配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/permission/doom_loop": {
+    "label": "循环异常 · 循环",
+    "desc": "代理表 / Metis / 权限：循环异常 · 循环配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/permission/external_directory": {
+    "label": "外部 · 目录",
+    "desc": "代理表 / Metis / 权限：外部 · 目录配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/maxTokens": {
+    "label": "最大 · 令牌数",
+    "desc": "代理表 / Metis：最大 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/thinking": {
+    "label": "思考",
+    "desc": "代理表 / Metis：思考配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/thinking/type": {
+    "label": "类型",
+    "desc": "代理表 / Metis / 思考：类型配置。类型：字符串；可选 enabled、disabled。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/thinking/budgetTokens": {
+    "label": "预算 · 令牌数",
+    "desc": "代理表 / Metis / 思考：预算 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/reasoningEffort": {
+    "label": "推理 · 推理强度",
+    "desc": "代理表 / Metis：推理 · 推理强度配置。类型：字符串；可选 none、minimal、low、medium、high、xhigh、max。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/textVerbosity": {
+    "label": "文本 · 详细程度",
+    "desc": "代理表 / Metis：文本 · 详细程度配置。类型：字符串；可选 low、medium、high。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/providerOptions": {
+    "label": "提供方 · 选项",
+    "desc": "代理表 / Metis：提供方 · 选项配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/ultrawork": {
+    "label": "高强度执行",
+    "desc": "代理表 / Metis：高强度执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/ultrawork/model": {
+    "label": "模型",
+    "desc": "代理表 / Metis / 高强度执行：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/ultrawork/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Metis / 高强度执行：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/ultrawork/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Metis / 高强度执行：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/compaction": {
+    "label": "上下文压缩",
+    "desc": "代理表 / Metis：上下文压缩配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/compaction/model": {
+    "label": "模型",
+    "desc": "代理表 / Metis / 上下文压缩：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/compaction/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Metis / 上下文压缩：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/metis/compaction/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Metis / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus": {
+    "label": "Momus",
+    "desc": "代理表：Momus配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/model": {
+    "label": "模型",
+    "desc": "代理表 / Momus：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/models": {
+    "label": "模型表",
+    "desc": "代理表 / Momus：模型表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/models_distribution": {
+    "label": "模型表 · 发行",
+    "desc": "代理表 / Momus：模型表 · 发行配置。类型：字符串；可选 sequential、round_robin。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/fallback_models": {
+    "label": "回退 · 模型表",
+    "desc": "代理表 / Momus：回退 · 模型表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Momus：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Momus：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/category": {
+    "label": "任务分类",
+    "desc": "代理表 / Momus：任务分类配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/skills": {
+    "label": "技能列表",
+    "desc": "代理表 / Momus：技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/temperature": {
+    "label": "温度",
+    "desc": "代理表 / Momus：温度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/top_p": {
+    "label": "顶部 · 核采样",
+    "desc": "代理表 / Momus：顶部 · 核采样配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/prompt": {
+    "label": "提示词",
+    "desc": "代理表 / Momus：提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/prompt_append": {
+    "label": "提示词 · 追加",
+    "desc": "代理表 / Momus：提示词 · 追加配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/tools": {
+    "label": "工具表",
+    "desc": "代理表 / Momus：工具表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/disable": {
+    "label": "禁用",
+    "desc": "代理表 / Momus：禁用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/description": {
+    "label": "说明",
+    "desc": "代理表 / Momus：说明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/mode": {
+    "label": "模式",
+    "desc": "代理表 / Momus：模式配置。类型：字符串；可选 subagent、primary、all。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/color": {
+    "label": "颜色",
+    "desc": "代理表 / Momus：颜色配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/displayName": {
+    "label": "显示 · 名称",
+    "desc": "代理表 / Momus：显示 · 名称配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/permission": {
+    "label": "权限",
+    "desc": "代理表 / Momus：权限配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/permission/edit": {
+    "label": "编辑",
+    "desc": "代理表 / Momus / 权限：编辑配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/permission/bash": {
+    "label": "Shell",
+    "desc": "代理表 / Momus / 权限：Shell配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/permission/webfetch": {
+    "label": "网页读取",
+    "desc": "代理表 / Momus / 权限：网页读取配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/permission/task": {
+    "label": "任务",
+    "desc": "代理表 / Momus / 权限：任务配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/permission/doom_loop": {
+    "label": "循环异常 · 循环",
+    "desc": "代理表 / Momus / 权限：循环异常 · 循环配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/permission/external_directory": {
+    "label": "外部 · 目录",
+    "desc": "代理表 / Momus / 权限：外部 · 目录配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/maxTokens": {
+    "label": "最大 · 令牌数",
+    "desc": "代理表 / Momus：最大 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/thinking": {
+    "label": "思考",
+    "desc": "代理表 / Momus：思考配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/thinking/type": {
+    "label": "类型",
+    "desc": "代理表 / Momus / 思考：类型配置。类型：字符串；可选 enabled、disabled。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/thinking/budgetTokens": {
+    "label": "预算 · 令牌数",
+    "desc": "代理表 / Momus / 思考：预算 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/reasoningEffort": {
+    "label": "推理 · 推理强度",
+    "desc": "代理表 / Momus：推理 · 推理强度配置。类型：字符串；可选 none、minimal、low、medium、high、xhigh、max。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/textVerbosity": {
+    "label": "文本 · 详细程度",
+    "desc": "代理表 / Momus：文本 · 详细程度配置。类型：字符串；可选 low、medium、high。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/providerOptions": {
+    "label": "提供方 · 选项",
+    "desc": "代理表 / Momus：提供方 · 选项配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/ultrawork": {
+    "label": "高强度执行",
+    "desc": "代理表 / Momus：高强度执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/ultrawork/model": {
+    "label": "模型",
+    "desc": "代理表 / Momus / 高强度执行：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/ultrawork/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Momus / 高强度执行：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/ultrawork/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Momus / 高强度执行：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/compaction": {
+    "label": "上下文压缩",
+    "desc": "代理表 / Momus：上下文压缩配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/compaction/model": {
+    "label": "模型",
+    "desc": "代理表 / Momus / 上下文压缩：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/compaction/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Momus / 上下文压缩：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/momus/compaction/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Momus / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle": {
+    "label": "顾问代理",
+    "desc": "代理表：顾问代理配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/model": {
+    "label": "模型",
+    "desc": "代理表 / 顾问代理：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/models": {
+    "label": "模型表",
+    "desc": "代理表 / 顾问代理：模型表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/models_distribution": {
+    "label": "模型表 · 发行",
+    "desc": "代理表 / 顾问代理：模型表 · 发行配置。类型：字符串；可选 sequential、round_robin。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/fallback_models": {
+    "label": "回退 · 模型表",
+    "desc": "代理表 / 顾问代理：回退 · 模型表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 顾问代理：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 顾问代理：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/category": {
+    "label": "任务分类",
+    "desc": "代理表 / 顾问代理：任务分类配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/skills": {
+    "label": "技能列表",
+    "desc": "代理表 / 顾问代理：技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/temperature": {
+    "label": "温度",
+    "desc": "代理表 / 顾问代理：温度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/top_p": {
+    "label": "顶部 · 核采样",
+    "desc": "代理表 / 顾问代理：顶部 · 核采样配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/prompt": {
+    "label": "提示词",
+    "desc": "代理表 / 顾问代理：提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/prompt_append": {
+    "label": "提示词 · 追加",
+    "desc": "代理表 / 顾问代理：提示词 · 追加配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/tools": {
+    "label": "工具表",
+    "desc": "代理表 / 顾问代理：工具表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/disable": {
+    "label": "禁用",
+    "desc": "代理表 / 顾问代理：禁用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/description": {
+    "label": "说明",
+    "desc": "代理表 / 顾问代理：说明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/mode": {
+    "label": "模式",
+    "desc": "代理表 / 顾问代理：模式配置。类型：字符串；可选 subagent、primary、all。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/color": {
+    "label": "颜色",
+    "desc": "代理表 / 顾问代理：颜色配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/displayName": {
+    "label": "显示 · 名称",
+    "desc": "代理表 / 顾问代理：显示 · 名称配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/permission": {
+    "label": "权限",
+    "desc": "代理表 / 顾问代理：权限配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/permission/edit": {
+    "label": "编辑",
+    "desc": "代理表 / 顾问代理 / 权限：编辑配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/permission/bash": {
+    "label": "Shell",
+    "desc": "代理表 / 顾问代理 / 权限：Shell配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/permission/webfetch": {
+    "label": "网页读取",
+    "desc": "代理表 / 顾问代理 / 权限：网页读取配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/permission/task": {
+    "label": "任务",
+    "desc": "代理表 / 顾问代理 / 权限：任务配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/permission/doom_loop": {
+    "label": "循环异常 · 循环",
+    "desc": "代理表 / 顾问代理 / 权限：循环异常 · 循环配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/permission/external_directory": {
+    "label": "外部 · 目录",
+    "desc": "代理表 / 顾问代理 / 权限：外部 · 目录配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/maxTokens": {
+    "label": "最大 · 令牌数",
+    "desc": "代理表 / 顾问代理：最大 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/thinking": {
+    "label": "思考",
+    "desc": "代理表 / 顾问代理：思考配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/thinking/type": {
+    "label": "类型",
+    "desc": "代理表 / 顾问代理 / 思考：类型配置。类型：字符串；可选 enabled、disabled。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/thinking/budgetTokens": {
+    "label": "预算 · 令牌数",
+    "desc": "代理表 / 顾问代理 / 思考：预算 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/reasoningEffort": {
+    "label": "推理 · 推理强度",
+    "desc": "代理表 / 顾问代理：推理 · 推理强度配置。类型：字符串；可选 none、minimal、low、medium、high、xhigh、max。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/textVerbosity": {
+    "label": "文本 · 详细程度",
+    "desc": "代理表 / 顾问代理：文本 · 详细程度配置。类型：字符串；可选 low、medium、high。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/providerOptions": {
+    "label": "提供方 · 选项",
+    "desc": "代理表 / 顾问代理：提供方 · 选项配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/ultrawork": {
+    "label": "高强度执行",
+    "desc": "代理表 / 顾问代理：高强度执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/ultrawork/model": {
+    "label": "模型",
+    "desc": "代理表 / 顾问代理 / 高强度执行：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/ultrawork/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 顾问代理 / 高强度执行：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/ultrawork/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 顾问代理 / 高强度执行：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/compaction": {
+    "label": "上下文压缩",
+    "desc": "代理表 / 顾问代理：上下文压缩配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/compaction/model": {
+    "label": "模型",
+    "desc": "代理表 / 顾问代理 / 上下文压缩：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/compaction/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 顾问代理 / 上下文压缩：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/oracle/compaction/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 顾问代理 / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian": {
+    "label": "资料代理",
+    "desc": "代理表：资料代理配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/model": {
+    "label": "模型",
+    "desc": "代理表 / 资料代理：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/models": {
+    "label": "模型表",
+    "desc": "代理表 / 资料代理：模型表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/models_distribution": {
+    "label": "模型表 · 发行",
+    "desc": "代理表 / 资料代理：模型表 · 发行配置。类型：字符串；可选 sequential、round_robin。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/fallback_models": {
+    "label": "回退 · 模型表",
+    "desc": "代理表 / 资料代理：回退 · 模型表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 资料代理：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 资料代理：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/category": {
+    "label": "任务分类",
+    "desc": "代理表 / 资料代理：任务分类配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/skills": {
+    "label": "技能列表",
+    "desc": "代理表 / 资料代理：技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/temperature": {
+    "label": "温度",
+    "desc": "代理表 / 资料代理：温度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/top_p": {
+    "label": "顶部 · 核采样",
+    "desc": "代理表 / 资料代理：顶部 · 核采样配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/prompt": {
+    "label": "提示词",
+    "desc": "代理表 / 资料代理：提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/prompt_append": {
+    "label": "提示词 · 追加",
+    "desc": "代理表 / 资料代理：提示词 · 追加配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/tools": {
+    "label": "工具表",
+    "desc": "代理表 / 资料代理：工具表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/disable": {
+    "label": "禁用",
+    "desc": "代理表 / 资料代理：禁用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/description": {
+    "label": "说明",
+    "desc": "代理表 / 资料代理：说明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/mode": {
+    "label": "模式",
+    "desc": "代理表 / 资料代理：模式配置。类型：字符串；可选 subagent、primary、all。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/color": {
+    "label": "颜色",
+    "desc": "代理表 / 资料代理：颜色配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/displayName": {
+    "label": "显示 · 名称",
+    "desc": "代理表 / 资料代理：显示 · 名称配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/permission": {
+    "label": "权限",
+    "desc": "代理表 / 资料代理：权限配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/permission/edit": {
+    "label": "编辑",
+    "desc": "代理表 / 资料代理 / 权限：编辑配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/permission/bash": {
+    "label": "Shell",
+    "desc": "代理表 / 资料代理 / 权限：Shell配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/permission/webfetch": {
+    "label": "网页读取",
+    "desc": "代理表 / 资料代理 / 权限：网页读取配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/permission/task": {
+    "label": "任务",
+    "desc": "代理表 / 资料代理 / 权限：任务配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/permission/doom_loop": {
+    "label": "循环异常 · 循环",
+    "desc": "代理表 / 资料代理 / 权限：循环异常 · 循环配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/permission/external_directory": {
+    "label": "外部 · 目录",
+    "desc": "代理表 / 资料代理 / 权限：外部 · 目录配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/maxTokens": {
+    "label": "最大 · 令牌数",
+    "desc": "代理表 / 资料代理：最大 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/thinking": {
+    "label": "思考",
+    "desc": "代理表 / 资料代理：思考配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/thinking/type": {
+    "label": "类型",
+    "desc": "代理表 / 资料代理 / 思考：类型配置。类型：字符串；可选 enabled、disabled。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/thinking/budgetTokens": {
+    "label": "预算 · 令牌数",
+    "desc": "代理表 / 资料代理 / 思考：预算 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/reasoningEffort": {
+    "label": "推理 · 推理强度",
+    "desc": "代理表 / 资料代理：推理 · 推理强度配置。类型：字符串；可选 none、minimal、low、medium、high、xhigh、max。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/textVerbosity": {
+    "label": "文本 · 详细程度",
+    "desc": "代理表 / 资料代理：文本 · 详细程度配置。类型：字符串；可选 low、medium、high。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/providerOptions": {
+    "label": "提供方 · 选项",
+    "desc": "代理表 / 资料代理：提供方 · 选项配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/ultrawork": {
+    "label": "高强度执行",
+    "desc": "代理表 / 资料代理：高强度执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/ultrawork/model": {
+    "label": "模型",
+    "desc": "代理表 / 资料代理 / 高强度执行：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/ultrawork/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 资料代理 / 高强度执行：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/ultrawork/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 资料代理 / 高强度执行：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/compaction": {
+    "label": "上下文压缩",
+    "desc": "代理表 / 资料代理：上下文压缩配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/compaction/model": {
+    "label": "模型",
+    "desc": "代理表 / 资料代理 / 上下文压缩：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/compaction/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 资料代理 / 上下文压缩：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/librarian/compaction/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 资料代理 / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore": {
+    "label": "探索代理",
+    "desc": "代理表：探索代理配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/model": {
+    "label": "模型",
+    "desc": "代理表 / 探索代理：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/models": {
+    "label": "模型表",
+    "desc": "代理表 / 探索代理：模型表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/models_distribution": {
+    "label": "模型表 · 发行",
+    "desc": "代理表 / 探索代理：模型表 · 发行配置。类型：字符串；可选 sequential、round_robin。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/fallback_models": {
+    "label": "回退 · 模型表",
+    "desc": "代理表 / 探索代理：回退 · 模型表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 探索代理：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 探索代理：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/category": {
+    "label": "任务分类",
+    "desc": "代理表 / 探索代理：任务分类配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/skills": {
+    "label": "技能列表",
+    "desc": "代理表 / 探索代理：技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/temperature": {
+    "label": "温度",
+    "desc": "代理表 / 探索代理：温度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/top_p": {
+    "label": "顶部 · 核采样",
+    "desc": "代理表 / 探索代理：顶部 · 核采样配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/prompt": {
+    "label": "提示词",
+    "desc": "代理表 / 探索代理：提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/prompt_append": {
+    "label": "提示词 · 追加",
+    "desc": "代理表 / 探索代理：提示词 · 追加配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/tools": {
+    "label": "工具表",
+    "desc": "代理表 / 探索代理：工具表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/disable": {
+    "label": "禁用",
+    "desc": "代理表 / 探索代理：禁用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/description": {
+    "label": "说明",
+    "desc": "代理表 / 探索代理：说明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/mode": {
+    "label": "模式",
+    "desc": "代理表 / 探索代理：模式配置。类型：字符串；可选 subagent、primary、all。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/color": {
+    "label": "颜色",
+    "desc": "代理表 / 探索代理：颜色配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/displayName": {
+    "label": "显示 · 名称",
+    "desc": "代理表 / 探索代理：显示 · 名称配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/permission": {
+    "label": "权限",
+    "desc": "代理表 / 探索代理：权限配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/permission/edit": {
+    "label": "编辑",
+    "desc": "代理表 / 探索代理 / 权限：编辑配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/permission/bash": {
+    "label": "Shell",
+    "desc": "代理表 / 探索代理 / 权限：Shell配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/permission/webfetch": {
+    "label": "网页读取",
+    "desc": "代理表 / 探索代理 / 权限：网页读取配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/permission/task": {
+    "label": "任务",
+    "desc": "代理表 / 探索代理 / 权限：任务配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/permission/doom_loop": {
+    "label": "循环异常 · 循环",
+    "desc": "代理表 / 探索代理 / 权限：循环异常 · 循环配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/permission/external_directory": {
+    "label": "外部 · 目录",
+    "desc": "代理表 / 探索代理 / 权限：外部 · 目录配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/maxTokens": {
+    "label": "最大 · 令牌数",
+    "desc": "代理表 / 探索代理：最大 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/thinking": {
+    "label": "思考",
+    "desc": "代理表 / 探索代理：思考配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/thinking/type": {
+    "label": "类型",
+    "desc": "代理表 / 探索代理 / 思考：类型配置。类型：字符串；可选 enabled、disabled。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/thinking/budgetTokens": {
+    "label": "预算 · 令牌数",
+    "desc": "代理表 / 探索代理 / 思考：预算 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/reasoningEffort": {
+    "label": "推理 · 推理强度",
+    "desc": "代理表 / 探索代理：推理 · 推理强度配置。类型：字符串；可选 none、minimal、low、medium、high、xhigh、max。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/textVerbosity": {
+    "label": "文本 · 详细程度",
+    "desc": "代理表 / 探索代理：文本 · 详细程度配置。类型：字符串；可选 low、medium、high。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/providerOptions": {
+    "label": "提供方 · 选项",
+    "desc": "代理表 / 探索代理：提供方 · 选项配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/ultrawork": {
+    "label": "高强度执行",
+    "desc": "代理表 / 探索代理：高强度执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/ultrawork/model": {
+    "label": "模型",
+    "desc": "代理表 / 探索代理 / 高强度执行：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/ultrawork/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 探索代理 / 高强度执行：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/ultrawork/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 探索代理 / 高强度执行：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/compaction": {
+    "label": "上下文压缩",
+    "desc": "代理表 / 探索代理：上下文压缩配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/compaction/model": {
+    "label": "模型",
+    "desc": "代理表 / 探索代理 / 上下文压缩：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/compaction/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 探索代理 / 上下文压缩：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/explore/compaction/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 探索代理 / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker": {
+    "label": "多模态观察代理",
+    "desc": "代理表：多模态观察代理配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/model": {
+    "label": "模型",
+    "desc": "代理表 / 多模态观察代理：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/models": {
+    "label": "模型表",
+    "desc": "代理表 / 多模态观察代理：模型表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/models_distribution": {
+    "label": "模型表 · 发行",
+    "desc": "代理表 / 多模态观察代理：模型表 · 发行配置。类型：字符串；可选 sequential、round_robin。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/fallback_models": {
+    "label": "回退 · 模型表",
+    "desc": "代理表 / 多模态观察代理：回退 · 模型表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 多模态观察代理：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 多模态观察代理：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/category": {
+    "label": "任务分类",
+    "desc": "代理表 / 多模态观察代理：任务分类配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/skills": {
+    "label": "技能列表",
+    "desc": "代理表 / 多模态观察代理：技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/temperature": {
+    "label": "温度",
+    "desc": "代理表 / 多模态观察代理：温度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/top_p": {
+    "label": "顶部 · 核采样",
+    "desc": "代理表 / 多模态观察代理：顶部 · 核采样配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/prompt": {
+    "label": "提示词",
+    "desc": "代理表 / 多模态观察代理：提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/prompt_append": {
+    "label": "提示词 · 追加",
+    "desc": "代理表 / 多模态观察代理：提示词 · 追加配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/tools": {
+    "label": "工具表",
+    "desc": "代理表 / 多模态观察代理：工具表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/disable": {
+    "label": "禁用",
+    "desc": "代理表 / 多模态观察代理：禁用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/description": {
+    "label": "说明",
+    "desc": "代理表 / 多模态观察代理：说明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/mode": {
+    "label": "模式",
+    "desc": "代理表 / 多模态观察代理：模式配置。类型：字符串；可选 subagent、primary、all。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/color": {
+    "label": "颜色",
+    "desc": "代理表 / 多模态观察代理：颜色配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/displayName": {
+    "label": "显示 · 名称",
+    "desc": "代理表 / 多模态观察代理：显示 · 名称配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/permission": {
+    "label": "权限",
+    "desc": "代理表 / 多模态观察代理：权限配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/permission/edit": {
+    "label": "编辑",
+    "desc": "代理表 / 多模态观察代理 / 权限：编辑配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/permission/bash": {
+    "label": "Shell",
+    "desc": "代理表 / 多模态观察代理 / 权限：Shell配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/permission/webfetch": {
+    "label": "网页读取",
+    "desc": "代理表 / 多模态观察代理 / 权限：网页读取配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/permission/task": {
+    "label": "任务",
+    "desc": "代理表 / 多模态观察代理 / 权限：任务配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/permission/doom_loop": {
+    "label": "循环异常 · 循环",
+    "desc": "代理表 / 多模态观察代理 / 权限：循环异常 · 循环配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/permission/external_directory": {
+    "label": "外部 · 目录",
+    "desc": "代理表 / 多模态观察代理 / 权限：外部 · 目录配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/maxTokens": {
+    "label": "最大 · 令牌数",
+    "desc": "代理表 / 多模态观察代理：最大 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/thinking": {
+    "label": "思考",
+    "desc": "代理表 / 多模态观察代理：思考配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/thinking/type": {
+    "label": "类型",
+    "desc": "代理表 / 多模态观察代理 / 思考：类型配置。类型：字符串；可选 enabled、disabled。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/thinking/budgetTokens": {
+    "label": "预算 · 令牌数",
+    "desc": "代理表 / 多模态观察代理 / 思考：预算 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/reasoningEffort": {
+    "label": "推理 · 推理强度",
+    "desc": "代理表 / 多模态观察代理：推理 · 推理强度配置。类型：字符串；可选 none、minimal、low、medium、high、xhigh、max。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/textVerbosity": {
+    "label": "文本 · 详细程度",
+    "desc": "代理表 / 多模态观察代理：文本 · 详细程度配置。类型：字符串；可选 low、medium、high。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/providerOptions": {
+    "label": "提供方 · 选项",
+    "desc": "代理表 / 多模态观察代理：提供方 · 选项配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/ultrawork": {
+    "label": "高强度执行",
+    "desc": "代理表 / 多模态观察代理：高强度执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/ultrawork/model": {
+    "label": "模型",
+    "desc": "代理表 / 多模态观察代理 / 高强度执行：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/ultrawork/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 多模态观察代理 / 高强度执行：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/ultrawork/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 多模态观察代理 / 高强度执行：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/compaction": {
+    "label": "上下文压缩",
+    "desc": "代理表 / 多模态观察代理：上下文压缩配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/compaction/model": {
+    "label": "模型",
+    "desc": "代理表 / 多模态观察代理 / 上下文压缩：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/compaction/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / 多模态观察代理 / 上下文压缩：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/multimodal-looker/compaction/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / 多模态观察代理 / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas": {
+    "label": "Atlas",
+    "desc": "代理表：Atlas配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/model": {
+    "label": "模型",
+    "desc": "代理表 / Atlas：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/models": {
+    "label": "模型表",
+    "desc": "代理表 / Atlas：模型表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/models_distribution": {
+    "label": "模型表 · 发行",
+    "desc": "代理表 / Atlas：模型表 · 发行配置。类型：字符串；可选 sequential、round_robin。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/fallback_models": {
+    "label": "回退 · 模型表",
+    "desc": "代理表 / Atlas：回退 · 模型表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Atlas：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Atlas：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/category": {
+    "label": "任务分类",
+    "desc": "代理表 / Atlas：任务分类配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/skills": {
+    "label": "技能列表",
+    "desc": "代理表 / Atlas：技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/temperature": {
+    "label": "温度",
+    "desc": "代理表 / Atlas：温度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/top_p": {
+    "label": "顶部 · 核采样",
+    "desc": "代理表 / Atlas：顶部 · 核采样配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/prompt": {
+    "label": "提示词",
+    "desc": "代理表 / Atlas：提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/prompt_append": {
+    "label": "提示词 · 追加",
+    "desc": "代理表 / Atlas：提示词 · 追加配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/tools": {
+    "label": "工具表",
+    "desc": "代理表 / Atlas：工具表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/disable": {
+    "label": "禁用",
+    "desc": "代理表 / Atlas：禁用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/description": {
+    "label": "说明",
+    "desc": "代理表 / Atlas：说明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/mode": {
+    "label": "模式",
+    "desc": "代理表 / Atlas：模式配置。类型：字符串；可选 subagent、primary、all。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/color": {
+    "label": "颜色",
+    "desc": "代理表 / Atlas：颜色配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/displayName": {
+    "label": "显示 · 名称",
+    "desc": "代理表 / Atlas：显示 · 名称配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/permission": {
+    "label": "权限",
+    "desc": "代理表 / Atlas：权限配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/permission/edit": {
+    "label": "编辑",
+    "desc": "代理表 / Atlas / 权限：编辑配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/permission/bash": {
+    "label": "Shell",
+    "desc": "代理表 / Atlas / 权限：Shell配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/permission/webfetch": {
+    "label": "网页读取",
+    "desc": "代理表 / Atlas / 权限：网页读取配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/permission/task": {
+    "label": "任务",
+    "desc": "代理表 / Atlas / 权限：任务配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/permission/doom_loop": {
+    "label": "循环异常 · 循环",
+    "desc": "代理表 / Atlas / 权限：循环异常 · 循环配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/permission/external_directory": {
+    "label": "外部 · 目录",
+    "desc": "代理表 / Atlas / 权限：外部 · 目录配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/maxTokens": {
+    "label": "最大 · 令牌数",
+    "desc": "代理表 / Atlas：最大 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/thinking": {
+    "label": "思考",
+    "desc": "代理表 / Atlas：思考配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/thinking/type": {
+    "label": "类型",
+    "desc": "代理表 / Atlas / 思考：类型配置。类型：字符串；可选 enabled、disabled。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/thinking/budgetTokens": {
+    "label": "预算 · 令牌数",
+    "desc": "代理表 / Atlas / 思考：预算 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/reasoningEffort": {
+    "label": "推理 · 推理强度",
+    "desc": "代理表 / Atlas：推理 · 推理强度配置。类型：字符串；可选 none、minimal、low、medium、high、xhigh、max。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/textVerbosity": {
+    "label": "文本 · 详细程度",
+    "desc": "代理表 / Atlas：文本 · 详细程度配置。类型：字符串；可选 low、medium、high。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/providerOptions": {
+    "label": "提供方 · 选项",
+    "desc": "代理表 / Atlas：提供方 · 选项配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/ultrawork": {
+    "label": "高强度执行",
+    "desc": "代理表 / Atlas：高强度执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/ultrawork/model": {
+    "label": "模型",
+    "desc": "代理表 / Atlas / 高强度执行：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/ultrawork/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Atlas / 高强度执行：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/ultrawork/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Atlas / 高强度执行：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/compaction": {
+    "label": "上下文压缩",
+    "desc": "代理表 / Atlas：上下文压缩配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/compaction/model": {
+    "label": "模型",
+    "desc": "代理表 / Atlas / 上下文压缩：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/compaction/reasoning": {
+    "label": "推理",
+    "desc": "代理表 / Atlas / 上下文压缩：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:agents/atlas/compaction/variant": {
+    "label": "推理档位",
+    "desc": "代理表 / Atlas / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:categories": {
+    "label": "任务分类表",
+    "desc": "任务分类表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:claude_code": {
+    "label": "Claude · 代码",
+    "desc": "Claude · 代码配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:claude_code/mcp": {
+    "label": "MCP",
+    "desc": "Claude · 代码：MCP配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:claude_code/commands": {
+    "label": "命令表",
+    "desc": "Claude · 代码：命令表配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:claude_code/skills": {
+    "label": "技能列表",
+    "desc": "Claude · 代码：技能列表配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:claude_code/agents": {
+    "label": "代理表",
+    "desc": "Claude · 代码：代理表配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:claude_code/hooks": {
+    "label": "钩子列表",
+    "desc": "Claude · 代码：钩子列表配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:claude_code/plugins": {
+    "label": "插件列表",
+    "desc": "Claude · 代码：插件列表配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:claude_code/plugins_override": {
+    "label": "插件列表 · 覆盖",
+    "desc": "Claude · 代码：插件列表 · 覆盖配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:claude_code/anthropic_provider": {
+    "label": "Anthropic · 提供方",
+    "desc": "Claude · 代码：Anthropic · 提供方配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:sisyphus_agent": {
+    "label": "Sisyphus · 代理",
+    "desc": "Sisyphus · 代理配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:sisyphus_agent/disabled": {
+    "label": "禁用的",
+    "desc": "Sisyphus · 代理：禁用的配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:sisyphus_agent/default_builder_enabled": {
+    "label": "默认 · 构建器 · 启用",
+    "desc": "Sisyphus · 代理：默认 · 构建器 · 启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:sisyphus_agent/planner_enabled": {
+    "label": "规划器 · 启用",
+    "desc": "Sisyphus · 代理：规划器 · 启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:sisyphus_agent/replace_plan": {
+    "label": "替换 · 计划",
+    "desc": "Sisyphus · 代理：替换 · 计划配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:sisyphus_agent/tdd": {
+    "label": "测试驱动开发",
+    "desc": "Sisyphus · 代理：测试驱动开发配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:comment_checker": {
+    "label": "注释 · 检查器",
+    "desc": "注释 · 检查器配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:comment_checker/custom_prompt": {
+    "label": "自定义 · 提示词",
+    "desc": "注释 · 检查器：自定义 · 提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental": {
+    "label": "实验功能",
+    "desc": "实验功能配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/aggressive_truncation": {
+    "label": "激进 · 截断",
+    "desc": "实验功能：激进 · 截断配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/preemptive_compaction": {
+    "label": "抢先 · 上下文压缩",
+    "desc": "实验功能：抢先 · 上下文压缩配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/truncate_all_tool_outputs": {
+    "label": "截断 · 全部 · 工具 · 输出列表",
+    "desc": "实验功能：截断 · 全部 · 工具 · 输出列表配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning": {
+    "label": "动态 · 上下文 · 裁剪",
+    "desc": "实验功能：动态 · 上下文 · 裁剪配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning/enabled": {
+    "label": "启用",
+    "desc": "实验功能 / 动态 · 上下文 · 裁剪：启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning/notification": {
+    "label": "通知",
+    "desc": "实验功能 / 动态 · 上下文 · 裁剪：通知配置。类型：字符串；可选 off、minimal、detailed。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning/turn_protection": {
+    "label": "轮次 · 保护",
+    "desc": "实验功能 / 动态 · 上下文 · 裁剪：轮次 · 保护配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning/turn_protection/enabled": {
+    "label": "启用",
+    "desc": "实验功能 / 动态 · 上下文 · 裁剪 / 轮次 · 保护：启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning/turn_protection/turns": {
+    "label": "轮次",
+    "desc": "实验功能 / 动态 · 上下文 · 裁剪 / 轮次 · 保护：轮次配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning/protected_tools": {
+    "label": "受保护 · 工具表",
+    "desc": "实验功能 / 动态 · 上下文 · 裁剪：受保护 · 工具表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning/strategies": {
+    "label": "策略列表",
+    "desc": "实验功能 / 动态 · 上下文 · 裁剪：策略列表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning/strategies/deduplication": {
+    "label": "去重",
+    "desc": "实验功能 / 动态 · 上下文 · 裁剪 / 策略列表：去重配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning/strategies/deduplication/enabled": {
+    "label": "启用",
+    "desc": "实验功能 / 动态 · 上下文 · 裁剪 / 策略列表 / 去重：启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning/strategies/supersede_writes": {
+    "label": "替代 · 写入列表",
+    "desc": "实验功能 / 动态 · 上下文 · 裁剪 / 策略列表：替代 · 写入列表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning/strategies/supersede_writes/enabled": {
+    "label": "启用",
+    "desc": "实验功能 / 动态 · 上下文 · 裁剪 / 策略列表 / 替代 · 写入列表：启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning/strategies/supersede_writes/aggressive": {
+    "label": "激进",
+    "desc": "实验功能 / 动态 · 上下文 · 裁剪 / 策略列表 / 替代 · 写入列表：激进配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning/strategies/purge_errors": {
+    "label": "清除 · 错误",
+    "desc": "实验功能 / 动态 · 上下文 · 裁剪 / 策略列表：清除 · 错误配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning/strategies/purge_errors/enabled": {
+    "label": "启用",
+    "desc": "实验功能 / 动态 · 上下文 · 裁剪 / 策略列表 / 清除 · 错误：启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/dynamic_context_pruning/strategies/purge_errors/turns": {
+    "label": "轮次",
+    "desc": "实验功能 / 动态 · 上下文 · 裁剪 / 策略列表 / 清除 · 错误：轮次配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/task_system": {
+    "label": "任务 · 系统",
+    "desc": "实验功能：任务 · 系统配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/plugin_load_timeout_ms": {
+    "label": "插件 · 加载 · 超时 · 毫秒",
+    "desc": "实验功能：插件 · 加载 · 超时 · 毫秒配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/safe_hook_creation": {
+    "label": "安全 · 钩子 · 创建",
+    "desc": "实验功能：安全 · 钩子 · 创建配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/disable_omo_env": {
+    "label": "禁用 · OMO · 环境",
+    "desc": "实验功能：禁用 · OMO · 环境配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/hashline_edit": {
+    "label": "行哈希 · 编辑",
+    "desc": "实验功能：行哈希 · 编辑配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/model_fallback_title": {
+    "label": "模型 · 回退 · 标题",
+    "desc": "实验功能：模型 · 回退 · 标题配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/max_tools": {
+    "label": "最大 · 工具表",
+    "desc": "实验功能：最大 · 工具表配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:experimental/disable_live_parent_wake_routing": {
+    "label": "禁用 · 存活 · 父任务 · 唤醒 · 路由",
+    "desc": "实验功能：禁用 · 存活 · 父任务 · 唤醒 · 路由配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:auto_update": {
+    "label": "自动 · 更新",
+    "desc": "自动 · 更新配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:skills": {
+    "label": "技能列表",
+    "desc": "技能列表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:goal": {
+    "label": "目标",
+    "desc": "目标配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:goal/enabled": {
+    "label": "启用",
+    "desc": "目标：启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:goal/auto_start": {
+    "label": "自动 · 开始",
+    "desc": "目标：自动 · 开始配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:goal/default_max_iterations": {
+    "label": "默认 · 最大 · 迭代次数",
+    "desc": "目标：默认 · 最大 · 迭代次数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:ralph_loop": {
+    "label": "Ralph · 循环",
+    "desc": "Ralph · 循环配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:runtime_fallback": {
+    "label": "运行时 · 回退",
+    "desc": "运行时 · 回退配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task": {
+    "label": "后台 · 任务",
+    "desc": "后台 · 任务配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/defaultConcurrency": {
+    "label": "默认 · 并发",
+    "desc": "后台 · 任务：默认 · 并发配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/providerConcurrency": {
+    "label": "提供方 · 并发",
+    "desc": "后台 · 任务：提供方 · 并发配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/modelConcurrency": {
+    "label": "模型 · 并发",
+    "desc": "后台 · 任务：模型 · 并发配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/maxDepth": {
+    "label": "最大 · 深度",
+    "desc": "后台 · 任务：最大 · 深度配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/maxLiveDescendantsPerRoot": {
+    "label": "最大 · 存活 · 后代任务 · 每 · 根",
+    "desc": "后台 · 任务：最大 · 存活 · 后代任务 · 每 · 根配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/staleTimeoutMs": {
+    "label": "过期 · 超时 · 毫秒",
+    "desc": "后台 · 任务：过期 · 超时 · 毫秒配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/messageStalenessTimeoutMs": {
+    "label": "消息 · 过期时限 · 超时 · 毫秒",
+    "desc": "后台 · 任务：消息 · 过期时限 · 超时 · 毫秒配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/taskTtlMs": {
+    "label": "任务 · 存活时长 · 毫秒",
+    "desc": "后台 · 任务：任务 · 存活时长 · 毫秒配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/sessionGoneTimeoutMs": {
+    "label": "会话 · 已消失 · 超时 · 毫秒",
+    "desc": "后台 · 任务：会话 · 已消失 · 超时 · 毫秒配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/taskCleanupDelayMs": {
+    "label": "任务 · 清理 · 延迟 · 毫秒",
+    "desc": "后台 · 任务：任务 · 清理 · 延迟 · 毫秒配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/syncPollTimeoutMs": {
+    "label": "同步 · 轮询 · 超时 · 毫秒",
+    "desc": "后台 · 任务：同步 · 轮询 · 超时 · 毫秒配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/maxToolCalls": {
+    "label": "最大 · 工具 · 调用",
+    "desc": "后台 · 任务：最大 · 工具 · 调用配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/circuitBreaker": {
+    "label": "熔断 · 熔断器",
+    "desc": "后台 · 任务：熔断 · 熔断器配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/circuitBreaker/enabled": {
+    "label": "启用",
+    "desc": "后台 · 任务 / 熔断 · 熔断器：启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/circuitBreaker/maxToolCalls": {
+    "label": "最大 · 工具 · 调用",
+    "desc": "后台 · 任务 / 熔断 · 熔断器：最大 · 工具 · 调用配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:background_task/circuitBreaker/consecutiveThreshold": {
+    "label": "连续 · 阈值",
+    "desc": "后台 · 任务 / 熔断 · 熔断器：连续 · 阈值配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:notification": {
+    "label": "通知",
+    "desc": "通知配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:notification/force_enable": {
+    "label": "强制 · 启用",
+    "desc": "通知：强制 · 启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:model_capabilities": {
+    "label": "模型 · 能力",
+    "desc": "模型 · 能力配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:model_capabilities/enabled": {
+    "label": "启用",
+    "desc": "模型 · 能力：启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:model_capabilities/auto_refresh_on_start": {
+    "label": "自动 · 刷新 · 开启 · 开始",
+    "desc": "模型 · 能力：自动 · 刷新 · 开启 · 开始配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:model_capabilities/refresh_timeout_ms": {
+    "label": "刷新 · 超时 · 毫秒",
+    "desc": "模型 · 能力：刷新 · 超时 · 毫秒配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:model_capabilities/source_url": {
+    "label": "来源 · 地址",
+    "desc": "模型 · 能力：来源 · 地址配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:openclaw": {
+    "label": "OpenClaw",
+    "desc": "OpenClaw配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:openclaw/enabled": {
+    "label": "启用",
+    "desc": "OpenClaw：启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:openclaw/gateways": {
+    "label": "网关",
+    "desc": "OpenClaw：网关配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:openclaw/hooks": {
+    "label": "钩子列表",
+    "desc": "OpenClaw：钩子列表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:openclaw/replyListener": {
+    "label": "回复 · 监听器",
+    "desc": "OpenClaw：回复 · 监听器配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:openclaw/replyListener/discordBotToken": {
+    "label": "Discord · 机器人 · 令牌",
+    "desc": "OpenClaw / 回复 · 监听器：Discord · 机器人 · 令牌配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:openclaw/replyListener/discordChannelId": {
+    "label": "Discord · 频道 · 标识",
+    "desc": "OpenClaw / 回复 · 监听器：Discord · 频道 · 标识配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:openclaw/replyListener/discordMention": {
+    "label": "Discord · 提及",
+    "desc": "OpenClaw / 回复 · 监听器：Discord · 提及配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:openclaw/replyListener/authorizedDiscordUserIds": {
+    "label": "已授权 · Discord · 用户 · 标识列表",
+    "desc": "OpenClaw / 回复 · 监听器：已授权 · Discord · 用户 · 标识列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:openclaw/replyListener/telegramBotToken": {
+    "label": "Telegram · 机器人 · 令牌",
+    "desc": "OpenClaw / 回复 · 监听器：Telegram · 机器人 · 令牌配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:openclaw/replyListener/telegramChatId": {
+    "label": "Telegram · 聊天 · 标识",
+    "desc": "OpenClaw / 回复 · 监听器：Telegram · 聊天 · 标识配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:openclaw/replyListener/pollIntervalMs": {
+    "label": "轮询 · 间隔 · 毫秒",
+    "desc": "OpenClaw / 回复 · 监听器：轮询 · 间隔 · 毫秒配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:openclaw/replyListener/rateLimitPerMinute": {
+    "label": "速率 · 上限 · 每 · 分钟",
+    "desc": "OpenClaw / 回复 · 监听器：速率 · 上限 · 每 · 分钟配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:openclaw/replyListener/maxMessageLength": {
+    "label": "最大 · 消息 · 长度",
+    "desc": "OpenClaw / 回复 · 监听器：最大 · 消息 · 长度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:openclaw/replyListener/includePrefix": {
+    "label": "包含 · 前缀",
+    "desc": "OpenClaw / 回复 · 监听器：包含 · 前缀配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:i18n": {
+    "label": "国际化",
+    "desc": "国际化配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:i18n/locale": {
+    "label": "语言区域",
+    "desc": "国际化：语言区域配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:monitor": {
+    "label": "监控",
+    "desc": "监控配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:monitor/enabled": {
+    "label": "启用",
+    "desc": "监控：启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:monitor/live_mode_enabled": {
+    "label": "存活 · 模式 · 启用",
+    "desc": "监控：存活 · 模式 · 启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:monitor/allowed_commands": {
+    "label": "允许的 · 命令表",
+    "desc": "监控：允许的 · 命令表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:monitor/max_monitors_per_session": {
+    "label": "最大 · 监控列表 · 每 · 会话",
+    "desc": "监控：最大 · 监控列表 · 每 · 会话配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:monitor/max_runtime_ms": {
+    "label": "最大 · 运行时 · 毫秒",
+    "desc": "监控：最大 · 运行时 · 毫秒配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:monitor/batch_max_lines": {
+    "label": "批量 · 最大 · 行数",
+    "desc": "监控：批量 · 最大 · 行数配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:monitor/batch_max_bytes": {
+    "label": "批量 · 最大 · 字节数",
+    "desc": "监控：批量 · 最大 · 字节数配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:monitor/flush_interval_ms": {
+    "label": "刷盘 · 间隔 · 毫秒",
+    "desc": "监控：刷盘 · 间隔 · 毫秒配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:monitor/ring_max_lines": {
+    "label": "环形缓冲 · 最大 · 行数",
+    "desc": "监控：环形缓冲 · 最大 · 行数配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:monitor/line_max_bytes": {
+    "label": "行 · 最大 · 字节数",
+    "desc": "监控：行 · 最大 · 字节数配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:monitor/pattern_max_length": {
+    "label": "模式 · 最大 · 长度",
+    "desc": "监控：模式 · 最大 · 长度配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:team_mode": {
+    "label": "团队 · 模式",
+    "desc": "团队 · 模式配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:team_mode/enabled": {
+    "label": "启用",
+    "desc": "团队 · 模式：启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:team_mode/tmux_visualization": {
+    "label": "tmux · 可视化",
+    "desc": "团队 · 模式：tmux · 可视化配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:team_mode/max_parallel_members": {
+    "label": "最大 · 并行 · 成员列表",
+    "desc": "团队 · 模式：最大 · 并行 · 成员列表配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:team_mode/max_members": {
+    "label": "最大 · 成员列表",
+    "desc": "团队 · 模式：最大 · 成员列表配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:team_mode/max_messages_per_run": {
+    "label": "最大 · 消息列表 · 每 · 运行",
+    "desc": "团队 · 模式：最大 · 消息列表 · 每 · 运行配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:team_mode/max_wall_clock_minutes": {
+    "label": "最大 · 实际耗时 · 时钟 · 分钟数",
+    "desc": "团队 · 模式：最大 · 实际耗时 · 时钟 · 分钟数配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:team_mode/max_member_turns": {
+    "label": "最大 · 成员 · 轮次",
+    "desc": "团队 · 模式：最大 · 成员 · 轮次配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:team_mode/base_dir": {
+    "label": "基础 · 目录",
+    "desc": "团队 · 模式：基础 · 目录配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:team_mode/message_payload_max_bytes": {
+    "label": "消息 · 请求体 · 最大 · 字节数",
+    "desc": "团队 · 模式：消息 · 请求体 · 最大 · 字节数配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:team_mode/recipient_unread_max_bytes": {
+    "label": "接收人 · 未读 · 最大 · 字节数",
+    "desc": "团队 · 模式：接收人 · 未读 · 最大 · 字节数配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:team_mode/mailbox_poll_interval_ms": {
+    "label": "邮箱 · 轮询 · 间隔 · 毫秒",
+    "desc": "团队 · 模式：邮箱 · 轮询 · 间隔 · 毫秒配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:keyword_detector": {
+    "label": "关键词 · 检测器",
+    "desc": "关键词 · 检测器配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:keyword_detector/enabled_expansions": {
+    "label": "启用 · 展开项",
+    "desc": "关键词 · 检测器：启用 · 展开项配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:keyword_detector/disabled_keywords": {
+    "label": "禁用的 · 关键词列表",
+    "desc": "关键词 · 检测器：禁用的 · 关键词列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:babysitting": {
+    "label": "看护",
+    "desc": "看护配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:babysitting/timeout_ms": {
+    "label": "超时 · 毫秒",
+    "desc": "看护：超时 · 毫秒配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:git_master": {
+    "label": "Git · 主控",
+    "desc": "Git · 主控配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:git_master/commit_footer": {
+    "label": "提交 · 页脚",
+    "desc": "Git · 主控：提交 · 页脚配置。类型：boolean,string。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:git_master/include_co_authored_by": {
+    "label": "包含 · 共同 · 撰写 · 依据",
+    "desc": "Git · 主控：包含 · 共同 · 撰写 · 依据配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:git_master/git_env_prefix": {
+    "label": "Git · 环境 · 前缀",
+    "desc": "Git · 主控：Git · 环境 · 前缀配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:browser_automation_engine": {
+    "label": "浏览器 · 自动化 · 引擎",
+    "desc": "浏览器 · 自动化 · 引擎配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:browser_automation_engine/provider": {
+    "label": "提供方",
+    "desc": "浏览器 · 自动化 · 引擎：提供方配置。类型：字符串；可选 playwright、dev-browser、playwright-cli。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:browser_automation_engine/playwright_mcp_args": {
+    "label": "Playwright · MCP · 参数",
+    "desc": "浏览器 · 自动化 · 引擎：Playwright · MCP · 参数配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:websearch": {
+    "label": "网页搜索",
+    "desc": "网页搜索配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:websearch/provider": {
+    "label": "提供方",
+    "desc": "网页搜索：提供方配置。类型：字符串；可选 exa、tavily。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:tmux": {
+    "label": "tmux",
+    "desc": "tmux配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:tmux/enabled": {
+    "label": "启用",
+    "desc": "tmux：启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:tmux/layout": {
+    "label": "布局",
+    "desc": "tmux：布局配置。类型：字符串；可选 main-horizontal、main-vertical、tiled、even-horizontal、even-vertical。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:tmux/main_pane_size": {
+    "label": "主 · 窗格 · 大小",
+    "desc": "tmux：主 · 窗格 · 大小配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:tmux/main_pane_min_width": {
+    "label": "主 · 窗格 · 最小 · 宽度",
+    "desc": "tmux：主 · 窗格 · 最小 · 宽度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:tmux/agent_pane_min_width": {
+    "label": "代理 · 窗格 · 最小 · 宽度",
+    "desc": "tmux：代理 · 窗格 · 最小 · 宽度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:tmux/isolation": {
+    "label": "隔离",
+    "desc": "tmux：隔离配置。类型：字符串；可选 inline、window、session。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:tui": {
+    "label": "终端界面",
+    "desc": "终端界面配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:tui/sidebar": {
+    "label": "侧栏",
+    "desc": "终端界面：侧栏配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:tui/sidebar/enabled": {
+    "label": "启用",
+    "desc": "终端界面 / 侧栏：启用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:sisyphus": {
+    "label": "Sisyphus",
+    "desc": "Sisyphus配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:sisyphus/tasks": {
+    "label": "任务列表",
+    "desc": "Sisyphus：任务列表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:sisyphus/tasks/storage_path": {
+    "label": "存储 · 路径",
+    "desc": "Sisyphus / 任务列表：存储 · 路径配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:sisyphus/tasks/task_list_id": {
+    "label": "任务 · 列表 · 标识",
+    "desc": "Sisyphus / 任务列表：任务 · 列表 · 标识配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:sisyphus/tasks/claude_code_compat": {
+    "label": "Claude · 代码 · 兼容",
+    "desc": "Sisyphus / 任务列表：Claude · 代码 · 兼容配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:ulw_execute": {
+    "label": "高强度执行 · 执行",
+    "desc": "高强度执行 · 执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:ulw_execute/auto_commit": {
+    "label": "自动 · 提交",
+    "desc": "高强度执行 · 执行：自动 · 提交配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:start_work": {
+    "label": "开始 · 工作",
+    "desc": "开始 · 工作配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:start_work/auto_commit": {
+    "label": "自动 · 提交",
+    "desc": "开始 · 工作：自动 · 提交配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:default_mode": {
+    "label": "默认 · 模式",
+    "desc": "默认 · 模式配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:default_mode/ultrawork": {
+    "label": "高强度执行",
+    "desc": "默认 · 模式：高强度执行配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:default_mode/goal": {
+    "label": "目标",
+    "desc": "默认 · 模式：目标配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:_migrations": {
+    "label": "迁移记录",
+    "desc": "迁移记录配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
+  }
+}

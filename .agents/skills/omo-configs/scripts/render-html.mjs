@@ -1,162 +1,35 @@
-import { readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
-
-// Usage: bun render-html.mjs [settings.json] [out.html]
-// Self-contained viewer (no external resources): dump-settings.mjs inlines
-// label/desc/value/default per field and redacts credentials, so the blob is
-// safe for local file:// viewing.
-const settingsPath = process.argv[2] ?? join(import.meta.dir, "../cache/settings.json");
-const outPath = process.argv[3] ?? join(import.meta.dir, "../cache/settings.html");
-const raw = await readFile(settingsPath, "utf8");
-const src = JSON.parse(raw);
-
-// Every field must carry a non-empty Chinese label and desc; a gap means the
-// dump lost an explanation, so terminate rather than render blanks.
-const gaps = [];
-for (const f of [...src.senpi.fields, ...src.native.fields]) {
-  if (!f.label) gaps.push(`${f.key}.label`);
-  if (!f.desc) gaps.push(`${f.key}.desc`);
-}
-if (gaps.length) {
-  throw new Error(`字段说明覆盖不全（${gaps.length} 项），已终止：\n${gaps.join("\n")}`);
-}
-
-// < breaks out of the script tag; \u003c is valid JSON and parses identically.
-const data = raw.replace(/</g, "\\u003c");
-
-const html = `<!doctype html>
-<html lang="zh">
-<head>
-<meta charset="utf-8">
-<meta name="color-scheme" content="dark">
-<title>OMO Native 配置总览</title>
+import { join } from 'node:path';
+import { readJson, assets, assertSnapshot, translationGaps, atomicWrite, redact } from './lib.mjs';
+try {
+  const input = process.argv[2] ?? join(import.meta.dirname, '../cache/settings.json'), output = process.argv[3] ?? join(import.meta.dirname, '../cache/settings.html');
+  const snapshot = readJson(input), translations = assets('translations'); assertSnapshot(snapshot);
+  const gaps = translationGaps(snapshot, translations);
+  const blockers = [...gaps.missingTranslations, ...gaps.staleTranslations, ...gaps.missingGroups, ...['schemaMissing', 'schemaExtra', 'defaultMissing', 'sourceMissing', 'evidenceStale'].flatMap(k => snapshot.coverage?.[k] ?? [])];
+  if (blockers.length || Object.values(snapshot.surfaces ?? {}).some(s => s.tier === 1 && s.status === 'unavailable')) throw new Error('Publication blocked; previous HTML preserved: ' + JSON.stringify({ ...gaps, blockers }));
+  const data = JSON.stringify(redact({ snapshot, translations })).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029');
+  const html = `<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OMO 配置与交互面总览</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:24px;color:#e8e8e8;background:#000}
-h1{font-size:20px} h2{font-size:16px;margin-top:24px} .meta{color:#9a9a9a;font-size:13px;margin-bottom:12px}
-.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-input,select{padding:6px 8px;border:1px solid #444;border-radius:6px;font-size:13px;background:#1a1a1a;color:#e8e8e8}
-table{border-collapse:collapse;width:100%;min-width:960px;font-size:13px;table-layout:fixed}
-th,td{border-bottom:1px solid #2a2a2a;padding:6px 8px;text-align:left;vertical-align:top}
-th{position:sticky;top:0;background:#000;cursor:pointer;user-select:none}
-th[data-k="key"]{width:16%} th[data-k="label"]{width:13%} th[data-k="state"]{width:9%}
-th:nth-child(4),th:nth-child(5){width:14%}
-code{background:#1f1f1f;padding:1px 4px;border-radius:4px;font-size:12px;word-break:break-all;white-space:pre-wrap}
-.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
-.b-unset{background:#2a2a55;color:#cdd6ff} .b-default-explicit{background:#5a4413;color:#ffd98a} .b-customized{background:#1e4620;color:#8affa1} .b-schema-only{background:#3a2a4a;color:#e0c8ff}
-.desc{color:#a8a8a8;font-size:12px;line-height:1.5}
-.unset-hint{color:#9a9a9a;font-style:italic} .dash{color:#555}
-.warn{display:none;background:#331c0c;border:1px solid #b3622a;color:#ffcf9e;padding:10px 14px;border-radius:8px;margin:12px 0;font-size:13px;white-space:pre-wrap}
-.b-verified{background:#1e3a2a;color:#8affc1}
-.b-unverified{background:#4a2410;color:#ffb98a}
-.stale{outline:1px dashed #b3622a;border-radius:4px;padding:0 2px}
-.evtag{color:#777;font-size:12px}
-@media (max-width:1099px){
-  body{margin:12px;overflow-x:auto}
-  table{min-width:0}
-  thead{display:none}
-  table,tbody,tr,td{display:block;width:100%}
-  tr{border:1px solid #2a2a2a;border-radius:8px;margin:0 0 10px;padding:6px 8px}
-  td{border:none;padding:2px 0}
-  td:first-child{font-weight:600}
-  td:nth-child(2)::before{content:"标签　"}
-  td:nth-child(3)::before{content:"状态　"}
-  td:nth-child(4)::before{content:"默认值 "}
-  td:nth-child(5)::before{content:"生效值 "}
-  td:nth-child(7)::before{content:"证据　"}
-}
-</style>
-</head>
-<body>
-<h1>OMO Native 配置总览</h1>
-<div class="meta" id="meta"></div>
-<div class="warn" id="warn"></div>
-<div class="controls">
-<input id="q" placeholder="搜索 key / label / 描述" size="28">
-<select id="state"><option value="">全部状态</option><option value="unset">未设置</option><option value="default-explicit">显式默认</option><option value="customized">已修改</option><option value="schema-only">仅声明</option></select>
-<select id="section"><option value="">全部来源</option><option value="senpi">Senpi 设置</option><option value="native">omo.jsonc [native]</option></select>
-<span id="count" style="align-self:center;color:#555"></span>
-</div>
-<table id="t">
-<thead><tr>
-<th data-k="key">key</th><th data-k="label">label</th><th data-k="state">状态</th>
-<th>默认值</th><th>生效值</th><th>说明</th><th>证据</th>
-</tr></thead>
-<tbody></tbody>
-</table>
-<script id="data" type="application/json">${data}</script>
+:root{color-scheme:light dark;--bg:#11151c;--panel:#1a2130;--ink:#e7edf5;--muted:#a6b1c2;--line:#354053;--accent:#8ad6be}html[data-theme=light]{color-scheme:light;--bg:#f4f6fa;--panel:#fff;--ink:#1d2735;--muted:#526174;--line:#d5dde8;--accent:#176854}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,sans-serif}main{max-width:1550px;margin:auto;padding:24px}header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:25px;margin:0}button,input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 11px}button{cursor:pointer}button[aria-selected=true]{border-color:var(--accent);color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent)}#theme{margin-left:auto}.muted{color:var(--muted)}nav,.filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.filters input{flex:1;min-width:220px}#summary{padding:10px 0}.notice{border-left:3px solid var(--accent);padding:10px 15px;background:var(--panel)}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:12px;overflow-wrap:anywhere}th{position:sticky;top:0;background:var(--bg);z-index:1}th:nth-child(1){width:29%}th:nth-child(2){width:18%}th:nth-child(3){width:22%}code,pre{font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}pre{margin:5px 0}small{display:block;color:var(--muted)}details{margin-top:7px}summary{cursor:pointer}.badge{display:inline-block;font-size:12px;border:1px solid var(--line);padding:1px 5px;border-radius:4px;margin:2px}.empty{padding:35px;text-align:center}@media(max-width:760px){main{padding:14px}h1{font-size:20px}table,tbody,tr,td{display:block;width:100%}thead{display:none}tr{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;padding:8px}td{border:0;padding:7px}td:before{content:attr(data-label);font-size:12px;color:var(--muted);display:block}.filters>*{max-width:100%}}
+</style><main><header><h1>OMO 配置与交互面总览</h1><button id="theme" type="button" aria-label="切换深浅主题">深浅主题</button></header><p id="version" class="muted"></p><p class="notice">这是只读来源盘点，不是运行会话观测。OpenCode V2 的 OMO 插件仅显示迁移通知；其配置标为 inactive，不代表生效。</p><nav id="tabs" role="tablist" aria-label="盘点表面"></nav><section class="filters" aria-label="筛选"><input id="search" type="search" placeholder="按 / 搜索名称、说明、值" aria-label="搜索"><select id="state" aria-label="状态"><option value="">全部状态</option><option value="unset">未配置</option><option value="default-explicit">显式默认</option><option value="customized">已自定义</option><option value="declared">已声明但未运行</option><option value="unknown">状态未核实</option></select><select id="group" aria-label="分组"><option value="">全部分组</option></select><select id="availability" aria-label="availability"><option value="">全部可用性</option><option>consumed</option><option>declared-only</option><option>inactive</option><option>unknown</option></select><label><input id="unverified" type="checkbox"> 仅未核实默认/运行值</label></section><div id="summary" aria-live="polite"></div><div id="content"></div></main><script id="payload" type="application/json">${data}</script>
 <script>
-const D = JSON.parse(document.getElementById("data").textContent);
-const ALL = [
-  ...D.senpi.fields.map(f => ({...f, section: "senpi"})),
-  ...D.native.fields.map(f => ({...f, section: "native"})),
-];
-// Evidence honesty: a native row is trustworthy only when its evidence version
-// matches the actually detected omo-ai install; anything else is shown as
-// 未核实 — default, effective value AND state may all be wrong for this install.
-const detected = D.evidence ? D.evidence.omoAiVersion : null;
-const unverified = f => f.evidence != null && f.evidence !== detected;
-if (D.evidence && D.evidence.staleWarning) {
-  const w = document.getElementById("warn");
-  w.style.display = "block";
-  w.textContent = "⚠ " + D.evidence.staleWarning;
-}
-document.getElementById("meta").textContent =
-  "生成于 " + D.generatedAt + " · 共 " + D.counts.total + " 项 · 已修改 " + D.counts.customized +
-  " · 显式默认 " + D.counts.defaultExplicit + " · 未设置 " + D.counts.unset + " · 来源 " + D.senpiSrc +
-  " · omo-ai " + (detected ?? "未检测到");
-const labels = {unset:"未设置","default-explicit":"显式默认",customized:"已修改","schema-only":"仅声明"};
-// A value cell answers "what do I get here". Quote empty/whitespace strings so
-// they're visible; a bare null/undefined becomes a quiet dash via renderCell.
-const fmt = v => typeof v === "string"
-  ? (v === "" || v.trim() === "" ? JSON.stringify(v) : v)
-  : JSON.stringify(v);
-// Default column: show the real shipped default when present; otherwise show
-// the "when unset" behavior so the user can decide whether to configure it.
-// Unverified rows (evidence version != detected install) get a dashed outline:
-// the printed default/value may not be this install's real behavior.
-function defaultCell(f){
-  const cls = unverified(f) ? ' class="stale"' : "";
-  if (f.default !== null && f.default !== undefined) return '<code'+cls+'>'+esc(fmt(f.default))+'</code>';
-  if (f.whenUnset) return '<span class="unset-hint">未配置即：'+esc(f.whenUnset)+'</span>';
-  return '<span class="dash">—</span>';
-}
-function valueCell(f){
-  const cls = unverified(f) ? ' class="stale"' : "";
-  if (f.value !== null && f.value !== undefined) return '<code'+cls+'>'+esc(fmt(f.value))+'</code>';
-  return '<span class="dash">—</span>';
-}
-function evidenceCell(f){
-  if (f.evidence == null) return '<span class="dash">—</span>';
-  if (unverified(f)) return '<span class="badge b-unverified" title="安装版本与证据版本不一致：此行的默认值、生效值与状态分类均不可靠">⚠ 未核实</span> <span class="evtag">'+esc(f.evidence)+'</span>';
-  return '<span class="badge b-verified">'+esc(f.evidence)+'</span>';
-}
-let sortK = "key", sortAsc = true;
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function render(){
-  const q = document.getElementById("q").value.toLowerCase();
-  const st = document.getElementById("state").value;
-  const sec = document.getElementById("section").value;
-  let rows = ALL.filter(f =>
-    (!st || f.state === st) && (!sec || f.section === sec) &&
-    (!q || (f.key+" "+f.label+" "+f.desc).toLowerCase().includes(q)));
-  rows.sort((a,b)=>{const x=a[sortK]??"",y=b[sortK]??"";return (x<y?-1:x>y?1:0)*(sortAsc?1:-1)});
-  document.getElementById("count").textContent = "显示 " + rows.length + " / " + ALL.length;
-  document.querySelector("tbody").innerHTML = rows.map(f => {
-    const staleTitle = unverified(f) ? ' title="状态分类基于未核实的证据默认值，可能不准确"' : "";
-    return '<tr><td><code>'+esc(f.key)+'</code></td><td>'+esc(f.label)+'</td>'+
-    '<td><span class="badge b-'+f.state+'"'+staleTitle+'>'+labels[f.state]+'</span></td>'+
-    '<td>'+defaultCell(f)+'</td><td>'+valueCell(f)+'</td>'+
-    '<td class="desc">'+esc(f.desc)+'</td><td>'+evidenceCell(f)+'</td></tr>';
-  }).join("");
-}
-for (const el of ["q","state","section"]) document.getElementById(el).addEventListener("input", render);
-document.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click", () => {
-  const k = th.dataset.k; sortAsc = sortK === k ? !sortAsc : true; sortK = k; render();
-}));
-render();
-</script>
-</body>
-</html>`;
-
-await writeFile(outPath, html);
-console.log(`wrote ${outPath} (${html.length} bytes)`);
+'use strict';
+const {snapshot:s,translations:t}=JSON.parse(document.getElementById('payload').textContent);let tab='settings';
+const titles={settings:'设置',slashCommands:'斜杠命令',keybindings:'快捷键',agents:'内置代理',categories:'任务分类',keywords:'魔法关键词',cliCommands:'CLI 子命令',internalTools:'内部工具'};
+const states={unset:'未配置','default-explicit':'显式默认',customized:'已自定义',declared:'已声明但未运行',unknown:'未核实'};
+const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n},format=v=>v===undefined?'—':typeof v==='string'?v:JSON.stringify(v,null,2);
+$('version').textContent='发行 '+(s.versions?.distribution??'未知')+' · 引擎 '+(s.versions?.engine??'未知')+' · 插件 '+(s.versions?.plugin??'未知')+' · '+(s.generatedAt??'');
+for(const name of ['settings',...Object.keys(s.surfaces??{})]){const b=el('button',titles[name]??name);b.type='button';b.role='tab';b.dataset.tab=name;b.onclick=()=>{tab=name;for(const n of $('tabs').children)n.setAttribute('aria-selected',String(n===b));render()};b.setAttribute('aria-selected',String(name===tab));$('tabs').append(b)}
+for(const group of [...new Set((s.settings??[]).map(r=>r.group).filter(Boolean))].sort()){const o=el('option',t._groups?.[group]??group);o.value=group;$('group').append(o)}
+function detail(cell,title,value){const d=el('details'),head=el('summary',title);d.append(head,el('pre',format(value)));cell.append(d)}
+function render(){const q=$('search').value.toLowerCase(),state=$('state').value,group=$('group').value,availability=$('availability').value,unverified=$('unverified').checked;const surface=tab==='settings'?null:s.surfaces[tab];let rows=tab==='settings'?s.settings:surface.items;
+ rows=rows.filter(r=>{const tr=tab==='settings'?t[r.id]:t._surfaces?.[tab]?.[r.id];return(!q||JSON.stringify([r,tr]).toLowerCase().includes(q))&&(!state||(r.state??'unknown')===state)&&(!group||r.group===group)&&(!availability||r.availability===availability)&&(!unverified||r.default?.kind==='unavailable'||r.runtimeValue?.kind==='unavailable'||r.availability==='unknown')});
+ $('summary').textContent=rows.length+' 项'+(surface?' · Tier '+surface.tier+' · '+surface.status+(surface.reason?' · '+surface.reason:''):' · 未配置不等于关闭；未知默认不作比较');const content=$('content');content.replaceChildren();if(!rows.length){content.append(el('div','没有匹配项','empty'));return}const table=el('table'),thead=el('thead'),hr=el('tr');for(const title of ['名称与说明','状态与可用性','配置 / 默认','来源与条件'])hr.append(el('th',title));thead.append(hr);table.append(thead);const body=el('tbody');
+ for(const row of rows){const tr=el('tr'),translation=tab==='settings'?t[row.id]:t._surfaces?.[tab]?.[row.id];const cells=['名称与说明','状态与可用性','配置 / 默认','来源与条件'].map(label=>{const c=el('td');c.dataset.label=label;tr.append(c);return c});cells[0].append(el('strong',translation?.label??row.name??row.id),el('small',row.id),el('p',translation?.desc??row.description??'Tier-2：仅追踪差异，不设中文门禁'));
+ cells[1].append(el('span',states[row.state??'unknown']??row.state,'badge'),el('span',row.availability??'unknown','badge'));if(row.group)cells[1].append(el('small',t._groups?.[row.group]??row.group));
+ if(tab==='settings'){cells[2].append(el('small','配置值'),el('pre',row.configured?format(row.configuredValue):'未配置'),el('small','默认语义 · '+row.default?.kind),el('pre',row.default?.kind==='exact'?format(row.default.value):row.default?.text??row.default?.reason??'未核实'));if(row.runtimeValue?.kind==='computed')detail(cells[2],'本机公式值（非运行观测）',row.runtimeValue);detail(cells[3],'Schema',row.schema);detail(cells[3],'来源证据',row.evidence)}else{cells[2].append(el('pre',format(row.configuredKeys??row.defaultKeys??row.argumentHint??row.synopsis??row.conditions??'—')));cells[3].append(el('small',row.origin??''),el('small',row.harness??''));detail(cells[3],'注册信息',row)}
+ body.append(tr)}table.append(body);content.append(table)}
+for(const id of ['search','state','group','availability','unverified'])$(id).addEventListener('input',render);document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();$('search').focus()}});$('theme').onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='light'?'dark':'light'};render();
+</script></html>`;
+  atomicWrite(output, html); console.log(JSON.stringify({ output, settings: snapshot.settings.length, surfaces: Object.keys(snapshot.surfaces ?? {}) }));
+} catch (error) { console.error(String(redact(error.message))); process.exitCode = 1; }
