@@ -246,6 +246,12 @@
       "protected": true
     },
     {
+      "name": "claude-coding-rules",
+      "source": "~/.claude/coding-rules.md",
+      "repo": "claude/coding-rules.md",
+      "protected": true
+    },
+    {
       "name": "dsh-settings",
       "source": "~/.dsh/settings.yaml",
       "repo": "dsh/settings.yaml"
