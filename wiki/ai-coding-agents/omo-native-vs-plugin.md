@@ -94,6 +94,7 @@ PR #10439（2026-10-18 合并）在每个 1.x 入口旁补了一个用 `@opencod
 
 - [四 Agent CLI 能力面对比（codex / opencode / omo / omp）](cli-capability-surface.md)
 - [omo native 合法 agent 名册与配置三层](omo-native-agent-roster.md)
+- [OpenCode v2 下的 OMO 替代方案与生态热度](../opencode/opencode-v2-omo-alternatives.md)
 
 ## 证据边界
 

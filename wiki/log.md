@@ -3727,3 +3727,8 @@
 - Disposition: Update
 - Raw: raw/ai-coding-agents/2026-12-13-pstack-matt-retrospective-skills.md
 - Updated: wiki/ai-coding-agents/pstack-vs-matt-skill-selection.md
+
+## [2026-12-13] ingest | OpenCode v2 下的 OMO 替代方案与生态热度
+- Disposition: New
+- Raw: raw/opencode/2026-12-13-opencode-v2-omo-alternatives-survey.md
+- Updated: wiki/opencode/opencode-v2-migration.md; wiki/ai-coding-agents/omo-native-vs-plugin.md

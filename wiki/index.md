@@ -722,6 +722,7 @@ OpenCode V2 迁移：包身份、破坏变更、配置与插件兼容性、会�
 |---------|---------|---------|
 | [OpenCode V2 迁移：发布、破坏变更与本机兼容性](opencode/opencode-v2-migration.md) | V2 包 `@opencode/cli` 2.0.18（v1 `opencode-ai` 无 2.x）；三个有意破坏变更（插件 API、server API、终端配置）；LSP 保留不运行；配置多数自动归一化、`server`/`compaction.prune` 被忽略；本机 8 个 v1 插件 + 5/6 第三方仅 V1；启动触发会话迁移写入 DB（581 行 skip、完整度未确认）与凭据暴露教训 | 2026-09-29 |
 | [OpenCode v2.4.6：原生音视频读取、媒体恢复与企业禁用远程配对](opencode/release-2-4-6-media-recovery.md) | Gemini 原生 15 种音视频 `read` 与滚动预算、媒体超限与加密 PDF 自恢复、禁用 `experimental.server.pair`、Code Mode `classify` 与 OpenCode Go 403 订阅区分 | 2026-12-08 |
+| [OpenCode v2 下的 OMO 替代方案与生态热度](opencode/opencode-v2-omo-alternatives.md) | OMO 转向 Native 后 OpenCode v2 用户的四条替代路线：`oh-my-opencode-slim`（10,526 Stars / 周下载 10,574）、跨宿主框架 Superpowers 与 GSD Core、原生 v2 配 `@tarquinen/opencode-dcp`（周下载 24,355）等小插件、新兴 v2 编排插件与社区移植，含 2026-12-13 GitHub/npm 实测热度与跨宿主口径边界 | 2026-12-13 |
 
 ## video-generation
 

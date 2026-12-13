@@ -76,3 +76,4 @@ OpenCode V2 以新的 npm 包 `@opencode/cli` 发布（latest `2.0.18`，最近�
 ## See Also
 
 - [OMO Native vs plugin](../ai-coding-agents/omo-native-vs-plugin.md)
+- [OpenCode v2 下的 OMO 替代方案与生态热度](opencode-v2-omo-alternatives.md)
