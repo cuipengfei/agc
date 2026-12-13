@@ -14,28 +14,9 @@ description = "Tailscale virtual IP in CGNAT range (per-device network identifie
 regex = '''\b100\.(6[4-9]|7[0-9]|8[0-9]|9[0-9]|1[0-1][0-9]|12[0-7])\.\d{1,3}\.\d{1,3}\b'''
 keywords = ["100."]
 
-# Placeholders and redaction markers must pass: allowlist suppresses them.
-[[allowlists]]
-description = "redaction placeholders are not leaks"
-regexTarget = "match"
-regexes = ['''<TAILSCALE_IP>''', '''<HOSTNAME>''', '''<USER>''', '''<REDACTED>''']
-
-[[rules]]
-id = "curl-auth-header"
-
-[[rules.allowlists]]
-description = "synthetic bearer fixture"
-condition = "AND"
-regexTarget = "line"
-paths = ['''^\.agents/skills/opencode-configs/scripts/surfaces\.test\.mjs$''']
-regexes = ['''Authorization: Bearer [a]bcdefghijklmnopqrstuvwxyz''']
-
-[[rules]]
-id = "generic-api-key"
-
-[[rules.allowlists]]
-description = "keyboard shortcut, not a credential"
+[allowlist]
+description = "redaction placeholders and keyboard shortcut"
 condition = "AND"
 regexTarget = "line"
 paths = ['''^\.agents/skills/opencode-configs/evidence\.json$''']
-regexes = ['''^\s*"(defaultKeys|baseDefaultKeys)": "alt\+shift\+down",?$''']
+regexes = ['''<TAILSCALE_IP>''', '''<HOSTNAME>''', '''<USER>''', '''<REDACTED>''', '''^\s*"(defaultKeys|baseDefaultKeys)": "alt\+shift\+down",?$''']

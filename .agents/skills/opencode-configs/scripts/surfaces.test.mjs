@@ -97,8 +97,9 @@ describe("插件运行状态", () => {
 });
 describe("安全与报告门禁", () => {
   test("本地 URL query/fragment、Cookie、未知键中的密钥都遮蔽", () => {
-    const output = redact({ note: "http://localhost:3000/x?token=private#secret", headers: { Cookie: "session=private" }, unknown: "sk-live-abcdefghijklmnopqrstuvwxyz", command: "curl -H 'Authorization: Bearer abcdefghijklmnopqrstuvwxyz'" });
+    const output = redact({ note: "http://localhost:3000/x?token=private#secret", headers: { Cookie: "session=private" }, unknown: "sk-live-abcdefghijklmnopqrstuvwxyz", command: "curl -H 'Authorization: Bearer qZ9'" });
     expect(JSON.stringify(output)).not.toContain("private"); expect(JSON.stringify(output)).not.toContain("abcdefghijklmnopqrstuvwxyz");
+    expect(JSON.stringify(output)).not.toContain("qZ9");
     expect(redact("http://localhost:3000/x?limit=3")).toBe("http://localhost:3000/x?limit=3");
   });
   test("label 和 desc 双必填，Tier-1 阻断，Tier-2 无翻译门禁", () => {
