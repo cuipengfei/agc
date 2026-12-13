@@ -3673,3 +3673,19 @@
 ## [2026-12-12] ingest | OMP Mnemopi Consolidation 生命周期
 - Disposition: Update
 - Raw: raw/omp-mnemopi/2026-12-12-mnemopi-degrade-forget-and-prompt-audit.md
+
+## [2026-12-13] ingest | OMP 19.6.0 版本综述
+- Disposition: New
+- Raw: raw/omp/2026-12-13-omp-19-6-0-release-notes.md
+- Created: wiki/omp/release-19-6-0.md
+
+## [2026-12-13] ingest | OMP 19.6.0 配置增量、/precise 门控与 Shake 配对折叠
+- Disposition: New; Update
+- Raw: raw/omp-config/2026-12-13-omp-19-6-0-config-precise-and-shake-audit.md
+- Created: wiki/omp-config/release-config-changes-19-6-0.md; wiki/omp-modes/precise-mode-and-corner-cut-gating.md
+- Updated: wiki/omp-config/config-key-census.md; wiki/omp-config/compaction-methods-and-history-uri.md
+
+## [2026-12-13] ingest | GitHub Copilot 决策模型公开预览、本机实测与 OpenCode Go 价格变更
+- Disposition: Update
+- Raw: raw/copilot-gateway/2026-12-13-copilot-decision-models-ga-preview-and-live-check.md
+- Updated: wiki/copilot-gateway/systemone-route-judge-chain-and-omp-config.md; wiki/copilot-gateway/copilot-changelog-2026-12.md

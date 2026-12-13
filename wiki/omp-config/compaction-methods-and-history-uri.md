@@ -1,8 +1,8 @@
 # OMP Compaction Methods & History URI Tool Support
 
-> Sources: can1357/oh-my-pi source code at `/home/cpf/code-inside/oh-my-pi` (`d2c894854d`), 2026-10-09; installed `@oh-my-pi/pi-coding-agent` 18.8.7 source, 2026-10-10; OMP session JSONL `01a1163e` + log `omp.2026-10-10.41920.log`, 2026-10-10; 本机 oh-my-pi 源码直读（换窗门控、前瞻带宽、裁剪保护区）, 2026-11-01; installed `@oh-my-pi/pi-coding-agent` 19.0.1 source + session JSONL + log `omp.2026-11-21.<PID>.log`, 2026-11-21; oh-my-pi v19.4.6 与 v19.4.9 release notes, 2026-12-06 至 2026-12-08
-> Raw: [compaction methods and history URI (2026-10-09)](../../raw/omp-config/2026-10-09-compaction-methods-and-history-uri.md); [experimental context management (2026-09-11)](../../raw/omp-config/2026-09-11-experimental-context-management.md); [experimental context deep dive (2026-09-12)](../../raw/omp-config/2026-09-12-experimental-context-deep-dive.md); [Vibe mode 关闭实验性 rollover (2026-10-10)](../../raw/omp-config/2026-10-10-vibe-mode-disables-experimental-rollover.md); [OpenAI Responses API Compaction 官方指南、Codex 源码与社区取舍摘录](../../raw/openai-api/2026-10-24-responses-compaction-docs-and-community.md); [OMP 换窗与裁剪机制](../../raw/omp-config/2026-11-01-omp-experimental-rollover-and-prune-mechanics.md); [OMP 19.0.1 自动换窗运行取证](../../raw/omp-config/2026-11-21-omp-19-rollover-runtime-forensics.md); [OMP v19.4.6 Release Notes 摘录](../../raw/omp/2026-12-06-omp-19-4-6-release-notes.md); [OMP v19.4.9 发布说明摘录](../../raw/omp/2026-12-08-omp-19-4-9-release-notes.md)
-> Updated: 2026-12-08
+> Sources: can1357/oh-my-pi source code at `/home/cpf/code-inside/oh-my-pi` (`d2c894854d`), 2026-10-09; installed `@oh-my-pi/pi-coding-agent` 18.8.7 source, 2026-10-10; OMP session JSONL `01a1163e` + log `omp.2026-10-10.41920.log`, 2026-10-10; 本机 oh-my-pi 源码直读（换窗门控、前瞻带宽、裁剪保护区）, 2026-11-01; installed `@oh-my-pi/pi-coding-agent` 19.0.1 source + session JSONL + log `omp.2026-11-21.<PID>.log`, 2026-11-21; oh-my-pi v19.4.6 与 v19.4.9 release notes, 2026-12-06 至 2026-12-08; `@oh-my-pi/pi-agent-core` v19.6.0 `shake.ts` 源码直读与 v19.6.0 release notes, 2026-12-13
+> Raw: [compaction methods and history URI (2026-10-09)](../../raw/omp-config/2026-10-09-compaction-methods-and-history-uri.md); [experimental context management (2026-09-11)](../../raw/omp-config/2026-09-11-experimental-context-management.md); [experimental context deep dive (2026-09-12)](../../raw/omp-config/2026-09-12-experimental-context-deep-dive.md); [Vibe mode 关闭实验性 rollover (2026-10-10)](../../raw/omp-config/2026-10-10-vibe-mode-disables-experimental-rollover.md); [OpenAI Responses API Compaction 官方指南、Codex 源码与社区取舍摘录](../../raw/openai-api/2026-10-24-responses-compaction-docs-and-community.md); [OMP 换窗与裁剪机制](../../raw/omp-config/2026-11-01-omp-experimental-rollover-and-prune-mechanics.md); [OMP 19.0.1 自动换窗运行取证](../../raw/omp-config/2026-11-21-omp-19-rollover-runtime-forensics.md); [OMP v19.4.6 Release Notes 摘录](../../raw/omp/2026-12-06-omp-19-4-6-release-notes.md); [OMP v19.4.9 发布说明摘录](../../raw/omp/2026-12-08-omp-19-4-9-release-notes.md); [OMP 19.6.0 配置增量、/precise 门控与 Shake 配对折叠源码取证](../../raw/omp-config/2026-12-13-omp-19-6-0-config-precise-and-shake-audit.md); [OMP v19.6.0 Release Notes 摘录](../../raw/omp/2026-12-13-omp-19-6-0-release-notes.md)
+> Updated: 2026-12-13
 
 ## Overview
 
@@ -27,6 +27,8 @@ OMP 提供五种本地压缩方法（remote、snapcompact、handoff、shake、so
 19.4.6 起失败切换语义收紧：remote 压缩首次失败后立即尝试 `compaction.methodOrder` 中的下一种方法；19.4.6 之前会在 provider 自身重试之后回放同一个失败的 remote 压缩多轮，把会话阻塞数分钟（#21885，v19.4.6 release notes）。
 
 19.4.9 发布说明记录两项 remote 压缩缓存修复（本机尚未安装该版本）：GPT-6.2 Sol 与 Azure OpenAI 的 V2 远程压缩改为复用正常对话回合的 prompt cache（#22097）；Codex 与 OpenAI 远程压缩发送与正常回合一致的 Text Verbosity 与 Responses Lite/full 请求格式，且在 GPT-6 会话中途切换思考强度后仍保持缓存复用。
+
+19.6.0 起 `shake` 不再原地改写 `toolCall.arguments`（`pi-agent-core/src/compaction/shake.ts:20-23,147-150`）：旧版插入的 `[shaken ~N tokens …]` 占位文本会被模型复制到后续工具调用参数中；新版回收超大工具调用输入时，将成对的 `(toolCall, toolResult)` 交互一起折叠为一个清空后的 `toolCall` 加上运行框架提示 `[collapsed 1 tool call (<toolName>) — recover: ...]`。同期 `/switch` 与 Alt+P 切模型改为立即生效，即使上下文超出新模型窗口也先完成切换，压缩推迟到下一条消息前按 `spotlight → shake` 执行，取消压缩不再取消切换。
 
 ## soft vs handoff
 
