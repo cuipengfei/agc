@@ -3761,3 +3761,7 @@
 - Disposition: Update
 - Raw: raw/ai-coding-agents/2026-12-13-pstack-recall-ketchup-current-skills.md
 - Updated: pstack 执行记录、抗压缩与跨会话恢复
+
+## [2026-12-13] ingest | System Design 与 Software Architecture 的界线及代表流派
+- Disposition: New
+- Raw: raw/software-architecture/2026-12-13-system-design-vs-software-architecture-schools.md

@@ -879,3 +879,11 @@ Karpathy LLM Wiki 模式的结构、论证与标准化（OKF），以及沿该�
 |---------|---------|---------|
 | [家庭 Wi-Fi 诊断手册](home-network/home-wifi-diagnosis-playbook.md) | 测量顺序（射频→空载延迟→DNS→满载）、Fake-IP 下纯 IP 测量、TUN 折叠 traceroute、本机 2.4G/5G 对照（满载延迟 44.35→2 ms，三流 185.9→223 Mbps）、处置优先级与凭据规范 | 2026-12-06 |
 | [光猫 Web 接口与字段判据](home-network/fiberhome-hg6045f3-web-api.md) | HG6045F3 的 ajaxmethod 登录流程与接口清单、光功率 -25.09 dBm 读数与六次采样稳定性、IPv6 前缀未下发、运营商私网 WAN、area_code 与 ITMS 域名不一致 | 2026-12-06 |
+
+## software-architecture
+
+软件架构与系统设计的概念界线、代表流派、现实约束与邻近领域对照。
+
+| Article | Summary | Updated |
+|---------|---------|---------|
+| [System Design 与 Software Architecture 的界线及代表流派](software-architecture/system-design-vs-software-architecture.md) | Fowler、Uncle Bob、Neal Ford 对两词的界定；多视图缩放（4+1、C4）、代码复杂度（Parnas、Ousterhout）、分布式数据（Kleppmann）、系统评审与组织拓扑（ATAM、Team Topologies、Hohpe、Brooks）四派对照；阻力来源分化、三项现实约束与三个邻近领域 | 2026-12-13 |
