@@ -286,14 +286,14 @@
       "updatedAt": "2026-12-13T04:50:14.300Z"
     },
     "diagram-design": {
-      "commit": "bf8074d0449c4a1a959053a9362a2de6feb064c2",
+      "commit": "649625125295c9befca4151a6c06838d2f735fd4",
       "installedAt": "2026-09-07T13:20:44.395Z",
-      "skillFolderHash": "22078b40f8d0152aefe5d8624ae52586e9f3a139",
+      "skillFolderHash": "0f19676e7ddc6b78ac063fdd0033a8b014f838ac",
       "skillPath": "skills/diagram-design/SKILL.md",
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "updatedAt": "2026-12-13T03:34:06.213Z"
+      "updatedAt": "2026-12-14T12:26:15.342Z"
     },
     "domain-modeling": {
       "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
@@ -761,14 +761,14 @@
       "updatedAt": "2026-11-12T13:45:59.494Z"
     },
     "open-code-review": {
-      "commit": "d924178d2637413fbf924d138922a59a778c2c5a",
+      "commit": "c1786c228e66477ab8dad8a6731b1491686b5c05",
       "installedAt": "2026-11-24T15:45:26.830Z",
-      "skillFolderHash": "ec0c7409be96032fb1c8edb3260eb8d78e494fa2",
+      "skillFolderHash": "ed5a262e1b95f559c5287da34949a1cfa5aeef40",
       "skillPath": "skills/open-code-review/SKILL.md",
       "source": "alibaba/open-code-review",
       "sourceType": "github",
       "sourceUrl": "https://github.com/alibaba/open-code-review.git",
-      "updatedAt": "2026-12-11T14:59:35.816Z"
+      "updatedAt": "2026-12-14T12:26:15.452Z"
     },
     "open-code-review-delegate": {
       "commit": "959f8f5bb6fca717d4af05996103ad960a77cc99",
@@ -1236,15 +1236,15 @@
       "updatedAt": "2026-12-13T04:50:14.326Z"
     },
     "setup-matt-pocock-skills": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
       "installedAt": "2026-07-05T14:33:58.685Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "d14c4967adc140222e740cacb0080c1e1bad83b3",
+      "skillFolderHash": "c85acd4903824897834415e21a54643ca9b9c4c9",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.328Z"
+      "updatedAt": "2026-12-14T12:26:12.615Z"
     },
     "setup-pre-commit": {
       "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
