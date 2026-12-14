@@ -43,6 +43,10 @@
   "label": null,
   "desc": "保存命名的模型预设；每个预设记录角色分配和默认思考档位，可由 `/modelpreset` 或模型选择器整体保存与切换。"
  },
+ "modelPreset": {
+  "label": null,
+  "desc": "新会话默认使用的模型预设名，由 `/modelpreset switch` 设置、`/modelpreset clear` 清除。预设按名字记录在会话里，只覆盖它写明的角色：未写的角色回退 `modelRoles`，写 `null` 的角色被清空；同名预设在不同配置层整条覆盖，`--config` 覆盖层优先。"
+ },
  "modelTags": {
   "label": null,
   "desc": "角色（role）显示元数据表：给内置或自定义 role 覆盖显示名、颜色、是否隐藏等属性；record 的键名本身也会成为模型选择器里可分配的自定义 role。"
@@ -1771,10 +1775,6 @@
   "label": "Ask",
   "desc": "是否启用 ask 工具进行交互式用户提问"
  },
- "out.enabled": {
-  "label": "任务中途回复",
-  "desc": "允许 agent 向 out:// 写入回复，在继续执行任务的同时向用户显示消息。未显式配置时，交互式 TUI 默认开启，print、RPC 和 ACP 模式默认关闭。"
- },
  "tools.intentTracing": {
   "label": "意图追踪",
   "desc": "是否要求 agent 在执行每个工具调用前描述其意图"
@@ -3000,7 +3000,7 @@
     "desc": "切换本会话模型"
    },
    "modelpreset": {
-    "desc": "保存并切换模型预设（角色模型 + thinking 等级）"
+    "desc": "保存、切换与清除模型预设（角色模型 + thinking 等级）；clear 回到配置的角色模型。"
    },
    "move": {
     "desc": "把当前会话移动到其他目录"

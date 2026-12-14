@@ -207,19 +207,29 @@
         "auto-prewalk/classifier.ts:90-118"
       ]
     },
-    "toolInterceptor.rules": {
-      "version": "19.4.1",
+    "modelPreset": {
+      "version": "19.6.1",
       "paths": [
-        "tools/settings.ts:16-56",
+        "config/model-settings.ts:215",
+        "config/model-presets.ts:5-15,85-99,380-414",
+        "config/settings.ts:2449-2532"
+      ]
+    },
+    "toolInterceptor.rules": {
+      "version": "19.6.1",
+      "paths": [
+        "tools/settings.ts:10,14,45-56",
         "tools/settings.ts:69-148",
-        "tools/settings.ts:525-541",
-        "tools/tool-interceptor.ts:87-118",
+        "tools/settings.ts:559-570",
+        "prompts/judge/tool-interceptor.json:1",
+        "tools/tool-interceptor.ts:109-118",
+        "tools/tool-interceptor.ts:141-152",
         "tools/tool-interceptor.ts:223-311",
-        "session/session-tools.ts:1382-1411",
-        "speculation/host.ts:76-86",
-        "cursor.ts:508-527",
-        "cursor.ts:1314-1328",
-        "extensibility/extensions/wrapper.ts:417-450"
+        "session/session-tools.ts:1547-1566",
+        "speculation/host.ts:55-77",
+        "cursor.ts:514-530",
+        "cursor.ts:1320-1329",
+        "extensibility/extensions/wrapper.ts:484-517"
       ]
     },
     "wait.idleTimeout": {
