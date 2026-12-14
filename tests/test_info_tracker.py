@@ -346,6 +346,7 @@ class InfoTrackerTests(unittest.TestCase):
         failed = payload["sources"]["releases"]
         self.assertEqual(failed["status"], "error")
         self.assertTrue(any(REPO in error for error in failed["errors"]))
+        self.assertEqual(failed["changes"], [])
 
         code, payload = self._invoke()
 

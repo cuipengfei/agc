@@ -208,16 +208,25 @@ def collect(state_dir: Path, config, *, max_workers: int = DEFAULT_MAX_WORKERS) 
             results = list(executor.map(run, config))
 
     next_repos = dict(state["repos"])
-    any_updated = False
+    updated_keys = set()
     for key, updated, new_changes, error in results:
         if updated is not None:
             next_repos[key] = updated
-            any_updated = True
+            updated_keys.add(key)
         changes.extend(new_changes)
         if error is not None:
             errors.append(error)
-    if any_updated:
-        _write_json(state_path, {**state, "repos": next_repos})
+    if updated_keys:
+        try:
+            _write_json(state_path, {**state, "repos": next_repos})
+        except OSError as exc:
+            # 状态没落盘，这次的变更下次还会被发现，所以不能报告。
+            changes.clear()
+            errors.extend(
+                f"{source['owner']}/{source['repo']}: {exc}"
+                for source in config
+                if source["repo"] in updated_keys
+            )
 
     changes.sort(key=lambda item: item["published_at"])
     return {"status": "error" if errors else "ok", "changes": changes, "errors": errors}
