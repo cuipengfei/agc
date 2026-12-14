@@ -21,6 +21,7 @@ changelog = importlib.import_module("github_copilot_changelog")
 URL = "https://blog.github.com/changelog/"
 CONFIG = {"url": URL, "label": "copilot", "backfill_days": 28}
 CUTOFF = "2026-10-14T12:00:00Z"
+NOW = datetime(2026, 11, 11, 12, tzinfo=timezone.utc)
 
 
 def post(identifier, published, content="<p>body</p>", title="Copilot update", modified=None):
@@ -85,6 +86,9 @@ class CopilotChangelogTests(unittest.TestCase):
         patcher = mock.patch.object(urllib.request, "urlopen", side_effect=self.fetch)
         patcher.start()
         self.addCleanup(patcher.stop)
+        clock = mock.patch.object(changelog, "datetime", wraps=datetime)
+        clock.start().now.return_value = NOW
+        self.addCleanup(clock.stop)
 
     def fetch(self, request, timeout):
         self.assertEqual(timeout, 30)
@@ -107,7 +111,7 @@ class CopilotChangelogTests(unittest.TestCase):
         self.pages.update({article["url"]: article_page(article) for article in articles})
 
     def test_first_run_backfills_28_days_and_saves_cutoff(self):
-        now = datetime(2026, 11, 11, 12, tzinfo=timezone.utc)
+        now = NOW
         articles = [post(identifier, published.isoformat().replace("+00:00", "Z")) for identifier, published in (
             (2, now - timedelta(days=1)),
             (1, now - timedelta(days=28)),
@@ -116,9 +120,7 @@ class CopilotChangelogTests(unittest.TestCase):
         articles[0]["title"] = "New &amp; improved"
         self.serve(articles)
 
-        with mock.patch.object(changelog, "datetime", wraps=datetime) as clock:
-            clock.now.return_value = now
-            result = changelog.collect(self.state_dir, CONFIG)
+        result = changelog.collect(self.state_dir, CONFIG)
 
         self.assertEqual(result["status"], "ok")
         self.assertEqual([item["id"] for item in result["changes"]], [articles[1]["id"], articles[0]["id"]])
@@ -205,7 +207,7 @@ class CopilotChangelogTests(unittest.TestCase):
         self.assertEqual(state, {"cutoff": CUTOFF, "articles": {article["id"]: article}})
 
     def test_full_content_changes_are_detected_without_modified_timestamp_changes(self):
-        original = post(1, "2026-09-01T00:00:00Z", content='<p><a href="/old">Open</a></p>')
+        original = post(1, "2026-11-05T00:00:00Z", content='<p><a href="/old">Open</a></p>')
         self.seed({original["id"]: original})
         current = {**original, "content": '<p><a href="/new">Open</a></p>'}
         recent = post(2, "2026-11-01T00:00:00Z")
@@ -249,6 +251,18 @@ class CopilotChangelogTests(unittest.TestCase):
                 self.assertIn("GitHub Copilot changelog", result["errors"][0])
                 self.assertEqual((self.state_dir / "state.json").read_bytes(), original_bytes)
 
+    def test_articles_outside_the_recheck_window_are_not_refetched(self):
+        old = post(1, "2026-09-01T00:00:00Z")
+        recent = post(2, "2026-11-01T00:00:00Z")
+        self.seed({old["id"]: old})
+        self.serve([recent])
+        self.pages[old["url"]] = article_page({**old, "content": "<p>edited</p>"})
+
+        result = changelog.collect(self.state_dir, CONFIG)
+
+        self.assertEqual([item["id"] for item in result["changes"]], [recent["id"]])
+        self.assertNotIn(old["url"], self.requests)
+
     def test_empty_archive_is_an_error_and_creates_no_state(self):
         self.pages[URL] = "<html><body>unavailable</body></html>"
 
@@ -277,7 +291,6 @@ class CopilotChangelogTests(unittest.TestCase):
     def test_runner_includes_configured_changelog_and_propagates_failure(self):
         import run
 
-        now = datetime(2026, 11, 11, 12, tzinfo=timezone.utc)
         article = post(1, "2026-11-01T00:00:00Z")
         self.serve([article])
         (self.state_dir / "sources.json").write_text(json.dumps({
@@ -291,9 +304,7 @@ class CopilotChangelogTests(unittest.TestCase):
             mock.patch.object(run.release, "collect", return_value=copy.deepcopy(unchanged)),
             mock.patch.object(run.copilot_pricing, "collect", return_value=copy.deepcopy(unchanged)),
             mock.patch.object(run.opencode_pricing, "collect", return_value=copy.deepcopy(unchanged)),
-            mock.patch.object(changelog, "datetime", wraps=datetime) as clock,
         ):
-            clock.now.return_value = now
             with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
                 code = run.main(self.state_dir)
             payload = json.loads(output.getvalue())
