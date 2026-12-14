@@ -345,6 +345,18 @@ providers:
           - image
         contextWindow: 1048576
         maxTokens: 65536
+      - id: gemini-4-argon
+        compactionModel: copilot-api/gpt-6.1-terra
+        name: Gemini 4 Argon (AI Studio)
+        reasoning: true
+        thinking:
+          mode: effort
+          efforts: [low, medium, high]
+        input:
+          - text
+          - image
+        contextWindow: 1048576
+        maxTokens: 32768
   gemini-web-local:
     baseUrl: http://127.0.0.1:8083/v1
     api: openai-completions
