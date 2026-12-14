@@ -3787,3 +3787,10 @@
 - Updated: Markdown 标题的 TUI 渲染：彩色 ### 的来源与两种消除方式
 - Updated: OMP 内建工具全集、会话暴露边界与内部地址空间
 - Updated: OMP 内置 slash 命令全表（v18.1.10 快照 82 条；2026-10-10 当前 blob core registry 85 条；19.6.0 registry 95 条）
+
+## [2026-12-14] ingest | OMP 本地英文语音输入部署手册与原生语音全景对照
+- Disposition: New; Update
+- Raw: raw/omp/2026-12-14-fluid-speech-pro-github-install-and-docker-audio.md; raw/omp/2026-12-14-omp-voice-architecture-and-benchmarks.md
+- Created: OMP 本地英文语音输入部署手册（无 Hugging Face / Docker Desktop Hyper-V）
+- Created: OMP 原生语音架构、模型评测与 Windows Voice Access 对照
+- Updated: OMP /model 内置端侧模型目录（local-inference）

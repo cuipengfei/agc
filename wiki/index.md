@@ -667,7 +667,7 @@ Herdr 终端 workspace 管理器与 Plannotator 可视审查/标注工具链的 
 
 ## omp
 
-OMP judgment 子系统、TypeSafe/Jev 集成与 eval 求值 helper，输入预测引擎、Rust/TS 架构与 Node-API 绑定的行为边界，界面图标三档预设与字形注入，`/model` 内置端侧模型目录，全量环境变量参考，`agent.db`/`history.db` 两个长期存储库的表归属与索引级修复，从源码本地构建的依赖、步骤、产物与验证，以及子 agent 工作区隔离与 ovnfs 后端接入。
+OMP judgment 子系统、TypeSafe/Jev 集成与 eval 求值 helper，输入预测引擎、Rust/TS 架构与 Node-API 绑定的行为边界，界面图标三档预设与字形注入，`/model` 内置端侧模型目录，原生语音架构、无 Hugging Face / Docker Desktop Hyper-V 本地英文听写部署与 Windows Voice Access 对照，全量环境变量参考，`agent.db`/`history.db` 两个长期存储库的表归属与索引级修复，从源码本地构建的依赖、步骤、产物与验证，以及子 agent 工作区隔离与 ovnfs 后端接入。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
@@ -684,7 +684,7 @@ OMP judgment 子系统、TypeSafe/Jev 集成与 eval 求值 helper，输入预�
 | [Node-API and napi-rs in OMP](omp/napi-node-api.md) | Node-API（原 N-API）稳定 ABI 逐字定义与边界（限 Node.js、不跨平台）；Bun 属 napi-rs best-effort（continue-on-error）非 Node-API 保证；napi-rs 构建链（Rust 1.88+、#[napi]、平台分包）；pi-natives 用 @napi-rs/cli 3.7.2、napi_register_module_v1 证据 | 2026-09-27 |
 | [OMP judgment 对 chat 类 judge 的无 schema 文本解析机制](omp/judgment-chat-llm-parsing.md) | 普通 chat 模型当 judge 时不发 response_format/json_schema/text.format；temperature 0 + disableReasoning + maxTokens 4096 首次裸文本，prompt 约定关键词回答，三组解析器（choice/noul/score）取最早合法关键词，解析失败重试才挂 submit_judgment tool；与 jev /v1/systemone 路由分界；2026-11-09 起本机 judge 为 `c8787/gpt-6-luna-decisions`，chat 类 judge 因 native-only 规则不再参与 | 2026-11-09 |
 | [OMP 本地构建：依赖、步骤、产物与验证](omp/local-build.md) | Ubuntu x86_64 的 v18.8.7 构建流程：系统依赖先安装、Bun 1.4.3/rustup 与当前 shell PATH、HTTPS 源码/tag 检查、nightly-2026-10-06、Cargo ci stripped addon 与 Bun compile；内部 worker（daemon broker/LSP mux/text predict）随同一入口打包，SmolLM 权重与 tiny-model 运行库按需下载非构建产物；全局安装保持不变，源码/绑定/资源对照与 GLIBC 2.43/2.17 边界；隔离 shell 和 --version/--help 已验证，另一台机器完整复现未验证 | 2026-10-11 |
-| [OMP /model 内置端侧模型目录（local-inference）](omp/bundled-local-models.md) | 14 个端侧模型清单（三标题/五记忆/五听写/一朗读）、local.kdl seed 条目（api/base/bundle 原文）与各 dtype 的实测下载量组件分解、local://inference 子进程传输、设备 14 值与 [请求设备, cpu] 回退、Qwen3 ONNX 拒绝与 sherpa/kokoro 无 CUDA 路径；WSL2 RTX 3050 实测：驱动可见、CUDA 13 运行时库缺失、条件式回退结论 | 2026-10-26 |
+| [OMP /model 内置端侧模型目录（local-inference）](omp/bundled-local-models.md) | 14 个端侧模型清单（三标题/五记忆/五听写/一朗读）、local.kdl seed 条目（api/base/bundle 原文）与各 dtype 的实测下载量组件分解、local://inference 子进程传输、设备 14 值与 [请求设备, cpu] 回退、Qwen3 ONNX 拒绝与 sherpa/kokoro 无 CUDA 路径；WSL2 RTX 3050 实测：驱动可见、CUDA 13 运行时库缺失、条件式回退结论；2026-12-14 标注 STT/TTS 旧目录为 Outdated 并互链新版语音文章 | 2026-12-14 |
 | [OMP agent.db 与 history.db：存储职责、表归属与索引级损坏修复](omp/agent-storage-databases.md) | `agent.db` 22 张表按建表模块三分（凭据与缓存、会话统计、记忆流水线）、`cache` 表被凭据粘性/MCP 工具/扩展启动延迟三方共用与 30 天过期常量、`history.db` 表组成与提示历史消费方；警告链路（写失败只记日志并一次性通知监听器）；两轮 history.db 损坏分开记录（FTS5 层与索引层）、agent.db 索引层 REINDEX 修复与逐表摘要判据、安装时持有者闸与重新采集；REINDEX 只在 agent.db 验证、防护扩展自提交 0063020 起覆盖 agent.db 三件套；2026-12-06 补 19.4.6 凭据解锁等待不再持有 agent.db 写锁 | 2026-12-06 |
 | [OMP 界面图标：三档 symbolPreset 与 Glyph Protocol](omp/symbol-presets-and-glyph-protocol.md) | `symbolPreset` 枚举 unicode/nerd/ascii（默认 unicode，本机 nerd）；277 个符号键分 24 类；nerd 档仅图标换私有区码位、制表符与进度条仍为 Unicode；自带 270 个轮廓（JetBrainsMono NFM 2.304 / Nerd Fonts 3.5.1，upm 1000、aw 600、lh 1320）；APC `25a1` 四动词握手、三段私有区、确认码位 0xf0d57（icon.omp）；与 emoji 短码表分界；未实跑切换效果 | 2026-11-07 |
 | [OMP 子 agent 工作区隔离：原生后端、ovnfs 接入与合并时机](omp/subagent-workspace-isolation.md) | 三层开关与生效条件；Linux 后端顺序与本机 overlay 可用性；ovnfs 三个作用点、管理协议版本与无静默回退；运行期间写入工作区、结束时一次捕获，合并阶段根仓库一次、嵌套仓库分别应用；`detachGitDir` 使原生隔离拥有独立 git 元数据；`bash.gitGuard` 默认关闭；本机 18.18.1 两个开关均关 | 2026-11-08 |
@@ -701,6 +701,8 @@ OMP judgment 子系统、TypeSafe/Jev 集成与 eval 求值 helper，输入预�
 | [OMP 19.5.1：按使用行为看变化](omp/release-19-5-1.md) | 新增输出 schema 与 git:// 读修订、首轮技能召回改搜用户输入、/handoff --local 简报用 @绝对路径附到新会话 | 2026-12-12 |
 | [OMP 19.6.0 版本综述：`/precise` 模式、`persistent` 推理、Copilot 决策模型与 Usage Lines](omp/release-19-6-0.md) | /precise 自动防偷工减料、Codex persistent 推理与 GPT-6.3 Astra、原生 Copilot 决策模型、Usage Lines 迁移、git://show、Shake 配对折叠、即时切模型与守护进程隔离 | 2026-12-13 |
 | [OMP 19.6.1 版本综述：模型预设隔离、共享工作树子代理、TUI 指令块与 `wait.watchdog` 缺码考证](omp/release-19-6-1.md) | /modelpreset 会话按名绑定与 clear、子代理共享工作树、wait 合并卡片、wait.watchdog 缺码考证、prompt cache 复用、TUI callout/H3-H6 与 out:// 移除 | 2026-12-14 |
+| [OMP 本地英文语音输入部署手册（无 Hugging Face / Docker Desktop Hyper-V）](omp/voice-input-docker-hyperv-setup.md) | 面向无 WSL、Docker Desktop (Hyper-V)、HF 屏蔽仅通 GitHub 的 agent 执行手册：GitHub 原版 8 文件（Loquela `tokens.txt`→`vocab.txt`、snakers4 Silero VAD，排除 TypeWhisper 魔改包）与官方 SHA-256 校验、Windows→容器麦克风三分支（PulseAudio TCP / FFmpeg 推流 / USB-IP，标明待目标机实跑）、OMP 配置与 4 步完成判据、837 MB 磁盘与 493 MiB 匿名内存实测基线 | 2026-12-14 |
+| [OMP 原生语音架构、模型评测与 Windows Voice Access 对照](omp/native-voice-and-windows-comparison.md) | OMP 19.6.1 语音三通道隔离（Dictation / Speech+`omp say`+`tts` / `/live`）、`speech.mode` 三档与 `SpeakableStream` 不认中文全角标点边界、7 本地 + 18 云端 STT 与 `local/phonon-31m`/云端 TTS 全量清单与中英分档评级、上游低频更新史，以及与 Windows 11 原生 Voice Access（普通 PC vs Copilot+ PC Fluid Dictation，区分 Win+H）的同尺对照 | 2026-12-14 |
 
 ## tokscale
 

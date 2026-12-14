@@ -1,8 +1,8 @@
 # OMP /model 内置端侧模型目录（local-inference）
 
-> Sources: 本会话取证（本机 @oh-my-pi/pi-catalog 与 @oh-my-pi/pi-coding-agent 安装源码直读）, 2026-10-25; 本会话实测（WSL2 设备与 CUDA 运行时状态、Hugging Face blobs API 载重探测）, 2026-10-25
-> Raw: [bundled-local-models-catalog](../../raw/omp/2026-10-25-bundled-local-models-catalog.md)
-> Updated: 2026-10-26
+> Sources: 本会话取证（本机 @oh-my-pi/pi-catalog 与 @oh-my-pi/pi-coding-agent 安装源码直读）, 2026-10-25; 本会话实测（WSL2 设备与 CUDA 运行时状态、Hugging Face blobs API 载重探测）, 2026-10-25; `can1357/oh-my-pi@0bc4fde7` 与本机 `omp/19.6.1` 语音目录核查, 2026-12-14
+> Raw: [bundled-local-models-catalog](../../raw/omp/2026-10-25-bundled-local-models-catalog.md); [omp-voice-architecture-and-benchmarks](../../raw/omp/2026-12-14-omp-voice-architecture-and-benchmarks.md)
+> Updated: 2026-12-14
 
 `/model` 选择器里的 `local` provider 携带 14 个内置端侧模型。它们的 provider 登记为 `"local"`，模型条目带 `api="local-inference" base-url="local://inference" bundle="always"`（`local.kdl:3-7`），每次请求直接送到本机子进程推理，与远端模型同表展示。标注的来源路径：`@oh-my-pi/pi-catalog` 的 `src/compat/rules/providers/local.kdl`、`@oh-my-pi/pi-coding-agent` 的 `src/{tiny,stt,tts}/` 与 `src/tiny/device.ts`、`tiny/worker.ts`、`tiny/local-inference-api.ts`、`src/subprocess/worker-runtime.ts`；缓存目录实现在 `@oh-my-pi/pi-utils` 的 `src/dirs.ts`。
 
@@ -28,6 +28,9 @@ kind 归属由 `local.kdl:108-116` 确定（kokoro→tts；parakeet/nemotron/whi
 | `kokoro` | tts | `tts` 工具朗读文字；Kokoro-82M，`sampleRate: 24_000`，12 种内置音色 | 92.9 MB（92.4 + 0.5 音色 af_heart.bin） | onnx-community/Kokoro-82M-v1.0-ONNX |
 
 下载量对照说明：whisper 三档的注册表 `sizeHint`（~60/~190/~600 MB）与实测加总 81.1/253.3/763.2 MB 有出入；kokoro 注释说 `weights ~100 MB`，实测 92.4 + 0.5；`qwen2.5-1.5b` 的 q4 导出（1787.6 MB）大于其 int8 导出（1579.0 MB），是上游仓库排布。八个语言模型（tiny 类）可同时进入 `tiny`、`memory`、`judge` 三个角色（见角色一节），五个 stt 只服务 `dictation`，一个 tts 只服务 `speech`。
+
+> **Status: Outdated** (2026-12-14)
+> 上表中 STT 与 TTS 条目为 2026-10-25 快照，截至 OMP `19.6.1`（`can1357/oh-my-pi@0bc4fde7`）已被上游替换：本地 STT 扩充至 7 档（默认由 `parakeet-tdt-0.6b-v3` 升级为 `local/fluid-speech-pro` 并配套 `istupakov/silero-vad-onnx`，新增 `parakeet-tdt-0.6b-v2` 与 `gigaam-multilingual-v2`）；本地 TTS 已由 `kokoro`（`kokoro-js`）整体替换为原生 Rust `omp-natives` 驱动的 `local/phonon-31m`（64.5 MB GGUF q8，约 68 MB 含 12 音色）。新版语音目录、评测与无 Hugging Face 部署见 [OMP 原生语音架构、模型评测与 Windows Voice Access 对照](native-voice-and-windows-comparison.md) 及 [OMP 本地英文语音输入部署手册（无 Hugging Face / Docker Desktop Hyper-V）](voice-input-docker-hyperv-setup.md)。
 
 ## 「local」的运行机制
 
@@ -111,3 +114,5 @@ libcuda.so.1      => /usr/lib/wsl/lib/libcuda.so.1
 - [OMP predictive text engine](predictive-text-engine.md) — 另一套本地小模型子系统（输入预测），与本目录的 tiny/local-inference 干线不同
 - [OMP 环境变量全量参考](env-variables-reference.md) — `PI_TINY_DEVICE` / `PI_TINY_DTYPE` 的官方文档行与镜像关系
 - [OMP judge 角色链解析与 jev-latest 400 根因](judge-role-chain-and-jev-latest-400.md) — judge 角色的候选链解析，说明 judge 接受 tiny 之外的在线候选
+- [OMP 原生语音架构、模型评测与 Windows Voice Access 对照](native-voice-and-windows-comparison.md) — OMP `19.6.1` 语音三通道、7 本地 + 18 云端 STT 与 `local/phonon-31m` TTS 目录及 Windows Voice Access 对比
+- [OMP 本地英文语音输入部署手册（无 Hugging Face / Docker Desktop Hyper-V）](voice-input-docker-hyperv-setup.md) — 无 Hugging Face 环境下基于 GitHub 原版 8 文件与 Docker Hyper-V 音频桥的本地听写部署步骤
