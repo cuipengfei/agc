@@ -1,9 +1,9 @@
 name: Tern maintenance checks
 on:
   push:
-    paths: ['tools/tern-maintain/**', 'tools/wiki-check/**', 'wiki/**', 'raw/**', '.agents/skills/tern-font-only-deploy/**', '.github/workflows/tern-maintain.yml', '.pre-commit-config.yaml']
+    paths: ['tools/tern-maintain/**', 'tools/wiki-check/**', 'wiki/**', 'raw/**', '.agents/skills/tern-font-only-deploy/**', '.github/workflows/tern-maintain.yml', '.pre-commit-config.yaml', 'tests/**', 'agents/vsc.py']
   pull_request:
-    paths: ['tools/tern-maintain/**', 'tools/wiki-check/**', 'wiki/**', 'raw/**', '.agents/skills/tern-font-only-deploy/**', '.github/workflows/tern-maintain.yml', '.pre-commit-config.yaml']
+    paths: ['tools/tern-maintain/**', 'tools/wiki-check/**', 'wiki/**', 'raw/**', '.agents/skills/tern-font-only-deploy/**', '.github/workflows/tern-maintain.yml', '.pre-commit-config.yaml', 'tests/**', 'agents/vsc.py']
 permissions:
   contents: read
 jobs:
