@@ -1,8 +1,8 @@
 # ICM Architect：用文件夹结构组织 agent 工作的 skill
 
-> Sources: [RinDig/icm-architect](https://github.com/RinDig/icm-architect) 的 README、SKILL.md、references、templates 与 scripts（快照提交 `8bc2f56`，2026-10-24）；[arXiv:2603.16021](https://arxiv.org/abs/2603.16021)（2026-03-17）；GitHub REST API 与 Issues/PR（2026-12-06）
-> Raw: [ICM Architect 仓库、论文与脚本边界摘录](../../raw/agent-tooling/2026-12-06-icm-architect-repo-and-paper.md)
-> Updated: 2026-12-06
+> Sources: [RinDig/icm-architect](https://github.com/RinDig/icm-architect) 的 README、SKILL.md、references、templates 与 scripts（快照提交 `8bc2f56`，2026-10-24）；[arXiv:2603.16021](https://arxiv.org/abs/2603.16021)（2026-03-17）；GitHub REST API 与 Issues/PR（2026-12-06、2026-12-14）；[Hidden Logic Lab 实测评审](https://www.hiddenlogiclab.com/reviews/icm-architect)（2026-12-08）；[jonathanmalkin/icm-field-guide](https://github.com/jonathanmalkin/icm-field-guide)（2026-12-14 读取）
+> Raw: [ICM Architect 仓库、论文与脚本边界摘录](../../raw/agent-tooling/2026-12-06-icm-architect-repo-and-paper.md); [Hidden Logic Lab 脚本实测评审摘录](../../raw/agent-tooling/2026-12-08-hidden-logic-lab-icm-architect-review.md); [ICM Architect 热度、作者主页与社区 Field Guide 选型摘录](../../raw/agent-tooling/icm-architect-traction-and-field-guide.md)
+> Updated: 2026-12-14
 
 ## 定位
 
@@ -90,6 +90,10 @@ System map 把 repo 或 vault 中的名词做成对象卡、动词做成流程�
 
 `viz.py` 还从 jsDelivr 加载 Cytoscape 与 Marked，查看页面需要联网；正文经 `marked.parse()` 后写入 `innerHTML`。把含敏感笔记的工作区直接生成 HTML 并发布，超出这套脚本能保证的范围。
 
+Hidden Logic Lab 在 2026-12-08 针对提交 `8bc2f5610d3843b3ffa31a142effe6b6337fef3c` 做了独立脚本实测：在三阶段 demo 中留空 `02_draft/output/`、提前放入 `03_review/output/final.md` 且不放 `check.md`，运行 `links.py` 仍输出 `7 files, 8 links and inputs checked, 0 broken` 并以 0 退出；对跳出工作区的相对路径 `../../../clean-outside/outside-note.md`，只要父目录 `clean-outside/` 存在同样放行，直到删掉该目录才以 1 退出。`index.py` 只列各阶段合同、不列 `output/` 产物；`quotes.py` 在英文最小测试中将删掉 `"not"` 的改写引文以退出码 1 拦下。四个脚本仅导入标准库（`json`、`os`、`re`、`sys`、`bisect`、`urllib.parse`、`pathlib`），未发现 `subprocess`、socket 客户端或 `urllib.request`；`viz.py` 生成的 `viz.html`（15,176 字节）从 jsDelivr 加载 `cytoscape@3.28.1` 与 `marked@12.0.0` 且无 `integrity` 属性。
+
+热度与作者背景方面，2026-12-08 Shields.io 徽章显示 `9.7k` stars，2026-12-14 GitHub REST API 实测为 `12169` stars、`1044` forks。作者账号 `RinDig`（显示名 `JV`）置顶仓库多为 LLM 心理测评与网络论据分析等社科研究，`README.md` 附带 Skool 社区 `Clief Notes`。
+
 论文与 README 对效果的表述需要分开看。论文认为顺序流程中由人逐步审核时，多 agent 框架带来不必要的工程开销；它没有报告在相同任务上与框架或单体提示词的受控对照。约 8,000 tokens 对 30k–50k tokens 的比较是上下文规模，不是质量或成本的因果测量。跨模型效果等价性也被论文列为未研究问题。
 
 作者在 `SKILL.md` 中明确划出边界：实时多 agent 协作、高并发多用户服务和流水线中段自动分支需要框架代码；ICM 面向顺序、有检查、可重复的知识工作。
@@ -150,6 +154,10 @@ walk test 是冷启动验证：一个没有记忆的 agent 只凭文件，能否
 不适合的场景：需要实时多 agent 协作、高并发多用户服务、自动条件分支或运行时重试；只做一次、没有稳定流程的工作；没有能力执行文件读写和检查的宿主；以及要求开箱即用、无需维护文件约定的团队。
 
 与 LangGraph 一类运行时相比，差异在执行层：LangGraph 提供共享状态、节点与边、持久化、暂停恢复、streaming 与 human-in-the-loop 的运行支持；ICM Architect 提供文件约定、模板和检查点写法，执行仍由宿主 agent 完成。与普通带 `AGENTS.md` 的项目相比，它增加了编号阶段、每阶段合同、factory/product 分离、`check.md` 与 walk test 这套结构；这些约定可以由任何项目自行采用。
+
+社区伴随仓库 `jonathanmalkin/icm-field-guide` 把前置选型拆成五档最小机制：普通文件或清单 → 保存的提示词或 skill → ICM 工作区 → 确定性软件或自动化平台 → 混合方案（ICM 管人工审核部分，软件管系统动作），并用五个准入问题筛人：重复单位、需人工编辑的产物、交接点、权威事实与动作归属（CRM/仓库/数据库继续管实时事实与事务），以及文件系统扛不住的边界（并发写入、自动分支、凭据、敏感数据外泄与不可逆操作）。
+
+编码场景边界：日常写功能、修 bug、重构等开发主循环少有固定顺序流水线，依赖频繁试错、测试验证与并发编辑，不适合用 ICM 编排。与代码库沾边的是外围场景——用 `System map` 整理概念与改动影响地图，或用 `Restructure` 盘点整理多仓库目录；但静态 Markdown 卡片随代码改动容易漂移，精确调用关系与影响面分析仍应依赖 LSP 或源码级索引工具。
 
 ## See Also
 

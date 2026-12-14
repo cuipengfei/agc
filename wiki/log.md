@@ -3773,3 +3773,7 @@
 - Created: antigravity-cli 的 150000 字节重放上限：五类触发路径与恢复语义
 - Updated: OMP `antigravity-cli`：把 Google Antigravity CLI 包装成 ACP provider
 - Updated: OMP Hooks vs Extensions
+
+## [2026-12-14] ingest | ICM Architect：用文件夹结构组织 agent 工作的 skill
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-08-hidden-logic-lab-icm-architect-review.md; raw/agent-tooling/icm-architect-traction-and-field-guide.md
