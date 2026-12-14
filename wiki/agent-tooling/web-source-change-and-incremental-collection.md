@@ -1,8 +1,8 @@
 # Web 信息源变更后的增量采集设计
 
-> Sources: 本仓库 info-tracker 采集器源码、测试与运行记录，2026-12-07 至 2026-12-08；GitHub Blog 官方页面与 Feed 直读，2026-12-07；本仓库 info-tracker 两次超时运行与手工增量核对，2026-12-10; 本仓库 info-tracker 两个采集器的前后基准与端到端运行, 2026-12-12
-> Raw: [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md); [info-tracker 300 秒超时：触发形态与手工增量降级](../../raw/agent-tooling/2026-12-10-info-tracker-timeout-and-manual-incremental.md); [info-tracker 采集器性能修复：基线、根因、前后对比与端到端摘录](../../raw/agent-tooling/2026-12-12-info-tracker-collector-performance.md); [info-tracker 上游版本与定价增量摘录](../../raw/agent-tooling/2026-12-12-info-tracker-upstream-release-and-pricing-delta.md)
-> Updated: 2026-12-12
+> Sources: 本仓库 info-tracker 采集器源码、测试与运行记录，2026-12-07 至 2026-12-08；GitHub Blog 官方页面与 Feed 直读，2026-12-07；本仓库 info-tracker 两次超时运行与手工增量核对，2026-12-10; 本仓库 info-tracker 两个采集器的前后基准与端到端运行, 2026-12-12; GitHub Actions run `49304760487`、`49313833270` 与修复提交 `94f2359`、`ad08161`, 2026-12-14
+> Raw: [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md); [info-tracker 300 秒超时：触发形态与手工增量降级](../../raw/agent-tooling/2026-12-10-info-tracker-timeout-and-manual-incremental.md); [info-tracker 采集器性能修复：基线、根因、前后对比与端到端摘录](../../raw/agent-tooling/2026-12-12-info-tracker-collector-performance.md); [info-tracker 上游版本与定价增量摘录](../../raw/agent-tooling/2026-12-12-info-tracker-upstream-release-and-pricing-delta.md); [info-tracker 与 Tern CI 回归排查、修复与验证记录](../../raw/agent-tooling/2026-12-14-info-tracker-and-tern-ci-regressions.md)
+> Updated: 2026-12-14
 
 ## Overview
 
@@ -73,6 +73,13 @@ release 在拉页前先算已知 tag 与 cutoff，某页出现已知 tag 或早�
 四个来源在 run.py 中并发执行，sources 字典保持注册顺序。端到端实测 11.11 秒、退出码 0，四个来源均 status ok、errors 为空，结果写入 state/runs/20261212T043208.175310Z.json。测试覆盖改为 5 条，1.105 秒通过，包括已知 tag 早停、翻页补抓、多仓库并发与单仓错误隔离。
 
 测量口径：基线各 1 次以避免对上游重复发出 89 篇串行请求，后测各 5 次并比对 change 集合；后测输出与基线一致。指导原则为 Explain the Number、Laziness Protocol、Sequence Work into Verifiable Units、Test Behavior, Not Implementation、Prove It Works 与 Separate Before Serializing Shared State。
+
+### 2026-12-14 性能优化后的两类回归边界
+
+上述并发与窗口化改造（`5831726`）在根目录 `tests/test_info_tracker*.py`（run `49304760487`）暴露出两类容易漏掉的边界条件，当日完成修复并在 run `49313833270` 转绿：
+
+- **汇总写入共享状态必须保留错误隔离**：`release.collect` 把逐仓写状态合并为主线程单次 `_write_json(state_path, ...)` 后，该写入位于 `try` 块之外。替换 `state.json` 抛 `OSError` 时异常直接穿过 `run.py` 的 `ThreadPoolExecutor.map`，连带丢掉其他来源的结果。提交 `94f2359` 将汇总写入包入 `try/except OSError`，写入失败时调用 `changes.clear()` 并按受影响仓库记错，保证未写入磁盘的变更不会在当次提前对外报告、下次重试时仍能正常检出。
+- **相对时间窗的离线测试必须冻结时钟**：`github_copilot_changelog.py` 引入 `DEFAULT_RECHECK_DAYS = 14` 并读取真实 `datetime.now(timezone.utc)` 后，根目录旧测试中固定为 `2026-09-01`、`2026-11-01` 的夹具在 `2026-11-30` 之后不再被重抓，原本依靠抓文章触发错误的 5 个子用例全部误返 `ok` 并重写 `state.json` 格式，继而导致 `pagination-cycle` 字节比对一并失败，内容变更用例也返回空列表。提交 `ad08161` 在 `setUp` 统一固定 `NOW = datetime(2026, 11, 11, 12, tzinfo=timezone.utc)`，把内容变更夹具日期移入窗口（`2026-11-05T00:00:00Z`），并新增窗口外文章不重抓的用例（根目录测试增至 30 项全部通过）。
 
 ## 依赖与运行
 

@@ -1,8 +1,8 @@
 # OMP 扩展测试与本地质量工具链的五个实际约束
 
-> Sources: OMP 19.3.0 宿主源码与扩展测试运行、Bun LCOV 输出、crapper/mutator/dryer 实际运行结果，2026-11-29; 扩展护栏 read 分支零覆盖与修复后测试, 2026-12-01
-> Raw: [扩展护栏的搜索范围语义与探测脚本的健壮性要求](../../raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md); [模型访问接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [2026-12-01 护栏异步路径解析接口漂移](../../raw/omp-extensibility/2026-12-01-omp-guard-async-path-resolution-drift.md)
-> Updated: 2026-12-01
+> Sources: OMP 19.3.0 宿主源码与扩展测试运行、Bun LCOV 输出、crapper/mutator/dryer 实际运行结果，2026-11-29; 扩展护栏 read 分支零覆盖与修复后测试, 2026-12-01; 本仓库 Python 测试在 mutator worker 下的实测对照，2026-12-14
+> Raw: [扩展护栏的搜索范围语义与探测脚本的健壮性要求](../../raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md); [模型访问接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [2026-12-01 护栏异步路径解析接口漂移](../../raw/omp-extensibility/2026-12-01-omp-guard-async-path-resolution-drift.md); [tree-sitter-language-pack 2.2.0 依赖断层与 mutator 符号链接穿透实测](../../raw/agent-tooling/2026-12-14-ub-mode-tools-tslp-v2-break-and-mutator-symlink.md)
+> Updated: 2026-12-14
 
 ## Overview
 
@@ -46,6 +46,14 @@ mutator 在临时目录里生成变异副本，工作树不动。如果测试用
 对策是让测试命令从变异副本读取：把源文件与测试一起复制到临时目录，再让测试按相对的 `extensions/` 路径加载。改成这样之后，同一组四个定向位点由全部存活变为 1 个检出、3 个存活；补上缺失路径与普通文件被当作目录两条用例后才全部检出。
 
 存活位点的价值在于定位未覆盖分支。本次三个存活点都指向同一个「无法安全解析路径」的失败关闭分支，补两条真实路径用例（失效目录下的不存在子路径、普通文件被当作目录）后全部检出。
+
+2026-12-14 在本仓库 Python 测试中观察到同一机制的另一种形态：`mutator` 在 `target/mutation-workers/run-<uuid>/worker-N` 下用符号链接目录覆写工作树，只把当前待测文件替换为独立变异副本，其余目录（含 `tests/`）保持指向原仓库的符号链接。测试文件若用 `Path(__file__).resolve()` 定位源码（如 `tests/test_vsc.py` 第 11 行与 `tests/test_info_tracker_copilot_changelog.py` 第 17 行），`.resolve()` 会解引用符号链接回到真实仓库，导致测试始终加载未变异原文件：
+
+- `agents/vsc.py`（6 个位点，`tests.test_vsc`）：Killed 0、Survived 6、Score 0.0%。
+- `.agents/skills/info-tracker/scripts/release.py`（`--lines 186,189,204` 共 9 个位点，含第 186 行 `/ -> *`）：Killed 0、Survived 9、Score 0.0%。
+- 对照组 `src/agc_sync/transfer.py`（`tests.test_sync` 按常规工作目录模块导入）：`KILLED src/agc_sync/transfer.py:22 == -> !=`，Killed 1、Survived 0、Score 100.0%。
+
+推断：把这两处测试的 `Path(__file__).resolve()` 改为不解引用符号链接的 `Path(__file__).absolute()` 即可命中变异副本，但该改法尚未在本仓库实测。
 
 ## 只加载一侧守卫会让另一侧零覆盖
 

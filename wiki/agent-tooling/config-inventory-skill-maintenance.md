@@ -1,8 +1,8 @@
 # 配置清单类 skill 的证据复用与确定性检查
 
-> Sources: 本仓库 `.agents/skills/{omp-configs,opencode-configs,herdr-configs,omo-configs,info-tracker}` 正文、脚本与测试运行，2026-11-16; `.github/workflows/{skills.yml,tern-maintain.yml}`，2026-11-16; 本仓库 info-tracker 采集器修复与测试运行，2026-12-07; OMP 19.4.8 配置证据补齐与测试运行，2026-12-08; OMP 19.4.11 配置证据补齐、翻译层更新与 `pull.sh` 范围核对，2026-12-10; OMP 19.5.1 配置快照与 TUI 标记、info-tracker 采集器性能修复与测试运行, 2026-12-12; OMP 19.6.0 七面交互清单改造与 23 项测试运行, 2026-12-13; omo-configs 与 opencode-configs 的静态来源抽取改造, 2026-12-13
-> Raw: [配置清单类 skill 的证据复用与确定性检查取证](../../raw/agent-tooling/2026-11-16-config-inventory-skill-evidence-and-checks.md); [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md); [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 阈值核查摘录](../../raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md); [info-tracker 采集器性能修复：基线、根因、前后对比与端到端摘录](../../raw/agent-tooling/2026-12-12-info-tracker-collector-performance.md); [OMP 19.6.0 七面交互清单实际抽取](../../raw/omp-config/2026-12-13-omp-interaction-surfaces-inventory.md); [OMP `omp-configs` 七面交互清单改造取证](../../raw/omp-config/2026-12-13-omp-configs-seven-surfaces-upgrade.md); [omo-configs 与 opencode-configs 的静态来源抽取改造](../../raw/agent-tooling/2026-12-13-omo-opencode-config-skill-upgrade.md)
-> Updated: 2026-12-13
+> Sources: 本仓库 `.agents/skills/{omp-configs,opencode-configs,herdr-configs,omo-configs,info-tracker}` 正文、脚本与测试运行，2026-11-16; `.github/workflows/{skills.yml,tern-maintain.yml}`，2026-11-16; 本仓库 info-tracker 采集器修复与测试运行，2026-12-07; OMP 19.4.8 配置证据补齐与测试运行，2026-12-08; OMP 19.4.11 配置证据补齐、翻译层更新与 `pull.sh` 范围核对，2026-12-10; OMP 19.5.1 配置快照与 TUI 标记、info-tracker 采集器性能修复与测试运行, 2026-12-12; OMP 19.6.0 七面交互清单改造与 23 项测试运行, 2026-12-13; omo-configs 与 opencode-configs 的静态来源抽取改造, 2026-12-13; GitHub Actions runs `49304760487`、`49313833270`、`49313833426`、`49318845174` 与提交 `94f2359`、`ad08161`、`aaf3cf7`, 2026-12-14
+> Raw: [配置清单类 skill 的证据复用与确定性检查取证](../../raw/agent-tooling/2026-11-16-config-inventory-skill-evidence-and-checks.md); [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md); [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 阈值核查摘录](../../raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md); [info-tracker 采集器性能修复：基线、根因、前后对比与端到端摘录](../../raw/agent-tooling/2026-12-12-info-tracker-collector-performance.md); [OMP 19.6.0 七面交互清单实际抽取](../../raw/omp-config/2026-12-13-omp-interaction-surfaces-inventory.md); [OMP `omp-configs` 七面交互清单改造取证](../../raw/omp-config/2026-12-13-omp-configs-seven-surfaces-upgrade.md); [omo-configs 与 opencode-configs 的静态来源抽取改造](../../raw/agent-tooling/2026-12-13-omo-opencode-config-skill-upgrade.md); [info-tracker 与 Tern CI 回归排查、修复与验证记录](../../raw/agent-tooling/2026-12-14-info-tracker-and-tern-ci-regressions.md)
+> Updated: 2026-12-14
 
 ## Overview
 
@@ -64,7 +64,7 @@
 | `opencode-configs` | 72 项 |
 | `herdr-configs` | 3 项 |
 | `omo-configs` | 20 项 |
-| `info-tracker` | 5 项（2026-12-12，按采集器拆分为 3 条 release 与 2 条 changelog 行为测试；此前 29 项为 2026-12-07 口径） |
+| `info-tracker` | 两套并存（2026-12-14 核实）：根目录 `tests/test_info_tracker*.py` 共 30 项（由 `skills.yml` 运行，原 29 项）；技能目录 `.agents/skills/info-tracker/tests/` 5 项（3 条 release + 2 条 changelog，未接入 CI） |
 
 19.5.1 的 omp-configs 快照把 TUI 可见性编码成逐键字段 tuiEditable 与 counts.configOnly，判定直接调用 OMP 的 getAllSettingDefs；本机 698 键中 210 项不可在 /settings 面板编辑，HTML 给出「仅配置」标签和筛选。info-tracker 的两个采集器把「少做」与「并发」编码进可配置参数 recheck_days（默认 14）与 max_workers（默认 8），release.py 的 max_workers 默认 8，run.py 并发执行四个来源并保留 sources 顺序。
 
@@ -99,7 +99,12 @@
 
 新增的 `skills.yml` 在 `.agents/skills/**`、`tests/test_info_tracker*.py` 与该 workflow 自身变化时运行，一个 job 六个步骤。`skills.yml` 的 Release tracker 步骤与本地测试使用同一条 `uv run --with-requirements` 命令；Python 依赖由技能目录的 `requirements.txt` 声明。
 
-既有 `tern-maintain.yml` 的触发路径是 `tools/tern-maintain/**`、`tools/wiki-check/**`、`wiki/**`、`raw/**` 与自身；`.agents/skills/**` 的变化不触发它。查一次提交的检查结果时，先确认改动落在哪个 workflow 的 `paths` 内。
+既有 `tern-maintain.yml` 的执行脚本 `tools/tern-maintain/ci/check.sh` 末尾会运行根目录全量 `unittest`（59 项，含 `tests/test_vsc.py`），但 2026-12-14 之前其 `paths` 仅含 `tools/tern-maintain/**`、`tools/wiki-check/**`、`wiki/**`、`raw/**`、`.agents/skills/tern-font-only-deploy/**`、`.github/workflows/tern-maintain.yml` 与 `.pre-commit-config.yaml`，漏列了 `tests/**` 与 `agents/vsc.py`。这导致两个真实教训：
+
+- **测试套分置掩盖回归**：提交 `5831726`（2026-12-12）只在技能目录 `.agents/skills/info-tracker/tests/` 新增 5 条测试而未跑根目录 `tests/test_info_tracker*.py`，CI 随后在 `61ae945`、`b93eb09`、`9ff1981`、`b957b43` 连续 4 次失败（run `49304760487` 报 29 测 7 FAIL 1 ERROR），直到 `94f2359` 与 `ad08161` 修复后 run `49313833270` 才转绿。
+- **触发路径漏项导致延迟红灯**：提交 `fd09835`（2026-11-29）为 `agents/vsc.py` 补 `stdin=subprocess.DEVNULL` 但未同步更新 `tests/test_vsc.py`，当日未触发 `tern-maintain.yml`，直到后续改动 `wiki/` 或 `raw/` 才持续报错（2026-12-10 至 14 日连续 12 次失败，run `49313833426` 仅 `test_vsc.py` 2 项失败）。提交 `aaf3cf7`（2026-12-14）同步更新 `tests/test_vsc.py` 并在 `tern-maintain.yml` 的 `paths` 补入 `tests/**` 与 `agents/vsc.py`，推送 `cb017f8` 后 run `49318845174` 转绿。
+
+此外，`.pre-commit-config.yaml` 中的 `tern-ci-checks`（`--staged` 模式）在改动 workflow 等文件时会导出临时树重跑 `bun install`（2026-12-14 实测耗时 `205.25s`）。执行期间若有并行会话修改工作树中的 `wiki/` 或 `raw/`，即使全部检查通过，`pre-commit` 仍会报 `files were modified by this hook` 并中断提交，需重跑。
 
 ## 两个容易踩的规则
 

@@ -3842,3 +3842,13 @@
 - Disposition: Update
 - Raw: raw/ai-coding-agents/2026-12-14-aistudio2api-usage-quota-and-argon-omp-config.md
 - Updated: Google Gemini API CLI 与 AI Pro 四池 Neon 渠道; Gemini 网页池额度：官方口径、社区估算与本机实测修正
+
+## [2026-12-14] ingest | ub-mode 配套工具：安装、升级与项目运行方式
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-14-ub-mode-tools-tslp-v2-break-and-mutator-symlink.md
+- Updated: OMP 扩展测试与本地质量工具链的五个实际约束
+
+## [2026-12-14] ingest | 配置清单类 skill 的证据复用与确定性检查
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-14-info-tracker-and-tern-ci-regressions.md
+- Updated: Web 信息源变更后的增量采集设计

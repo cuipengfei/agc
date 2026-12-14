@@ -1,8 +1,8 @@
 # ub-mode 配套工具：安装、升级与项目运行方式
 
-> Sources: unclebob/ub-mode 与四个配套仓库文档和包配置，2026-11-12 采集；uv 官方文档与本次会话安装日志，2026-11-12；edn-format/edn 规范及提交历史，2026-11-12 采集；crapper `c757ec7`、dryer `66ff6d2`、mutator `830ec7e` 的源码与提交说明，2026-11-13 采集；dryer PR #16、issue #17、PR #19，2026-11-13；本机 agc 仓库的 crapper 与 mutator 实测输出，2026-11-13；Clojure 官方安装页与 Ubuntu 软件包页面，2026-11-17 采集；Azul Zulu CA 文档，2026-11-17 采集；本机 uml-viewer 安装与图形验证，2026-11-17
-> Raw: [配套工具文档与配置](../../raw/agent-tooling/2026-11-12-ub-mode-companion-tools.md); [uv Git 安装与升级证据](../../raw/agent-tooling/2026-11-12-uv-git-tools-install-and-upgrade.md); [EDN 规范与作者记录](../../raw/agent-tooling/2026-11-12-edn-specification-and-authorship.md); [语言支持与上游缺口](../../raw/agent-tooling/2026-11-13-ub-mode-tools-language-matrix.md); [作者自用证据](../../raw/agent-tooling/2026-11-13-ub-mode-tools-self-run-evidence.md); [修复前后实测](../../raw/agent-tooling/2026-11-13-ub-mode-metrics-before-after.md); [Clojure CLI 安装与启动器差别](../../raw/agent-tooling/2026-11-17-clojure-cli-install-and-launcher-delta.md); [uml-viewer 图形界面与启动面](../../raw/agent-tooling/2026-11-17-uml-viewer-gui-and-launch-surfaces.md); [Azul Zulu CA 与 headless AWT](../../raw/agent-tooling/2026-11-17-zulu-ca-and-headless-awt.md); [本机安装与验证日志](../../raw/agent-tooling/2026-11-17-clojure-viewer-local-install-log.md)
-> Updated: 2026-11-17
+> Sources: unclebob/ub-mode 与四个配套仓库文档和包配置，2026-11-12 采集；uv 官方文档与本次会话安装日志，2026-11-12；edn-format/edn 规范及提交历史，2026-11-12 采集；crapper `c757ec7`、dryer `66ff6d2`、mutator `830ec7e` 的源码与提交说明，2026-11-13 采集；dryer PR #16、issue #17、PR #19，2026-11-13；本机 agc 仓库的 crapper 与 mutator 实测输出，2026-11-13；Clojure 官方安装页与 Ubuntu 软件包页面，2026-11-17 采集；Azul Zulu CA 文档，2026-11-17 采集；本机 uml-viewer 安装与图形验证，2026-11-17；crapper `fdd0c01`、dryer `ad371d4`、mutator `264dc96` 在 `tree-sitter-language-pack 2.2.0` 下的 `ImportError` 排查与重装实测，2026-12-14
+> Raw: [配套工具文档与配置](../../raw/agent-tooling/2026-11-12-ub-mode-companion-tools.md); [uv Git 安装与升级证据](../../raw/agent-tooling/2026-11-12-uv-git-tools-install-and-upgrade.md); [EDN 规范与作者记录](../../raw/agent-tooling/2026-11-12-edn-specification-and-authorship.md); [语言支持与上游缺口](../../raw/agent-tooling/2026-11-13-ub-mode-tools-language-matrix.md); [作者自用证据](../../raw/agent-tooling/2026-11-13-ub-mode-tools-self-run-evidence.md); [修复前后实测](../../raw/agent-tooling/2026-11-13-ub-mode-metrics-before-after.md); [Clojure CLI 安装与启动器差别](../../raw/agent-tooling/2026-11-17-clojure-cli-install-and-launcher-delta.md); [uml-viewer 图形界面与启动面](../../raw/agent-tooling/2026-11-17-uml-viewer-gui-and-launch-surfaces.md); [Azul Zulu CA 与 headless AWT](../../raw/agent-tooling/2026-11-17-zulu-ca-and-headless-awt.md); [本机安装与验证日志](../../raw/agent-tooling/2026-11-17-clojure-viewer-local-install-log.md); [tree-sitter-language-pack 2.2.0 依赖断层与 mutator 符号链接穿透实测](../../raw/agent-tooling/2026-12-14-ub-mode-tools-tslp-v2-break-and-mutator-symlink.md)
+> Updated: 2026-12-14
 
 ## Overview
 
@@ -60,6 +60,28 @@ uv tool install \
   git+https://github.com/unclebob/mutator.git \
   --with git+https://github.com/unclebob/crapper.git
 ```
+
+### 2026-12-14 依赖断层：`tree-sitter-language-pack 2.2.0` 需附加 `<2` 约束
+
+截至 2026-12-14 上游 HEAD（crapper `fdd0c01`、dryer `ad371d4`、mutator `264dc96`），包配置仍声明无上限依赖 `tree-sitter-language-pack>=0.7`，uv 会解析到 `2.2.0`。三个工具各自的 `treesitter.py`（`crapper/languages/treesitter.py` 第 9 行、`dryer/treesitter.py` 第 8 行，`mutator` 通过导入 `crapper.languages.treesitter` 触发）执行 `from tree_sitter_language_pack import download, get_parser`。而 `2.2.0` 移除了顶层 `download` 导出（改为 `_native.pyi` 中 `Pack` 实例方法），导致分析 Python 文件时统一报 `ImportError`。
+
+隔离 `uv run` 对三个版本的顶层 `download` 实测结果：
+
+| 版本 | 顶层 `download` 导出 |
+|---|---|
+| `0.11.0` | 无（`False`） |
+| `1.29.0`（`<2` 解析结果） | 有（`True`） |
+| `2.2.0` | 无（`ImportError`） |
+
+上游未加版本上限前，安装或重装需同时固定 `--with 'tree-sitter-language-pack<2'`（写入各工具 `uv-receipt.toml` 并在 `cb017f8` 同步进仓库）：
+
+```bash
+uv tool install --force --with 'tree-sitter-language-pack<2' git+https://github.com/unclebob/crapper.git
+uv tool install --force --with 'tree-sitter-language-pack<2' git+https://github.com/unclebob/dryer.git
+uv tool install --force --with git+https://github.com/unclebob/crapper.git --with 'tree-sitter-language-pack<2' git+https://github.com/unclebob/mutator.git
+```
+
+2026-12-14 重装后均解析为 `tree-sitter==0.27.0` 与 `tree-sitter-language-pack==1.29.0`，三工具均可正常解析 Python。此外实测发现，对 `.agents/skills/info-tracker/scripts` 这类点开头隐藏路径直接传相对位置参数时，`crapper` 与 `dryer` 均输出 `No source files to analyze.`，改用 `-s <绝对路径>` 指定源码根后正常输出 22 个 Python 函数与重复检查结果。
 
 mutator 的包配置未声明 crapper，但代码需要导入它。uv 为各工具建立隔离环境，因此单独安装 crapper 不会把它加入 mutator 环境。这里的 `--with` 是附加依赖，不是 extra。隔离安装实测中，单独安装 mutator 后导入失败，附加 crapper 后输出 `crapper import: OK`。
 
