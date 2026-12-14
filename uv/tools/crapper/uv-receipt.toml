@@ -1,5 +1,8 @@
 [tool]
-requirements = [{ name = "crapper", git = "https://github.com/unclebob/crapper.git" }]
+requirements = [
+    { name = "crapper", git = "https://github.com/unclebob/crapper.git" },
+    { name = "tree-sitter-language-pack", specifier = "<2" },
+]
 entrypoints = [
     { name = "crapper", install-path = "/home/cpf/.local/bin/crapper", from = "crapper" },
 ]

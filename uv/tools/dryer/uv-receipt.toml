@@ -1,5 +1,8 @@
 [tool]
-requirements = [{ name = "dryer", git = "https://github.com/unclebob/dryer.git" }]
+requirements = [
+    { name = "dryer", git = "https://github.com/unclebob/dryer.git" },
+    { name = "tree-sitter-language-pack", specifier = "<2" },
+]
 entrypoints = [
     { name = "dryer", install-path = "/home/cpf/.local/bin/dryer", from = "dryer" },
 ]

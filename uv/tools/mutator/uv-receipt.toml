@@ -1,6 +1,7 @@
 [tool]
 requirements = [
     { name = "mutator", git = "https://github.com/unclebob/mutator.git" },
+    { name = "tree-sitter-language-pack", specifier = "<2" },
     { name = "crapper", git = "https://github.com/unclebob/crapper.git" },
 ]
 entrypoints = [
