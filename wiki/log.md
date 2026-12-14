@@ -3831,3 +3831,9 @@
 - Raw: raw/ai-coding-agents/2026-12-14-aistudio2api-v040-settings-and-config-source.md
 - Created: AIStudio2API v0.4.0 全量设置参考与单账号配置取舍
 - Updated: AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）; AIStudio2API 的账户状态与 Windows 远程续签
+
+## [2026-12-14] ingest | Google AI Pro 权益的 Coding Agent 集成与通用 LLM Provider 边界
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-14-google-ai-pro-agent-integration-and-colab-ai.md
+- Created: Google AI Pro 权益的 Coding Agent 集成与通用 LLM Provider 边界
+- Updated: Google AI 套餐权益目录：Pro 相对免费与 Plus 解锁什么

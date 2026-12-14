@@ -1,8 +1,8 @@
 # Google AI 套餐权益目录：Pro 相对免费与 Plus 解锁什么
 
-> Sources: Google One 帮助页 Use Google AI Pro benefits（answer/14534406），2026-11-28 采集；Google One 帮助页 Use Google AI Plus benefits（answer/16882689），2026-11-28 采集；gemini.google/subscriptions 美国区套餐页（含 FAQ 与脚注），2026-11-28 采集
-> Raw: [Google AI 套餐权益目录摘录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md)
-> Updated: 2026-11-28
+> Sources: Google One 帮助页 Use Google AI Pro benefits（answer/14534406），2026-11-28 采集；Google One 帮助页 Use Google AI Plus benefits（answer/16882689），2026-11-28 采集；gemini.google/subscriptions 美国区套餐页（含 FAQ 与脚注），2026-11-28 采集; Google Colab Release Notes（2026-12-07）与 API/MCP 公告（2026-11-16）、Jules Turndown（2026-10-29）、Google Developer Program Benefits FAQ（2026-11-09），2026-12-14 采集
+> Raw: [Google AI 套餐权益目录摘录](../../raw/ai-coding-agents/2026-11-28-google-ai-pro-benefits-catalog.md); [Google AI Pro 权益的 Coding Agent 集成与通用 LLM Provider 边界摘录](../../raw/ai-coding-agents/2026-12-14-google-ai-pro-agent-integration-and-colab-ai.md)
+> Updated: 2026-12-14
 
 ## Overview
 
@@ -58,8 +58,13 @@ Pro 要求 18 岁以上并使用自己管理的个人 Google 账号；Antigravit
 
 套餐页 FAQ 仍写 `3.1 Pro` 与 `Veo 3.1 Lite`，同页套餐卡片已是 Gemini 4 系列与 Gemini Omni Flash，说明 FAQ 文案滞后。Photos 的可用地区两页写法不同：Pro 页写 `currently available in select countries on Android devices, iPhone, and iPad`，Plus 页写 `currently available in the US on Android devices, iPhone, and iPad`。Tasks in Gemini 的档位归属以帮助页为准（见上文），套餐页的「Ultra 首批访问」不反映当前规则。
 
+## 2026 年 12 月开发者侧增量动态
+
+Colab 于 2026-11-16 发布官方 API 与托管 MCP 端点（无浏览器创建运行时并执行代码），2026-12-07 Release Notes 确认内置免 Key 库 `google.colab.ai` 默认模型切至 `google/gemini-3.8-flash`（`google/gemini-3.5-flash-lite` 面向全员开放）且 `agy` 可直接在 Colab 终端操作 cell。异步编码代理 Jules 已于 2026-10-29 宣布关停、2026-11-11 转只读、2026-12-31 彻底关闭，官方引导至 Antigravity Remote Agents。Google Developer Program Benefits FAQ（2026-11-09）另明确每月 $10 credits 在 Gemini Enterprise Agent Platform 侧仅限 Google GenAI 模型（Gemini 2.0+、Imagen、Veo）。
+
 ## See Also
 
 - [Google Antigravity：套餐、模型、额度与地区](google-antigravity-plans-and-regions.md) — Antigravity 配额结构、地区名单、家庭共享机制与低价渠道
 - [Google Gemini API CLI 与 AI Pro 四池 Neon 渠道](google-gemini-api-cli-and-neon-channels.md) — 四个额度池的编程侧用法与网页池逆向方案
 - [Antigravity 第三方客户端政策、执行范围与计费边界](antigravity-third-party-policy.md) — 订阅额度能否外接第三方工具的边界
+- [Google AI Pro 权益的 Coding Agent 集成与通用 LLM Provider 边界](google-ai-pro-agent-integration-and-llm-provider-boundaries.md) — 全部 Pro 权益按访问入口、MCP/CLI 工具集成与通用编码 LLM Provider 边界的分层核查
