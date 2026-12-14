@@ -1,8 +1,8 @@
 # AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）
 
-> Sources: 本机部署与实测（`aistudio2api.service`、计划任务 `AIStudio2API-Pairing`、`uv-bun` 三目标）；Mag1cFall/AIStudio2API v0.3.17 源码（internal/app/admin.go、internal/app/auth_retry.go、internal/chromeauth/）与 docs/development.md，2026-12-06；2026-12-07 单实例改造与 CDP 导入实测；2026-12-09 v0.3.18 启动、续签与守护脚本实测；2026-12-13 v0.4.0 续签后表面状态与生成核对不一致的实测
-> Raw: [AIStudio2API 双进程部署维护手册](../../raw/ai-coding-agents/2026-12-06-aistudio2api-dual-process-runbook.md); [AIStudio2API Windows 实例与 CDP 导入实测](../../raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md); [AIStudio2API v0.3.18 升级、续签恢复与验证闸门](../../raw/ai-coding-agents/2026-12-09-aistudio2api-upgrade-renewal-and-verification.md); [AIStudio2API Camoufox 对照实测与 DBSC/AI Studio 风控策略官方依据](../../raw/ai-coding-agents/2026-12-13-aistudio2api-camoufox-control-and-dbsc-vs-aistudio-strategy.md)
-> Updated: 2026-12-13
+> Sources: 本机部署与实测（`aistudio2api.service`、计划任务 `AIStudio2API-Pairing`、`uv-bun` 三目标）；Mag1cFall/AIStudio2API v0.3.17 源码（internal/app/admin.go、internal/app/auth_retry.go、internal/chromeauth/）与 docs/development.md，2026-12-06；2026-12-07 单实例改造与 CDP 导入实测；2026-12-09 v0.3.18 启动、续签与守护脚本实测；2026-12-13 v0.4.0 续签后表面状态与生成核对不一致的实测；2026-12-14 换机扫码通过、双端健康检查、模型口径核对与 8 模型冒烟实测
+> Raw: [AIStudio2API 双进程部署维护手册](../../raw/ai-coding-agents/2026-12-06-aistudio2api-dual-process-runbook.md); [AIStudio2API Windows 实例与 CDP 导入实测](../../raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md); [AIStudio2API v0.3.18 升级、续签恢复与验证闸门](../../raw/ai-coding-agents/2026-12-09-aistudio2api-upgrade-renewal-and-verification.md); [AIStudio2API Camoufox 对照实测与 DBSC/AI Studio 风控策略官方依据](../../raw/ai-coding-agents/2026-12-13-aistudio2api-camoufox-control-and-dbsc-vs-aistudio-strategy.md); [AIStudio2API 换机扫码验证通过、双端健康、模型盘点与多模型冒烟实测（2026-12-14）](../../raw/ai-coding-agents/2026-12-14-aistudio2api-verify-pass-models-and-smoke.md)
+> Updated: 2026-12-14
 
 ## 这套部署由两部分组成
 
@@ -128,7 +128,18 @@ systemctl --user start aistudio2api.service
 
 2026-12-09 重新配对与分流修复后，向 `2048` 发 `gemini-4-hydrogen` 的 1-token 请求，11 秒返回空响应，账户转为 `restricted`，要求访问 `https://aistudio.google.com/verify-account`；设备验证仍未通过。
 
+> **Status: Outdated** (2026-12-14)
+> 2026-12-14 在 `v0.4.0`（`WAA_BACKEND=camoufox`）下换用另一部手机扫码后，验证于 `22:06:06` 完成（耗时 `2m4.269s`），随后 WSL `aistudio2api.service`（`active`、`RUNNING`）与 Windows `manage.ps1 -Action Status`（`running`、`installed`、`paired` 均为 `true`）四步检查全过，8 个对话模型（`gemini-4-hydrogen`、`gemini-4-neon`、`gemini-4-argon`、`gemini-3.8-flash`、`gemini-3.6-flash`、`gemini-3.1-pro-preview`、`gemini-3-flash-preview`、`gemma-4-31b-it`）单轮冒烟全部返回 HTTP `200`（`STOP`），测后账户维持 `state=ready`。长期稳定性与后续续签周期是否复发仍待观察。
+
+### 模型目录口径与 OMP 接入（2026-12-14）
+
+- `/api/accounts` 列出 `models: 53`、`callable_models: 49`（含 5 个 `-build` 变体，另有 `antigravity-preview-09-2026`、`gemini-4-carbon`、`gemini-4-carbon-build`、`genie-4` 4 个不可调用）；`/v1beta/models?pageSize=200` 返回 `67` 项（`45` 个基础模型 + `22` 个 `-search` 变体，描述含 `Automatically enables Google Search`），因 `BUILD_CHAT_MODELS=false` 隐藏了 5 个 `-build` 模型。
+- 49 个可调用模型中，真正支持 `generateContent` 的通用文本对话模型共 14 个（Gemini 4 3 个、Gemini 3.x 6 个、latest 别名 3 个、Gemma 4 2 个）；9 个实时模型（7 个实时对话 + 2 个实时转写）只支持 `bidiGenerateContent`，`gemini-decision-1` 只支持 `createDecision`。
+- `~/.omp/agent/models.yml` 的 `aistudio-local` 当前配置了 `gemini-4-neon` 与 `gemini-4-hydrogen`，尚未配置 `gemini-4-argon`（元数据标记 `paid: true`）。
+- 完整 8 组 52 个 Web 设置项（含官方默认值、允许枚举与单账号取舍）见 [AIStudio2API v0.4.0 全量设置参考与单账号配置取舍](aistudio2api-settings-reference.md)。
+
 ## See Also
 
+- [AIStudio2API v0.4.0 全量设置参考与单账号配置取舍](aistudio2api-settings-reference.md) — 52 项 Web 设置与 .env 键的默认值、枚举与单账号取舍
 - [AIStudio2API 的账户状态与 Windows 远程续签](../ai-coding-agents/aistudio2api-account-state-and-pairing.md) — 状态机、续签条件与单/双进程判定
 - [uv-bun 多目标网关更新器：三服务接入与安全替换](uv-bun-multi-target-updater.md) — 升级、备份与回滚细节

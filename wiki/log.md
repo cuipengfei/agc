@@ -3820,3 +3820,14 @@
 - Raw: raw/omp/2026-12-14-omp-voice-output-local-chinese-tts.md
 - Created: OMP 语音输出：纯本地中文播报的可行路径与引擎选择
 - Updated: OMP 原生语音架构、模型评测与 Windows Voice Access 对照
+
+## [2026-12-14] ingest | AIStudio2API 的账户状态与 Windows 远程续签
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-14-aistudio2api-verify-pass-models-and-smoke.md
+- Updated: AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）; Gemini 网页池反代项目对照与工具调用机制
+
+## [2026-12-14] ingest | AIStudio2API v0.4.0 全量设置参考与单账号配置取舍
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-14-aistudio2api-v040-settings-and-config-source.md
+- Created: AIStudio2API v0.4.0 全量设置参考与单账号配置取舍
+- Updated: AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）; AIStudio2API 的账户状态与 Windows 远程续签
