@@ -1,8 +1,8 @@
 # Markdown 标题的 TUI 渲染：彩色 ### 的来源与两种消除方式
 
-> Sources: 本机 OMP 安装包源码直读（pi-tui/src/components/markdown.ts、pi-tui/src/theme/tui-adapters.ts、pi-tui/src/chat/assistant-message.ts），2026-11-15; 本机 ~/.omp/agent/config.yml，2026-11-15
-> Raw: [OMP Markdown 标题渲染源码摘录](../../raw/omp/2026-11-15-markdown-heading-rendering-source.md)
-> Updated: 2026-11-15
+> Sources: 本机 OMP 安装包源码直读（pi-tui/src/components/markdown.ts、pi-tui/src/theme/tui-adapters.ts、pi-tui/src/chat/assistant-message.ts），2026-11-15; 本机 ~/.omp/agent/config.yml，2026-11-15; 本机 OMP 19.6.1 pi-tui/src/text/markdown/{directives,render,styles}.ts 与 CHANGELOG 源码直读，2026-12-14
+> Raw: [OMP Markdown 标题渲染源码摘录](../../raw/omp/2026-11-15-markdown-heading-rendering-source.md); [OMP v19.6.1 Release Notes、`wait.watchdog` 缺码考证与 `pi-tui` Markdown 源码摘录](../../raw/omp/2026-12-14-omp-19-6-1-release-and-tui-markdown.md)
+> Updated: 2026-12-14
 
 ## Overview
 
@@ -17,6 +17,9 @@ LLM 输出的始终是带 `#` 的原始 Markdown。OMP TUI 收到文本后解析
 | `#` | 1 | 标题色 + 粗体 + 下划线，不带 `#`；支持 `TERMINAL.textSizing` 且宽度够时先尝试 2 倍字号 | markdown.ts:4216-4228, 4853 |
 | `##` | 2 | 标题色 + 粗体，不带 `#` | markdown.ts:4854 |
 | `###` 至 `######` | >= 3 | 标题色 + 粗体，拼回 `` `${"#".repeat(depth)} ${headingText}` `` | markdown.ts:4855 |
+
+> **Status: Outdated** (2026-12-14)
+> 自 OMP 19.6.1 起，H3–H6 标题不再拼回 `#` 前缀，改为按层级套用字形组合（`pi-tui/src/text/markdown/render.ts:274-292`）：H3 为加粗斜体、H4 为斜体、H5 为淡色加粗、H6 及更深为淡色斜体；色相仍由 `HEADING_SLOTS = [MAGENTA, YELLOW, BLUE]` 控制（`styles.ts:16-20,104-113`），即开启彩色时 H1 品红、H2 黄色、H3 及更深蓝色。
 
 配色默认来自 `tui.colorfulMarkdown`（默认开启，tui-adapters.ts:203）：heading 按 depth 取 `COLORFUL_HEADING_COLORS = ["magenta", "yellow", "blue"]`（tui-adapters.ts:281, 288-290），即 H1 品红、H2 黄、H3 及更深统一蓝色。基础 heading 用单一 `mdHeading` 色，被 colorfulMarkdownRoles 在对象展开时覆盖（tui-adapters.ts:319-323）；关闭 colorfulMarkdown 后所有标题共用 `mdHeading` 色，`#` 前缀规则不变。本机 config.yml 没有覆盖 colorfulMarkdown，保持默认开启。
 
@@ -44,6 +47,14 @@ LLM 输出的始终是带 `#` 的原始 Markdown。OMP TUI 收到文本后解析
 
 两个办法同时用：办法一兜底任何模型的意外输出，办法二让输出本身更规整。
 
+## 19.6.1 新增：Callout 与 GitHub 风格提醒（TUI 原文语法）
+
+`pi-tui` 在 19.6.1 新增块级指令渲染，OMP 仅在支持绘制的界面向模型开放该语法（`pi-coding-agent/src/sdk.ts:5071`、`src/system-prompt.ts:632-633`）。Callout 在整块左侧绘制按类型着色的竖条（默认主题 `┃`），首行为图标加加粗标题或类型名，换行正文留在竖条内（`pi-tui/src/text/markdown/render.ts:325-334`）。
+
+- **围栏语法**（`directives.ts:59-65,79-91,135-137`）：起始行在行首（最多 3 空格缩进）写 3 个及以上冒号紧跟类型名与可选标题（如 `:::note 标题`），正文支持任意 Markdown，结束行单独写同数量冒号（`:::`；嵌套外层用更多冒号如 `::::tabs` / `::::`）。
+- **6 种 Callout 类型与 5 个别名**：`note`（强调色，别名 `info`）、`tip`（成功色，别名 `hint`）、`important`（紫色）、`warning`（警告色，别名 `warn`）、`caution`（错误色，别名 `danger`/`error`）、`insight`（青色）。
+- **GitHub 风格提醒**（`directives.ts:350-372`）：标准引用块首行写 `> [!KIND]`（不区分大小写，GitHub 原生 5 种 `NOTE`/`TIP`/`IMPORTANT`/`WARNING`/`CAUTION`，OMP 额外支持 `INSIGHT` 及上述别名），`]` 后同行文本为可选标题，后续 `>` 行为正文，空行结束。
+
 ## 证据边界
 
 - 全部结论来自本机安装包源码直读与 config.yml 核对；不同 OMP 版本行号可能漂移。
@@ -54,3 +65,4 @@ LLM 输出的始终是带 `#` 的原始 Markdown。OMP TUI 收到文本后解析
 
 - [OMP 在 Herdr 多路复用器下的 Kitty 能力与开关](kitty-capabilities-and-gates.md) — OSC 66 文字缩放的判定链与当前链路为何不发送
 - [OMP 界面图标：三档 symbolPreset 与 Glyph Protocol](symbol-presets-and-glyph-protocol.md) — 另一组 TUI 表面主题（图标字形）的机制
+- [OMP 19.6.1 版本综述](release-19-6-1.md) — 19.6.1 的其他回复渲染、配置与会话变更

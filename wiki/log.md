@@ -3777,3 +3777,13 @@
 ## [2026-12-14] ingest | ICM Architect：用文件夹结构组织 agent 工作的 skill
 - Disposition: Update
 - Raw: raw/agent-tooling/2026-12-08-hidden-logic-lab-icm-architect-review.md; raw/agent-tooling/icm-architect-traction-and-field-guide.md
+
+## [2026-12-14] ingest | OMP 19.6.1 版本综述与配置增量
+- Disposition: New; Update
+- Raw: raw/omp/2026-12-14-omp-19-6-1-release-and-tui-markdown.md
+- Raw: raw/omp-config/2026-12-14-omp-19-6-1-config-delta-and-modelpreset.md
+- Created: OMP 19.6.1 版本综述：模型预设隔离、共享工作树子代理、TUI 指令块与 `wait.watchdog` 缺码考证
+- Created: OMP 19.6.0 → 19.6.1 配置增量与消费方核查
+- Updated: Markdown 标题的 TUI 渲染：彩色 ### 的来源与两种消除方式
+- Updated: OMP 内建工具全集、会话暴露边界与内部地址空间
+- Updated: OMP 内置 slash 命令全表（v18.1.10 快照 82 条；2026-10-10 当前 blob core registry 85 条；19.6.0 registry 95 条）
