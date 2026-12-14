@@ -1,7 +1,7 @@
 # OMP 原生语音架构、模型评测与 Windows Voice Access 对照
 
-> Sources: `can1357/oh-my-pi@0bc4fde7` 源码与官方文档, 2026-12-14; 本机 `omp/19.6.1` CLI 与 `dist/cli.js` 核查, 2026-12-14; Open ASR Leaderboard / Cekura / Coval / Artificial Analysis / Gradium 模型卡与第三方评测, 2026-11 至 2026-12; Microsoft Support & Windows Insider 官方文档, 2025-03 至 2026-08
-> Raw: [omp-voice-architecture-and-benchmarks](../../raw/omp/2026-12-14-omp-voice-architecture-and-benchmarks.md); [fluid-speech-pro-github-install-and-docker-audio](../../raw/omp/2026-12-14-fluid-speech-pro-github-install-and-docker-audio.md)
+> Sources: `can1357/oh-my-pi@0bc4fde7` 源码与官方文档, 2026-12-14; 本机 `omp/19.6.1` CLI 与 `dist/cli.js` 核查, 2026-12-14; Open ASR Leaderboard / Cekura / Coval / Artificial Analysis / Gradium 模型卡与第三方评测, 2026-11 至 2026-12; Microsoft Support & Windows Insider 官方文档, 2025-03 至 2026-08; 本机 dist/cli.js 语音输出设置、Vocalizer 生命周期与 openai-speech 客户端核查, 2026-12-14
+> Raw: [omp-voice-architecture-and-benchmarks](../../raw/omp/2026-12-14-omp-voice-architecture-and-benchmarks.md); [fluid-speech-pro-github-install-and-docker-audio](../../raw/omp/2026-12-14-fluid-speech-pro-github-install-and-docker-audio.md); [omp-voice-output-local-chinese-tts](../../raw/omp/2026-12-14-omp-voice-output-local-chinese-tts.md)
 > Updated: 2026-12-14
 
 ## 概述
@@ -43,6 +43,14 @@
   - `yield`：流式阶段静音，在每次 `turn_end`（单次模型回复结束且 `stopReason !== "aborted"`）时提取该条 `assistant` 消息的纯正文一次性朗读。注意其触发点是单步 `turn_end`，不是整个多步工具链的最终 `agent_end`；若中间某步带正文文本后调工具，该步结束时也会一次性读出。
 - **中文朗读分句限制**：`SpeakableStream` 过滤围栏代码块、表格、HTML 与分隔线，链接只读标签、裸 URL 只读域名、多级路径缩为文件名。其字符门 `HAS_SPEAKABLE_RE = /[\p{L}\p{N}]/u` 放行中文，但分句正则仅匹配英文标点加空格（`[.!?…]+…\s` 与 `[,;:—–]\s`），**不识别中文全角标点 `。！？，；`**；即使开启 `speech.cloud: true` 使用云端中文 TTS，连续无换行的中文段落仍须攒满 140 字符（首段）/ 280 字符（后续段）强制截断或等待 1000 毫秒停顿才送出合成。
 
+### Vocalizer 运行时行为与打断
+
+- 按 `Esc` 清空播报，不触发 `doubleEscapeAction`。
+- 收到新的 user 消息时清空播报；`stopReason` 为 `aborted` 时也清空。
+- `/live` 期间暂停（suspend）Vocalizer。
+- 虽有 duck / unduck 能力，STT 录音并不调用。
+- `__omp_worker_tts` 空闲 15 分钟后停止。
+
 ---
 
 ## 二、STT、TTS、Live 模型清单与分语种质量评级
@@ -78,6 +86,8 @@
 | `deepinfra/Qwen/Qwen3-TTS` | 云端 `openai-speech` API，不下载本地权重 | 中英等 10 语种 | **中文单向 TTS 首选（高）**：Seed-TTS 中文 CER 0.77%–1.33%，Open TTS Leaderboard 中文榜前列；同平台 `sesame/csm-1b` 主打英文且慢，`hexgrad/Kokoro-82M` 中文 CER 约 17% |
 | `xai/grok-tts` / `xai-oauth/grok-tts` | 云端 `xai-tts` API（5 音色，支持 20 语言与 `language: auto`） | 含中英文 | **高（擅长代码准确度与低延迟）**：Coval 均值首音 248 ms、WER 1.5%；Cekura 读代码和地址 100%，但自然度排 38/39 |
 | `/live`（`gpt-live-1.1-codex`） | 云端 WebRTC + Opus（Codex OAuth），不下载本地权重 | 多语种（含中文与中英混说） | **中文双向语音交互首选（高）**：端到端听与说，绕开 `SpeakableStream` 不认中文全角句号的短板 |
+
+Phonon 固定清单共 15 个文件（3 个模型文件 + 12 个各 256,136 字节的声线向量），合计 67,868,585 字节；逐文件比对字节数与 SHA-256，全部通过后写入 `.omp-ready`。下载基址硬编码为 `https://huggingface.co`，不读取 `HF_ENDPOINT`。
 
 ### 3. 上游与 OMP 更新频率
 
@@ -115,6 +125,7 @@
 
 ## See Also
 
+- [OMP 语音输出与本地中文 TTS](voice-output-local-chinese-tts.md) — 语音输出配置、运行时行为与本地中文 TTS 部署
 - [OMP 本地英文语音输入部署手册（无 Hugging Face / Docker Desktop Hyper-V）](voice-input-docker-hyperv-setup.md) — 面向无 WSL / Docker Desktop Hyper-V / HF 受阻环境的分步安装、SHA-256 校验与音频桥实操手册
 - [OMP /model 内置端侧模型目录（local-inference）](bundled-local-models.md) — 早期 14 模型目录与 tiny/memory/judge 本地文本模型、CUDA 回退机制
 - [OMP 快捷键与 `@` 引用面](../omp-config/keybindings-and-mentions.md) — 完整快捷键配置机制

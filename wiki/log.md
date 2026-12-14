@@ -3814,3 +3814,9 @@
 ## [2026-12-14] ingest | 科研界的“龙骑士时代”与 25 位菲尔兹奖得主《严重错位》声明
 - Disposition: New
 - Raw: raw/harness-engineering/2026-11-16-tilloy-dragon-riders-and-fields-medalists-declaration.md
+
+## [2026-12-14] ingest | OMP 语音输出：纯本地中文播报的可行路径与引擎选择
+- Disposition: New; Update
+- Raw: raw/omp/2026-12-14-omp-voice-output-local-chinese-tts.md
+- Created: OMP 语音输出：纯本地中文播报的可行路径与引擎选择
+- Updated: OMP 原生语音架构、模型评测与 Windows Voice Access 对照

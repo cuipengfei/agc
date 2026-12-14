@@ -705,7 +705,8 @@ OMP judgment 子系统、TypeSafe/Jev 集成与 eval 求值 helper，输入预�
 | [OMP 19.6.0 版本综述：`/precise` 模式、`persistent` 推理、Copilot 决策模型与 Usage Lines](omp/release-19-6-0.md) | /precise 自动防偷工减料、Codex persistent 推理与 GPT-6.3 Astra、原生 Copilot 决策模型、Usage Lines 迁移、git://show、Shake 配对折叠、即时切模型与守护进程隔离 | 2026-12-13 |
 | [OMP 19.6.1 版本综述：模型预设隔离、共享工作树子代理、TUI 指令块与 `wait.watchdog` 缺码考证](omp/release-19-6-1.md) | /modelpreset 会话按名绑定与 clear、子代理共享工作树、wait 合并卡片、wait.watchdog 缺码考证、prompt cache 复用、TUI callout/H3-H6 与 out:// 移除 | 2026-12-14 |
 | [OMP 本地英文语音输入部署手册（无 Hugging Face / Docker Desktop Hyper-V）](omp/voice-input-docker-hyperv-setup.md) | 面向无 WSL、Docker Desktop (Hyper-V)、HF 屏蔽仅通 GitHub 的 agent 执行手册：GitHub 原版 8 文件（Loquela `tokens.txt`→`vocab.txt`、snakers4 Silero VAD，排除 TypeWhisper 魔改包）与官方 SHA-256 校验、Windows→容器麦克风三分支（PulseAudio TCP / FFmpeg 推流 / USB-IP，标明待目标机实跑）、OMP 配置与 4 步完成判据、837 MB 磁盘与 493 MiB 匿名内存实测基线 | 2026-12-14 |
-| [OMP 原生语音架构、模型评测与 Windows Voice Access 对照](omp/native-voice-and-windows-comparison.md) | OMP 19.6.1 语音三通道隔离（Dictation / Speech+`omp say`+`tts` / `/live`）、`speech.mode` 三档与 `SpeakableStream` 不认中文全角标点边界、7 本地 + 18 云端 STT 与 `local/phonon-31m`/云端 TTS 全量清单与中英分档评级、上游低频更新史，以及与 Windows 11 原生 Voice Access（普通 PC vs Copilot+ PC Fluid Dictation，区分 Win+H）的同尺对照 | 2026-12-14 |
+| [OMP 原生语音架构、模型评测与 Windows Voice Access 对照](omp/native-voice-and-windows-comparison.md) | OMP 19.6.1 语音三通道隔离（Dictation / Speech+`omp say`+`tts` / `/live`）、`speech.mode` 三档与 `SpeakableStream` 不认中文全角标点边界、7 本地 + 18 云端 STT 与 `local/phonon-31m`/云端 TTS 全量清单与中英分档评级、上游低频更新史，以及与 Windows 11 原生 Voice Access（普通 PC vs Copilot+ PC Fluid Dictation，区分 Win+H）的同尺对照、Vocalizer 运行时打断与 Phonon 15 文件固定校验 | 2026-12-14 |
+| [OMP 语音输出：纯本地中文播报的可行路径与引擎选择](omp/voice-output-local-chinese-tts.md) | openai-speech 回环接线四要素、yield 与中文分句、sherpa Kokoro 中文资产与纯 CPU 选型、未验证边界 | 2026-12-14 |
 
 ## tokscale
 
