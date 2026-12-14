@@ -98,6 +98,7 @@ modelRoles:
   architect: copilot-api/gpt-6.1-sol:high
   designer: opencode-go/glm-5.3:max
   balanced: copilot-api/gpt-6.1-terra:high
+  dictation: local/fluid-speech-pro
 modelTags: {}
 modelProviderOrder: []
 cycleOrder:
@@ -205,15 +206,25 @@ tui:
 display:
   shimmer: kitt
   smoothStreaming: true
-  showTokenUsage: true
   cacheMissMarker: true
   collapseCompacted: false
-  showTurnTime: true
   pinnedAgents: full
   subagentLivePreview: true
   advisorCollapsedLines: 0
   toolActivity: detailed
   stepSummaries: true
+  usage:
+    items:
+      - turn.time
+      - turn.tokens
+      - turn.cost
+      - request.stamp
+      - request.input
+      - request.output
+      - request.cache
+      - request.ttft
+      - request.rate
+      - request.delta
 showHardwareCursor: true
 defaultThinkingLevel: high
 hideThinkingBlock: false
@@ -322,7 +333,7 @@ share:
   store: blob
   redactSecrets: true
 stt:
-  enabled: false
+  enabled: true
   language: en
   submitTrigger: never
 contextPromotion:
