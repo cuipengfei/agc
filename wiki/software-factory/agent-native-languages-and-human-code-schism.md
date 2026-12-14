@@ -1,0 +1,42 @@
+# 面向 Agent 的语言演化与人类代码审美分裂
+
+> Sources: Armin Ronacher, A Language For Nobody, 2026-12-13; OpenCode / Anomaly / Blood 公开资料核查, 2026-12-14
+> Raw: [A Language For Nobody](../../raw/software-factory/2026-12-13-ronacher-a-language-for-nobody.md); [OpenCode Rust 客户端过渡与 Anomaly/Blood 背景](../../raw/opencode/2026-12-14-opencode-rust-clients-rune-and-native.md)
+> Updated: 2026-12-14
+
+## 概览
+
+Armin Ronacher 于 2026-12-13 指出，距离他年初设想“人类为 agent 设计新编程语言”仅十个月，行业已经跨进 **agent 为 agent 造编译器与造语言** 的阶段。演进路径呈现三段跳：先从 Go 转向验证更严的 Rust，再因 Rust 编译慢与磁盘占用高催生 AI 魔改编译器与新语言，最终引发“面向人类可读”与“面向 agent / token 效率”的代码审美分裂，并冲击传统开源语言社区的存续逻辑。
+
+## Go 到 Rust：验证能力与编译代价
+
+- **转向动因**：相较 Go，Rust 的类型系统与 borrow checker 能在运行前为 agent 提供大量静态校验，使其产出大多安全的代码。Anthropic 的 Kately Lesse 在 *The Pragmatic Engineer* 提到，Anthropic 在团队原本不懂 Rust 的情况下，几乎全自动地将 Python API server（含 messages API）迁至 Rust，越过了此前看重人类友好度而选用的 Go。
+- **高并发痛点**：Rust 原本的编译模型导致编译速度慢、磁盘占用巨大，在多 agent 并发工作流下成为主要瓶颈。
+
+## 编译器 Slopfork、自造语言与 Oracle 爬坡
+
+- **编译器复刻分支**：社区借助 software factories 批量产出 Rust 编译器分支（`Relax`、`rustd`、`blaze` 等，按 Ronacher 观察多数作者无编译器背景）。知名团队也在下场：Astral 在 GitHub 上的 `Ohm` 实验对 Rust 工具链做传统 fork，让 agent 持续爬坡优化，编译速度快超过 `>2x`，磁盘占用降至约 `~50%`。Rust 上游维护者整体对 AI 持怀疑态度，上游改进速度难以匹配 agent 军团。
+- **Agent 自造语言（Blood 案例与口径边界）**：OpenCode / SST 背后公司 Anomaly（`anomalyco`）的工程师 Kit Langton 于 2026-11-07 公布 `blood`（`blood-lang.org`），声称目标是六个月内重写 Anomaly 大部分项目以替代其内部日益增长的 Rust 代码。Ronacher 转述其宣称特征（明确保留 `apparently` / `supposedly` 口径并指出 Anomaly 营销风格强烈）：带 effect typing、据称以 SQLite 存代码、无 `unsafe`、据称不到 `12 hours` 写出初版、据说达 `35k` commits，并已用于交付 `fd`、`du`、`jq`、`awk` 的替代命令行工具。
+- **能跑通的核心前提：现成 Oracle 充足**：把原版 Rust 实现（如 `ripgrep`）及测试套件当标准答案，agent 可一边造语言一边对照 oracle 爬坡优化编译效率与 token 效率。同理，Astral 让 Codex 用 Rust 写出在 PyPI 前 `10,000` 包上输出完全一致的 CPython 字节码编译器；Ronacher 自己也靠对着 `readline` 二进制生成大量测试，再据此写出非 GPL 的 `lineread`。
+
+## 人类与 Agent 的代码审美分裂
+
+- Astra 生成的代码在人类视角下客观糟糕，却在 `SlopCodeBench` 居首；最新 `Astra 6.3` 能力极强，但产出代码在人类看来依旧 "looks repulsive"，提交进传统代码库会遭遇抵制。
+- Ronacher 判断这不是训练缺陷，也不会回调：面向 agent 与 token 效率的代码天生如此。行业由此分裂为给人写代码、交由 agent 写且从不阅读、以及不断收窄的中间地带三类人群。
+
+## 开源语言社区的分化与不确定性
+
+- 人类维护的语言（Python、Rust）曾凭借数十年生命周期聚起开放社区、师徒传承与友谊；Ronacher 怀疑人类是否会对纯机器生成的语言倾注同等照料。
+- 现有社区正在站队：Zig 禁止了 LLM 贡献，其最知名用户 Bun 转向 Rust；Rust 居中摇摆，对 AI 阵营显得不够友好。
+- 经济账变化：过去维护语言成本高，需要大社区长期托底；如今自造语言或押注两年后未必有人维护的语言，只要未来可迁出，成本上反而可能划算，代价是沦为 "a language community of one"。Ronacher 留下开放结尾：人类技术联结可能转向按领域划分的 AI 工程社区，也可能传统语言社区比预期更长寿。
+
+## 证据与观点边界
+
+- **可核实事实**：Anthropic API server 迁至 Rust 的公开访谈出处、Astral `Ohm` 与 CPython 字节码编译器案例、Zig 禁 LLM 与 Bun 迁 Rust、Anomaly 与 Kit Langton/OpenCode 的归属关系、Ronacher 的 `lineread` 实测。
+- **带保留口径的转述与作者推演**：Blood 的 `12 hours` / `35k` commits / SQLite 存储等细节属原文转述且尚未公开源码验证；代码审美不可逆与开源社区萎缩属 Ronacher 个人判断。
+
+## See Also
+
+- [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](software-factory-slop-and-verification-limits.md)
+- [OpenCode V2 迁移：发布、破坏变更与本机兼容性](../opencode/opencode-v2-migration.md)
+- [2026 年 12 月前沿编码模型三维度多源对比（Gemini 4 / GPT Astra / GPT Sol）](../ai-coding-agents/frontier-coding-models-2026-12-comparison.md)

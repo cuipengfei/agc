@@ -1,8 +1,8 @@
 # OpenCode V2 迁移：发布、破坏变更与本机兼容性
 
-> Sources: OpenCode docs, 2026-09-29; Local investigation, 2026-09-29; 本机 2.5.1 provider、decision 与 MCP 实测, 2026-12-13
-> Raw: [从 V1 迁移（官方）](../../raw/opencode/2026-09-29-opencode-v2-migrate-v1-official.md); [本地迁移调查](../../raw/opencode/2026-09-29-opencode-v2-local-migration-audit.md); [OpenCode V2 2.5.1：provider、decision 模型与 MCP 的实测结构](../../raw/opencode/2026-12-13-opencode-v2-provider-decision-and-mcp-schema.md)
-> Updated: 2026-12-13
+> Sources: OpenCode docs, 2026-09-29; Local investigation, 2026-09-29; 本机 2.5.1 provider、decision 与 MCP 实测, 2026-12-13; OpenCode GitHub Releases / opencode-rune / Anomaly 公开资料与本机核对, 2026-12-14
+> Raw: [从 V1 迁移（官方）](../../raw/opencode/2026-09-29-opencode-v2-migrate-v1-official.md); [本地迁移调查](../../raw/opencode/2026-09-29-opencode-v2-local-migration-audit.md); [OpenCode V2 2.5.1：provider、decision 模型与 MCP 的实测结构](../../raw/opencode/2026-12-13-opencode-v2-provider-decision-and-mcp-schema.md); [OpenCode Rust 客户端过渡与 Anomaly/Blood 背景](../../raw/opencode/2026-12-14-opencode-rust-clients-rune-and-native.md)
+> Updated: 2026-12-14
 
 ## 概览
 
@@ -85,7 +85,20 @@ OpenCode V2 以新的 npm 包 `@opencode/cli` 发布（latest `2.0.18`，最近�
 
 **加载版本。** `/api/plugin?location[directory]=…` 返回实际加载的插件版本。全局安装的 `oh-my-openagent` 是 5.1.108，但早先服务加载的是 5.1.48；重启后该接口报 5.1.108。核对插件版本时以这个接口为准，不要只看全局安装目录。
 
+## 2026-12 客户端 Rust 化分支与本机并存边界
+
+OpenCode 核心后台服务仍为 TypeScript（最早用 Go，后为接入 Vercel AI SDK 改写为 TS），但 2026 年 11 月至 12 月 Anomaly（`anomalyco`，OpenCode / SST / `models.dev` 背后公司）加速将客户端与周边工具迁向 Rust：
+
+- **桌面客户端 `anomalyco/opencode-rune`**：用 Rust 加自研 GPU 界面框架 `Rune` 从头重写，覆盖 macOS / Windows / Linux 与浏览器 WebGPU（含 Windfoil GPU 文本、按需加载 CEF sidecar、Ghostty-VT 终端标签与 `--plugin-hot` 热重载 Psychoscript 插件）。
+- **终端 TUI 预览版 `opencode-native`**：以独立预览版形式发布在 `anomalyco/opencode/releases`（如 `cli-rs-v0.1.0-preview.3`，2026-12-09 至 2026-12-12）。压缩包同时包含 `opencode-native`（Rust 客户端）与配套 `opencode`（`2.5.1` 服务端）；发布说明要求两者留在同一解压目录、只将 `opencode-native` 链接到 PATH、不覆盖已有 `opencode`，前置条件是先将现有 `opencode` 升至 `v2.5.1` 及以上，之后可与旧 TUI 并存共用会话、配置和后台服务。
+- **周边工具**：2026-11-16 报道 Dax Raad 已将浏览器自动化工具 `Browse` 改写为 Rust。
+
+因新增的 Rust 客户端代码字节占比上升，GitHub 已将 `anomalyco/opencode`（`233k` stars）主语言标为 Rust，并不代表服务端已脱离 TypeScript。
+
+本机核对（2026-12-14）：`where opencode` 返回 `/home/cpf/.bun/bin/opencode`，`opencode --version` 返回 `opencode v2.5.1`，属于 Bun 安装的 TS 主程序而非独立发版的 `opencode-native`，但已满足与 `opencode-native` 并存的 `v2.5.1` 版本前置条件。同期 Anomaly 工程师 Kit Langton（`@kitlangton`）于 2026-11-07 公布自研语言 `blood`（`blood-lang.org`），提出六个月内将 Anomaly 大部分项目改写为 Blood 的目标。
+
 ## See Also
 
 - [OMO Native vs plugin](../ai-coding-agents/omo-native-vs-plugin.md)
 - [OpenCode v2 下的 OMO 替代方案与生态热度](opencode-v2-omo-alternatives.md)
+- [面向 Agent 的语言演化与人类代码审美分裂](../software-factory/agent-native-languages-and-human-code-schism.md)

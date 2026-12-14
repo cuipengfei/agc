@@ -3794,3 +3794,23 @@
 - Created: OMP 本地英文语音输入部署手册（无 Hugging Face / Docker Desktop Hyper-V）
 - Created: OMP 原生语音架构、模型评测与 Windows Voice Access 对照
 - Updated: OMP /model 内置端侧模型目录（local-inference）
+
+## [2026-12-14] ingest | 面向 Agent 的语言演化与人类代码审美分裂
+- Disposition: New
+- Raw: raw/software-factory/2026-12-13-ronacher-a-language-for-nobody.md; raw/opencode/2026-12-14-opencode-rust-clients-rune-and-native.md
+
+## [2026-12-14] ingest | OpenCode V2 迁移：发布、破坏变更与本机兼容性
+- Disposition: Update
+- Raw: raw/opencode/2026-12-14-opencode-rust-clients-rune-and-native.md
+
+## [2026-12-14] ingest | AI 网络攻击与传统企业的灾备工程护城河
+- Disposition: New
+- Raw: raw/software-factory/2026-12-13-goedecke-ai-cyberattacks-good-for-engineers.md
+
+## [2026-12-14] ingest | 2026 年 12 月前沿编码模型三维度多源对比（Gemini 4 / GPT Astra / GPT Sol）
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-13-vonng-gpt-astra-63-shock-and-release-facts.md
+
+## [2026-12-14] ingest | 科研界的“龙骑士时代”与 25 位菲尔兹奖得主《严重错位》声明
+- Disposition: New
+- Raw: raw/harness-engineering/2026-11-16-tilloy-dragon-riders-and-fields-medalists-declaration.md

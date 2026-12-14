@@ -155,7 +155,7 @@ AI coding agent、IDE 与 harness 的横向比较。
 | [pstack 与 matt 的同场景选型](ai-coding-agents/pstack-vs-matt-skill-selection.md) | 14 组同场景配对与四档触发机制；二选一、互补先后、按对象分流、单方独有的判据；同名遮蔽两处指向专文；2026-12-12 补挂机前纪律与两条路线；2026-12-13 补 59/34 计数与事后复盘四层认知顺序 | 2026-12-13 |
 | [中文社区转述的 poteto 提示词与 pstack 技能映射](ai-coding-agents/poteto-prompt-plays-and-pstack-mapping.md) | 两篇公众号转述的 100 倍目标四件套、消融评估三组 A/B/C 与审计提示词；逐条映射到 pstack 技能与 playbook；principle 一级目录层级与不可模型触发的边界 | 2026-12-09 |
 | [Claude Code v2.1.339 发布变更要点](ai-coding-agents/claude-code-2-1-339-release.md) | 全平台 AOT 二进制与 Linux/macOS 运行边界、跨账号会话确认、auto mode 安全检查下线警告、Self-hosted runner 破坏性变更、Mods 无 JIT 与 `/btw` 跟随 `promptCacheTtl` | 2026-12-08 |
-| [2026 年 12 月前沿编码模型三维度多源对比（Gemini 4 / GPT Astra / GPT Sol）](ai-coding-agents/frontier-coding-models-2026-12-comparison.md) | Gemini 4 四款、GPT Astra 三代与 GPT Sol 四代共 11 款模型在代码质量、严谨度与人类对话感三项的多源实测、脚手架与思考档位混杂、1–11 综合排序及分场景路由建议 | 2026-12-12 |
+| [2026 年 12 月前沿编码模型三维度多源对比（Gemini 4 / GPT Astra / GPT Sol）](ai-coding-agents/frontier-coding-models-2026-12-comparison.md) | Gemini 4 四款、GPT Astra 三代与 GPT Sol 四代共 11 款模型在代码质量、严谨度与人类对话感三项的多源实测、脚手架与思考档位混杂、1–11 综合排序及分场景路由建议；2026-12-14 补 GPT-6.3 Astra 官方规格（24h Persistent、原生音视频、3x 额度、Terminal-Bench 4.1 67.3%/$4.40）、老冯底层工程实测（mcli 29 缺陷、Mimus 内核）与 Babel 传闻未证实边界 | 2026-12-14 |
 | [HumanLayer 的 rpi 与 show-me：阶段化上下文与最小图形表达](ai-coding-agents/humanlayer-rpi-and-show-me-skills.md) | humanlayer/skills（6.1K stars、1.4K 安装、2026-10-08 收录、MIT）的纯文档型技能集：rpi 七阶段四路径、14 份 process.md、5 个子代理与文档优先级（大纲 > TDD > PRD > 设计讨论 > 研究 > 原始需求）、奥威尔六条与 show-me 自检、Snyk W011 0.10 注入面；show-me 与 pstack 同名 show-me-your-work 的来源区分；本机已装五项与 disable-model-invocation 导致的清单不可见及核验方法 | 2026-12-13 |
 
 ## better-harness
@@ -217,6 +217,7 @@ Harness 的编辑格式、上下文载体与人类理解闭环。
 | [Harness² 递归 agent harness 框架](harness-engineering/harness2-recursive-harnessing.md) | 8 组件与两级递归；parallel/sequential 均以 k 次参考执行开始；模型调用全在外部 CLI 子进程（OpenCode/Codex 执行器、OpenCode/Claude CLI 改进器）；判分走基准上游脚本；自报 WorkBuddy +11.5 / JobBench +4.5 / LAB +11.8；网络与费用边界 | 2026-11-12 |
 | [专家级 AI 协作、介入规律与问题专用 Harness](harness-engineering/expert-ai-collaboration-and-intervention-patterns.md) | OpenAI 1,819 位学者 580,186 条消息二手转述实证（概念问答 89.7%、端到端全自动 0.4%、介入率 31.8%、专家门槛 +6.5pp vs 耗时 +2.6pp、两阶段交接、写代码提速 2.83 倍与屏幕外瓶颈）；Martin Fowler 2026-12-05 工程摘录（Interrogatory LLM 词汇表、测试安全网、软件退相干 decoherence、问题专用 harness 与 harness templates）；coding agent 五条实践映射 | 2026-12-06 |
 | [长时间自主编码后的审查策略](harness-engineering/long-running-agent-review-strategies.md) | 十小时产出的审查瓶颈；事后分诊、导览 UI、语义去噪；证据包与机械验证；事前切分、叠层提交与 Morning Receipt；轨迹审计与理解债 | 2026-12-12 |
+| [科研界的“龙骑士时代”与 25 位菲尔兹奖得主《严重错位》声明](harness-engineering/dragon-riders-and-math-ai-misalignment.md) | Antoine Tilloy 履历与 IHP 三例物理实测、RLVR 绕过人类语料瓶颈、25 位菲尔兹奖得主（含陶哲轩）2026-09-11《严重错位》声明三层含义（目标错位而非反 AI）与 Tilloy“纯素科学/短暂龙骑士时代”反驳 | 2026-12-14 |
 
 
 ## grok2api
@@ -541,6 +542,8 @@ AI software factory 的概念判据、部署形态、真工厂短名单与机械
 | [Phodal 的 Loop 软件工厂](software-factory/phodal-loop-software-factory.md) | Coding Agent 通用化后的瓶颈迁移；Loop 与软件工厂定义；Managed Agent；任务、职责、项目三种上下文；Spec 生产订单；验证、指标与自治闭环；观点文章边界 | 2026-12-03 |
 | [软件工厂应该低产出：Goedecke 的判断力优先论](software-factory/low-output-volume-software-factory.md) | 反对“工厂必喷代码”的默认框架：100x/1000x PR 焦虑、一次性迁移波峰、高价值改动约两千行、好产品瓶颈在品味与判断力；理想形态内部多写、对外一天一个小而对的 PR；2026-12-12 补 Ryo Lu 访谈（软件工厂 vs 文艺复兴）与《敏捷这次真的死了》（Value-Loop-Trust、Impatient Programming）二手观点对照 | 2026-12-12 |
 | [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](software-factory/software-factory-slop-and-verification-limits.md) | 综合 Dex Horthy（Slop Code Bench 16.3%、12 条实践、Anti-Slop Manifesto）、Armin & Mario（Lean 形式化验证局限、跨模型对抗审查、回路里的人）与 Steve Yegge（Wyvern 日产 50–100 功能、Trash Mountain、over-fencing、每两月重建）三场一线演讲 | 2026-12-12 |
+| [面向 Agent 的语言演化与人类代码审美分裂](software-factory/agent-native-languages-and-human-code-schism.md) | Armin Ronacher（2026-12-13）：Go→Rust 迁移与编译痛点、Astral Ohm（>2x/~50%）与 Anomaly Blood（营销口径边界）、Oracle 爬坡、Astra 6.3 面向 agent 的代码审美分裂与 Zig/Bun 开源社区分化 | 2026-12-14 |
+| [AI 网络攻击与传统企业的灾备工程护城河](software-factory/ai-cyberattacks-and-disaster-recovery-moat.md) | Sean Goedecke（2026-12-13）：16 世纪火炮类比（700% 防御预算）、Woolworths $150M 损失与 Terraform 4 天宕机、大英图书馆三年未恢复、$1,000 攻击集群推测与常备灾备工程团队护城河 | 2026-12-14 |
 
 ## software-testing
 
@@ -726,7 +729,7 @@ OpenCode V2 迁移：包身份、破坏变更、配置与插件兼容性、会�
 
 | Article | Summary | Updated |
 |---------|---------|---------|
-| [OpenCode V2 迁移：发布、破坏变更与本机兼容性](opencode/opencode-v2-migration.md) | V2 包 `@opencode/cli` 2.0.18（v1 `opencode-ai` 无 2.x）；三个有意破坏变更（插件 API、server API、终端配置）；LSP 保留不运行；配置多数自动归一化、`server`/`compaction.prune` 被忽略；本机 8 个 v1 插件 + 5/6 第三方仅 V1；启动触发会话迁移写入 DB（581 行 skip、完整度未确认）与凭据暴露教训；2026-12-13 补 2.5.1 的 providers/decision 包与 mcp.servers 规范形态、加载版本以 /api/plugin 为准 | 2026-12-13 |
+| [OpenCode V2 迁移：发布、破坏变更与本机兼容性](opencode/opencode-v2-migration.md) | V2 包 `@opencode/cli` 2.0.18（v1 `opencode-ai` 无 2.x）；三个有意破坏变更（插件 API、server API、终端配置）；LSP 保留不运行；配置多数自动归一化、`server`/`compaction.prune` 被忽略；本机 8 个 v1 插件 + 5/6 第三方仅 V1；启动触发会话迁移写入 DB（581 行 skip、完整度未确认）与凭据暴露教训；2026-12-13 补 2.5.1 的 providers/decision 包与 mcp.servers 规范形态、加载版本以 /api/plugin 为准；2026-12-14 补客户端 Rust 化分支（opencode-rune、opencode-native 预览版与本机 Bun v2.5.1 并存边界）及 Anomaly/Blood 背景 | 2026-12-14 |
 | [OpenCode v2.4.6：原生音视频读取、媒体恢复与企业禁用远程配对](opencode/release-2-4-6-media-recovery.md) | Gemini 原生 15 种音视频 `read` 与滚动预算、媒体超限与加密 PDF 自恢复、禁用 `experimental.server.pair`、Code Mode `classify` 与 OpenCode Go 403 订阅区分 | 2026-12-08 |
 | [OpenCode v2 下的 OMO 替代方案与生态热度](opencode/opencode-v2-omo-alternatives.md) | OMO 转向 Native 后 OpenCode v2 用户的四条替代路线：`oh-my-opencode-slim`（10,526 Stars / 周下载 10,574）、跨宿主框架 Superpowers 与 GSD Core、原生 v2 配 `@tarquinen/opencode-dcp`（周下载 24,355）等小插件、新兴 v2 编排插件与社区移植，含 2026-12-13 GitHub/npm 实测热度与跨宿主口径边界 | 2026-12-13 |
 
