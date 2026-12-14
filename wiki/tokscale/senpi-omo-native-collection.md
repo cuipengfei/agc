@@ -44,3 +44,4 @@ tokscale 的 Senpi client 默认扫 `~/.senpi/agent/sessions/`，而 omo native 
 去重机制内部实现；Senpi client 上游引入版本；定价缓存刷新触发条件。
 
 See Also: [OMP jsonl 首行 title 与第三方解析器](jsonl-format-and-third-party-parsers.md)（其中 tokscale 历史结论已被本文取代）
+- [tokscale provider_overrides 补价与未上架模型口径](custom-pricing-provider-overrides.md)

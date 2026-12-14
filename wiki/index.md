@@ -717,6 +717,7 @@ OMP judgment 子系统、TypeSafe/Jev 集成与 eval 求值 helper，输入预�
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [tokscale 采集 omo native 用量](tokscale/senpi-omo-native-collection.md) | SENPI_CODING_AGENT_DIR 缺失时 senpi 被静默丢弃的根因、软链修复与跨根目录去重实证、~/.senpi 目录沿革、OMP mirror 退役 | 2026-09-27 |
+| [tokscale provider_overrides 补价与未上架模型口径](tokscale/custom-pricing-provider-overrides.md) | provider_overrides 与全局 models 分工、pricing explain 核验、aistudio-local 补价依据，以及 opencode-go 未上架 fast 模型的来源追踪与保守参考口径 | 2026-12-14 |
 
 ## nvidia-build
 

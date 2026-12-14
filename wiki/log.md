@@ -3852,3 +3852,7 @@
 - Disposition: Update
 - Raw: raw/agent-tooling/2026-12-14-info-tracker-and-tern-ci-regressions.md
 - Updated: Web 信息源变更后的增量采集设计
+
+## [2026-12-14] ingest | tokscale provider_overrides 补价与未上架模型口径
+- Disposition: New
+- Raw: raw/tokscale/2026-12-14-provider-overrides-and-unlisted-fast-pricing.md
