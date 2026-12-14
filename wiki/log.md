@@ -3837,3 +3837,8 @@
 - Raw: raw/ai-coding-agents/2026-12-14-google-ai-pro-agent-integration-and-colab-ai.md
 - Created: Google AI Pro 权益的 Coding Agent 集成与通用 LLM Provider 边界
 - Updated: Google AI 套餐权益目录：Pro 相对免费与 Plus 解锁什么
+
+## [2026-12-14] ingest | AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-14-aistudio2api-usage-quota-and-argon-omp-config.md
+- Updated: Google Gemini API CLI 与 AI Pro 四池 Neon 渠道; Gemini 网页池额度：官方口径、社区估算与本机实测修正

@@ -1,7 +1,7 @@
 # AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）
 
-> Sources: 本机部署与实测（`aistudio2api.service`、计划任务 `AIStudio2API-Pairing`、`uv-bun` 三目标）；Mag1cFall/AIStudio2API v0.3.17 源码（internal/app/admin.go、internal/app/auth_retry.go、internal/chromeauth/）与 docs/development.md，2026-12-06；2026-12-07 单实例改造与 CDP 导入实测；2026-12-09 v0.3.18 启动、续签与守护脚本实测；2026-12-13 v0.4.0 续签后表面状态与生成核对不一致的实测；2026-12-14 换机扫码通过、双端健康检查、模型口径核对与 8 模型冒烟实测
-> Raw: [AIStudio2API 双进程部署维护手册](../../raw/ai-coding-agents/2026-12-06-aistudio2api-dual-process-runbook.md); [AIStudio2API Windows 实例与 CDP 导入实测](../../raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md); [AIStudio2API v0.3.18 升级、续签恢复与验证闸门](../../raw/ai-coding-agents/2026-12-09-aistudio2api-upgrade-renewal-and-verification.md); [AIStudio2API Camoufox 对照实测与 DBSC/AI Studio 风控策略官方依据](../../raw/ai-coding-agents/2026-12-13-aistudio2api-camoufox-control-and-dbsc-vs-aistudio-strategy.md); [AIStudio2API 换机扫码验证通过、双端健康、模型盘点与多模型冒烟实测（2026-12-14）](../../raw/ai-coding-agents/2026-12-14-aistudio2api-verify-pass-models-and-smoke.md)
+> Sources: 本机部署与实测（`aistudio2api.service`、计划任务 `AIStudio2API-Pairing`、`uv-bun` 三目标）；Mag1cFall/AIStudio2API v0.3.17 源码（internal/app/admin.go、internal/app/auth_retry.go、internal/chromeauth/）与 docs/development.md，2026-12-06；2026-12-07 单实例改造与 CDP 导入实测；2026-12-09 v0.3.18 启动、续签与守护脚本实测；2026-12-13 v0.4.0 续签后表面状态与生成核对不一致的实测；2026-12-14 换机扫码通过、双端健康检查、模型口径核对与 8 模型冒烟实测；2026-12-14 本机 /api/usage 用量核对与 OMP aistudio-local 接入 gemini-4-argon
+> Raw: [AIStudio2API 双进程部署维护手册](../../raw/ai-coding-agents/2026-12-06-aistudio2api-dual-process-runbook.md); [AIStudio2API Windows 实例与 CDP 导入实测](../../raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md); [AIStudio2API v0.3.18 升级、续签恢复与验证闸门](../../raw/ai-coding-agents/2026-12-09-aistudio2api-upgrade-renewal-and-verification.md); [AIStudio2API Camoufox 对照实测与 DBSC/AI Studio 风控策略官方依据](../../raw/ai-coding-agents/2026-12-13-aistudio2api-camoufox-control-and-dbsc-vs-aistudio-strategy.md); [AIStudio2API 换机扫码验证通过、双端健康、模型盘点与多模型冒烟实测（2026-12-14）](../../raw/ai-coding-agents/2026-12-14-aistudio2api-verify-pass-models-and-smoke.md); [AIStudio2API 本机用量统计、Playground 额度面板核查、Gemini 4 四型号权限与 OMP Argon 配置（2026-12-14）](../../raw/ai-coding-agents/2026-12-14-aistudio2api-usage-quota-and-argon-omp-config.md)
 > Updated: 2026-12-14
 
 ## 这套部署由两部分组成
@@ -135,7 +135,8 @@ systemctl --user start aistudio2api.service
 
 - `/api/accounts` 列出 `models: 53`、`callable_models: 49`（含 5 个 `-build` 变体，另有 `antigravity-preview-09-2026`、`gemini-4-carbon`、`gemini-4-carbon-build`、`genie-4` 4 个不可调用）；`/v1beta/models?pageSize=200` 返回 `67` 项（`45` 个基础模型 + `22` 个 `-search` 变体，描述含 `Automatically enables Google Search`），因 `BUILD_CHAT_MODELS=false` 隐藏了 5 个 `-build` 模型。
 - 49 个可调用模型中，真正支持 `generateContent` 的通用文本对话模型共 14 个（Gemini 4 3 个、Gemini 3.x 6 个、latest 别名 3 个、Gemma 4 2 个）；9 个实时模型（7 个实时对话 + 2 个实时转写）只支持 `bidiGenerateContent`，`gemini-decision-1` 只支持 `createDecision`。
-- `~/.omp/agent/models.yml` 的 `aistudio-local` 当前配置了 `gemini-4-neon` 与 `gemini-4-hydrogen`，尚未配置 `gemini-4-argon`（元数据标记 `paid: true`）。
+- `~/.omp/agent/models.yml`（及仓库副本 `omp/agent/models.yml`）的 `aistudio-local` 已配置 `gemini-4-neon`、`gemini-4-hydrogen`、`gemini-4-argon` 3 个模型：其中 `gemini-4-argon` 按上游元数据（`accessModes: [1, 3]`、`paid: true`、`outputTokenLimit: 32768`、`thinkingLevels: ["LOW", "MEDIUM", "HIGH"]`）设置 `maxTokens: 32768` 与 `efforts: [low, medium, high]`（无 `EXTRA_HIGH`），经 `omp models aistudio-local`（显示 `1M` / `33K` / `low,medium,high` / `yes`）及 OMP 实时会话切换验证通过。
+- 经 `127.0.0.1:2048` 发出的 Playground 请求不会计入 Google 官方 `/rate-limit?project=...`（该页只统计绑定的 API Key），本地已用次数与 token 需在 Web 控制台 Usage 页或 `GET /api/usage?from=<RFC3339>&to=<RFC3339>` 查看（如 2026-12-14 `12:51:01Z` 至 `14:56:01Z` 记录 `49` 次请求、`5,065,413` 总 tokens，按目录单价折算等值约 `$2.87`，`gemma-4-31b-it` 列入 `unpriced_models`）。
 - 完整 8 组 52 个 Web 设置项（含官方默认值、允许枚举与单账号取舍）见 [AIStudio2API v0.4.0 全量设置参考与单账号配置取舍](aistudio2api-settings-reference.md)。
 
 ## See Also
