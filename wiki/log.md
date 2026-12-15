@@ -3869,3 +3869,7 @@
 ## [2026-12-15] lint | 707 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 本轮写入 2 份 raw 并更新 3 篇 wiki 后运行 `python3 tools/wiki-check/check_evidence.py .`，全库 707 fidelity suspect(s)、0 evidence error(s)、0 unreferenced raw file(s)。
 - 对本次改动的 3 篇文章单独复跑：`aistudio2api-dual-process-runbook.md` 为 0 suspect；`gemini-web-reverse-proxy-ecosystem.md` 仅余既有 `2026-04`、`2026-12-14`；`google-gemini-api-cli-and-neon-channels.md` 仅余既有 8 项；本轮新增内容为 0 suspect。
+
+## [2026-12-15] ingest | Rusty Teams：架构、功能对齐与性能边界
+- Disposition: New
+- Raw: raw/rusty-teams/2026-12-15-repo-readme-roadmap-and-releases.md; raw/rusty-teams/2026-12-15-performance-issues-and-teams-ram-baseline.md

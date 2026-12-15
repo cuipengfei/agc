@@ -899,3 +899,11 @@ Karpathy LLM Wiki 模式的结构、论证与标准化（OKF），以及沿该�
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [System Design 与 Software Architecture 的界线及代表流派](software-architecture/system-design-vs-software-architecture.md) | Fowler、Uncle Bob、Neal Ford 对两词的界定；多视图缩放（4+1、C4）、代码复杂度（Parnas、Ousterhout）、分布式数据（Kleppmann）、系统评审与组织拓扑（ATAM、Team Topologies、Hohpe、Brooks）四派对照；阻力来源分化、三项现实约束与三个邻近领域 | 2026-12-13 |
+
+## rusty-teams
+
+非官方 Rust + GPUI 的 Microsoft Teams 原生桌面客户端：架构、功能对齐、平台支持与性能边界。
+
+| Article | Summary | Updated |
+|---------|---------|---------|
+| [Rusty Teams：架构、功能对齐与性能边界](rusty-teams/overview-and-performance.md) | 隐藏浏览器借 MSAL token + 原生 Graph/ic3/Trouter/libwebrtc 架构、ROADMAP 87 % 对齐与 6 项缺失/Out of scope 边界、v0.9.0 三平台产物矩阵、Windows/Linux/macOS 内存 park 与 sleep 实测及与官方 Teams 963 MB 空闲基线对照 | 2026-12-15 |
