@@ -270,6 +270,8 @@ retry:
   usageReservePolicy: confirm
   fallbackChains:
     advisor:
+      - gemini-web-local/gemini-4-hydrogen
+      - aistudio-local/gemini-4-hydrogen
       - copilot-api/gpt-6.1-terra
     web:
       - web/parallel
