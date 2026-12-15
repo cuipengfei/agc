@@ -103,7 +103,7 @@ Antigravity CLI 的配置面：规则加载路径与尺寸上限、配置文件�
 | [Antigravity CLI 全局规则：候选路径、@ 引用语义与两个尺寸上限](agy-config/global-rules-loading.md) | 五个全局规则路径与工作区对应位置；`AGENTS.md`/`GEMINI.md` 免 frontmatter，`rules/*.md` 必须带 trigger；`@[label](path)` 内联与裸 `@file` 仅改写路径的差异；单文件 24,000 bytes 与共享 20,000 tokens 上限及降级行为；本机 `CLAUDE.md` 重写后 94 行、19,688 bytes，旧 38,122 bytes 截断记录标 Outdated | 2026-12-08 |
 | [Antigravity CLI 配置文件地图与调优项](agy-config/config-file-map.md) | settings、keybindings、hooks、mcp_config、agents、rules 六类文件与工作区副本；settings.json 值得调的键与默认值；`hooks` 键已废弃不读、MCP 改独立文件且远程键为 `serverUrl`；`agy mcp list` 被护栏拦截；仓库 `mcp-status` 默认读 OMP 配置、查 agy 需 `--config`；本机 OMP 13 个 MCP 中 9 个启用；agy 副本 pull 的 `protected_slots` 由 3 变为 45（计数方式未核实）；2026-12-06 补 `plannotator` 原生替代入口（`plannotator-annotate` 等 skill 与 `plannotator inbox mcp`）；2026-12-08 补 agy 1.5.25 strace 发现路径、仅认平铺 .md 与 inheritCustomizations: false 需显式写 hooks: | 2026-12-08 |
 | [Antigravity CLI 权限模式与默认免确认配置](agy-config/permission-modes-and-yolo.md) | agentMode 四值与 auto 的沙盒依赖和企业账号限制；toolPermission 四值与 deny>ask>allow 优先级；artifactReviewPolicy 独立生效；三个键组合成免确认配置；宽松审批下仍生效的拦截面；commandExecutionPolicy 只管命令、只读要靠 tools 收窄；2026-12-08 补 stream-json init.tools 非隔离依据、--mode plan 非只读、search_web 经 PreToolUse 与 hook 异常放行兜底；2026-12-10 补 agy 1.5.28 NewSessionParams.DisableBuiltInTools 字段线索与未验证边界 | 2026-12-10 |
-| [Antigravity CLI 模型标识与推理强度](agy-config/model-variants-and-effort.md) | slug 后缀 low、medium、high、xhigh 是同一模型的思考强度变体；`/effort` 持久、`--effort` 单次；Orchestrator 固定预算；本机 20 行模型清单与 Argon 移除后的可见性 | 2026-12-03 |
+| [Antigravity CLI 模型标识与推理强度](agy-config/model-variants-and-effort.md) | slug 后缀 low、medium、high、xhigh 是同一模型的思考强度变体；`/effort` 持久、`--effort` 单次；Orchestrator 固定预算；本机 20 行模型清单与 Argon 移除后的可见性；2026-12-15 补服务端 responseModel 路由后缀（如 gemini-4-neon-b）与可选强度变体的区别 | 2026-12-15 |
 
 ## ai-coding-agents
 
@@ -111,6 +111,7 @@ AI coding agent、IDE 与 harness 的横向比较。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
+| [Antigravity 后端 responseModel 与路由后缀](ai-coding-agents/antigravity-response-model-suffixes.md) | gemini-4-neon-b 是 Antigravity 服务端 responseModel 路由后缀而非公开模型：本机 4 个会话 15 条记录与 MODEL_PLACEHOLDER_M532 同枚举，agy 1.5.31 与官方目录没有该 ID；历史 gemini-3-flash-a/-b 对应 M132/M133；tokscale 原样显示并剥离后缀按 google/gemini-4-neon 计价；-b 字母含义无官方说明，B 版构建/路由通道为未验证推断 | 2026-12-15 |
 | [Google Antigravity：套餐、模型、额度与地区](ai-coding-agents/google-antigravity-plans-and-regions.md) | 2026-11-14/18/20 三次模型快照、两个定价页六处档位不对应、SG 价格与促销、家庭共享共用池与排除权益、社区额度估算、goofish 检索与低价渠道现状；账号地区、代理出口识别差异及 1008、1001 本机会话观察；CLI 实测补用量入口与错误分层；2026-11-28 补 Gemini 4 Neon 发布（2026-11-18）与 AI Studio/Gemini app 铺货渠道；权益目录交叉引用；2026-12-03 补 11-30 五项模型移除与本机 `agy models` 20 行快照（无 Argon 变体） | 2026-12-03 |
 | [Google Gemini API CLI 与 AI Pro 四池 Neon 渠道](ai-coding-agents/google-gemini-api-cli-and-neon-channels.md) | gemini-api-cli 无状态定位与 generativelanguage.googleapis.com 端点归属；三 CLI 谱系（gemini/agy/gemini-api）与 2026-06-18 个人迁移；AI Pro 四个独立额度池与 Neon 全渠道清单；AI Studio 网页池（MakerSuite 链原生函数调用）与 Gemini 网页池（提示词模拟 tool_calls）两类社区逆向代理对比及合规边界；credits 加购机制；非 Google 订阅渠道（Copilot Pro+/Max 额度表、Cursor 不含、Enjoy、Kiro 无 Gemini）与 GitHub 官方第三方 agent 仅 Claude/Codex；2026-12-02 补 AI Studio 内 agent 计费边界与 API key 实测；网页池反代细节拆至专文；2026-12-06 补按模型每日额度、Neon RPD 无限制的可核实事实与推断分离，修正 /rate-limit 页面显示 API 项目档位而非订阅池；2026-12-09 补网页池实测容量文章交叉引用；2026-12-14 补 google-ai-plans 复核（Ultra 第三方 agent 试点至 2027-01-09、论坛确认无 Playground 余量表）与 Pro 账户 Gemini 4 四型号元数据对照（Argon/Neon [1,3] 可调 vs Carbon [1,4] 限 Ultra）；2026-12-15 补 gemini-4-argon 从 AI Studio 下架（404 实测与 #414 确认，旧可调结论标 Outdated）；2026-12-15 补 429 后较短请求能否通过的证据冲突交叉引用 | 2026-12-15 |
 | [Gemini 网页池额度：官方口径、社区估算与本机实测修正](ai-coding-agents/gemini-web-pool-quota-measurement.md) | 官方不公布固定额度；2026-12 社区削量样本（单模型 20 次/天、月估 600–1,500 次；Neon High 4–8 条/5 小时窗）；本机单 Pro 账号 8 天约 405 次、约 5,000 万输入 tokens、0 次 429；按同强度折算 30 天约 1,500–2,000+ 次，属估算；旧 180–650 次/月与 3–4 倍判断与 8 天实测不符；输出长度与思考档的影响列为推断；2026-12-14 补论坛 #199806/#210752 无 Playground 面板复核与 2048 /api/usage 本地统计入口；2026-12-15 补查 429 后按请求大小判定、公开记录冲突、AIStudio2API 5 到 60 分钟按大小跳过策略与本机实测；2026-12-15 补本机 gemini-web2api-go 本地 429（直连 slot RPH 80/80）与 Google 用量页 26% 的区分 | 2026-12-15 |
@@ -722,7 +723,7 @@ OMP judgment 子系统、TypeSafe/Jev 集成与 eval 求值 helper，输入预�
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [tokscale 采集 omo native 用量](tokscale/senpi-omo-native-collection.md) | SENPI_CODING_AGENT_DIR 缺失时 senpi 被静默丢弃的根因、软链修复与跨根目录去重实证、~/.senpi 目录沿革、OMP mirror 退役 | 2026-09-27 |
-| [tokscale provider_overrides 补价与未上架模型口径](tokscale/custom-pricing-provider-overrides.md) | provider_overrides 与全局 models 分工、pricing explain 核验、aistudio-local 补价依据，以及 opencode-go 未上架 fast 模型的来源追踪与保守参考口径 | 2026-12-14 |
+| [tokscale provider_overrides 补价与未上架模型口径](tokscale/custom-pricing-provider-overrides.md) | provider_overrides 与全局 models 分工、pricing explain 核验、aistudio-local 补价依据，以及 opencode-go 未上架 fast 模型的来源追踪与保守参考口径；2026-12-15 补 Antigravity responseModel 路由后缀计价说明（gemini-4-neon-b 剥离后缀匹配 google/gemini-4-neon） | 2026-12-15 |
 
 ## nvidia-build
 

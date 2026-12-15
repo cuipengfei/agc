@@ -1,8 +1,8 @@
 # tokscale provider_overrides 补价与未上架模型口径
 
-> Sources: 本会话实证调查（`tokscale 4.26.0`、`models.dev`、`https://opencode.ai/inference/go/v1/models`、`https://opencode.ai/zen/go/v1/models`，2026-12-14）
-> Raw: [2026-12-14-provider-overrides-and-unlisted-fast-pricing](../../raw/tokscale/2026-12-14-provider-overrides-and-unlisted-fast-pricing.md)
-> Updated: 2026-12-14
+> Sources: 本会话实证调查（`tokscale 4.26.0`、`models.dev`、`https://opencode.ai/inference/go/v1/models`、`https://opencode.ai/zen/go/v1/models`，2026-12-14）；本机 Antigravity CLI 1.5.31 与 tokscale 4.26.0 实测（Antigravity responseModel 路由后缀），2026-12-15
+> Raw: [2026-12-14-provider-overrides-and-unlisted-fast-pricing](../../raw/tokscale/2026-12-14-provider-overrides-and-unlisted-fast-pricing.md); [Antigravity 后端 response_model 与路由后缀调查](../../raw/ai-coding-agents/2026-12-15-antigravity-response-model-and-routing-suffixes.md)
+> Updated: 2026-12-15
 
 ## Overview
 
@@ -36,7 +36,12 @@
 3. **跨渠道同类变体不可盲套倍率**：在 `models.dev` 上，`deepseek-v4.1-flash-fast` 在不同 provider 之间差距悬殊（输入 / 输出每百万 tokens 从 `refuseless` 的 `0.01 / 0.08`、`commandcode` 的 `0.16 / 0.58`、`wally` 的 `0.275 / 1.2`、`coralbricks` 的 `0.45 / 1.8` 到 `baseten`、`kilo`、`vercel` 的 `0.6 / 2.4`）。按单个外部渠道（如 `baseten`）的 2 倍或 4 倍推算 `opencode-go` 没有依据，因此若要消除 `cost-incomplete` 锁定，只能暂取同渠道基础行参考价并在 `notes` 显式写明缺失依据。
 4. **静态补价的已知局限**：`opencode-go` 官方接口对 `deepseek-v4.1-flash` 返回了工作日时段倍率字段 `cost.multipliers`（`mon` 至 `fri` UTC `01:00`–`04:00` 与 `06:00`–`10:00` `factor: 2`）。静态写入 `custom-pricing.json` 的固定单价不按时段翻倍；如后续上游正式上架 `fast` 独立行且单价更高，可直接更新覆盖并重交，但若新单价更低，服务端按日保留 `GREATEST` 不会向下改写已记账费用。
 
+## Antigravity responseModel 路由后缀
+
+Antigravity CLI 会在 `gen_metadata` 的 `response_model` 中保存服务端返回的模型字符串，除公开模型名外还可能带路由后缀，例如 `gemini-4-neon-b`。这类名称不是独立模型，也不是上文的未上架模型缺口：tokscale 会原样显示该字符串，但计价时会剥离后缀并匹配到 `google/gemini-4-neon`（`matchedKey` 为 `google/gemini-4-neon`、`resolution.stripped` 为 `true`），按 `$3/$15/$0.15` 每百万 tokens 估算；页面上的 `43.4K · $0.16` 是按公开 API 单价估算，不是 Antigravity 订阅实际扣费。详见 [Antigravity 后端 responseModel 与路由后缀](../ai-coding-agents/antigravity-response-model-suffixes.md)。
+
 ## See Also
 
 - [tokscale 采集 omo native 用量](senpi-omo-native-collection.md)
+- [Antigravity 后端 responseModel 与路由后缀](../ai-coding-agents/antigravity-response-model-suffixes.md) — 服务端路由后缀与 tokscale 计价
 - 全局 `models` 的众数 shadow pricing 流程与服务端去重语义见 `~/.omp/agent/managed-skills/gateway/references/tokscale.md`

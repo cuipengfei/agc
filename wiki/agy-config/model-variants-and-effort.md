@@ -1,8 +1,8 @@
 # Antigravity CLI 模型标识与推理强度
 
-> Sources: Google Antigravity Docs（Choose a model、/effort、Headless mode），2026-12-03; 本机 `agy models` 输出，2026-12-03
-> Raw: [Antigravity CLI 模型标识、推理强度与 Argon 移除](../../raw/ai-coding-agents/2026-12-03-agy-model-variants-and-argon-removal.md)
-> Updated: 2026-12-03
+> Sources: Google Antigravity Docs（Choose a model、/effort、Headless mode），2026-12-03; 本机 `agy models` 输出，2026-12-03；Antigravity 后端 responseModel 与路由后缀调查，2026-12-15
+> Raw: [Antigravity CLI 模型标识、推理强度与 Argon 移除](../../raw/ai-coding-agents/2026-12-03-agy-model-variants-and-argon-removal.md); [Antigravity 后端 response_model 与路由后缀调查](../../raw/ai-coding-agents/2026-12-15-antigravity-response-model-and-routing-suffixes.md)
+> Updated: 2026-12-15
 
 ## Overview
 
@@ -28,6 +28,10 @@
 
 因此在派发时既能写 `--model gemini-4-hydrogen-high`，也能写 `--model gemini-4-hydrogen --effort high`。前一种固定到具体变体，后一种由 `agy` 解析。
 
+## 客户端强度后缀与服务端 responseModel 后缀
+
+`agy models` 中的 `-low`、`-medium`、`-high`、`-xhigh` 是可由用户通过 `--model` 或 `--effort` 选择的思考强度变体。服务端返回的模型名还可能带另一类后缀，例如 2026-12-15 本机数据库中出现的 `gemini-4-neon-b`，以及社区记录的 `-n`、`-r`、`-h`、`-control`、`-trial` 等。这类后缀不在 `agy models` 或官方文档里，属于 Antigravity 后端的内部路由/变体标签，与可选的强度变体不是同一层；详见 [Antigravity 后端 responseModel 与路由后缀](../ai-coding-agents/antigravity-response-model-suffixes.md)。
+
 ## `/effort` 与 `--effort` 的差别
 
 不带参数的 `/effort` 打开时间轴选择器，`Enter` 确认后写入默认设置。带参数的 `/effort low` 直接切换并保存。`--effort` 只作用于当前调用，不改变已保存的默认值。
@@ -51,3 +55,4 @@
 - [Antigravity Orchestrator 机制](../ai-coding-agents/antigravity-orchestrator-mechanism.md) — 规划与执行的分工、固定预算与控制权交接
 - [Antigravity CLI 配置文件地图与调优项](config-file-map.md) — `/model`、`settings.json` 与 MCP 配置位置
 - [在任意 coding agent 里调用完整 agy：三种通用委派方案](../ai-coding-agents/agy-harness-delegation-tools.md) — 派发时如何传 `--model` 与 `--effort`
+- [Antigravity 后端 responseModel 与路由后缀](../ai-coding-agents/antigravity-response-model-suffixes.md) — 服务端 responseModel 路由后缀、历史别名与 tokscale 计价

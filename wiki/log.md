@@ -3926,3 +3926,10 @@
 - Disposition: Update
 - Raw: raw/ai-coding-agents/2026-12-15-aistudio-daily-quota-429-smaller-request-research.md
 - Updated: Google Gemini API CLI 与 AI Pro 四池 Neon 渠道
+
+## [2026-12-15] ingest | Antigravity 后端 responseModel 与路由后缀
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-15-antigravity-response-model-and-routing-suffixes.md
+- Created: wiki/ai-coding-agents/antigravity-response-model-suffixes.md
+- Updated: wiki/agy-config/model-variants-and-effort.md; wiki/tokscale/custom-pricing-provider-overrides.md
+- 要点：本机 4 个会话 15 条 gen_metadata 记录 gemini-4-neon-b 与 MODEL_PLACEHOLDER_M532 同枚举；agy 1.5.31 与官方目录无此 ID；社区项目证实后端在 response_model 返回 serving-arm / routing 后缀；历史 gemini-3-flash-a/-b 对应 M132/M133 且同为 Gemini 3.5 Flash High；tokscale 剥离后缀按 google/gemini-4-neon 计价；-b 的确切含义无官方说明，B 版构建/路由通道为未验证推断。
