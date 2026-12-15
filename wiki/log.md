@@ -3873,3 +3873,15 @@
 ## [2026-12-15] ingest | Rusty Teams：架构、功能对齐与性能边界
 - Disposition: New
 - Raw: raw/rusty-teams/2026-12-15-repo-readme-roadmap-and-releases.md; raw/rusty-teams/2026-12-15-performance-issues-and-teams-ram-baseline.md
+
+## [2026-12-15] ingest | a7S Builder：Cloudflare AI SaaS 模板底座的源码深度、商业结构与首发边界
+- Disposition: New
+- Raw: raw/agent-tooling/2026-12-15-a7s-builder-repo-startmd-and-issues.md; raw/agent-tooling/2026-12-15-saas-starter-ecosystem-comparison.md
+
+## [2026-12-15] ingest | Agent 时代的 SaaS 与 Cloudflare 建站模板格局（2026-12）
+- Disposition: New
+- Raw: raw/agent-tooling/2026-12-15-saas-starter-ecosystem-comparison.md; raw/agent-tooling/2026-12-15-a7s-builder-repo-startmd-and-issues.md
+
+## [2026-12-15] lint | 707 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 2 份 `raw/agent-tooling/` 与 2 篇 `wiki/agent-tooling/` 后运行 `python3 tools/wiki-check/check_evidence.py .`，全库 `707 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)`。
+- 单独复核新增两篇：`wiki/agent-tooling/a7s-builder.md` 与 `wiki/agent-tooling/agent-era-saas-starter-landscape.md` 均为 `0 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)`。

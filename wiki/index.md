@@ -79,6 +79,8 @@ Agent 周边工具、安装配置与工作流 Skill。
 | [ICM Architect：用文件夹结构组织 agent 工作的 skill](agent-tooling/icm-architect.md) | Agent Skill：Build/Restructure 两模式；编号目录、合同、模板与 check.md 组成工作区；三 primitives、五 forms、walk test；仓库 13 个提交、无测试与 CI，2026-12-14 实测 12169 stars / 1044 forks；Hidden Logic Lab 跳步实测确认 links.py 不校验阶段完成与 check.md、四脚本纯标准库、viz.html CDN 无 integrity；社区五档最小机制选型与编码外围边界 | 2026-12-14 |
 | [ICM 工作区与 LLM Wiki 的分工](agent-tooling/icm-workspace-vs-llm-wiki.md) | 增量合并知识库与阶段化工作区的五维差异：变化模型、状态记录、上下文边界、校验脚本、旧目录治理；三类选型规则与并用方式；ICM 脚本地界 | 2026-12-06 |
 | [LLM 多准则模型评测框架：术语、邻近领域与混杂控制](agent-tooling/llm-multicriteria-eval-framework.md) | 8 篇核验文献沉淀的 10 个评测术语（三角互证、帕累托前沿、排序聚合、测量风险、规约投机、指令遵循、风格控制、谄媚、信任校准、路由级联）、3 个邻近领域失效边界与 4 个必查混杂项 | 2026-12-12 |
+| [a7S Builder：Cloudflare AI SaaS 模板底座的源码深度、商业结构与首发边界](agent-tooling/a7s-builder.md) | 2026-12-14 开源（v1.0.7）的 Cloudflare AI 产品模板包（389 文件、51 测试、37 表 26 触发器 D1 FIFO 账本、Stripe/Dodo/Waffo 三网关、Streamable HTTP MCP），零外部 ORM 与手写 PBKDF2 认证取舍、默认遥测关闭与 Skillget 静态误报、四赞助商与 A7s.ai 导流结构、首发 24h 运行缺陷（#1/#4/#5/#9）与 README 对比表四处差异 | 2026-12-15 |
+| [Agent 时代的 SaaS 与 Cloudflare 建站模板格局（2026-12）](agent-tooling/agent-era-saas-starter-landscape.md) | 横向对照 2026-12 开源 Cloudflare 竞品（a7s-builder、ShrimpReel、Sextant、SaaSy Land、FlareStarter、Supermemory）、通用开源标杆（Open SaaS、Next.js SaaS Starter、Kriasoft）与商业套件（MakerKit、Supastarter、ShipFast、ShipAny），覆盖积分账本原子性、手写 SQL 与 Drizzle/Better Auth 取舍、高 Star 陷阱与按场景选型 | 2026-12-15 |
 
 ## gateway-maintenance
 
