@@ -1,8 +1,8 @@
 # OMP 原生语音架构、模型评测与 Windows Voice Access 对照
 
-> Sources: `can1357/oh-my-pi@0bc4fde7` 源码与官方文档, 2026-12-14; 本机 `omp/19.6.1` CLI 与 `dist/cli.js` 核查, 2026-12-14; Open ASR Leaderboard / Cekura / Coval / Artificial Analysis / Gradium 模型卡与第三方评测, 2026-11 至 2026-12; Microsoft Support & Windows Insider 官方文档, 2025-03 至 2026-08; 本机 dist/cli.js 语音输出设置、Vocalizer 生命周期与 openai-speech 客户端核查, 2026-12-14
-> Raw: [omp-voice-architecture-and-benchmarks](../../raw/omp/2026-12-14-omp-voice-architecture-and-benchmarks.md); [fluid-speech-pro-github-install-and-docker-audio](../../raw/omp/2026-12-14-fluid-speech-pro-github-install-and-docker-audio.md); [omp-voice-output-local-chinese-tts](../../raw/omp/2026-12-14-omp-voice-output-local-chinese-tts.md)
-> Updated: 2026-12-14
+> Sources: `can1357/oh-my-pi@0bc4fde7` 源码与官方文档, 2026-12-14; 本机 `omp/19.6.1` CLI 与 `dist/cli.js` 核查, 2026-12-14; Open ASR Leaderboard / Cekura / Coval / Artificial Analysis / Gradium 模型卡与第三方评测, 2026-11 至 2026-12; Microsoft Support & Windows Insider 官方文档, 2025-03 至 2026-08; 本机 dist/cli.js 语音输出设置、Vocalizer 生命周期与 openai-speech 客户端核查, 2026-12-14; 本机源码 interactive-mode.ts stt.enabled 停用边界核查, 2026-12-15
+> Raw: [omp-voice-architecture-and-benchmarks](../../raw/omp/2026-12-14-omp-voice-architecture-and-benchmarks.md); [fluid-speech-pro-github-install-and-docker-audio](../../raw/omp/2026-12-14-fluid-speech-pro-github-install-and-docker-audio.md); [omp-voice-output-local-chinese-tts](../../raw/omp/2026-12-14-omp-voice-output-local-chinese-tts.md); [OMP cfg:// 写入保存实测与 stt.enabled 停用源码摘录](../../raw/omp-config/2026-12-15-cfg-save-runtime-and-stt-disable.md)
+> Updated: 2026-12-15
 
 ## 概述
 
@@ -19,6 +19,8 @@
 | **语音输入（Dictation）** | `modelRoles.dictation`（只收 `stt` kind，`config/model-roles.ts:83-89`） | `local/fluid-speech-pro`（`behavior.kdl:615-617`） | `stt.enabled: true` 后长按 `Space`（`app.stt.pushToTalk`）或按 `app.stt.toggle` 录音；本地非流式模型配 Silero VAD 边说边预览，云端模型录完整段 16-bit PCM 后 HTTP 上传 |
 | **语音输出（Vocalizer / `omp say` / `tts` 工具）** | 共用 `modelRoles.speech`（只收 `tts` kind，`config/model-roles.ts:76-82`） | `local/phonon-31m` → `xai/grok-tts` → `xai-oauth/grok-tts`（`behavior.kdl:610-614`） | 三入口职责分化（见下表）；开启 `speech.enhanced` 改写 Markdown 时另借用 `tiny`/`smol` 文本模型，不替代 TTS 模型本身 |
 | **实时双工通话（`/live`）** | 独立 WebRTC + Opus（`crates/voice/src/lib.rs`、`live/transport.ts`） | `gpt-live-1.1-codex`（`live/protocol.ts:4`，经 Codex OAuth，26 音色默认 `sol`） | `Ctrl+L` 或 `/live` 开启通话面板，单模型同时听、说，遇到项目操作经 `delegation` 委派主会话；也可设 `live.endpoint` 与 `live.apiKey` 接兼容 OpenAI Realtime WebRTC 的自建服务 |
+
+注：关闭语音输入时只需将 `stt.enabled` 设为 `false`（`interactive-mode.ts:2107-2110, 7825-7842`）：订阅回调把 `#frame.dictation` 置为 `undefined` 以隐藏输入框麦克风控件，`dictationSpaceHold` 放行常规空格输入，触发 `app.stt.toggle` 则提示 `"Speech-to-text is disabled. Enable it in settings: stt.enabled"`；保留 `stt.language`、`stt.submitTrigger` 与 `modelRoles.dictation` 不影响停用。
 
 ### 语音输出三入口差异
 

@@ -1,8 +1,8 @@
 # OMP cfg:// 配置解析：合并视图与 source 归属
 
-> Sources: 本会话对 cfg:// 的实测, 2026-10-11; omp Internal URLs 契约, 2026-10-11; config/settings-defs.ts 的 TUI 入表规则核对, 2026-12-12
-> Raw: [cfg:// 本会话实测](../../raw/omp-config/2026-10-11-cfg-url-resolution-session.md); [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 阈值核查摘录](../../raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md)
-> Updated: 2026-12-12
+> Sources: 本会话对 cfg:// 的实测, 2026-10-11; omp Internal URLs 契约, 2026-10-11; config/settings-defs.ts 的 TUI 入表规则核对, 2026-12-12; 本机源码 cfg-protocol.ts 与三次 cfg://<key>/save 实测, 2026-12-15
+> Raw: [cfg:// 本会话实测](../../raw/omp-config/2026-10-11-cfg-url-resolution-session.md); [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 阈值核查摘录](../../raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md); [OMP cfg:// 写入保存实测与 stt.enabled 停用源码摘录](../../raw/omp-config/2026-12-15-cfg-save-runtime-and-stt-disable.md)
+> Updated: 2026-12-15
 
 ## Overview
 
@@ -49,6 +49,14 @@ source: global config
 本会话未发生任何 cfg:// 写入（仅两次读取：裸 `cfg://` 与 `cfg://mnemopi/scoping`），因此当前所有键的 `source` 只会是 default 或 global config，不存在"会话来源"那一层——该层是机制上的泛指，不是本会话实际产生的状态。
 
 TUI 不可见的键同样可写。config/settings-defs.ts 的 entryToSettingDef 以 if (!ui) return null 开头，还会隐藏没有 options 的 number 与没有 editor: "json" 或 options 的 array；19.5.1 下 698 个描述符中 210 项落入这一类，包括新增的 mnemopi.denseMinCosine。cfg-protocol.ts:1-21 按完整注册表寻址，因此这些键可用 cfg://<key> 会话覆盖或 cfg://<key>/save 持久化，不依赖 /settings 面板是否显示。
+
+### `/save` 写入门控、热更新与默认值写回（2026-12-15 源码与实测）
+
+`cfg-protocol.ts`（第 357–389、418–556 行）把写权限限定在顶层交互式会话：`writerSettings` 要求 `(session.taskDepth ?? 0) === 0` 且 `session.settingsApproval === true`，`promptDoc` 也只在 `host.settingsApproval` 为真时暴露 `cfg://`，subagent、print、RPC、ACP 与 `/tan` fork 会被拒绝。
+
+实际写入路径先执行 `leaf.assertWritable(value)` 校验与遮蔽层检查（非 `/save` 遇非 fallback 环境变量等高层覆盖直接报错；`/save` 遇 `["env", "runtime", "overlay", "project"]` 覆盖则在 `request.shadowedBy` 标注并继续询问审批），再经全局 `approvalQueue` 串行等待 `approvalHost` 批准。`/save` 通过 `persistent.flush()` 写入 `~/.omp/agent/config.yml`，清空同一 `Settings` 实例上的会话覆写并触发 `host.applied`，让运行中会话立即生效（如 `interactive-mode.ts:2107-2110` 同步 `stt.enabled`、`interactive-mode.ts:2240` 与 `3947-3956` 同步 `tui.screen`）。
+
+本机三次 `write cfg://<key>/save` 实测（`stt/enabled/save` 写 `"false"`、`tui/screen/save` 先写 `"fullscreen"` 再写 `"inline"`）均返回已保存到全局配置并立即生效；当把键改回与内置默认值一致时（`stt.enabled: false` 与 `tui.screen: inline`），`~/.omp/agent/config.yml` 中仍显式保留该键值，回读 `cfg://<key>` 返回的 `source` 仍标为 `global config`，不会自动删除该键退回 `default`。
 
 ## See Also
 

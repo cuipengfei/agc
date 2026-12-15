@@ -1,5 +1,11 @@
 # Wiki Log
 
+## [2026-12-15] ingest | OMP cfg:// 写入保存实测与 stt.enabled 停用边界
+- Disposition: Update
+- Raw: raw/omp-config/2026-12-15-cfg-save-runtime-and-stt-disable.md
+- Updated: wiki/omp-config/cfg-url-resolution.md; wiki/omp/native-voice-and-windows-comparison.md
+- 要点：核实 cfg-protocol.ts 仅对 taskDepth===0 且 settingsApproval===true 的交互会话暴露与开放写入，/save 写盘 ~/.omp/agent/config.yml 并通过 host.applied 热更新；三次实测 cfg://<key>/save 确认写回内置默认值后 config.yml 仍显式保留键值且 source 仍为 global config；补 stt.enabled 置 false 后隐藏麦克风控件、放行空格与提示文案的源码边界
+
 ## [2026-12-01] ingest | OMP tool_call 范围防护扩展
 - Disposition: Update
 - Raw: raw/omp-extensibility/2026-12-01-omp-guard-async-path-resolution-drift.md
