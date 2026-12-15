@@ -333,7 +333,7 @@ share:
   store: blob
   redactSecrets: true
 stt:
-  enabled: true
+  enabled: false
   language: en
   submitTrigger: never
 contextPromotion:
