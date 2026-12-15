@@ -1,7 +1,7 @@
 # OMP advisor fallback 链解析与 web 角色 effort 层级坑
 
-> Sources: 本会话取证（本机 @oh-my-pi/pi-coding-agent 18.6.3 安装源码直读 + 探针复现）, 2026-10-07; 本机安装包 @oh-my-pi/pi-coding-agent 19.4.0 源码直读, 2026-12-01; 本机 cfg:// 读写、AGC `models.yml` 与 `pull.sh` 输出, 2026-12-15
-> Raw: [advisor-web-fallback-chain-root-cause](../../raw/omp-config/advisor-web-fallback-chain-root-cause.md); [OMP retry 预算与 fallback 链语义源码摘录](../../raw/omp-config/2026-12-01-omp-retry-budget-and-fallback-chain.md); [OMP advisor 回退链加入 gemini-4-hydrogen 的本机改动与取证记录](../../raw/omp-config/2026-12-15-advisor-fallback-chain-gemini-hydrogen.md)
+> Sources: 本会话取证（本机 @oh-my-pi/pi-coding-agent 18.6.3 安装源码直读 + 探针复现）, 2026-10-07; 本机安装包 @oh-my-pi/pi-coding-agent 19.4.0 源码直读, 2026-12-01; 本机 cfg:// 读写、AGC `models.yml` 与 `pull.sh` 输出, 2026-12-15；本机 gemini-web2api-go 本地 IP slot 限流与 requests 表只读查询, 2026-12-15
+> Raw: [advisor-web-fallback-chain-root-cause](../../raw/omp-config/advisor-web-fallback-chain-root-cause.md); [OMP retry 预算与 fallback 链语义源码摘录](../../raw/omp-config/2026-12-01-omp-retry-budget-and-fallback-chain.md); [OMP advisor 回退链加入 gemini-4-hydrogen 的本机改动与取证记录](../../raw/omp-config/2026-12-15-advisor-fallback-chain-gemini-hydrogen.md); [Gemini Web2API 本地 IP Slot 限流与 RPH 80 依据（2026-12-15）](../../raw/ai-coding-agents/2026-12-15-gemini-web2api-rph-local-slot-429.md)
 > Updated: 2026-12-15
 
 ## Overview
@@ -52,9 +52,11 @@ commit `5f012e314d`（修 #13789），v18.4.5 起携带。安装版 18.6.3 = 本
 
 两个 hydrogen 条目来自 `models.yml` 的 `gemini-web-local`（`http://127.0.0.1:8083/v1`，`openai-completions`）与 `aistudio-local`（`http://127.0.0.1:2048/v1beta`，`google-generative-ai`），都是本机服务；第三项走 copilot-api。`web`、`judge`、`tiny` 三条链改前改后相同。写入后 `./pull.sh` 把 `omp/agent/config.yml` 的两行新增同步进仓库，提交为 `05f5c553f5`。上文「本地修法」里的 `c8787/gpt-5.6-luna` 是当时的做法，不在当前链里。
 
+2026-12-15 后续会话观察到链首项 gemini-web-local/gemini-4-hydrogen 返回本地 429 direct IP slot full: rph limit reached (configure proxies to scale)；当时 gemini-web2api-go 直连 slot 的 RPH 已到 80/80（最近 60 分钟 hydrogen 52 条 + neon 28 条 = 80），本地请求在发往 Google 前被拦，细节见 [Gemini Web2API 本地 IP Slot 限流与 RPH 80 依据](../gateway-maintenance/gemini-web2api-rate-limit-and-ip-slots.md)。
+
 未核对与风险：
 
-- 没有触发真实回退，两档 Gemini 能否接上没有实测。
+- 后续会话已观察到首项 gemini-web-local 返回本地 429 触发回退；第二项 aistudio-local/gemini-4-hydrogen 是否成功接替、两档 Gemini 能否接上仍未核对。
 - `cfg://…/save` 经 `host.applied` 热更新（见 [OMP cfg:// 配置解析](cfg-url-resolution.md)），但 advisor 在失败时现读设置还是构造时缓存，本次没有核对。
 - [Gemini 网页池反代项目对照与工具调用机制](../ai-coding-agents/gemini-web-reverse-proxy-ecosystem.md) 记录过 `aistudio-local` 首次真实生成收到要求设备验证的 HTTP 错误；本次没有复核验证状态，第二档可能直接失败。
 - 链条目 `gemini-4-hydrogen` 没带思考档位后缀，实际推理强度本次没有查。

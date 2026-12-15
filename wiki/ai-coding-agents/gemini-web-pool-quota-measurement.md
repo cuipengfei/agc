@@ -1,7 +1,7 @@
 # Gemini 网页池额度：官方口径、社区估算与本机实测修正
 
-> Sources: Google AI Studio 与 Gemini 应用额度文档；Mag1cFall/AIStudio2API Issue #367、#387；Reddit r/GeminiAI 与 r/google_antigravity 用户样本，2026-11 至 2026-12 检索；本机 `gemini.db` 与 OMP 历史记录，2026-12-09；Google AI plans 文档、论坛 #199806/#210752 与本机 2048 /api/usage 核对，2026-12-14；2026-12-15 核查 Google AI plans、AI Studio 排查文档、论坛 #185935/#180857/#202963/#210752、AIStudio2API quota.go 与提交 287693fc、本机会话与 systemd 日志
-> Raw: [Gemini 网页池实测用量与额度修正](../../raw/ai-coding-agents/2026-12-09-gemini-web-pool-measured-usage.md); [AIStudio2API 本机用量统计、Playground 额度面板核查、Gemini 4 四型号权限与 OMP Argon 配置（2026-12-14）](../../raw/ai-coding-agents/2026-12-14-aistudio2api-usage-quota-and-argon-omp-config.md); [AI Studio 每日额度耗尽后的请求判定与 AIStudio2API 本地代理行为（2026-12-15）](../../raw/ai-coding-agents/2026-12-15-aistudio-daily-quota-429-smaller-request-research.md)
+> Sources: Google AI Studio 与 Gemini 应用额度文档；Mag1cFall/AIStudio2API Issue #367、#387；Reddit r/GeminiAI 与 r/google_antigravity 用户样本，2026-11 至 2026-12 检索；本机 `gemini.db` 与 OMP 历史记录，2026-12-09；Google AI plans 文档、论坛 #199806/#210752 与本机 2048 /api/usage 核对，2026-12-14；2026-12-15 核查 Google AI plans、AI Studio 排查文档、论坛 #185935/#180857/#202963/#210752、AIStudio2API quota.go 与提交 287693fc、本机会话与 systemd 日志；本机 gemini-web2api-go 本地 429、/admin/api/usage 与 requests 表核对，2026-12-15
+> Raw: [Gemini 网页池实测用量与额度修正](../../raw/ai-coding-agents/2026-12-09-gemini-web-pool-measured-usage.md); [AIStudio2API 本机用量统计、Playground 额度面板核查、Gemini 4 四型号权限与 OMP Argon 配置（2026-12-14）](../../raw/ai-coding-agents/2026-12-14-aistudio2api-usage-quota-and-argon-omp-config.md); [AI Studio 每日额度耗尽后的请求判定与 AIStudio2API 本地代理行为（2026-12-15）](../../raw/ai-coding-agents/2026-12-15-aistudio-daily-quota-429-smaller-request-research.md); [Gemini Web2API 本地 IP Slot 限流与 RPH 80 依据（2026-12-15）](../../raw/ai-coding-agents/2026-12-15-gemini-web2api-rph-local-slot-429.md)
 > Updated: 2026-12-15
 
 ## Overview
@@ -48,12 +48,17 @@ AI Studio 侧，2026-12 的削量样本把单号主力模型压到约 20 次/天
 
 本机 20:50:09–20:50:13 的 209,282 字符请求触限；21:19:52–21:20:08（140,987 字符）、21:20:08–21:20:13（140,987 字符）与 21:22:22–21:22:35（141,254 字符）三次请求通过；21:22:35–21:22:40 的 194,183 字节请求再次触限。AIStudio2API 提交说明写明：套餐限额冷却中的账户被拒后记下请求大小，同样大或更大的请求在 5 到 60 分钟内跳过该账户。这是本地代理行为，Google 内部的判定条件仍未知。
 
+## 本地反代限流与 Google 额度是两套限制（2026-12-15）
+
+gemini-web-local 走本机 gemini-web2api-go（127.0.0.1:8083）。它的 429 direct IP slot full: rph limit reached 来自按 IP slot 的本地限流器，默认 per_ip_rph=80、per_ip_rpm=30、per_ip_concurrent=5，与 Google 网页端 26% / 每周 3% 的订阅池额度不是同一套计数。2026-12-15 实测直连 slot 当前 rph=80/80；最近 60 分钟 requests 表中 gemini-4-hydrogen 成功 52 条、gemini-4-neon 成功 28 条，合计正好 80，另有 27 条被本地 429 拦截。默认 80 是作者按单 IP 突发 80-180 次触发 /sorry 取的区间下沿，不是 Google 的每小时额度；细节与处置见 [Gemini Web2API 本地 IP Slot 限流与 RPH 80 依据](../gateway-maintenance/gemini-web2api-rate-limit-and-ip-slots.md)。
+
 ## 边界
 
 单账号、约一周、单一使用形态；0 次 429 只说明这 8 天未触顶；30 天折算可能跨过周上限，Pro 档的实际月上限仍未知。输出长度、思考档、附件与对话长度未做受控对照；跨账号与跨时段的可比性未验证。2026-12-15 证据边界：官方未写明额度耗尽后单请求如何放行；论坛记录相互冲突；本机 3 次成功与 194,183 字节被拒属于单账号单次观察，AIStudio2API 按大小跳过是本地代理行为。
 
 ## See Also
 
+- [Gemini Web2API 本地 IP Slot 限流与 RPH 80 依据](../gateway-maintenance/gemini-web2api-rate-limit-and-ip-slots.md) — 本地 429 的 slot 模型、默认值与排查入口
 - [Google Gemini API CLI 与 AI Pro 四池 Neon 渠道](google-gemini-api-cli-and-neon-channels.md) — 四个额度池与官方口径
 - [AIStudio2API 的账户状态与 Windows 远程续签](aistudio2api-account-state-and-pairing.md) — AI Studio 网页池的验证闸门与续签
 - [Gemini 网页池反代项目对照与工具调用机制](gemini-web-reverse-proxy-ecosystem.md) — 两个网页池的代理与工具调用差异

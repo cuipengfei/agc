@@ -1,5 +1,11 @@
 # Wiki Log
 
+## [2026-12-15] ingest | Gemini Web2API 本地 IP Slot 限流与 RPH 80 依据
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-15-gemini-web2api-rph-local-slot-429.md
+- Updated: wiki/ai-coding-agents/gemini-web-pool-quota-measurement.md; wiki/omp-config/advisor-web-fallback-chain.md
+- 要点：gemini-web-local 的 429 来自本机 gemini-web2api-go 直连 IP slot 限流（默认 per_ip_rph=80），不是 Google 网页额度；2026-12-15 实测 rph=80/80（hydrogen 52 + neon 28 = 80），同期 Google 用量页 26%；80/h 取自单 IP 突发 80-180 次触发 /sorry 的实测下沿，平缓 10 次/分钟 800 次跨 110 分钟未拦；requests 表将本地 429 记为 status=502
+
 ## [2026-12-15] ingest | OMP advisor fallback 链解析与 web 角色 effort 层级坑
 - Disposition: Update
 - Raw: raw/omp-config/2026-12-15-advisor-fallback-chain-gemini-hydrogen.md
