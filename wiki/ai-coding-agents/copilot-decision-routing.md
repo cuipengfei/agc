@@ -1,8 +1,8 @@
 # Copilot 的决策路由端点与 Auto／HydraFusion 边界
 
-> Sources: 本会话源码核查（copilot-api 代理、microsoft/vscode、@vscode/copilot-api@0.5.2）, 2026-10-25; Copilot 上游目录与 `/v1/decisions` 实测, 2026-11-09; GitHub Docs《About GitHub Copilot Fusion》与 2026-10-28 changelog, 2026-11-10; 本机网关扣费核验, 2026-11-11; 上游 `/auto` 与 `/model/fusion` 端点实测, 2026-11-14
-> Raw: [copilot-decision-routing-endpoints](../../raw/ai-coding-agents/2026-10-25-copilot-decision-routing-endpoints.md); [copilot-decisions-live-verification-1109](../../raw/ai-coding-agents/2026-11-09-copilot-decisions-live-verification.md); [gpt-6-luna-decisions-copilot-history](../../raw/ai-coding-agents/2026-11-09-gpt-6-luna-decisions-copilot-history.md); [copilot-fusion-ga-effort-levels](../../raw/ai-coding-agents/2026-10-28-copilot-fusion-ga-effort-levels.md); [copilot-fusion-discount-live-verification](../../raw/ai-coding-agents/2026-11-11-copilot-fusion-discount-live-verification.md); [copilot-auto-fusion-behavior](../../raw/ai-coding-agents/2026-11-14-copilot-auto-fusion-behavior.md)
-> Updated: 2026-11-14
+> Sources: 本会话源码核查（copilot-api 代理、microsoft/vscode、@vscode/copilot-api@0.5.2）, 2026-10-25; Copilot 上游目录与 `/v1/decisions` 实测, 2026-11-09; GitHub Docs《About GitHub Copilot Fusion》与 2026-10-28 changelog, 2026-11-10; 本机网关扣费核验, 2026-11-11; 上游 `/auto` 与 `/model/fusion` 端点实测, 2026-11-14; Copilot Business 上游 Auto/Fusion 直连探测, 2026-12-15
+> Raw: [copilot-decision-routing-endpoints](../../raw/ai-coding-agents/2026-10-25-copilot-decision-routing-endpoints.md); [copilot-decisions-live-verification-1109](../../raw/ai-coding-agents/2026-11-09-copilot-decisions-live-verification.md); [gpt-6-luna-decisions-copilot-history](../../raw/ai-coding-agents/2026-11-09-gpt-6-luna-decisions-copilot-history.md); [copilot-fusion-ga-effort-levels](../../raw/ai-coding-agents/2026-10-28-copilot-fusion-ga-effort-levels.md); [copilot-fusion-discount-live-verification](../../raw/ai-coding-agents/2026-11-11-copilot-fusion-discount-live-verification.md); [copilot-auto-fusion-behavior](../../raw/ai-coding-agents/2026-11-14-copilot-auto-fusion-behavior.md); [auto-fusion-coverage-probe-and-standard-path](../../raw/copilot-gateway/2026-12-15-auto-fusion-coverage-probe-and-standard-path.md)
+> Updated: 2026-12-15
 
 ## Overview
 
@@ -47,6 +47,8 @@ Copilot 的决策能力分两层。产品面对外：没有向用户开放 syste
 ### `session_token` 是折扣凭证
 
 `/auto` 与 `/model/fusion` 返回的 `session_token` 是折扣凭证，带 `expires_at`。把它放进后续 `/responses` 请求的 `Copilot-Session-Token` 头里，该请求按对应折扣计费。`/auto` 对应 10%，`/model/fusion` 对应 30%。
+
+**2026-12-15 补充**：`POST /auto` 存在两种折扣路径——不带 `fusion` 字段的普通 Auto 对应 10%（四档 `efficiency`/`balance`/`intelligence`/`fast`），携带 `{ has_image: false, fusion: true, hydra_rl_multi_turn: {} }` 的 Fusion Standard 对应 30%（仅 `balance`/`intelligence`/`fast`，不含 `efficiency`，响应省略 `discounted_costs`）。`POST /model/fusion` 请求体同时携带 `fusion_mode`（`hydrafusion` 对应 High，`hydrafusion-max` 对应 Max）。
 
 token 过期后重新发送原来的完整题面即可取得新 token。题面文本需要保存下来以便日后重放，历史记录本身不构成有效凭证。
 
@@ -108,6 +110,7 @@ GitHub changelog（2026-09-30）原文：
 
 ## See Also
 
+- [Copilot 网关 Auto/Fusion 选模探测、Max 退役与历史日志断电自愈](../copilot-gateway/auto-fusion-probe-and-history-healing.md)
 - [OpenAI Decisions API：GA 状态、请求格式与 GitHub Copilot 后端探测](openai-decisions-api.md)
 - [Jev 七渠道定价与 OMP systemone 兼容性判定](jev-omp-systemone-channel-compatibility.md)
 - [Copilot Fusion：effort 档位、按计划可用性与计费](copilot-fusion.md)

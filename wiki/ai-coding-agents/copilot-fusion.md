@@ -1,7 +1,7 @@
 # Copilot Fusion：effort 档位、按计划可用性与计费
-> Sources: GitHub Docs《About GitHub Copilot Fusion》, 2026-11-10 抓取; GitHub Changelog《Route and orchestrate models with GitHub Copilot Fusion》, 2026-10-28; 本机 `/auto` 与 `/models` 实测, 2026-11-10; 本机网关扣费核验, 2026-11-11; 上游 `/auto` 与 `/model/fusion` 端点实测, 2026-11-14
-> Raw: [copilot-fusion-ga-effort-levels](../../raw/ai-coding-agents/2026-10-28-copilot-fusion-ga-effort-levels.md); [auto-routing-response-probe](../../raw/ai-coding-agents/2026-11-10-auto-routing-response-probe.md); [copilot-fusion-discount-live-verification](../../raw/ai-coding-agents/2026-11-11-copilot-fusion-discount-live-verification.md); [copilot-auto-fusion-behavior](../../raw/ai-coding-agents/2026-11-14-copilot-auto-fusion-behavior.md)
-> Updated: 2026-11-14
+> Sources: GitHub Docs《About GitHub Copilot Fusion》, 2026-11-10 抓取; GitHub Changelog《Route and orchestrate models with GitHub Copilot Fusion》, 2026-10-28; 本机 `/auto` 与 `/models` 实测, 2026-11-10; 本机网关扣费核验, 2026-11-11; 上游 `/auto` 与 `/model/fusion` 端点实测, 2026-11-14; Copilot Business 上游 Auto/Fusion 直连探测, 2026-12-15
+> Raw: [copilot-fusion-ga-effort-levels](../../raw/ai-coding-agents/2026-10-28-copilot-fusion-ga-effort-levels.md); [auto-routing-response-probe](../../raw/ai-coding-agents/2026-11-10-auto-routing-response-probe.md); [copilot-fusion-discount-live-verification](../../raw/ai-coding-agents/2026-11-11-copilot-fusion-discount-live-verification.md); [copilot-auto-fusion-behavior](../../raw/ai-coding-agents/2026-11-14-copilot-auto-fusion-behavior.md); [auto-fusion-coverage-probe-and-standard-path](../../raw/copilot-gateway/2026-12-15-auto-fusion-coverage-probe-and-standard-path.md)
+> Updated: 2026-12-15
 
 ## Overview
 
@@ -32,6 +32,8 @@ Fusion 没有自己的上下文窗口，每一步都在实际执行模型的上�
 两个版本的候选能力不同。实测中某个模型在 `"2"` solo 里从未出现，只在 `"1"` cascade 的某个 step 里稳定出现。要覆盖尽可能多的模型，两个版本都要请求，并逐个登记 `steps` 里的每个模型，而不是只看 `steps[0]`。
 
 请求体没有可以指定具体模型的字段，选哪个模型由服务端决定。同一个题面在不同日期可能返回不同模型；`/auto` 与 `/model/fusion` 的候选池也不一致，某模型可能在其中一个端点长期缺席、在另一个端点稳定出现。
+
+**2026-12-15 上游协议与实测补充**：`POST /model/fusion` 请求体包含 `fusion_mode` 字段（`hydrafusion` 对应 High，`hydrafusion-max` 对应 Max）；Fusion Standard 则通过 `POST /auto` 携带 `{ prompt, tier, has_image: false, fusion: true, hydra_rl_multi_turn: {} }` 请求，仅支持 `balance`、`intelligence`、`fast` 三档（不支持 `efficiency`），实测响应省略 `discounted_costs` 字段但正常下发 `24 小时` 有效 `session_token`。同日实测（Copilot Business，High `38` 题 + Standard `40` 题全 HTTP `200`）中，`mai-code-1.1-flash` 仅出现在 High `plan_version: "1"` 的 `cascade` `draft` 步骤；`gpt-6-astra` 呈低概率非确定性抽样（同一条件 `2c7af582a579` 相隔 `11 分钟` 先后命中 `gpt-6-astra` 与 `gpt-6.1-sol`）。
 
 ## 四个 effort 档位
 
@@ -72,6 +74,7 @@ Fusion 已正式可用的客户端：Visual Studio Code、Copilot CLI、GitHub C
 ## 计费与 30% 折扣
 
 - 2026-11-30 之前，付费计划用户在使用 Fusion 时享受模型费用 30% 折扣。文档把这条写在内嵌 `<!-- expires 2026-11-30 -->` 注释里，说明是限时条款。
+- 2026-12-15 实测确认，在 `2026-11-30` 之后上游 `POST /model/fusion`（`hydrafusion` v1/v2）与 `POST /auto`（`fusion: true`）仍继续返回有效 `session_token` 与 `expires_at`（本次未运行 `--with-inference` 计费生成对照，实际折扣率仍须以 `copilot_usage.token_details` 核验为准）。
 - 2026-11-11 本机实测折扣真实入账：经 copilot-api 网关附 Fusion session token 的请求，`gpt-6.1-sol` 与 `gpt-6-luna` 的 input、output、cache read、cache write 四分项单价均为目录价的 70%，`long_context` 档同折；分项之和与上游 `total_nano_aiu` 逐条一致。见下节。
 - 对照链：`/auto` 响应的 `discounted_costs: {"gpt-6-luna": 0.1}` 与 Auto 10% 实际入账（目录价 90%）一致；Fusion 选择响应没有 `discounted_costs` 字段，30% 的证据链是官方条款加四分项 0.7 比例实测。
 - Fusion High 与 Fusion Max 可能为一个任务调用多个模型，credits 消耗高于 Standard。
@@ -130,6 +133,7 @@ Fusion 只从你的计划允许、且未被管理员策略排除的模型里挑�
 
 ## See Also
 
+- [Copilot 网关 Auto/Fusion 选模探测、Max 退役与历史日志断电自愈](../copilot-gateway/auto-fusion-probe-and-history-healing.md)
 - [Copilot 的决策路由端点与 Auto／HydraFusion 边界](copilot-decision-routing.md)
 - [OpenAI Decisions API：GA 状态、请求格式与 GitHub Copilot 后端探测](openai-decisions-api.md)
 - [本机 `/auto` 路由实测：响应字段与策略参数](../../raw/ai-coding-agents/2026-11-10-auto-routing-response-probe.md)

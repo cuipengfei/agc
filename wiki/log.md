@@ -3909,6 +3909,13 @@
 ## [2026-12-15] ingest | no material: raw/agent-development-environments/orca-minimal-quickstart-liuxiaopai.md
 - Disposition: No material
 
+## [2026-12-15] ingest | Copilot 网关 Auto/Fusion 选模探测、Max 退役与历史日志断电自愈
+- Disposition: New; Update
+- Raw: raw/copilot-gateway/2026-12-15-fusion-max-retirement-and-probe-history-healing.md; raw/copilot-gateway/2026-12-15-auto-fusion-coverage-probe-and-standard-path.md
+- Created: wiki/copilot-gateway/auto-fusion-probe-and-history-healing.md
+- Updated: wiki/ai-coding-agents/copilot-fusion.md; wiki/ai-coding-agents/copilot-decision-routing.md
+- 要点：记录 `hydrafusion-max` 退役与 59 份旧日志向后兼容边界（`8bc9cd2`）、`4142`/`4146` `2026-12-12.jsonl` 断电全 NUL 尾块根因与 `canHeal` 原子自愈规则、`copilot-backend-tester` 补齐 Fusion Standard 与 `pairingSourceForProbe` 重放隔离（`48e3328b`）、2026-12-15 单轮探测与 5 端口滚动重启覆盖实测（`mai-code-1.1-flash` 与 `gpt-6-astra` 分布）及长耗时 `pre-push` SSH 保活；同步级联更新 `copilot-fusion.md` 与 `copilot-decision-routing.md`
+
 ## [2026-12-15] ingest | Gemini 网页池额度：官方口径、社区估算与本机实测修正
 - Disposition: Update
 - Raw: raw/ai-coding-agents/2026-12-15-aistudio-daily-quota-429-smaller-request-research.md
