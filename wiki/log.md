@@ -3885,3 +3885,14 @@
 ## [2026-12-15] lint | 707 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 2 份 `raw/agent-tooling/` 与 2 篇 `wiki/agent-tooling/` 后运行 `python3 tools/wiki-check/check_evidence.py .`，全库 `707 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)`。
 - 单独复核新增两篇：`wiki/agent-tooling/a7s-builder.md` 与 `wiki/agent-tooling/agent-era-saas-starter-landscape.md` 均为 `0 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)`。
+
+## [2026-12-15] ingest | Home Repo 模式与 agc 仓库架构对照
+- Disposition: New
+- Raw: raw/harness-engineering/2026-11-12-matt-pocock-home-repo-pattern.md; raw/ai-coding-agents/2026-12-15-mattpocock-grilling-skill-and-frontier-protocol.md
+
+## [2026-12-15] ingest | mattpocock/skills：两轴分类的工程 skill 集
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-15-mattpocock-grilling-skill-and-frontier-protocol.md
+
+## [2026-12-15] ingest | no material: raw/agent-development-environments/orca-minimal-quickstart-liuxiaopai.md
+- Disposition: No material

@@ -155,7 +155,7 @@ AI coding agent、IDE 与 harness 的横向比较。
 | [skill 系统的两种组织轴](ai-coding-agents/skill-system-organization-axes.md) | pstack 任务类型轴强制路由 vs mattpocock 调用者轴可选导航；编排密度与自主验证对照；2026-10-29 复核 pstack 58 注册 + 3 自动化、mattpocock 27 仍为 10-05 采集值；2026-11-07 标记「skill 名几乎不重叠」为争议（tdd、teach 两仓同名）；2026-11-14 补 EGM 工作阶段轴作为第三种案例；2026-11-20 补 orchestrate 本机已不存在（22 本） | 2026-11-20 |
 | [EGM 设计评审插件：机制与既有技能集的覆盖对照](ai-coding-agents/egm-design-review-plugin.md) | 七技能五阶段评审、父轮次与宿主指令文件两层隔离、一份技能文本多宿主清单、omp v18.12.6 验证到可发现可解析且 9 人格注册为 task agents 但端到端未自动化、Scorecard 6.7 明细（Pinned-Dependencies 5、Packaging -1、Maintained/Signed-Releases/SAST/Fuzzing/CII 0）与未签名发布、单维护者集中度；主线评审对象是软件设计规格，另有 review-loop、bootstrap、drift-report 三条旁路；与 pstack/mattpocock/ub-mode/OMP 子代理的覆盖对照，唯一缺口是独立上下文强制评审门、五阶段设计评审协议与产物链 | 2026-11-14 |
 | [同名 skill 的遮蔽与选型](ai-coding-agents/same-name-skills-tdd-teach.md) | 一个名字一个来源，lock 只有一条、磁盘只有一个目录；pstack 与 mattpocock 各有 tdd、teach；两版定位、触发、流程与收尾对照；pstack tdd 依赖共享安装中 matt 那份；换源用 remove 加 add 两个 agent | 2026-11-07 |
-| [mattpocock/skills：两轴分类的工程 skill 集](ai-coding-agents/mattpocock-skills-system.md) | 工程与生产力技能的调用方式、安装入口；2026-11-15 的四类目录清点、未安装项与本机来源比较 | 2026-11-15 |
+| [mattpocock/skills：两轴分类的工程 skill 集](ai-coding-agents/mattpocock-skills-system.md) | 工程与生产力技能的调用方式、安装入口；2026-11-15 的四类目录清点、未安装项与本机来源比较；2026-12-15 补 grilling 分轮决策树协议、/batch-grill-me 合并与已知边界 | 2026-12-15 |
 | [pstack 与 matt 的同场景选型](ai-coding-agents/pstack-vs-matt-skill-selection.md) | 14 组同场景配对与四档触发机制；二选一、互补先后、按对象分流、单方独有的判据；同名遮蔽两处指向专文；2026-12-12 补挂机前纪律与两条路线；2026-12-13 补 59/34 计数与事后复盘四层认知顺序 | 2026-12-13 |
 | [中文社区转述的 poteto 提示词与 pstack 技能映射](ai-coding-agents/poteto-prompt-plays-and-pstack-mapping.md) | 两篇公众号转述的 100 倍目标四件套、消融评估三组 A/B/C 与审计提示词；逐条映射到 pstack 技能与 playbook；principle 一级目录层级与不可模型触发的边界 | 2026-12-09 |
 | [Claude Code v2.1.339 发布变更要点](ai-coding-agents/claude-code-2-1-339-release.md) | 全平台 AOT 二进制与 Linux/macOS 运行边界、跨账号会话确认、auto mode 安全检查下线警告、Self-hosted runner 破坏性变更、Mods 无 JIT 与 `/btw` 跟随 `promptCacheTtl` | 2026-12-08 |
@@ -222,6 +222,7 @@ Harness 的编辑格式、上下文载体与人类理解闭环。
 | [专家级 AI 协作、介入规律与问题专用 Harness](harness-engineering/expert-ai-collaboration-and-intervention-patterns.md) | OpenAI 1,819 位学者 580,186 条消息二手转述实证（概念问答 89.7%、端到端全自动 0.4%、介入率 31.8%、专家门槛 +6.5pp vs 耗时 +2.6pp、两阶段交接、写代码提速 2.83 倍与屏幕外瓶颈）；Martin Fowler 2026-12-05 工程摘录（Interrogatory LLM 词汇表、测试安全网、软件退相干 decoherence、问题专用 harness 与 harness templates）；coding agent 五条实践映射 | 2026-12-06 |
 | [长时间自主编码后的审查策略](harness-engineering/long-running-agent-review-strategies.md) | 十小时产出的审查瓶颈；事后分诊、导览 UI、语义去噪；证据包与机械验证；事前切分、叠层提交与 Morning Receipt；轨迹审计与理解债 | 2026-12-12 |
 | [科研界的“龙骑士时代”与 25 位菲尔兹奖得主《严重错位》声明](harness-engineering/dragon-riders-and-math-ai-misalignment.md) | Antoine Tilloy 履历与 IHP 三例物理实测、RLVR 绕过人类语料瓶颈、25 位菲尔兹奖得主（含陶哲轩）2026-09-11《严重错位》声明三层含义（目标错位而非反 AI）与 Tilloy“纯素科学/短暂龙骑士时代”反驳 | 2026-12-14 |
+| [Home Repo 模式与 agc 仓库架构对照](harness-engineering/home-repo-pattern-and-agc-comparison.md) | Matt Pocock Home Repo 四块构成、20–40/400/上千仓规模分层、四步初始化 prompt 在 grilling 上叠加的三条工程护栏，以及对照 agc 单向脱敏备份与 CLAUDE.md 的架构取舍 | 2026-12-15 |
 
 
 ## grok2api
