@@ -1,8 +1,8 @@
 # OMP retry 预算与 fallback 链语义
 
-> Sources: 本机安装包 `@oh-my-pi/pi-coding-agent` 19.4.0 源码直读, 2026-12-01; `can1357/oh-my-pi` 本地 checkout `docs/non-compaction-retry-policy.md`, 2026-12-01; 本机 `cfg://retry`、`cfg://modelRoles`、`cfg://retry/fallbackChains` 与 `~/.omp/agent/config.yml`, 2026-12-01; 本机 19.4.11 `src/config/model-resolver.ts`、`src/session/side-request.ts`、`src/step-summary/step-summarizer.ts` 直读, 2026-12-10
-> Raw: [OMP retry 预算与 fallback 链语义源码摘录](../../raw/omp-config/2026-12-01-omp-retry-budget-and-fallback-chain.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md)
-> Updated: 2026-12-10
+> Sources: 本机安装包 `@oh-my-pi/pi-coding-agent` 19.4.0 源码直读, 2026-12-01; `can1357/oh-my-pi` 本地 checkout `docs/non-compaction-retry-policy.md`, 2026-12-01; 本机 `cfg://retry`、`cfg://modelRoles`、`cfg://retry/fallbackChains` 与 `~/.omp/agent/config.yml`, 2026-12-01; 本机 19.4.11 `src/config/model-resolver.ts`、`src/session/side-request.ts`、`src/step-summary/step-summarizer.ts` 直读, 2026-12-10; 本机 `cfg://retry/fallbackChains/save` 写入回显, 2026-12-15
+> Raw: [OMP retry 预算与 fallback 链语义源码摘录](../../raw/omp-config/2026-12-01-omp-retry-budget-and-fallback-chain.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md); [OMP advisor 回退链加入 gemini-4-hydrogen 的本机改动与取证记录](../../raw/omp-config/2026-12-15-advisor-fallback-chain-gemini-hydrogen.md)
+> Updated: 2026-12-15
 
 ## Overview
 
@@ -61,6 +61,8 @@ fallback 链的查询在预算判断之前，条件里没有 `retryBudgetExhaust
 `fallbackChains` 只有 `advisor`、`web`、`judge`，没有 `default`。主模型 `opencode-go/deepseek-v4.1-flash:max` 没有匹配的模型键或 `opencode-go/*` 通配键，因此当前没有 fallback 候选；`modelFallback: true` 对主模型没有可切换目标，只会对同一模型重试。
 
 `maxRetries` 在 2026-12-01 从 `10` 改成 `5`；`cfg://retry/maxRetries` 已返回 `5`。AGC 仓库镜像 `omp/agent/config.yml` 第 215 行在 `./pull.sh` 前仍是 `10`。
+
+2026-12-15 起 `fallbackChains.advisor` 为 `gemini-web-local/gemini-4-hydrogen`、`aistudio-local/gemini-4-hydrogen`、`copilot-api/gpt-6.1-terra` 三项（此前为单项），经 `cfg://retry/fallbackChains/save` 写入，细节与未核对项见 [advisor 链页](advisor-web-fallback-chain.md)。
 
 ## 证据边界
 

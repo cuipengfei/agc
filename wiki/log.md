@@ -1,5 +1,11 @@
 # Wiki Log
 
+## [2026-12-15] ingest | OMP advisor fallback 链解析与 web 角色 effort 层级坑
+- Disposition: Update
+- Raw: raw/omp-config/2026-12-15-advisor-fallback-chain-gemini-hydrogen.md
+- Updated: wiki/omp-config/retry-budget-and-fallback-chain-semantics.md
+- 要点：本机 advisor 链由 [copilot-api/gpt-6.1-terra] 改为 [gemini-web-local/gemini-4-hydrogen, aistudio-local/gemini-4-hydrogen, copilot-api/gpt-6.1-terra]，经 cfg://retry/fallbackChains/save 写入，由 ./pull.sh 同步并提交 05f5c553f5；modelRoles.advisor 仍为 sensenova/glm-5.3:low，web、judge、tiny 三条链未变；未触发真实回退，热更新与 aistudio-local 验证状态未核对
+
 ## [2026-12-15] ingest | OMP cfg:// 写入保存实测与 stt.enabled 停用边界
 - Disposition: Update
 - Raw: raw/omp-config/2026-12-15-cfg-save-runtime-and-stt-disable.md
