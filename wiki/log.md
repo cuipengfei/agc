@@ -3856,3 +3856,16 @@
 ## [2026-12-14] ingest | tokscale provider_overrides 补价与未上架模型口径
 - Disposition: New
 - Raw: raw/tokscale/2026-12-14-provider-overrides-and-unlisted-fast-pricing.md
+
+## [2026-12-15] ingest | Gemini 网页池反代项目对照与工具调用机制
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-15-gemini-web2api-go-v4350-release-and-commits.md
+
+## [2026-12-15] ingest | AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-15-aistudio2api-argon-removal-404-and-omp-cleanup.md
+- Updated: Google Gemini API CLI 与 AI Pro 四池 Neon 渠道
+
+## [2026-12-15] lint | 707 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 本轮写入 2 份 raw 并更新 3 篇 wiki 后运行 `python3 tools/wiki-check/check_evidence.py .`，全库 707 fidelity suspect(s)、0 evidence error(s)、0 unreferenced raw file(s)。
+- 对本次改动的 3 篇文章单独复跑：`aistudio2api-dual-process-runbook.md` 为 0 suspect；`gemini-web-reverse-proxy-ecosystem.md` 仅余既有 `2026-04`、`2026-12-14`；`google-gemini-api-cli-and-neon-channels.md` 仅余既有 8 项；本轮新增内容为 0 suspect。

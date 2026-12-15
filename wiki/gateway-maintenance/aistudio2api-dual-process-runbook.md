@@ -1,8 +1,8 @@
 # AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）
 
-> Sources: 本机部署与实测（`aistudio2api.service`、计划任务 `AIStudio2API-Pairing`、`uv-bun` 三目标）；Mag1cFall/AIStudio2API v0.3.17 源码（internal/app/admin.go、internal/app/auth_retry.go、internal/chromeauth/）与 docs/development.md，2026-12-06；2026-12-07 单实例改造与 CDP 导入实测；2026-12-09 v0.3.18 启动、续签与守护脚本实测；2026-12-13 v0.4.0 续签后表面状态与生成核对不一致的实测；2026-12-14 换机扫码通过、双端健康检查、模型口径核对与 8 模型冒烟实测；2026-12-14 本机 /api/usage 用量核对与 OMP aistudio-local 接入 gemini-4-argon
-> Raw: [AIStudio2API 双进程部署维护手册](../../raw/ai-coding-agents/2026-12-06-aistudio2api-dual-process-runbook.md); [AIStudio2API Windows 实例与 CDP 导入实测](../../raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md); [AIStudio2API v0.3.18 升级、续签恢复与验证闸门](../../raw/ai-coding-agents/2026-12-09-aistudio2api-upgrade-renewal-and-verification.md); [AIStudio2API Camoufox 对照实测与 DBSC/AI Studio 风控策略官方依据](../../raw/ai-coding-agents/2026-12-13-aistudio2api-camoufox-control-and-dbsc-vs-aistudio-strategy.md); [AIStudio2API 换机扫码验证通过、双端健康、模型盘点与多模型冒烟实测（2026-12-14）](../../raw/ai-coding-agents/2026-12-14-aistudio2api-verify-pass-models-and-smoke.md); [AIStudio2API 本机用量统计、Playground 额度面板核查、Gemini 4 四型号权限与 OMP Argon 配置（2026-12-14）](../../raw/ai-coding-agents/2026-12-14-aistudio2api-usage-quota-and-argon-omp-config.md)
-> Updated: 2026-12-14
+> Sources: 本机部署与实测（`aistudio2api.service`、计划任务 `AIStudio2API-Pairing`、`uv-bun` 三目标）；Mag1cFall/AIStudio2API v0.3.17 源码（internal/app/admin.go、internal/app/auth_retry.go、internal/chromeauth/）与 docs/development.md，2026-12-06；2026-12-07 单实例改造与 CDP 导入实测；2026-12-09 v0.3.18 启动、续签与守护脚本实测；2026-12-13 v0.4.0 续签后表面状态与生成核对不一致的实测；2026-12-14 换机扫码通过、双端健康检查、模型口径核对与 8 模型冒烟实测；2026-12-14 本机 /api/usage 用量核对与 OMP aistudio-local 接入 gemini-4-argon；2026-12-15 gemini-4-argon 下架 404 排查、代理超时缓存残留与 OMP 配置清理
+> Raw: [AIStudio2API 双进程部署维护手册](../../raw/ai-coding-agents/2026-12-06-aistudio2api-dual-process-runbook.md); [AIStudio2API Windows 实例与 CDP 导入实测](../../raw/ai-coding-agents/2026-12-07-aistudio2api-windows-cdp-import-and-runner-guard.md); [AIStudio2API v0.3.18 升级、续签恢复与验证闸门](../../raw/ai-coding-agents/2026-12-09-aistudio2api-upgrade-renewal-and-verification.md); [AIStudio2API Camoufox 对照实测与 DBSC/AI Studio 风控策略官方依据](../../raw/ai-coding-agents/2026-12-13-aistudio2api-camoufox-control-and-dbsc-vs-aistudio-strategy.md); [AIStudio2API 换机扫码验证通过、双端健康、模型盘点与多模型冒烟实测（2026-12-14）](../../raw/ai-coding-agents/2026-12-14-aistudio2api-verify-pass-models-and-smoke.md); [AIStudio2API 本机用量统计、Playground 额度面板核查、Gemini 4 四型号权限与 OMP Argon 配置（2026-12-14）](../../raw/ai-coding-agents/2026-12-14-aistudio2api-usage-quota-and-argon-omp-config.md); [AIStudio2API gemini-4-argon 下架 404 排查、目录缓存残留与 OMP 配置清理](../../raw/ai-coding-agents/2026-12-15-aistudio2api-argon-removal-404-and-omp-cleanup.md)
+> Updated: 2026-12-15
 
 ## 这套部署由两部分组成
 
@@ -136,8 +136,17 @@ systemctl --user start aistudio2api.service
 - `/api/accounts` 列出 `models: 53`、`callable_models: 49`（含 5 个 `-build` 变体，另有 `antigravity-preview-09-2026`、`gemini-4-carbon`、`gemini-4-carbon-build`、`genie-4` 4 个不可调用）；`/v1beta/models?pageSize=200` 返回 `67` 项（`45` 个基础模型 + `22` 个 `-search` 变体，描述含 `Automatically enables Google Search`），因 `BUILD_CHAT_MODELS=false` 隐藏了 5 个 `-build` 模型。
 - 49 个可调用模型中，真正支持 `generateContent` 的通用文本对话模型共 14 个（Gemini 4 3 个、Gemini 3.x 6 个、latest 别名 3 个、Gemma 4 2 个）；9 个实时模型（7 个实时对话 + 2 个实时转写）只支持 `bidiGenerateContent`，`gemini-decision-1` 只支持 `createDecision`。
 - `~/.omp/agent/models.yml`（及仓库副本 `omp/agent/models.yml`）的 `aistudio-local` 已配置 `gemini-4-neon`、`gemini-4-hydrogen`、`gemini-4-argon` 3 个模型：其中 `gemini-4-argon` 按上游元数据（`accessModes: [1, 3]`、`paid: true`、`outputTokenLimit: 32768`、`thinkingLevels: ["LOW", "MEDIUM", "HIGH"]`）设置 `maxTokens: 32768` 与 `efforts: [low, medium, high]`（无 `EXTRA_HIGH`），经 `omp models aistudio-local`（显示 `1M` / `33K` / `low,medium,high` / `yes`）及 OMP 实时会话切换验证通过。
+
+> **Status: Outdated** (2026-12-15)
+> `gemini-4-argon` 已于 `2026-12-15` 从 AI Studio 下架（`Mag1cFall/AIStudio2API` Issue `#414` 确认）：本机 2026-12-14 `23:20:34` 同参数调用仍返回 HTTP `200`，2026-12-15 `19:50:29`–`19:51:26` 连续 `12` 次调用均返回 `502`（上游 `AI Studio GenerateContent` 返回 HTTP `404`、协议错误码 `5`：`Requested entity was not found.`），同期 `19:51:45`（`completed`）与 `19:58:06`–`19:58:57`（`5` 次 `tool_calls`）调用 `gemini-4-neon` 均返回 HTTP `200`。当日已从 `~/.omp/agent/models.yml` 与 `omp/agent/models.yml` 的 `aistudio-local` 移除 `gemini-4-argon`（`omp models aistudio-local` 验收余 `gemini-4-hydrogen`、`gemini-4-neon` 2 项，`./sync.py status` 确认 `omp-models` 为 `pull: unchanged`）。
+
 - 经 `127.0.0.1:2048` 发出的 Playground 请求不会计入 Google 官方 `/rate-limit?project=...`（该页只统计绑定的 API Key），本地已用次数与 token 需在 Web 控制台 Usage 页或 `GET /api/usage?from=<RFC3339>&to=<RFC3339>` 查看（如 2026-12-14 `12:51:01Z` 至 `14:56:01Z` 记录 `49` 次请求、`5,065,413` 总 tokens，按目录单价折算等值约 `$2.87`，`gemma-4-31b-it` 列入 `unpriced_models`）。
 - 完整 8 组 52 个 Web 设置项（含官方默认值、允许枚举与单账号取舍）见 [AIStudio2API v0.4.0 全量设置参考与单账号配置取舍](aistudio2api-settings-reference.md)。
+
+### 启动代理超时与目录缓存残留（2026-12-15）
+
+- 服务启动时若出口代理 `127.0.0.1:7897` 连接超时（`dial tcp 127.0.0.1:7897: i/o timeout`），Camoufox WAA Worker 两次启动均卡在第 `5/7` 步失败并跳过预热，同时后台目录同步回退沿用本地旧缓存（`From cache 1 Synced 0`，`Models 53`）。
+- 代理恢复后，首个请求可按需冷启动 WAA Worker（实测 `23.567s` 完成 `7/7` 步），但 `/api/models` 仍会继续展示旧缓存里已下架的模型（如 `gemini-4-argon`），调用时直接收到上游 HTTP `404`。需在面板 Model catalog 手动刷新以更新动态模型列表（按 Issue `#408` 动态列表机制与 `Synced 0` 日志推断，本次未实际点击刷新验证）。
 
 ## See Also
 
