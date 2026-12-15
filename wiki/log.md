@@ -3908,3 +3908,8 @@
 
 ## [2026-12-15] ingest | no material: raw/agent-development-environments/orca-minimal-quickstart-liuxiaopai.md
 - Disposition: No material
+
+## [2026-12-15] ingest | Gemini 网页池额度：官方口径、社区估算与本机实测修正
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-15-aistudio-daily-quota-429-smaller-request-research.md
+- Updated: Google Gemini API CLI 与 AI Pro 四池 Neon 渠道
