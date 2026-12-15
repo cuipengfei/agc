@@ -3933,3 +3933,8 @@
 - Created: wiki/ai-coding-agents/antigravity-response-model-suffixes.md
 - Updated: wiki/agy-config/model-variants-and-effort.md; wiki/tokscale/custom-pricing-provider-overrides.md
 - 要点：本机 4 个会话 15 条 gen_metadata 记录 gemini-4-neon-b 与 MODEL_PLACEHOLDER_M532 同枚举；agy 1.5.31 与官方目录无此 ID；社区项目证实后端在 response_model 返回 serving-arm / routing 后缀；历史 gemini-3-flash-a/-b 对应 M132/M133 且同为 Gemini 3.5 Flash High；tokscale 剥离后缀按 google/gemini-4-neon 计价；-b 的确切含义无官方说明，B 版构建/路由通道为未验证推断。
+
+## [2026-12-15] ingest | 全局 coding-rules.md 补齐静默吞错与诊断日志条款
+- Disposition: New; Update
+- Raw: raw/harness-engineering/2026-12-15-coding-rules-error-and-logging-clauses.md
+- Updated: wiki/harness-engineering/instruction-file-structure-and-attention-budget.md; wiki/harness-engineering/agent-expression-coherence-and-claude-md-rules.md

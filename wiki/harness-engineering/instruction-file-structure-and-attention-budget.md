@@ -1,8 +1,8 @@
 # 指令文件的结构审计：字节位置、跨文件冲突与拦截分流
 
-> Sources: 本机 `~/.claude/CLAUDE.md` 与 `~/.omp/agent/WATCHDOG.md` 的字节位置统计，2026-12-08; Lost in the Middle（`arXiv:2307.03172`）; IFScale（`arXiv:2507.11538`）; Chroma Context Rot; Anthropic Effective context engineering for AI agents、Equipping agents with Agent Skills、Demystifying evals for AI agents; Birgitta Böckeler, Harness engineering for coding agent users, 2026-04-02; Claude Code Docs（memory、debug-your-config）; 本机规则文件编码外置、@ 导入验证与 RuleRefactorLossAudit 两轮审查（commit `6422818`）, 2026-12-13
-> Raw: [全局 CLAUDE.md 反模式审计、优先级重排与活人感改写](../../raw/harness-engineering/2026-12-08-claude-md-antipatterns-and-instruction-precedence.md); [WATCHDOG.md 体量压缩与发送路径闭合](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md); [Git 回滚与免责短语两条规则的正则与误报门禁](../../raw/omp-ttsr/2026-12-08-git-rollback-and-cya-rules.md); [全局 CLAUDE.md 与 WATCHDOG.md 编码规则外置、@ 导入实测与可读性审查](../../raw/harness-engineering/2026-12-13-claude-md-watchdog-split-and-at-import.md)
-> Updated: 2026-12-13
+> Sources: 本机 `~/.claude/CLAUDE.md` 与 `~/.omp/agent/WATCHDOG.md` 的字节位置统计，2026-12-08; Lost in the Middle（`arXiv:2307.03172`）; IFScale（`arXiv:2507.11538`）; Chroma Context Rot; Anthropic Effective context engineering for AI agents、Equipping agents with Agent Skills、Demystifying evals for AI agents; Birgitta Böckeler, Harness engineering for coding agent users, 2026-04-02; Claude Code Docs（memory、debug-your-config）; 本机规则文件编码外置、@ 导入验证与 RuleRefactorLossAudit 两轮审查（commit `6422818`）, 2026-12-13; 本机会话记录与 coding-rules.md 报错及诊断日志条款增补, 2026-12-15
+> Raw: [全局 CLAUDE.md 反模式审计、优先级重排与活人感改写](../../raw/harness-engineering/2026-12-08-claude-md-antipatterns-and-instruction-precedence.md); [WATCHDOG.md 体量压缩与发送路径闭合](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md); [Git 回滚与免责短语两条规则的正则与误报门禁](../../raw/omp-ttsr/2026-12-08-git-rollback-and-cya-rules.md); [全局 CLAUDE.md 与 WATCHDOG.md 编码规则外置、@ 导入实测与可读性审查](../../raw/harness-engineering/2026-12-13-claude-md-watchdog-split-and-at-import.md); [全局 coding-rules.md 补齐静默吞错与诊断日志条款](../../raw/harness-engineering/2026-12-15-coding-rules-error-and-logging-clauses.md)
+> Updated: 2026-12-15
 
 ## 概述
 
@@ -79,6 +79,16 @@
 - **编码分支外置**：新建 `/home/cpf/.claude/coding-rules.md`（31 行，3803 bytes，`manifest.json` 新增 `claude-coding-rules`），承接写代码、改配置、查仓库或动 git 时的约束，`CLAUDE.md` 保留按需读取指针。`claude/CLAUDE.md` 由 94 行、19,688 bytes 降至 57 行、12715 bytes（减少 6,973 bytes，降幅 35.4%）。
 - **高频短红线回补**：初版曾把 `--no-verify`、10 句免责套话、25 组禁用词与单字禁字移出主文件；但 OMP 侧两条 TTSR 规则（`block-cya-and-br` 与 `no-git-rollback-or-no-verify`）属 `after-gap`（`repeatGap=5`）事后补救，且不覆盖 Claude Code、Codex、OpenCode、Gemini CLI。评估后将这些红线（含紧凑单行 25 组禁词、6 句说教禁语及「番茄炒蛋（无东坡肉）」反例）回补至 `CLAUDE.md` 常驻，例句与完整对照表留在 `claude/writing-style-reference.md`（89 行，4632 bytes）。
 - **两轮 `RuleRefactorLossAudit`（`copilot-api/gpt-6.1-sol:high`）**：第一轮防丢失审查对照 2026-12-08 基线查出 7 处压缩遗漏或引用不一致（纯文档/配置核验入口、英文词典语法豁免、首次引入概念先解释与比较只写增量、形容词/比喻/医疗警告禁令、改稿保护条目、`WATCHDOG.md` 两条 `nit` 规则、OMP 源码改写为完整绝对路径/URL），全部补回。第二轮真人可读性审查先自查替换 9 处压缩怪词（如「不写过程白」「不反问推进」），并把 `WATCHDOG.md` 一条 200+ 字的 `nit` 长句改为「说话啰嗦或措辞不当」与「用词与引用毛病」两条；审稿人再查出 1 处语义收窄（拟人化范围缩窄为「思考或决定」）、2 处规则正文自踩禁字（「偏」「硬」）与 15 处电报体/公文腔表述，全部改写为自然现代中文。
+
+## 九、2026-12-15：按需编码规则补齐拒吞错与诊断日志
+
+2026-12-15 围绕两点审计全局规则：绝不静默吞错，以及关键路径自带诊断日志。核查同时覆盖常驻 `/home/cpf/.claude/CLAUDE.md` 与按需 `/home/cpf/.claude/coding-rules.md`。主文件对两点均无覆盖，只在「编码任务入口」指向 `coding-rules.md`；按需文件原有两条零散提到 fast-fail 与不吞错，日志条款完全空白。
+
+新增条款只写入 `/home/cpf/.claude/coding-rules.md` 与仓库副本 `claude/coding-rules.md`，`CLAUDE.md` 保持原入口不变。原有指针已经覆盖写代码、改代码、写脚本、重构、修 bug、跑测试或做 code review 等编码分支，不需要在常驻文件重复入口，也不增加非编码回合的上下文成本。
+
+新条目名为「报错与诊断日志」，分为「绝不静默吞错（fast-fail）」与「关键路径自带诊断日志」两条。前者列出异常、非零退出码、错误状态码、未处理的异步拒绝与批处理子项失败，禁止空 `catch`、`except: pass` 和用默认值伪装成功，仅在需求或调用方明确要求降级、重试或 best-effort 时允许捕获具体错误类型并记录上下文日志或显式返回失败；后者把外部 I/O、状态切换、重试/降级/跳过、并发竞争与长时运行服务、CLI、脚本列为触发场景，要求日志写明动作、定位标识、关键输入或状态与失败原因，限定同一错误只在归属边界记一次，纯计算小函数与高频热循环不加常规日志，禁止写入凭据和敏感正文，并写明不因 `karpathy-guidelines` 精简原则省去。本次没有运行真实模型对照微测试。
+
+同步操作保留了全量 pull 的范围边界：单文件改动前先运行 `./sync.py status`，当时 `bun-global-packages` 待更新且有两个 `missing`，因此只改仓库副本并核对 `cmp -s` 与 `git diff --check`；随后用户执行 `./pull.sh`，输出 `updated=1 would_update=0 unchanged=105 missing=2 protected_slots=50`，同时把 `bun/global-package.json` 中 `@alibaba-group/open-code-review` 由 `1.14.13` 更新为 `1.14.14`。两处改动尚未提交。
 
 ## See Also
 
