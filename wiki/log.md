@@ -4001,3 +4001,9 @@
 - Created: wiki/agent-tooling/cua-driver-vs-omp-computer-use.md
 - Updated: wiki/agent-tooling/omp-computer-use-vs-agent-desktop.md; wiki/omp-tools/computer-prelude-desktop-automation.md
 - 要点：两篇新 raw 记录 cxuanAI 公众号全文与内嵌图、Cua Driver 官方文档与仓库材料；新建 Cua Driver 与 OMP computer use 对照，覆盖 MCP/CLI/SDK 与 Eval prelude、AX/截图与 effect/escalation/verified、后台投递与 computer.takeover 人类接管、平台与浏览器、standard/bounded/unrestricted 权限、WSL 边界及单次演示的证据限制；两篇既有 OMP 文章仅补 See Also 并刷新 Updated。
+
+## [2026-12-16] ingest | VS Code 1.149 Rust + WebAssembly 加速在 WSL serve-web 中的可用性
+- Disposition: New
+- Raw: raw/vscode/2026-12-16-vscode-1-149-rust-wasm-acceleration.md
+- Created: wiki/vscode/serve-web-rust-wasm-acceleration.md
+- 要点：整理 VS Code 1.149 两项 Rust + WASM 加速与本机 WSL 1.152.0-insider 桌面包、serve-web 最近 5 个缓存版本（1.150.0 至 1.151.0-insider）的打包对照；确认 serve-web 仅带 `vscode-textmate.wasm`、缺 `@vscode/editor-view` 会回退 DOM；记录 `Machine/settings.json` 开启 `editor.textMateWebAssembly: true`、手动补包三项限制及旧进程 `(deleted)` / HTTP 202 现状。

@@ -804,6 +804,7 @@ VS Code（含 serve-web）的设置分层、Web 客户端存储与 Remote 配置
 | [VS Code Web Git hook 的 PATH 与 locale](vscode/serve-web-git-hook-environment.md) | Tern hook 找不到 Bun 的进程环境取证；Git 扩展 locale 设置、systemd 用户 PATH 快照与 environment.d 排序、验证边界 | 2026-11-21 |
 | [Yazi 远程文件选择器](vscode/yazi-remote-file-picker.md) | 用 Yazi chooser 取代自写 webview picker；继承用户 Yazi 配置与写操作；本机 26.9.1 升级来源与 uv-bun 维护入口；选择退出状态、remote URI 保留与真实 Web 验收边界 | 2026-11-22 |
 | [VS Code Web 工作区信任边界](vscode/vs-code-web-workspace-trust.md) | serve-web 工作区信任随 Chrome profile 与服务实例保存；专用测试工作区、独立 Chrome profile 与自动化验收的安全边界；父目录授权混入 profile 与服务数据的失败形态 | 2026-11-22 |
+| [VS Code 1.149 Rust + WebAssembly 加速在 WSL serve-web 中的可用性](vscode/serve-web-rust-wasm-acceleration.md) | VS Code 1.149 两项 Rust+WASM 加速（`editor.textMateWebAssembly` 与 `editor.experimentalGpuAcceleration`）默认关闭；桌面端 1.152.0-insider 两项均打包，WSL serve-web（1.150.0 至 1.151.0-insider 共 5 版）仅带 `vscode-textmate.wasm`、未打包 `@vscode/editor-view` 而自动回退 DOM；已在本机 `Machine/settings.json` 开启 TextMate WASM，并记录手动补包边界与旧进程 `(deleted)` / HTTP 202 现象 | 2026-12-16 |
 
 ## horizon
 
