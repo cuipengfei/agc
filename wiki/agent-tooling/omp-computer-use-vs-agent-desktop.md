@@ -2,7 +2,7 @@
 
 > Sources: vercel-labs/agent-desktop README 与 CONCEPTS.md, 2026-11-09; can1357/oh-my-pi 的桌面实现与批准设置源码, 2026-11-09; 本机 OMP 19.1.1 computer.takeover 设置源码与发布记录, 2026-11-23
 > Raw: [agent-desktop 摘录](../../raw/agent-tooling/2026-11-09-agent-desktop-readme-and-concepts.md); [OMP 源码摘录](../../raw/omp-tools/2026-11-09-omp-computer-approval-and-delivery-source.md); [OMP 19.1.1–19.0.1 配置项增量](../../raw/omp-config/2026-11-23-omp-19-1-release-config-inventory.md)
-> Updated: 2026-11-23
+> Updated: 2026-12-16
 
 ## Overview
 
@@ -97,5 +97,6 @@ agent-desktop 这边：
 ## See Also
 
 - [OMP computer prelude 与桌面自动化](../omp-tools/computer-prelude-desktop-automation.md)
+- [Cua Driver 与 OMP computer use 对照](cua-driver-vs-omp-computer-use.md)
 - [agent-browser 与 chrome-devtools MCP 对比](agent-browser-vs-chrome-devtools-mcp.md)
 - [OMP 19.1.1–19.0.1 配置项增量](../omp-config/release-config-changes-19-1-1-to-19-0-1.md)

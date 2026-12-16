@@ -3994,3 +3994,10 @@
 ## [2026-12-16] lint | 706 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 1 份 raw、更新 3 篇 wiki 与 index 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 706 fidelity suspect(s)、0 evidence error(s)、0 unreferenced raw file(s)。
 - 本次新增/更新的 3 篇文章中，仅既有常识短语 `sip-worker-engine-host-font.md` 的「重启边界：两份服务的 KillMode」仍属 fidelity suspect（引用小节标题，非数值矛盾）；新增数值与哈希均通过证据校验。
+
+## [2026-12-16] ingest | Cua Driver 与 OMP computer use 对照
+- Disposition: New; Update
+- Raw: raw/agent-tooling/2026-12-15-cua-driver-cxuan-wechat.md; raw/agent-tooling/2026-12-16-cua-driver-docs-and-platform.md
+- Created: wiki/agent-tooling/cua-driver-vs-omp-computer-use.md
+- Updated: wiki/agent-tooling/omp-computer-use-vs-agent-desktop.md; wiki/omp-tools/computer-prelude-desktop-automation.md
+- 要点：两篇新 raw 记录 cxuanAI 公众号全文与内嵌图、Cua Driver 官方文档与仓库材料；新建 Cua Driver 与 OMP computer use 对照，覆盖 MCP/CLI/SDK 与 Eval prelude、AX/截图与 effect/escalation/verified、后台投递与 computer.takeover 人类接管、平台与浏览器、standard/bounded/unrestricted 权限、WSL 边界及单次演示的证据限制；两篇既有 OMP 文章仅补 See Also 并刷新 Updated。
