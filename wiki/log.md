@@ -3980,3 +3980,7 @@
 - Raw: raw/omp-config/2026-12-16-advisor-fallback-premature-revert-and-tui-silent-success.md
 - Updated: wiki/omp-config/advisor-web-fallback-chain.md; wiki/omp-config/retry-budget-and-fallback-chain-semantics.md
 - 要点：2026-12-16 真实回退在第二项 aistudio-local/gemini-4-hydrogen 成功（未走到 gpt-6.1-terra）；429 rpm 冷却 30000 ms 在 90.655 秒超时等待期间过期，maintainContext 无保护调用回切导致多撞一次 429；TUI 自 commit 0756e349b2 起吞掉 retry_fallback_succeeded。
+
+## [2026-12-16] ingest | Windows 宿主用户级字体排查、Maple Mono 版本对照与锁定升级
+- Disposition: New
+- Raw: raw/wsl-windows/2026-12-16-windows-maple-font-audit-and-runonce-upgrade.md

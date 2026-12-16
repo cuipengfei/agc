@@ -767,6 +767,7 @@ WSL2 在 Windows 宿主侧的内存/swap 配置、内存回收工具行为、标
 | [Git 可执行权限、core.filemode 与脚本执行](wsl-windows/git-executable-modes-and-shell-scripts.md) | 本地权限、Git index、revision 与 `core.filemode` 分层检查；Linux 执行许可与 shebang；MSYS2 `noacl` 环境的执行位推断及适用边界 | 2026-11-21 |
 | [WSL 到 Windows 桌面通知桥](wsl-windows/wsl-to-windows-notifications.md) | SIP 前端不处理 Notification API；Herdr `delivery = "herdr"` 只在面板内显示，`"system"` 在 WSL 调用 `notify-send` 但无此命令；wsl-notify-send 桥接方案（Windows .exe + WSL 适配器合并 TITLE+BODY）；六工具 stars/维护/安装对比 | 2026-11-21 |
 | [跨虚拟桌面的 agent 状态浮窗](wsl-windows/cross-desktop-agent-status-overlay.md) | 自绘浮窗跨桌面可见的窗口约束（TOOLWINDOW 无 owner、ShowInTaskbar 与隐式 owner、NoResize 才得到 6×30 边条）；按 (repo, sessionId) 分行与 8/30/120 三段计时、心跳只续期、终止于极小边条；Herdr 0.9.5 圆点形状与 gruvbox 配色、done/idle 的 seen 语义与统一空心环取舍；拒绝超大请求时先写响应再丢弃剩余上传；单文件默认只嵌入托管程序集、原生 DLL 旁置（启用 IncludeNativeLibrariesForSelfExtract 才嵌入并在启动前解压）、ZIP 66,101,331 字节；隔离验收与回下载比对 | 2026-11-30 |
+| [Windows 宿主用户级字体排查、Maple Mono 版本对照与锁定升级](wsl-windows/windows-user-fonts-locking-and-maple-upgrade.md) | Windows 用户级字体目录（`%LOCALAPPDATA%\Microsoft\Windows\Fonts`）与 `HKCU` 重复安装残留（16 个同内容 `*_0.ttf` 占约 330 MB、7 组双份斜体键）；Maple Mono NF CN v7.900 与 NFM v8.004 的 TTF 指标、GSUB 特性与 advance width/bbox 口径区分；176651426 字节 Release 12 线程 Range 分片下载；Restart Manager 查锁（System/WindowsTerminal/Chrome/FontCache）与 `HKCU\...\RunOnce` 离线替换收尾（待重启验收） | 2026-12-16 |
 
 ## ubuntu-packaging
 
