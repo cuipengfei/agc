@@ -4,12 +4,18 @@
     "custom_providers": {
         "cop": {
             "api_key": "<REDACTED>",
-            "url": "http://localhost:8787",
+            "url": "http://127.0.0.1:4140/v1",
             "protocol": "openai-responses",
             "model": "gpt-6.1-sol",
             "models": [
                 "gpt-6.1-sol"
             ],
+            "timeout_sec": 600,
+            "extra_body": {
+                "reasoning": {
+                    "effort": "low"
+                }
+            },
             "extra_headers": {
                 "x-session-id": "{ocr_session_key}"
             }
