@@ -4012,3 +4012,9 @@
 - Raw: raw/vscode/2026-12-16-vscode-1-149-rust-wasm-acceleration.md
 - Created: wiki/vscode/serve-web-rust-wasm-acceleration.md
 - 要点：整理 VS Code 1.149 两项 Rust + WASM 加速与本机 WSL 1.152.0-insider 桌面包、serve-web 最近 5 个缓存版本（1.150.0 至 1.151.0-insider）的打包对照；确认 serve-web 仅带 `vscode-textmate.wasm`、缺 `@vscode/editor-view` 会回退 DOM；记录 `Machine/settings.json` 开启 `editor.textMateWebAssembly: true`、手动补包三项限制及旧进程 `(deleted)` / HTTP 202 现状。
+
+## [2026-12-17] ingest | 4140 网关模型目录刷新与本机 OMP models.yml 增删
+- Disposition: Update
+- Raw: raw/copilot-gateway/2026-12-17-4140-omp-model-refresh.md
+- Updated: wiki/copilot-gateway/gpt-6-luna-sol-config.md; wiki/model-gateway-mismatch/gateway-catalog-as-config-authority.md
+- 要点：4140 目录新增 Responses 通道 gpt-6.2-sol、gpt-6.3-astra、mai-code-2、mai-code-2-flash 与 Chat 通道 gemini-4-hydrogen/neon/carbon，删除 gemini-3.8-flash、gemini-4-argon，mai-code-1.1-flash 带 2026-12-18 下线通知未加入；OMP models.yml 增删后 copilot-api 11 条、copilot-api-chat 3 条，YAML 解析与 ID 唯一性通过；gpt-6.2-sol 的 supports_parallel_tool_calls: false 来自 copilot-api 对缺失内层字段的 `?? false` 补值；本机默认 plan/slow/architect 保留 gpt-6.1-sol:high，gpt-6.2-sol 仅加入列表供手选。

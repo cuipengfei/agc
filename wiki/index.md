@@ -182,7 +182,7 @@ Better Harness 的工作流审计模型与适用边界。
 |---------|---------|---------|
 | [GPT-5.6 Luna 真实规格](copilot-gateway/gpt-5.6-luna-specs.md) | 窗口 1050000（922000 prompt + 128000 output）、o200k_base、仅 /responses 端点、一个窗口两个计费档；OMP contextWindow 配总窗口的教训 | 2026-09-06 |
 | [Copilot 网关 systemone 路由与 OMP judge 主备链接入](copilot-gateway/systemone-route-judge-chain-and-omp-config.md) | 8787 网关 /systemone 双路由（chat-completions adapter 只认 /v1/* 前缀）、无白名单转发 Copilot models 响应、token-usage 加 systemone；请求 ID 连字符与响应 model 点号的不对称；实例与 sticky-router 的分步重启；OMP judge 主备链接入与 jevify 冒烟三方证实；2026-12-13 补 Copilot 决策模型公开预览复核、copilot-api 透传零改动与 OMP 19.6.0 createNativeJudge 实测（523ms/598ms）；同日补目录 0 单价与额度前后未变（缺对照）；同日补 OpenCode 2.5.1 decision 适配与 baseURL 需带 /v1 | 2026-12-13 |
-| [GPT-6 Luna 与 Sol 三宿主接入记录](copilot-gateway/gpt-6-luna-sol-config.md) | 8787/4140 模型目录一致；Codex/OpenCode/OMP 数值、Responses-only、模板与解析校验、两模型冒烟 200；OpenCode provider 名 4140 实指 8787；OMO native 作为第四宿主；2026-10-01 复测 limits 嵌套形态与 c8787 家族 8 模型 maxTokens 等比提升（contextWindow 不动的用户决策）；2026-11-28 标「同一网关的两个入口」为过时；2026-12-13 三宿主 provider 统一为 copilot-api/copilot-api-chat 并补 5+2 模型快照，旧表标 Outdated | 2026-12-13 |
+| [GPT-6 Luna 与 Sol 三宿主接入记录](copilot-gateway/gpt-6-luna-sol-config.md) | 8787/4140 模型目录一致；Codex/OpenCode/OMP 数值、Responses-only、模板与解析校验、两模型冒烟 200；OpenCode provider 名 4140 实指 8787；OMO native 作为第四宿主；2026-10-01 复测 limits 嵌套形态与 c8787 家族 8 模型 maxTokens 等比提升（contextWindow 不动的用户决策）；2026-11-28 标「同一网关的两个入口」为过时；2026-12-13 三宿主 provider 统一为 copilot-api/copilot-api-chat 并补 5+2 模型快照，旧表标 Outdated；2026-12-17 补 4140 目录刷新（新增 6.2 Sol、6.3 Astra、MAI Code 2、Gemini 4 Hydrogen/Neon/Carbon，删 3.8 Flash 与 4 Argon）与本机 OMP 11+3 配置 | 2026-12-17 |
 | [Copilot 延迟调查：社区报告、本机用量与 OMP 计时](copilot-gateway/copilot-latency-evidence-boundaries.md) | 区分社区延迟报告、copilot-api 用量事件与 OMP 客户端计时；9 月和 10 月 TPS／TTFT 对比；2026-11-26 补 Gemini 重启前恢复、缓存输入口径及代码／配置／网络／上游归因限制 | 2026-11-26 |
 | [sticky-router 模型目录与重启状态](copilot-gateway/sticky-router-model-discovery-and-restart.md) | 模型目录的启动发现与过期、实例停用状态的重启影响、维护时的流量和状态检查 | 2026-11-14 |
 | [本机链路的超时预算：OMP、Headroom 与 copilot-api](copilot-gateway/local-hop-timeout-budget.md) | 当前 OMP 45/120 秒、Headroom 150 秒、copilot-api 50000/130000 毫秒；旧 420/330/300000 快照、保存与运行值、重启生效及首事件／首输出边界 | 2026-11-26 |
@@ -254,7 +254,7 @@ MCP server 清单筛选、star 真实性与生态知识。
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [模型 capability 与 gateway wire 参数不一致](model-gateway-mismatch/reasoning-capability-vs-wire-parameter.md) | reasoning capability 与 reasoning_effort wire 参数的分离及验证方法 | 2026-09-05 |
-| [Gateway catalog 是客户端配置的权威源](model-gateway-mismatch/gateway-catalog-as-config-authority.md) | claude_model_id 与计费档边界替代按窗口推算，真实窗口与计费档不可混用 | 2026-09-05 |
+| [Gateway catalog 是客户端配置的权威源](model-gateway-mismatch/gateway-catalog-as-config-authority.md) | claude_model_id 与计费档边界替代按窗口推算，真实窗口与计费档不可混用；2026-12-17 补 capability 字段缺省补值（`parallel_tool_calls ?? false`） | 2026-12-17 |
 | [JustWoker `/v1/messages` 实测行为](model-gateway-mismatch/justwoker-v1-messages-observed-behavior.md) | 四个请求模型名的返回模型、usage、身份和环境字段实测；目录无能力字段与 UA 门槛；流式丢内容块、tools 与 system 被运行时替换、quince 代号溯源；2026-10-09 流式恢复探测（并列观测，稳定性未验证） | 2026-10-09 |
 | [免费强模型 API 候选与尝试排序](model-gateway-mismatch/free-strong-model-api-candidates.md) | 免费注册或签到、强模型名称与证据边界的候选排序；2026-11-25 补 Kilo 匿名免费池、每 IP 每小时 200 次请求与 Kimi K3 非免费层边界 | 2026-11-25 |
 | [免费模型聚合器的上游额度与客户端门](model-gateway-mismatch/free-model-aggregators-upstream-quota-and-client-gates.md) | dsh-our-free-model 的匿名免费通道、模型级免费判定、OpenCode 客户端门、Kilo 匿名额度与长期稳定性边界 | 2026-11-25 |

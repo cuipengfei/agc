@@ -65,6 +65,50 @@ providers:
         promptCache:
           short: 1500
           long: 1500
+      - id: gpt-6.2-sol
+        compactionModel: copilot-api/gpt-6.1-terra
+        name: GPT-6.2 Sol
+        reasoning: true
+        input:
+          - text
+        contextWindow: 400000
+        maxTokens: 55000
+        promptCache:
+          short: 1500
+          long: 1500
+      - id: gpt-6.3-astra
+        compactionModel: copilot-api/gpt-6.1-terra
+        name: GPT-6.3 Astra
+        reasoning: true
+        input:
+          - text
+        contextWindow: 400000
+        maxTokens: 58000
+        promptCache:
+          short: 1500
+          long: 1500
+      - id: mai-code-2
+        compactionModel: copilot-api/gpt-6.1-terra
+        name: MAI Code 2
+        reasoning: true
+        input:
+          - text
+        contextWindow: 1050000
+        maxTokens: 128000
+        promptCache:
+          short: 1500
+          long: 1500
+      - id: mai-code-2-flash
+        compactionModel: copilot-api/gpt-6.1-terra
+        name: MAI Code 2 Flash
+        reasoning: true
+        input:
+          - text
+        contextWindow: 1050000
+        maxTokens: 128000
+        promptCache:
+          short: 1500
+          long: 1500
       - id: gpt-6-luna-decisions
         name: GPT-6 Luna Decisions
         api: openai-decisions
@@ -102,13 +146,13 @@ providers:
       thinkingFormat: openai
       supportsReasoningEffort: true
     models:
-      - id: gemini-3.8-flash
+      - id: gemini-4-hydrogen
         compactionModel: copilot-api/gpt-6.1-terra
-        name: Gemini 3.8 Flash
+        name: Gemini 4 Hydrogen
         reasoning: true
         thinking:
           mode: effort
-          efforts: [low, medium, high]
+          efforts: [low, medium, high, xhigh]
         input:
           - text
         contextWindow: 1048576
@@ -116,17 +160,31 @@ providers:
         promptCache:
           short: 267
           long: 267
-      - id: gemini-4-argon
+      - id: gemini-4-neon
         compactionModel: copilot-api/gpt-6.1-terra
-        name: Gemini 4 Argon
+        name: Gemini 4 Neon
+        reasoning: true
+        thinking:
+          mode: effort
+          efforts: [low, medium, high, xhigh]
+        input:
+          - text
+        contextWindow: 1048576
+        maxTokens: 65536
+        promptCache:
+          short: 267
+          long: 267
+      - id: gemini-4-carbon
+        compactionModel: copilot-api/gpt-6.1-terra
+        name: Gemini 4 Carbon
         reasoning: true
         thinking:
           mode: effort
           efforts: [low, medium, high]
         input:
           - text
-        contextWindow: 1048576
-        maxTokens: 65536
+        contextWindow: 1000000
+        maxTokens: 64000
         promptCache:
           short: 267
           long: 267

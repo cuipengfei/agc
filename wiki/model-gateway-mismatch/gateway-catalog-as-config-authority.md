@@ -1,8 +1,8 @@
 # Gateway catalog 是客户端配置的权威源
 
-> Sources: 本机 copilot-api 网关实例 `/v1/models` 实测（2026-09-05）; JustWoker relay `/v1/models` 实测（2026-09-05）
-> Raw: [本机 Copilot 网关 `/v1/models` 的 Claude-facing 与计费字段摘录](../../raw/model-gateway-mismatch/2026-09-05-copilot-gateway-catalog-fields.md); [Anthropic 兼容 relay 的 `/v1/models` 目录形态与 UA 门槛](../../raw/model-gateway-mismatch/2026-09-05-anthropic-relay-catalog-and-ua.md)
-> Updated: 2026-09-05
+> Sources: 本机 copilot-api 网关实例 `/v1/models` 实测（2026-09-05）; JustWoker relay `/v1/models` 实测（2026-09-05）; copilot-api `model-discovery.ts` 与 4140 目录字段复核（2026-12-17）
+> Raw: [本机 Copilot 网关 `/v1/models` 的 Claude-facing 与计费字段摘录](../../raw/model-gateway-mismatch/2026-09-05-copilot-gateway-catalog-fields.md); [Anthropic 兼容 relay 的 `/v1/models` 目录形态与 UA 门槛](../../raw/model-gateway-mismatch/2026-09-05-anthropic-relay-catalog-and-ua.md); [4140 网关模型目录刷新与本机 OMP models.yml 增删](../../raw/copilot-gateway/2026-12-17-4140-omp-model-refresh.md)
+> Updated: 2026-12-17
 
 ## 核心判断
 
@@ -77,6 +77,13 @@ JustWoker relay 的 `data[0]` 键集合只有：
 - 把 `capabilities.limits.max_context_window_tokens` 与 `billing.token_prices.default.context_max` 当同一个数。
 - 拿本机 Copilot 网关的字段假设去要求 Anthropic 兼容 relay。
 - 用直接 `curl` 网关的结果推断 Claude Code 的线路行为——两者不是同一个请求，见 See Also。
+- 把网关目录的 capability 布尔值当成上游模型能力的确定声明：copilot-api 对缺失字段会用 `?? false` 补值，`false` 可能只是「上游没给」。
+
+## 目录 capability 字段可能是缺省补值
+
+2026-12-17 复核 4140 目录与 copilot-api 源码：`gpt-6.2-sol` 的内层 `capabilities.supports` 不含 `parallel_tool_calls`，而外层 `supports_parallel_tool_calls` 为 `false`；`gpt-6.1-sol` 内层带 `"parallel_tool_calls": true`，外层也为 `true`。
+
+`/home/cpf/code-inside/copilot-api/src/routes/models/model-discovery.ts` 的写法是 `model.capabilities.supports.parallel_tool_calls ?? false`。也就是说，客户端看到的 `false` 既可能是上游明确关闭，也可能是上游未返回该字段后的缺省值。判断模型实际能否并行调用工具，要看上层是否用过这个字段做限制，以及实际请求中并行工具调用的表现；单看目录布尔值不足以判定。
 
 ## See Also
 
