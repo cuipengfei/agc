@@ -41,6 +41,7 @@ Agent 周边工具、安装配置与工作流 Skill。
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [OpenCLI、CLI-Anything、AnyCLI 与 OMP browser](agent-tooling/opencli-cli-anything-and-omp-browser.md) | 三条把软件变成 Agent 接口的路线：OpenCLI 复用已登录 Chrome（170+ 适配器、退出码 77 误报形态）、CLI-Anything 按软件生成 Python harness、AnyCLI 做 CLI 注册与 dry-run 安装；对照 OMP browser 的 observe/ariaSnapshot/extract 结构化视图与 `%load` 独立 cell 限制 | 2026-12-11 |
+| [Game-Anything：浏览器学习游戏与 Agent 训练环境](agent-tooling/game-anything-learning-game-harness.md) | HKUDS MIT 项目：把学习主题做成浏览器游戏，并用同一套规则提供无头 agent 训练环境；六项检查、安装方式、`ga` 别名坑；2026-12-16 仓库快照、社区正反口碑、star 基准档位与 agc 同步流程冒烟测试边界 | 2026-12-16 |
 | [Headroom Extras](agent-tooling/headroom-extras.md) | 本地 coding agent 的最小 extras 安装与取舍指南；Rust 核心随 wheel 发布、独立 Rust 代理未发布 | 2026-10-15 |
 | [skills CLI 性能模型](agent-tooling/skills-cli-performance-model.md) | agent skill 目录发现、symlink 与共享更新路径；lock 匹配和批量卸载；安装模式及同名换源；2026-11-15 补 skills CLI 的 Pi 目标、OMP agents provider 与 Skillshare 关键词搜索边界 | 2026-11-15 |
 | [Plain Language 技能：ASD-STE100 与 ISO 24495-1](agent-tooling/plain-language-skills-asd-ste100-iso24495.md) | 受控语言与简明语言选型；中文适配边界；本机 skill 文案案例：保留数值上限、区分证据/凭据/授权条件；免责句式禁令的落点 | 2026-10-25 |

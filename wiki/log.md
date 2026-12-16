@@ -3969,3 +3969,8 @@
 - Raw: raw/agent-tooling/2026-12-16-ocr-cli-run-modes-and-flags.md
 - Updated: wiki/agent-tooling/alibaba-open-code-review.md
 - 要点：`ocr v1.14.14` 3 种核心模式（`review`/`scan`/`delegate`）、4 种目标范围（工作区快照/单提交/区间/经 skill PR 封装）、各模式关键旗标与互斥约束（`--analysis` 不可配 `--preview`/`--resume`/`sarif`、`--commit` 与 `--from/--to` 互斥、`--effort` 与 `--timeout` 倍数关系、`scan` 的 `--path`/`--batch`/阶段开关）、`--audience`/`--format` 输出与 `session` 子命令/`viewer` 默认 `localhost:5483`。
+
+## [2026-12-16] ingest | Game-Anything：浏览器学习游戏与 Agent 训练环境
+- Disposition: New
+- Raw: raw/agent-tooling/2026-12-16-game-anything-repo-and-smoke-test.md
+- Created: wiki/agent-tooling/game-anything-learning-game-harness.md
