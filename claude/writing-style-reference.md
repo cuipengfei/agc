@@ -1,6 +1,6 @@
 # 禁用词表、免责禁语与反例参考
 
-本文件是 `/home/cpf/.claude/CLAUDE.md` 与 `/home/cpf/.omp/agent/WATCHDOG.md` 共同指向的权威禁用清单与反例参考。日常表达与文档撰写在核对 AI 腔、免责套话、禁字黑话或反例时查阅本文件。
+本文件是 `/home/cpf/.claude/CLAUDE.md` 与 `/home/cpf/.omp/agent/WATCHDOG.md` 共同指向的权威禁用清单与反例参考。日常表达与文档撰写在核对 AI 腔、免责套话、禁字黑话、术语中译或反例时查阅本文件。
 
 ## 一、25 组中英文 AI 塑料词逐词禁用
 
@@ -87,3 +87,22 @@
 | `Let's dive in` / `Here's what you need to know` | 下面我们来看看、你需要知道的是 |
 | `Honestly` / `Here's the thing` | 说实话、老实说、事情是这样的 |
 | `Read that again` / `Let that sink in` / `That distinction matters` | 仔细体会这一点、这个区别很关键、注意看最后这句 |
+
+## 八、英文工程术语保留原词，不翻成做作中文或大厂黑话
+
+软件工程与 AI 开发中工程师日常直接使用的英文术语，行文时直接写英文原词，不要强行翻成听起来做作的中文译名、跨界借词（物业、车间、医院、航天等领域的词）或大厂黑话。中文里本身就是日常通用词、听着自然的词（如「模板、瓶颈、缓存、队列、沙箱、日志」）可按语境用中文或英文；不确定中文译名是否自然时，一律直接留英文。
+
+| 直接用英文原词 | 避免翻成的做作中文 / 黑话 |
+|---|---|
+| `guardrail` | 护栏 |
+| `gate` / `quality gate` / `merge gate` | 门禁、质量门禁、卡点 |
+| `fixture` / `test fixture` / `jig` | 夹具、测试夹具、测试固件 |
+| `checkpoint` | 检查点、卡点 |
+| `blocker` | 阻塞项、卡点 |
+| `harness` | 挽具、马具、线束 |
+| `stub` / `mock` / `shim` / `polyfill` | 桩、垫片、腻子 |
+| `payload` | 载荷、有效载荷 |
+| `telemetry` | 遥测 |
+| `flaky` / `flaky test` | 片状测试、偶发脆弱测试 |
+| `triage` | 分诊 |
+| `backpressure` | 背压、反向压力 |

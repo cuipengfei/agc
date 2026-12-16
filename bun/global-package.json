@@ -11,7 +11,7 @@
     "@oh-my-pi/pi-coding-agent": "19.7.0",
     "@openai/codex": "0.178.0",
     "@opencode/cli": "2.5.1",
-    "@upstash/context7-mcp": "4.9.12",
+    "@upstash/context7-mcp": "4.9.13",
     "acpx": "0.26.0",
     "backpass": "0.1.47",
     "bash-language-server": "^5.8.1",

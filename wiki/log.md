@@ -1,5 +1,10 @@
 # Wiki Log
 
+## [2026-12-16] ingest | 全局 CLAUDE.md 英文工程术语规则与 WATCHDOG.md 按 OMP 19.7.0 重构
+- Disposition: Update
+- Raw: raw/harness-engineering/2026-12-16-claude-md-terms-and-watchdog-omp-19-7-rewrite.md
+- Updated: wiki/harness-engineering/agent-expression-coherence-and-claude-md-rules.md; wiki/harness-engineering/watchdog-review-design.md
+
 ## [2026-12-15] ingest | Gemini Web2API 本地 IP Slot 限流与 RPH 80 依据
 - Disposition: New; Update
 - Raw: raw/ai-coding-agents/2026-12-15-gemini-web2api-rph-local-slot-429.md

@@ -1,8 +1,8 @@
 # watchdog-review-design
 
 > Sources: raw/harness-engineering/2026-09-20-watchdog-review-design.md, 2026-09-20; 本会话 WATCHDOG.md 重构记录, 2026-09-26; WATCHDOG.md 免责句式禁令与共用反免责清单, 2026-10-25, 2026-11-05; 表达与审查规则改动, 2026-11-22; WATCHDOG.md 体量压缩与发送路径闭合, 2026-12-08; OMP watchdog.ts/at-imports.ts 源码核验、expandAtImports 测试与 RuleRefactorLossAudit 两轮审查（commit `6422818`）, 2026-12-13
-> Raw: [watchdog 审查设计笔记摘录](../../raw/harness-engineering/2026-09-20-watchdog-review-design.md); [WATCHDOG.md 重构与 jevify 盘点](../../raw/harness-engineering/2026-09-26-watchdog-md-restructure.md); [「不能证明」免责句式的禁令与 Best Guess 替代规则](../../raw/harness-engineering/2026-10-25-cannot-prove-ban-and-best-guess-rules.md); [防御式免责表达的治理与规则强化](../../raw/harness-engineering/2026-11-05-anti-cya-disclaimer-governance.md); [主代理与 Advisor 共用的反免责表达标准](../../raw/harness-engineering/2026-11-05-shared-anti-cya-checklist.md); [表达与 Watchdog 审查规则改动](../../raw/harness-engineering/2026-11-22-writing-and-watchdog-config-changes.md); [WATCHDOG.md 体量压缩、发送路径闭合与跨文件冲突矩阵](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md); [全局 CLAUDE.md 与 WATCHDOG.md 编码规则外置、@ 导入实测与可读性审查](../../raw/harness-engineering/2026-12-13-claude-md-watchdog-split-and-at-import.md)
-> Updated: 2026-12-13
+> Raw: [watchdog 审查设计笔记摘录](../../raw/harness-engineering/2026-09-20-watchdog-review-design.md); [WATCHDOG.md 重构与 jevify 盘点](../../raw/harness-engineering/2026-09-26-watchdog-md-restructure.md); [「不能证明」免责句式的禁令与 Best Guess 替代规则](../../raw/harness-engineering/2026-10-25-cannot-prove-ban-and-best-guess-rules.md); [防御式免责表达的治理与规则强化](../../raw/harness-engineering/2026-11-05-anti-cya-disclaimer-governance.md); [主代理与 Advisor 共用的反免责表达标准](../../raw/harness-engineering/2026-11-05-shared-anti-cya-checklist.md); [表达与 Watchdog 审查规则改动](../../raw/harness-engineering/2026-11-22-writing-and-watchdog-config-changes.md); [WATCHDOG.md 体量压缩、发送路径闭合与跨文件冲突矩阵](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md); [全局 CLAUDE.md 与 WATCHDOG.md 编码规则外置、@ 导入实测与可读性审查](../../raw/harness-engineering/2026-12-13-claude-md-watchdog-split-and-at-import.md); [全局 CLAUDE.md 英文工程术语规则与 WATCHDOG.md 按 OMP 19.7.0 重构实录](../../raw/harness-engineering/2026-12-16-claude-md-terms-and-watchdog-omp-19-7-rewrite.md)
+> Updated: 2026-12-16
 
 Advisor 自审需要结构化框架，以便区分可观测的会话数据、Advisor 的明确断言，以及缺少可核对证据的部分。
 
@@ -82,6 +82,14 @@ Advisor 的提醒曾反复使用「X 不能证明 Y」这类句式，并把同�
 - **源码核验**：`/home/cpf/.omp/agent/WATCHDOG.yml` 虽授予 Watchdog `read` 工具，但未配置启动必读触发条件。核查 `/home/cpf/.bun/install/global/node_modules/@oh-my-pi/pi-coding-agent/src/advisor/watchdog.ts` 与 `/home/cpf/.bun/install/global/node_modules/@oh-my-pi/pi-coding-agent/src/discovery/at-imports.ts`（以及 `session-advisors.ts`、`advise-tool.ts`）确认：`discoverWatchdogFiles` 会调用 `expandAtImports` 自动展开独立的 `@path` 导入，但不会展开反引号包裹的普通文件路径。
 - **`expandAtImports` 展开验证**：在 `omp/agent/WATCHDOG.md`（64 行，9021 bytes）末尾接入 `@/home/cpf/.claude/writing-style-reference.md` 后，用 `bun` 直接调用 `expandAtImports` 测试 `/home/cpf/.omp/agent/WATCHDOG.md`，原文件从 9,021 bytes 展开为 13,608 bytes（增长 4,587 bytes），展开内容包含完整 25 组禁用词与 10 句免责话。
 - **审查补齐与可读性改写**：两轮 `RuleRefactorLossAudit`（`copilot-api/gpt-6.1-sol:high`）补回压缩时遗漏的 2 条 `nit` 规则，把一条 200+ 字的 `nit` 长句分为「说话啰嗦或措辞不当」与「用词与引用毛病」两条，并清除了电报体、公文腔与自踩禁字（「偏」「硬」）。
+
+## 2026-12-16：脱离 GPT-6 Luna、对齐 OMP 19.7.0 源码与轻快搭档设定
+
+旧版 `WATCHDOG.md`（64 行，9,058 bytes）是按 `gpt-6-luna` 当 advisor 编写的，迁就其只看当前步、字面抠条件与易过度升级的特征。随着本机 `/home/cpf/.omp/agent/config.yml` 将主 advisor 切为 `sensenova/glm-5.3:max`（fallback 为 `gemini-4-hydrogen` 与 `gpt-6.1-terra`），对照本机 OMP `19.7.0` 源码核查出 6 处协议漂移并完成重写：
+
+- **去掉过时手工状态机与旧 ack**：`src/advisor/emission-guard.ts` 与 `src/advisor/advise-tool.ts` 已在代码层接管 `#deferredNotes` 延迟队列、去重与预算上限；旧 ack `"Recorded."` / `"Duplicate advice ignored."` 已不存在，现为 `"Delivered."`、`"Queued for the end of the turn. Do not re-raise."` 与 `"Dropped: already raised."` 等。
+- **修正系统标记语义**：`src/advisor/runtime.ts` 将 `[in progress — more steps follow]` 移至消息末尾 `---` 下方；`src/session/session-history-format.ts` 已修复 issue `#19164`，将 `[skill-prompt]` 改为 `[skill:<name>]` 并分配 500 字符预算（`SKILL_PROMPT_ARGS_MAX`）；`(unchanged — still in effect)` 仅表示重复注入的 custom context 未变化。
+- **轻快搭档设定与终态唤醒边界**：保留单个 `default` advisor，在开头明确开口频率与语气优先于 OMP 内置 `system.md` / `advise-tool.md` 的默认静默要求；附和与点评一律用 `severity: "nit"` 且只在主代理完成当前回复后发，利用 `continueSeverity: concern` 保证只留卡片不唤醒主代理，实质错漏照常按 `concern` / `blocker` 发出。重写后 `WATCHDOG.md` 为 42 行 / 5,445 bytes，经 `expandAtImports` 展开共享清单后为 11,215 bytes。
 
 ## 相关
 
