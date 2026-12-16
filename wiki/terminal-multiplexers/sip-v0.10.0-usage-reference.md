@@ -1,7 +1,7 @@
 # sip v0.10.0 使用参考
 
-> Sources: Gaurav-Gosain/sip v0.10.0 CLI 帮助与官方源码，2026-11-15；Gaurav-Gosain/webterm 字体加载源码；本机 systemd 与隔离浏览器端实测，2026-11-15；sip v0.10.0 源码与隔离 Chromium 实测（渲染器与鼠标），2026-11-20；sip v0.10.0 传输与绘制源码、IETF RFC 与 W3C WebTransport 文档，2026-11-21；WebAssembly.org 与 Mozilla Developer Network 浏览器接口文档，2026-11-21；sip 休眠重连与宽 Nerd 图标实测，2026-12-16
-> Raw: [sip v0.10.0 CLI、URL 与设置面板使用记录](../../raw/terminal-multiplexers/2026-11-15-sip-v0.10.0-cli-url-settings-usage.md); [sip WSL systemd 自启与 uv-bun 集成](../../raw/terminal-multiplexers/2026-11-15-sip-wsl-systemd-autostart-and-uv-bun-update.md); [sip 字体匹配与 Console 验证](../../raw/terminal-multiplexers/2026-11-15-sip-maple-font-resolution-and-console.md); [sip + Herdr：焦点刷新期间的鼠标松开丢失](../../raw/terminal-multiplexers/2026-11-20-sip-herdr-focus-refresh-mouseup-loss.md); [sip v0.10.0 Worker engine：字体加载路径与宿主字体切换](../../raw/terminal-multiplexers/2026-11-20-sip-worker-engine-host-font.md); [sip 服务重启的 cgroup 波及范围](../../raw/terminal-multiplexers/2026-11-20-sip-service-cgroup-restart-blast-radius.md); [sip 传输、渲染回退与 Worker 绘制](../../raw/terminal-multiplexers/2026-11-21-sip-transport-renderer-worker.md); [WebAssembly 浏览器显示资料](../../raw/terminal-graphics/2026-11-21-webassembly-rendering-targets.md); [sip 休眠重连后的终端状态残留与启动前重置](../../raw/terminal-multiplexers/2026-12-16-sip-reconnect-terminal-reset.md); [sip Worker engine 宽 Nerd 图标被横向压窄与 Maple Mono NFM 组合](../../raw/terminal-multiplexers/2026-12-16-sip-worker-engine-wide-nerd-glyph-aspect.md)
+> Sources: Gaurav-Gosain/sip v0.10.0 CLI 帮助与官方源码，2026-11-15；Gaurav-Gosain/webterm 字体加载源码；本机 systemd 与隔离浏览器端实测，2026-11-15；sip v0.10.0 源码与隔离 Chromium 实测（渲染器与鼠标），2026-11-20；sip v0.10.0 传输与绘制源码、IETF RFC 与 W3C WebTransport 文档，2026-11-21；WebAssembly.org 与 Mozilla Developer Network 浏览器接口文档，2026-11-21；sip 休眠重连与宽 Nerd 图标实测，2026-12-16；sip 宿主字体持久化逗号占位前缀与隔离 Chromium 四组对照，2026-12-16
+> Raw: [sip v0.10.0 CLI、URL 与设置面板使用记录](../../raw/terminal-multiplexers/2026-11-15-sip-v0.10.0-cli-url-settings-usage.md); [sip WSL systemd 自启与 uv-bun 集成](../../raw/terminal-multiplexers/2026-11-15-sip-wsl-systemd-autostart-and-uv-bun-update.md); [sip 字体匹配与 Console 验证](../../raw/terminal-multiplexers/2026-11-15-sip-maple-font-resolution-and-console.md); [sip + Herdr：焦点刷新期间的鼠标松开丢失](../../raw/terminal-multiplexers/2026-11-20-sip-herdr-focus-refresh-mouseup-loss.md); [sip v0.10.0 Worker engine：字体加载路径与宿主字体切换](../../raw/terminal-multiplexers/2026-11-20-sip-worker-engine-host-font.md); [sip 服务重启的 cgroup 波及范围](../../raw/terminal-multiplexers/2026-11-20-sip-service-cgroup-restart-blast-radius.md); [sip 传输、渲染回退与 Worker 绘制](../../raw/terminal-multiplexers/2026-11-21-sip-transport-renderer-worker.md); [WebAssembly 浏览器显示资料](../../raw/terminal-graphics/2026-11-21-webassembly-rendering-targets.md); [sip 休眠重连后的终端状态残留与启动前重置](../../raw/terminal-multiplexers/2026-12-16-sip-reconnect-terminal-reset.md); [sip Worker engine 宽 Nerd 图标被横向压窄与 Maple Mono NFM 组合](../../raw/terminal-multiplexers/2026-12-16-sip-worker-engine-wide-nerd-glyph-aspect.md); [sip 宿主字体持久化：逗号占位 --font-family 前缀与隔离 Chromium 对照](../../raw/terminal-multiplexers/2026-12-16-sip-font-family-comma-prefix-persistence.md)
 > Updated: 2026-12-16
 
 ## Overview
@@ -64,11 +64,13 @@ URL 参数刷新后仍在；设置面板重启浏览器后仍在；CLI 参数重
 
 `--font-family` 设置字体名称；`--font` 提供服务器上的字体文件。浏览器还会加载 sip 内置的 JetBrains 字体：v0.10.0 没有为这组字体单独指定名称，前端会把它们注册为配置列表里的第一个名称。
 
-启动命令使用 `--font-family "Maple Mono NF CN, monospace"` 时，隔离测试的英文和数字命中 `JetBrainsMonoNFM-Regular`；单独提供 Maple 文件并设置相同字体名称时，测试文字仍使用 JetBrains。本机当前启动命令不指定字体名，Worker engine 下由页面选择宿主字体，步骤见下文链接。
+启动命令使用 `--font-family "Maple Mono NF CN, monospace"` 时，隔离测试的英文和数字命中 `JetBrainsMonoNFM-Regular`；单独提供 Maple 文件并设置相同字体名称时，测试文字仍使用 JetBrains。本机当前在 sip.service 的 --font-family 中使用带引号、含逗号的首项占位前缀 "'sip-ignore,x', 'Maple Mono NFM', 'Maple Mono NF CN', monospace"，让内嵌 JetBrains 被登记到 sip-ignore 而跳过，顺序命中宿主 Maple Mono NFM 与中文回退 Maple Mono NF CN，刷新、重连、重启与 Chrome 升级后自动生效（Worker engine 与 xterm.js 路径同时适用），详见下文链接。
 
-Worker engine 下字体在 Worker 内加载，页面 `document.fonts` 与它互相独立；用宿主字体的步骤与判据见 [sip Worker engine 下使用宿主字体](sip-worker-engine-host-font.md)。
+Worker engine 下字体在 Worker 内加载，页面 `document.fonts` 与它互相独立；用宿主字体的步骤与判据见 [sip Worker engine 下使用宿主字体](sip-worker-engine-host-font.md)。逗号占位持久化做法、隔离四组对照与失效边界见该文“机制”与“证据边界”。
 
 使用默认 NF 间距的宽图标字体时，Worker engine 的宽 Nerd 图标会被横向压窄，推荐按 [sip Worker engine 下使用宿主字体](sip-worker-engine-host-font.md) 改用 `Maple Mono NFM` 与 `Maple Mono NF CN` 两级组合；休眠或断链自动重连后的终端模式复位见 [sip 休眠重连后的终端状态残留](sip-reconnect-terminal-reset.md)。
+
+以下 Console 操作仅作为临时回退；当前持久化方案是在 `ExecStart` 的 `--font-family` 中使用占位前缀。
 
 #### Chrome Console 临时操作
 

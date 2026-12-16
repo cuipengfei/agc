@@ -3984,3 +3984,13 @@
 ## [2026-12-16] ingest | Windows 宿主用户级字体排查、Maple Mono 版本对照与锁定升级
 - Disposition: New
 - Raw: raw/wsl-windows/2026-12-16-windows-maple-font-audit-and-runonce-upgrade.md
+
+## [2026-12-16] ingest | sip Worker engine 下使用宿主字体
+- Disposition: Update
+- Raw: raw/terminal-multiplexers/2026-12-16-sip-font-family-comma-prefix-persistence.md
+- Updated: wiki/terminal-multiplexers/sip-worker-engine-host-font.md; wiki/terminal-multiplexers/sip-v0.10.0-usage-reference.md; wiki/terminal-multiplexers/ttyd-and-sip-side-by-side.md
+- 要点：原版 sip CLI 无字体持久入口，但 worker.js firstFamily() 与 webterm.js Id() 均按逗号切分首名给内嵌 JetBrains 登记；--font-family 首项用 "'sip-ignore,x', 'Maple Mono NFM', 'Maple Mono NF CN', monospace" 让内嵌字体挂到 sip-ignore、CSS 回退命中宿主 NFM 与 CN；隔离 Chromium 四组对照 PNG SHA-256 与手动 setOptions 逐字节一致、控制台 0 错、DOM 平台字体命中 MapleMono-NFM/NF-CN；本机 sip.service 写入单行 ExecStart（含 printf "\\033c" 复位与 exec zsh -l），重启后 MainPID 1063981→1410012、KillMode=process、6 个 herdr/omp 进程存活、WS 首批输出 1b 63，Windows Chrome 目视正常；旧“去掉 --font-family + 页面 setOptions”标 Outdated，Go 包装器留作备选。
+
+## [2026-12-16] lint | 706 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 1 份 raw、更新 3 篇 wiki 与 index 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 706 fidelity suspect(s)、0 evidence error(s)、0 unreferenced raw file(s)。
+- 本次新增/更新的 3 篇文章中，仅既有常识短语 `sip-worker-engine-host-font.md` 的「重启边界：两份服务的 KillMode」仍属 fidelity suspect（引用小节标题，非数值矛盾）；新增数值与哈希均通过证据校验。
