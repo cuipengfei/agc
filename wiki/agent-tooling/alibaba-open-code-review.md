@@ -1,12 +1,12 @@
 # Alibaba Open Code Review（ocr）：六阶段审查管线、双模式边界与本机接入
 
-> Sources: alibaba/open-code-review v1.14.3 (commit f6379f71) 源码与本机接入实测, 2026-11-25
-> Raw: [Alibaba Open Code Review (v1.14.3) 源码摘录与本机接入实测](../../raw/agent-tooling/2026-11-25-alibaba-open-code-review-source-and-local-setup.md); [Open Code Review 经 8787/4140 Copilot 网关 Responses 跨实例 401 与 {ocr_session_key} 修复证据](../../raw/copilot-gateway/2026-11-25-ocr-responses-cross-instance-401-and-session-key.md)
-> Updated: 2026-11-25
+> Sources: alibaba/open-code-review v1.14.3 (commit f6379f71) 源码与本机接入实测, 2026-11-25; v1.14.14 (commit 9cb5ae13) 本机实测与超时配置, 2026-12-16
+> Raw: [Alibaba Open Code Review (v1.14.3) 源码摘录与本机接入实测](../../raw/agent-tooling/2026-11-25-alibaba-open-code-review-source-and-local-setup.md); [Open Code Review 经 8787/4140 Copilot 网关 Responses 跨实例 401 与 {ocr_session_key} 修复证据](../../raw/copilot-gateway/2026-11-25-ocr-responses-cross-instance-401-and-session-key.md); [Open Code Review v1.14.14 本机实测、超时配置与 2026-12-16 审查记录](../../raw/agent-tooling/2026-12-16-ocr-v1-14-14-local-run-and-timeout-config.md)
+> Updated: 2026-12-16
 
 ## Overview
 
-`alibaba/open-code-review`（命令名 `ocr`，本机版本 `v1.14.3` / `f6379f71`）是一个用 Go 编写的本地代码审查命令行程序。它通过六阶段混合管线把确定性规则与受限 LLM 循环结合起来，并提供需要独立配置模型凭据的原生模式（`ocr review` / `/skill:open-code-review`）和直接复用宿主 Agent 模型的委派模式（`ocr delegate` / `/skill:open-code-review-delegate`）。
+`alibaba/open-code-review`（命令名 `ocr`，本机当前版本 `v1.14.14` / `9cb5ae13`）是一个用 Go 编写的本地代码审查命令行程序。它通过六阶段混合管线把确定性规则与受限 LLM 循环结合起来，并提供需要独立配置模型凭据的原生模式（`ocr review` / `/skill:open-code-review`）和直接复用宿主 Agent 模型的委派模式（`ocr delegate` / `/skill:open-code-review-delegate`）。早期 `v1.14.3` / `f6379f71` 的管线源码分析见本文前半，2026-12-16 的正式配置、超时排查与实跑记录见文末。
 
 ## 软件形态与六个运行入口
 
@@ -27,10 +27,18 @@
 |---|---|---|
 | **1. 文件筛选与体积熔断**（`internal/agent/selection.go`） | 按固定顺序过滤：① `ExcludeBinary` 二进制文件；② `ExcludeSecret` 强制拦截 `default_secret_patterns.json`（`.ssh`、`id_rsa`、`id_ed25519`、`.npmrc` 等，用户规则无权覆盖）；③ `ExcludeIgnored` 跳过 `node_modules/`、`vendor/`、`target/` 及 `.gitignore`；④ `ExcludeExtension` 校验是否在 `supported_file_types.json` 的 143 种后缀白名单内（不含 `.md`、`.txt`）；⑤ `ExcludeDefaultPath` 跳过 `default_exclude_patterns.json` 命中的测试/生成/锁文件；⑥ `ExcludeDeleted` 跳过纯删除文件；⑦ `ExcludeOversize` 单文件 Diff 超过 `MAX_TOKENS = 200000` 的 80%（`160000` Tokens）直接跳过。 | 无。 |
 | **2. 文件分组**（`internal/agent/grouping.go`） | 待审文件数 `< 4`（`minFilesForGrouping = 4`）时不调用 LLM：总改动行数 `< 200`（`smallDiffTotalLineLimit = 200`）合为 1 组，`>= 200` 行拆为单文件 1 组。LLM 分组后，代码强制切分超过 `maxGroupFiles = 10` 的组、将超 `160000` Tokens 的组拆回单文件，并兜底遗漏文件。 | 待审文件数 `>= 4` 时调用 `callGroupingLLM`（`grouping_task_system.md`），仅发送 `[index] path (+added/-deleted)` 列表（不含 Diff 正文），返回二维整数索引数组。 |
-| **3. 规则匹配**（`internal/config/rules/system_rules.go`） | 按 CLI `--rule` > 项目 `.opencodereview/rule.json` > 全局配置 > 内置 `system_rules.json`（70+ 种规则）匹配通配符；对 `.m` 后缀通过读取文件内容区分 MATLAB 与 Objective-C；同组规则按路径排序去重以保持 Prompt Cache 稳定。 | 规则正文为语言专属审查指令。例如 `go.md` 明文规定 `"Prefer under-reporting over false positives"`、默认不审 `*_test.go`，且禁报 `gofmt`/`go vet`/`staticcheck` 已覆盖项。 |
+| **3. 规则匹配**（`internal/config/rules/system_rules.go`） | 按 CLI `--rule` > 项目 `.opencodereview/rule.json` > 全局配置文件 > 内置 `system_rules.json`（71 份规则文档）匹配通配符；对 `.m` 后缀通过读取文件内容区分 MATLAB 与 Objective-C；同组规则按路径排序去重以保持 Prompt Cache 稳定。 | 规则正文为语言专属审查指令。例如 `go.md` 明文规定 `"Prefer under-reporting over false positives"`、默认不审 `*_test.go`，且禁报 `gofmt`/`go vet`/`staticcheck` 已覆盖项。 |
 | **4. 审前风险规划**（`internal/agent/agent.go`） | 仅当组内最大单文件增删行数 `>= 50`（`PLAN_MODE_LINE_THRESHOLD = 50`），或组内文件数 `>= 2` 且总增删行数 `>= 100`（`PLAN_MODE_GROUP_LINE_THRESHOLD = 100`）时触发；生成的 `<step1_analysis>` 在第 2 轮起由 `stripAnalysisFromFirstUserMessage` 剥离。 | 调用 `runPlanTask`（`plan_task_system.md`），在不执行工具的前提下列出高/中/低风险疑似点及待调用工具计划，注入主审查第 1 轮。 |
 | **5. 主审查循环**（`internal/agent/agent.go`、`internal/reviewtask/tools.go`） | 默认最多并发运行 `maxConcurrency = 8` 个文件组；每组默认最多 2 轮（`effort=low/medium/high` 对应 1/2/3 轮），单组工具调用上限 `MAX_TOOL_CALLS = 100`。`code_comment` 工具只收 `existing_code` 原代码片段，不收行号。 | 模型在 6 个受限工具中选择：`file_read`（每次限 500 行）、`code_search`（限 100 条）、`file_read_diff`、`file_find`（限 100 条）、`code_comment`、`task_done`。 |
 | **6. 行号定位与反思过滤**（`internal/diff/resolver.go`、`relocation.go`、`review_filter_task_system.md`） | `ResolveComment` 剥除首尾空白与 `+`/`-` 后，依次尝试本文件 Hunk 新侧精确滑窗、新侧忽略空行滑窗、旧侧滑窗、新文件全文匹配，以及 `RelocateAcrossFiles` 同次改动跨文件唯一匹配自动转移来计算行号。<br>反思过滤硬性豁免五大主题（内存安全、并发、声明/ABI 一致性、行为/兼容性变更、未使用参数），工具参数将 `analysis` 排在 `comment_ids` 前。 | 仅当前述确定性匹配全部返回 `0:0` 时，调用 `ReLocateComment`（`re_location_task_system.md`）让 LLM 重提代码片段再跑一次 `ResolveComment`；仍失败则置为 `0:0` 文件级评论。<br>反思过滤由 LLM 仅在 Diff 字面原文直接反驳评论或代码不在该文件 Diff 中时剔除评论。 |
+
+## 内置提示词、规则加载与 CLAUDE.md 边界
+
+- **17 份内置提示词模板**：`internal/config/template/prompts/` 打包了行为分析（`behavior_*`）、分组（`grouping_task_*`）、主审查（`main_task_*`）、上下文压缩（`memory_compression_*`）、审前规划（`plan_task_*`）、行号重定位（`re_location_task_*`）与反思过滤（`review_filter_task_*`）等系统/用户提示词。`main_task_system.md` 规定角色为代码审查助手，只评新增和改动逻辑，要求先调工具获取上下文，并在完成时调用 `task_done`、确认问题调用 `code_comment`。
+- **71 份内置语言规则**：`internal/config/rules/rule_docs/` 共 71 个文件，由 `internal/config/rules/system_rules.go` 的 `//go:embed system_rules.json rule_docs/*` 直接打进二进制。`ocr rules check src/agc_sync/policy.py` 实测命中 `Pattern: **/*.{py,pyi,ipynb}` 的内置 Python 规则，开头要求遵守 `Favor precision over recall: only raise an issue when you are confident it is a real defect, and stay silent when the surrounding context is unclear — a false alarm costs more reviewer trust than a missed minor issue.`。
+- **规则只认四层优先级**：`internal/config/rules/system_rules.go:270-353` 的 `composedResolver` 与 `NewResolver` 注释写明：① `--rule` 指定文件；② 项目 `.opencodereview/rule.json`；③ 全局 `~/.opencodereview/rule.json`；④ 内置系统规则。业务背景只由 `--background` / `--background-file` 传入。
+- **不自动读取 `CLAUDE.md` / `AGENTS.md`**：对 `9cb5ae13` 的 Go 源码检索与阅读未发现读全局 `/home/cpf/.claude/CLAUDE.md` 或仓库 `AGENTS.md` 的加载逻辑。唯一观测到的是模型在主循环里主动调用仓库内只读 `file_read` 查阅了 `AGENTS.md` 第 110–140 行（`gpt-6.1-terra` 跑 `9a9a538` 时），属于按需工具调用而非配置驱动加载。
+- **Plan 阶段没有跳过开关**：`ocr review --help` 的 Flags 中没有 `--no-plan`；只有 `ocr scan --help` 提供 `--no-plan`（`skip the per-file PLAN_TASK pre-pass`）。因此想保留 `ocr review` 完整审前规划时，只能通过模型请求体参数或单次超时调整解决 Plan 拖延。
 
 ## 本机真实提交上的原型实测边界
 
@@ -53,14 +61,14 @@
 | **确定性文件筛选** | 完整 7 步筛选 + 单文件 `160000` Tokens 熔断 | 复用筛选，但 `delegate_cmd.go` 将 `MaxTokens` 设为 `0`（关闭单文件体积熔断） | 无硬性预过滤，默认读取全部改动文件（含 `.md` 与测试文件） |
 | **分组、规划、滑窗行号定位、反思过滤、Viewer 会话记录** | 完整运行全部六个阶段，写入 `~/.opencodereview/sessions/` | **全部不运行**（由宿主 Agent 自行填 `file:line`，不写 `sessions/`） | 无内置滑窗重定位或独立过滤，但可用宿主 LSP、CodeGraph 与测试执行验证 |
 
-## 本机安装、8787 网关配置与跨实例 401 修复
+## 本机安装、网关接入与超时配置
 
 ### 1. 本机安装与更新
 
-- **CLI 安装**：`bun add -g @alibaba-group/open-code-review` 安装至 `/home/cpf/.bun/bin/ocr`（`v1.14.3 (f6379f71) linux/amd64`）。其 Node 启动器 `bin/ocr.js` 默认每 18 分钟（记录于 `~/.opencodereview/last-update-check`，可通过 `OCR_UPDATE_INTERVAL` 调整或 `OCR_NO_UPDATE=1` 关闭）在后台触发 `scripts/update.js` 检查 `https://registry.npmjs.org/@alibaba-group%2Fopen-code-review/latest` 并调用 `npm i -g`；使用 Bun 全局安装时可通过重跑 `bun add -g @alibaba-group/open-code-review@latest` 升级。
+- **CLI 安装**：`bun add -g @alibaba-group/open-code-review` 安装至 `/home/cpf/.bun/bin/ocr`，当前实测版本 `v1.14.14 (9cb5ae13) linux/amd64`；早期 `v1.14.3 (f6379f71)` 的接入与 401 记录保留在下面历史小节。其 Node 启动器 `bin/ocr.js` 默认每 18 分钟（记录于 `~/.opencodereview/last-update-check`，可通过 `OCR_UPDATE_INTERVAL` 调整或 `OCR_NO_UPDATE=1` 关闭）在后台触发 `scripts/update.js` 检查 `https://registry.npmjs.org/@alibaba-group%2Fopen-code-review/latest` 并调用 `npm i -g`；使用 Bun 全局安装时可通过重跑 `bun add -g @alibaba-group/open-code-review@latest` 升级。
 - **Skills 安装**：`skills add -g -y alibaba/open-code-review` 将两个技能安装至 `~/.agents/skills/open-code-review` 与 `~/.agents/skills/open-code-review-delegate`，OMP 通过 `skills.enableAgentsUser: true` 自动发现。
 
-### 2. 经 8787/4140 网关跑 `openai-responses` 的 401 根因与修复
+### 2. 经 8787/4140 网关跑 `openai-responses` 的 401 根因与修复（历史）
 
 当 `custom_providers.cop` 配置为 `url: "http://localhost:8787"`、`protocol: "openai-responses"`、`model: "gpt-6.1-sol"` 时，未配额外请求头运行 `ocr llm test` 会在工具回传轮报错：
 
@@ -83,7 +91,42 @@ ocr config set custom_providers.cop.extra_headers 'x-session-id={ocr_session_key
 
 ### 3. AGC 仓库追踪
 
-`~/.opencodereview/config.json` 已通过 `manifest.json` 的 `open-code-review-config` 条目（`protected: true`）映射至仓库 `open-code-review/config.json`（提交 `06c57ee`），同步时自动将 `api_key` 脱敏为 `<REDACTED>` 并保留 `"x-session-id": "{ocr_session_key}"`。
+`~/.opencodereview/config.json` 已通过 `manifest.json` 的 `open-code-review-config` 条目（`protected: true`）映射至仓库 `open-code-review/config.json`（提交 `06c57ee`），同步时自动将 `api_key` 脱敏为 `<REDACTED>` 并保留 `"x-session-id": "{ocr_session_key}"`。2026-12-16 再次执行 `./pull.sh` 后，仓库副本已更新为 `url: "http://127.0.0.1:4140/v1"`、`timeout_sec: 600`、`extra_body: {"reasoning": {"effort": "low"}}`；pull 输出 `updated=2 would_update=0 unchanged=104 missing=2 protected_slots=50`。
+
+### 4. 当前正式配置与 Plan 阶段超时排查（2026-12-16）
+
+2026-12-16 初查本地 `ocr llm test` 挂起，分两层原因：
+
+1. **旧地址无人监听**：原正式配置 `url` 仍是 `http://localhost:8787`。本机没有 Headroom 进程，`8787` 无监听；`getent hosts localhost` 返回 `::1 localhost`，IPv6 连接立即被拒，回退 IPv4 `127.0.0.1:8787` 时连接超时，默认请求窗口会一直等到截止。`OCR_LLM_TIMEOUT=5 ocr llm test` 直接复现 `LLM request timeout [...] context deadline exceeded`。把临时 `OCR_HOME` 的 `url` 改为 `http://127.0.0.1:4140/v1` 后，`ocr llm test` 立刻输出 `Connection test successful` 与 `Tool-call round trip verified`。
+2. **Plan 阶段非流式长推理**：切到本机 `127.0.0.1:4140/v1` 后，小改动提交 `94f2359` 跳过 Plan 阶段，38s 完成；较大的 `9a9a538` 进入 Plan 阶段后在默认 `gpt-6.1-sol` 下 210 秒、300 秒均超时，`--concurrency 1` 与 `OCR_LLM_TIMEOUT=60` 也没用，换 `gpt-6.1-terra` 180 秒仍卡住。本地 HTTP 探针抓到 `ocr` 发给 `/v1/responses` 的请求 `stream` 为 `None`、`max_output_tokens: 16384`，plan 请求不带 `reasoning.effort`；带 6 个工具的主循环请求 5–7 秒返回，而不带工具的长推理请求会超过 45 秒。根本原因是推理模型对无工具的规划任务使用默认深思考，非流式等待整段响应才返回，再叠加 `internal/llm/responses_client.go:52-53` 的 `retries := 5` 与 `cfg.Timeout` 默认 5 分钟窗口。
+
+**配置修复**：在临时 `OCR_HOME` 给 `custom_providers.cop` 加 `"extra_body": {"reasoning": {"effort": "low"}}` 后，`gpt-6.1-sol` 跑 `ocr review --commit 9a9a538 --analysis` 在 50s 完成、退出码 0、Plan 阶段通过；随后按建议把正式配置改为 `url: "http://127.0.0.1:4140/v1"`、`timeout_sec: 600`、`extra_body.reasoning.effort: "low"`。
+
+**时间与超时参数边界**（来自 `internal/llm/resolver.go` 与 `ocr review --help`）：
+
+- `ValidateTimeoutSec`（`internal/llm/resolver.go:229-240`）对 `0` 返回默认值，对负数报错，上限仅检查 `math.MaxInt64 / int64(time.Second)` 溢出，没有 300 秒硬上限；因此 `timeout_sec` 设成 `600` 或更长都合法，写入 `~/.opencodereview/config.json` 后持久生效。
+- `OCR_LLM_TIMEOUT` 是全局环境变量覆盖，必须为整数秒，在 `finalizeResolvedEndpoint` 中覆盖配置文件里的 `timeout_sec`，只在当次命令生效。
+- `ocr review` 的 `--timeout` 是整组任务总预算（默认 15 分钟），会按 `--effort` 的轮数乘以 `low/medium/high = 1/2/3`，即默认 15/30/45 分钟；它与单次 HTTP `timeout_sec` 是两个不同旋钮。
+- 本机 `4140` 侧 `router/sticky-router.ts:68-69` 与 `src/start.ts:276-277` 的 Bun 服务均设 `idleTimeout: 0`，不会提前掐断本地连接；远端 Copilot 上游仍可能自行超时。
+- `ocr review --help` 无 `--no-plan`，不能靠参数跳过 Plan 阶段；`--effort low` 控制审查轮数，模型思考深度由 `extra_body.reasoning.effort` 控制，两者配合。
+
+### 5. 2026-12-16 正式配置实跑记录
+
+用落盘后的正式配置（无临时 `OCR_HOME`、无覆盖参数）直接运行 `ocr review --commit c5d94ed --analysis --audience human --format json`：
+
+- 19 个文件变化，+445 / -2321；筛选后审查 5 个核心文件（`.gitignore`、`.vscodeignore`、`extension.js`、`package.json`、`test/smoke.js`），排除 14 个文档、删除文件、锁文件和单测。
+- 退出码 0，耗时 66s；Plan 阶段一次通过，第 2 轮 `Round 2/2 added no new findings ... stopping early` 早停。
+- `summary`：`files_reviewed: 5`、`comments: 3`、`total_tokens: 186916`、`input_tokens: 185319`、`output_tokens: 1597`、`cache_read_tokens: 129802`、`elapsed: "1m6s"`；工具调用 9 次（`code_comment: 1`、`code_search: 1`、`file_find: 2`、`file_read: 5`），失败 0。
+- `analysis_meta.usage`：`total_tokens: 114027`、`input_tokens: 112227`、`output_tokens: 1800`、`cache_read_tokens: 57799`；`execution_status: "completed"`、`declared_completion: "complete"`。
+- 会话 ID：`f92aa33e-21ce-4b0f-8873-24863901bf86`。
+
+3 条评论经 `git show c5d94ed` 与当前 HEAD `fa5a6f5` 逐条核对，均属实（仅核对源码存在，未执行修复验证）：
+
+1. `tools/vscode-remote-file-picker/extension.js:31`（`bug` / `medium`）：`const usable = current && current.scheme !== 'untitled';`。无工作区时 `git:` 等虚拟文档会被当成文件系统基准 URI，导致终端 cwd 或选中文件 URI 出错。
+2. `tools/vscode-remote-file-picker/extension.js:121-122`（`bug` / `medium`）：`cleanup()` 先 `await rm(session.directory, ...)` 再清 `activeSession`；`rm` 抛错会让 `activeSession` 永远不清空，后续唤起只会显示已关闭终端直到重新加载窗口。
+3. `tools/vscode-remote-file-picker/test/smoke.js:82`（`bug` / `medium`）：`const parent = new URL(folder).pathname;` 保留百分号编码，工作区路径含空格或 Unicode 时 `mkdtemp` 直接失败。
+
+另一次在临时 `OCR_HOME` 的基线记录：`94f2359`（2 个文件、审查 1 个、跳过 Plan）38s 完成、0 条评论、8 次工具调用、`total_tokens: 48542`、`cache_read_tokens: 35317`；`9a9a538` 加 `reasoning.effort: "low"` 后 50s 完成、`comments: 1`（`.github/workflows/skills.yml` 第 36 行 `astral-sh/setup-uv@v6` 建议锁定 commit SHA，已对照 `git show 9a9a538` 核实）、`total_tokens: 78376`、`cache_read_tokens: 44442`。
 
 ## See Also
 

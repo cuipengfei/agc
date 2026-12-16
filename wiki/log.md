@@ -3957,3 +3957,9 @@
 ## [2026-12-16] lint | 707 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 2 份 raw、新建 1 篇 wiki 并更新 2 篇 wiki 后运行 `python3 tools/wiki-check/check_evidence.py .`，全库 707 fidelity suspect(s)、0 evidence error(s)、0 unreferenced raw file(s)。
 - 本次新建 `sip-reconnect-terminal-reset.md` 与更新 `sip-v0.10.0-usage-reference.md` 未出现在 suspect 列表；`sip-worker-engine-host-font.md` 仅余既有「重启边界：两份服务的 KillMode」。
+
+## [2026-12-16] ingest | Alibaba Open Code Review（ocr）：六阶段审查管线、双模式边界与本机接入
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-16-ocr-v1-14-14-local-run-and-timeout-config.md
+- Updated: wiki/agent-tooling/alibaba-open-code-review.md
+- 要点：v1.14.14 本机实测记录 `94f2359` 38s、`9a9a538` 50s、`c5d94ed` 66s；旧 8787 无监听与非流式 Plan 深推理双层超时根因及 `url=127.0.0.1:4140/v1`、`extra_body.reasoning.effort=low`、`timeout_sec=600` 修复；`ValidateTimeoutSec` 无 300 秒上限、`OCR_LLM_TIMEOUT` 仅当次覆盖、`ocr review` 无 `--no-plan`；17 份提示词、71 份规则、不自动读 `CLAUDE.md`/`AGENTS.md` 与按需读仓库 `AGENTS.md`；`c5d94ed` 3 条已核对源码的评论与 `./pull.sh` 同步结果。
