@@ -1,8 +1,8 @@
 # sip Worker engine 下使用宿主字体
 
-> Sources: Gaurav-Gosain/sip v0.10.0 源码与隔离 Chromium 实验，2026-11-20；本机 sip systemd 单元与实测，2026-11-20
-> Raw: [sip v0.10.0 Worker engine：字体加载路径与宿主字体切换](../../raw/terminal-multiplexers/2026-11-20-sip-worker-engine-host-font.md); [sip 服务重启的 cgroup 波及范围](../../raw/terminal-multiplexers/2026-11-20-sip-service-cgroup-restart-blast-radius.md); [sip 的 KillMode=process 与 ttyd 对齐](../../raw/terminal-multiplexers/2026-11-20-sip-killmode-process-and-ttyd-parity.md)
-> Updated: 2026-11-20
+> Sources: Gaurav-Gosain/sip v0.10.0 源码与隔离 Chromium 实验，2026-11-20；本机 sip systemd 单元与实测，2026-11-20；sip Worker engine 宽 Nerd 图标与 Maple NFM 组合实验，2026-12-16
+> Raw: [sip v0.10.0 Worker engine：字体加载路径与宿主字体切换](../../raw/terminal-multiplexers/2026-11-20-sip-worker-engine-host-font.md); [sip 服务重启的 cgroup 波及范围](../../raw/terminal-multiplexers/2026-11-20-sip-service-cgroup-restart-blast-radius.md); [sip 的 KillMode=process 与 ttyd 对齐](../../raw/terminal-multiplexers/2026-11-20-sip-killmode-process-and-ttyd-parity.md); [sip Worker engine 宽 Nerd 图标被横向压窄与 Maple Mono NFM 组合](../../raw/terminal-multiplexers/2026-12-16-sip-worker-engine-wide-nerd-glyph-aspect.md)
+> Updated: 2026-12-16
 
 ## Overview
 
@@ -59,6 +59,8 @@ window.sipTerm.webterm.setOptions({
 
 字体会在 Worker 内重新测量、重建字形图集并重绘。本机用户确认该步骤生效。
 
+如果使用 Maple Mono NF CN 这类默认 NF 间距的字族，Worker engine 会把宽 Nerd 图标横向压窄；推荐按下一节改用固定单格的 Maple Mono NFM 加中文回退的组合。
+
 ### 5. 验证
 
 ```js
@@ -69,6 +71,22 @@ console.table({
 ```
 
 `cw` 是单元格宽度，`ch` 是行高。对比切换前后的数值可观察尺寸变化；不同字体也可能具有相同尺寸，实际字形需要结合目视或字体来源检查。
+
+## Maple 字体与宽 Nerd 图标
+
+Maple Mono NF CN 使用默认 NF 间距：部分 Nerd 图标的字形边界框宽于普通字符的单元格。Windows 上实测的 `MapleMono-NF-CN-Regular.ttf` 为 Version 7.900，`U+F0D57` 的 bbox 为 832×832，`U+F115` 为 1047×808。Worker engine 的 `static/engine/worker.js` 第 491 到 512 行实现 `fillGlyph`，第 505 行 `ctx.scale(w / (right - shift), 1)` 只缩放 X 轴；14px、dpr=1、`cw=8`、`ch=18` 下，`U+F0D57` 被画成 8×12、`U+F115` 为 8×12、`U+EA64` 为 8×14，而 webgl/canvas 的对应图标为自然比例的 12×12、16×12、13×14。源码来自 webterm 提交 `016f9ef5ab6a03873f7bb25d2d0d6bdb99d61787` 的 `engine/src/worker.js`，上游问题记录在 [webterm issue #8](https://github.com/Gaurav-Gosain/webterm/issues/8)。
+
+官方 `v8.0-beta.4` release 的 `MapleMono-NFMono-unhinted.zip` 安装后提供 `Maple Mono NFM` 8.004，含 16 个字重；本机检查 `MapleMono-NFM-Regular.ttf` 时 OMP 的 Nerd 私有区符号无缺失且 `xmax` 不超过 650。`Maple Mono NFM` 提供固定单格图标，中文回退到 `Maple Mono NF CN`：
+
+```js
+window.sipTerm.webterm.setOptions({
+  fontFamily: "'Maple Mono NFM', 'Maple Mono NF CN', monospace"
+});
+```
+
+隔离 Chromium 中 `Maple Mono NFM` 的 14px 图标框实测为 `U+F0D57` 8×10、`U+F115` 8×6、`U+F1D3` 8×8；仅改原版 `fillGlyph` 为等比缩放时，`Maple Mono NF CN` 的对应图标框恢复为 8×8、8×7、8×8。
+
+安装后若 Chrome 字体缓存尚未更新，字体检测可能显示 `combined=15` / `nfcn=15`，说明组合尚未体现新字体。访问 `chrome://restart` 重启 Chrome，重新打开页面后再次执行 `setOptions`。
 
 ## 两个字体集合的分工
 
@@ -109,7 +127,7 @@ sip v0.10.0 的 `loadFonts` 只向 `self.fonts` 追加 Face，没有移除分支
 
 ## 证据边界
 
-- 本机用户确认字体切换生效；Worker 内实际命中字形的字体来源尚未测量。
+- 本机用户确认字体切换生效；Worker 内实际命中字形的字体来源尚未测量；宽 Nerd 图标形变由隔离 Chromium 的 14px 像素测量复现，Windows 真机切换后的像素数值未重测，用户目视确认重启 Chrome 后正常。
 - 未验证其他 sip 版本、其他渲染器组合与其他字体名称。
 - 画布截图不作为字体判据：`setOptions` 触发 `fit()` 与整帧重绘，同一段代码多次运行结果可以不同。
 
@@ -117,4 +135,5 @@ sip v0.10.0 的 `loadFonts` 只向 `self.fonts` 追加 Face，没有移除分支
 
 - [sip v0.10.0 使用参考](sip-v0.10.0-usage-reference.md)
 - [ttyd 与 sip 并存部署](ttyd-and-sip-side-by-side.md)
+- [sip 休眠重连后的终端状态残留](sip-reconnect-terminal-reset.md)
 - [焦点刷新期间的鼠标松开丢失](focus-refresh-mouse-release-loss.md)

@@ -3938,3 +3938,22 @@
 - Disposition: New; Update
 - Raw: raw/harness-engineering/2026-12-15-coding-rules-error-and-logging-clauses.md
 - Updated: wiki/harness-engineering/instruction-file-structure-and-attention-budget.md; wiki/harness-engineering/agent-expression-coherence-and-claude-md-rules.md
+
+## [2026-12-16] ingest | sip 休眠重连后的终端状态残留
+
+- Disposition: New; Update
+- Raw: raw/terminal-multiplexers/2026-12-16-sip-reconnect-terminal-reset.md
+- Created: wiki/terminal-multiplexers/sip-reconnect-terminal-reset.md
+- Updated: wiki/terminal-multiplexers/sip-v0.10.0-usage-reference.md
+- 要点：休眠/断链自动重连到新 PTY 时只重置 pointer、未复位终端模式；Herdr 模式残留把鼠标与按键报告灌入新 zsh 造成乱码；systemd ExecStart 用 printf "\\033c" 启动前重置并验证；KillMode=process 下 herdr/OMP 存活；上游 sip issue #21。
+
+## [2026-12-16] ingest | sip Worker engine 宽 Nerd 图标与 Maple Mono NFM 组合
+
+- Disposition: Update
+- Raw: raw/terminal-multiplexers/2026-12-16-sip-worker-engine-wide-nerd-glyph-aspect.md
+- Updated: wiki/terminal-multiplexers/sip-worker-engine-host-font.md; wiki/terminal-multiplexers/sip-v0.10.0-usage-reference.md
+- 要点：Worker engine 的 fillGlyph 第 505 行只做 X 轴缩放，使默认 NF 间距的 Maple Mono NF CN 宽图标纵向拉长；14px 像素测量与 webgl/canvas/dom 对照；Maple Mono NFM + Maple Mono NF CN 两级组合、Chrome 字体缓存与 chrome://restart、上游 webterm issue #8。
+
+## [2026-12-16] lint | 707 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 2 份 raw、新建 1 篇 wiki 并更新 2 篇 wiki 后运行 `python3 tools/wiki-check/check_evidence.py .`，全库 707 fidelity suspect(s)、0 evidence error(s)、0 unreferenced raw file(s)。
+- 本次新建 `sip-reconnect-terminal-reset.md` 与更新 `sip-v0.10.0-usage-reference.md` 未出现在 suspect 列表；`sip-worker-engine-host-font.md` 仅余既有「重启边界：两份服务的 KillMode」。
