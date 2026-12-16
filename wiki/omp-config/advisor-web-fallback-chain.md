@@ -1,8 +1,8 @@
 # OMP advisor fallback 链解析与 web 角色 effort 层级坑
 
-> Sources: 本会话取证（本机 @oh-my-pi/pi-coding-agent 18.6.3 安装源码直读 + 探针复现）, 2026-10-07; 本机安装包 @oh-my-pi/pi-coding-agent 19.4.0 源码直读, 2026-12-01; 本机 cfg:// 读写、AGC `models.yml` 与 `pull.sh` 输出, 2026-12-15；本机 gemini-web2api-go 本地 IP slot 限流与 requests 表只读查询, 2026-12-15
-> Raw: [advisor-web-fallback-chain-root-cause](../../raw/omp-config/advisor-web-fallback-chain-root-cause.md); [OMP retry 预算与 fallback 链语义源码摘录](../../raw/omp-config/2026-12-01-omp-retry-budget-and-fallback-chain.md); [OMP advisor 回退链加入 gemini-4-hydrogen 的本机改动与取证记录](../../raw/omp-config/2026-12-15-advisor-fallback-chain-gemini-hydrogen.md); [Gemini Web2API 本地 IP Slot 限流与 RPH 80 依据（2026-12-15）](../../raw/ai-coding-agents/2026-12-15-gemini-web2api-rph-local-slot-429.md)
-> Updated: 2026-12-15
+> Sources: 本会话取证（本机 @oh-my-pi/pi-coding-agent 18.6.3 安装源码直读 + 探针复现）, 2026-10-07; 本机安装包 @oh-my-pi/pi-coding-agent 19.4.0 源码直读, 2026-12-01; 本机 cfg:// 读写、AGC `models.yml` 与 `pull.sh` 输出, 2026-12-15；本机 gemini-web2api-go 本地 IP slot 限流与 requests 表只读查询, 2026-12-15；本机 OMP 19.7.0 安装源码、2026-12-16 会话日志与 advisor 轨迹、上游提交记录, 2026-12-16
+> Raw: [advisor-web-fallback-chain-root-cause](../../raw/omp-config/advisor-web-fallback-chain-root-cause.md); [OMP retry 预算与 fallback 链语义源码摘录](../../raw/omp-config/2026-12-01-omp-retry-budget-and-fallback-chain.md); [OMP advisor 回退链加入 gemini-4-hydrogen 的本机改动与取证记录](../../raw/omp-config/2026-12-15-advisor-fallback-chain-gemini-hydrogen.md); [Gemini Web2API 本地 IP Slot 限流与 RPH 80 依据（2026-12-15）](../../raw/ai-coding-agents/2026-12-15-gemini-web2api-rph-local-slot-429.md); [OMP advisor 回退真实触发、提前回切与 TUI 静默成功（2026-12-16）](../../raw/omp-config/2026-12-16-advisor-fallback-premature-revert-and-tui-silent-success.md)
+> Updated: 2026-12-16
 
 ## Overview
 
@@ -44,7 +44,7 @@ commit `5f012e314d`（修 #13789），v18.4.5 起携带。安装版 18.6.3 = 本
 
 ## 本机 advisor 链现状（2026-12-15）
 
-`modelRoles.advisor` 是 `sensenova/glm-5.3:low`。`retry.fallbackChains.advisor` 经 `cfg://retry/fallbackChains/save` 由单项 `[copilot-api/gpt-6.1-terra]` 改为三项，按顺序：
+`modelRoles.advisor` 当时为 `sensenova/glm-5.3:low`（2026-12-16 查询为 `sensenova/glm-5.3:max`）。`retry.fallbackChains.advisor` 经 `cfg://retry/fallbackChains/save` 由单项 `[copilot-api/gpt-6.1-terra]` 改为三项，按顺序：
 
 1. `gemini-web-local/gemini-4-hydrogen`
 2. `aistudio-local/gemini-4-hydrogen`
@@ -56,17 +56,49 @@ commit `5f012e314d`（修 #13789），v18.4.5 起携带。安装版 18.6.3 = 本
 
 未核对与风险：
 
-- 后续会话已观察到首项 gemini-web-local 返回本地 429 触发回退；第二项 aistudio-local/gemini-4-hydrogen 是否成功接替、两档 Gemini 能否接上仍未核对。
+- 2026-12-16 已核对：首项 gemini-web-local 超时后，第二项 aistudio-local/gemini-4-hydrogen 成功接替；链尾 copilot-api/gpt-6.1-terra 未被使用，细节见下一节。
 - `cfg://…/save` 经 `host.applied` 热更新（见 [OMP cfg:// 配置解析](cfg-url-resolution.md)），但 advisor 在失败时现读设置还是构造时缓存，本次没有核对。
-- [Gemini 网页池反代项目对照与工具调用机制](../ai-coding-agents/gemini-web-reverse-proxy-ecosystem.md) 记录过 `aistudio-local` 首次真实生成收到要求设备验证的 HTTP 错误；本次没有复核验证状态，第二档可能直接失败。
+- [Gemini 网页池反代项目对照与工具调用机制](../ai-coding-agents/gemini-web-reverse-proxy-ecosystem.md) 记录过 `aistudio-local` 首次真实生成收到要求设备验证的 HTTP 错误；设备验证状态本次仍未单独核对；2026-12-16 的实际请求中第二档已成功返回，见下节。
 - 链条目 `gemini-4-hydrogen` 没带思考档位后缀，实际推理强度本次没有查。
+
+## 2026-12-16 真实回退：aistudio-local 接替与提前回切
+
+2026-12-16 20:33–20:35 的一次真实触发（会话 `01a27eb1`）确认第二项可接替：
+
+- 20:33:26 `sensenova/glm-5.3` 报 `429 rpm exhausted (type=quota_exceeded_error param=8)`；
+- 切到 `gemini-web-local/gemini-4-hydrogen` 后，20:34:57 报 `OpenAI completions stream timed out while waiting for the first event`，耗时约 90.655 秒；
+- 20:35:13 `sensenova/glm-5.3` 又报同一条 429，20:35:22 `aistudio-local/gemini-4-hydrogen` 以 `stop` 成功返回（`input=172285`、`output=742`、`reasoningTokens=740`），未调用 `advise`，所以没有走到链尾 `copilot-api/gpt-6.1-terra`。
+
+提前回切的机制：
+
+- 本机 `@oh-my-pi/pi-ai` 把 `rpm exhausted` 命中 `TPM_RPM_THROTTLE_PATTERN`，归类为 `RATE_LIMIT_EXCEEDED`，冷却 `30000` ms（30 秒）；首事件超时归类为 `UNKNOWN`，冷却 `300000` ms（5 分钟）。
+- `session-advisors.ts` 切换候选后置 `retryFallbackPendingSuccess = true`（第 2449 行）；成功后在第 1816 行发出 `retry_fallback_succeeded`。
+- 工具续轮钩子带保护：第 1668 行 `if (!context.continuesTurn && !advisorRef.retryFallbackPendingSuccess)`；但 `#maintainAdvisorContext` 在第 2640 行无条件调用 `#maybeRestoreAdvisorRetryFallbackPrimary`（定义在第 2233 行）。
+- 等到 `gemini-web-local` 超时（约 90.655 秒）时，`sensenova` 的 30 秒冷却已过期；维护钩子因此在请求发出前把模型静默切回 `sensenova/glm-5.3`，导致多撞一次 429，之后才真正发给 `aistudio-local`。
+
+当天全部会话 advisor 结果（快照 2026-12-16 21:01 +08:00）：
+
+| provider/model | stop | toolUse | error | aborted |
+|---|---:|---:|---:|---:|
+| `sensenova/glm-5.3` | 60 | 13 | 48 | 1 |
+| `gemini-web-local/gemini-4-hydrogen` | 2 | 0 | 19 | 1 |
+| `aistudio-local/gemini-4-hydrogen` | 38 | 3 | 0 | 0 |
+| `copilot-api/gpt-6.1-terra` | 0 | 0 | 0 | 0 |
+
+## TUI 不再显示 fallback 成功
+
+- 上游提交 `323a3bc29c`（PR #541）原本在 `retry_fallback_succeeded` 时显示 `Fallback succeeded on ${event.model}`。
+- 2026-12-15 的提交 `0756e349b2`（`refactor(coding-agent): dropped status messages echoing the screen`）把 `event-controller.ts` 第 652 行的 `retry_fallback_succeeded` 改为 `async () => {}`，并删除 `#handleRetryFallbackSucceeded`。
+- advisor 成功后仍发出 `retry_fallback_succeeded`（`session-advisors.ts` 第 1816 行），但 TUI 静默吞掉；advisor 审查通过时按默认沉默不弹卡片，屏幕上只剩切换警告。整条链失败或额度耗尽时才有可见警告。
 
 ## 证据边界
 
 - 根因链、effort 层级来源、探针复现、本地修法、有效链顺序：源码直读 + 探针复现，已验证
 - pull 方向异常（live 配置被剥掉多处 luna 条目）：来源无法确认，已补回
 - 19.4.0 的 web 链消费路径：安装包源码直读，未做真实搜索请求
-- 2026-12-15 的本机 advisor 链：`cfg://` 回显、`models.yml` 与 `pull.sh`/`gd` 输出，已核对；回退行为、热更新、aistudio 验证状态未核对
+- 2026-12-15 的本机 advisor 链：cfg:// 回显、models.yml 与 pull.sh/gd 输出，已核对；回退行为已于 2026-12-16 核对，热更新与设备验证状态仍未核对
+- 2026-12-16 真实回退时间线、冷却分类（30000 ms / 300000 ms）、当天计数与上游提交：日志、advisor 轨迹、cfg://、源码直读和 bun -e 实测，已核对。
+- streamFirstEventTimeoutSeconds: 45 与观察到的约 90.655 秒超时之间的换算本次未核对。
 
 ## See Also
 

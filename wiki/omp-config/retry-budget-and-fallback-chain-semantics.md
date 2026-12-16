@@ -1,8 +1,8 @@
 # OMP retry 预算与 fallback 链语义
 
-> Sources: 本机安装包 `@oh-my-pi/pi-coding-agent` 19.4.0 源码直读, 2026-12-01; `can1357/oh-my-pi` 本地 checkout `docs/non-compaction-retry-policy.md`, 2026-12-01; 本机 `cfg://retry`、`cfg://modelRoles`、`cfg://retry/fallbackChains` 与 `~/.omp/agent/config.yml`, 2026-12-01; 本机 19.4.11 `src/config/model-resolver.ts`、`src/session/side-request.ts`、`src/step-summary/step-summarizer.ts` 直读, 2026-12-10; 本机 `cfg://retry/fallbackChains/save` 写入回显, 2026-12-15
-> Raw: [OMP retry 预算与 fallback 链语义源码摘录](../../raw/omp-config/2026-12-01-omp-retry-budget-and-fallback-chain.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md); [OMP advisor 回退链加入 gemini-4-hydrogen 的本机改动与取证记录](../../raw/omp-config/2026-12-15-advisor-fallback-chain-gemini-hydrogen.md)
-> Updated: 2026-12-15
+> Sources: 本机安装包 `@oh-my-pi/pi-coding-agent` 19.4.0 源码直读, 2026-12-01; `can1357/oh-my-pi` 本地 checkout `docs/non-compaction-retry-policy.md`, 2026-12-01; 本机 `cfg://retry`、`cfg://modelRoles`、`cfg://retry/fallbackChains` 与 `~/.omp/agent/config.yml`, 2026-12-01; 本机 19.4.11 `src/config/model-resolver.ts`、`src/session/side-request.ts`、`src/step-summary/step-summarizer.ts` 直读, 2026-12-10; 本机 `cfg://retry/fallbackChains/save` 写入回显, 2026-12-15；本机 19.7.0 冷却分类实测与 2026-12-16 日志, 2026-12-16
+> Raw: [OMP retry 预算与 fallback 链语义源码摘录](../../raw/omp-config/2026-12-01-omp-retry-budget-and-fallback-chain.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md); [OMP advisor 回退链加入 gemini-4-hydrogen 的本机改动与取证记录](../../raw/omp-config/2026-12-15-advisor-fallback-chain-gemini-hydrogen.md); [OMP advisor 回退真实触发、提前回切与 TUI 静默成功（2026-12-16）](../../raw/omp-config/2026-12-16-advisor-fallback-premature-revert-and-tui-silent-success.md)
+> Updated: 2026-12-16
 
 ## Overview
 
@@ -43,7 +43,7 @@ fallback 链的查询在预算判断之前，条件里没有 `retryBudgetExhaust
 
 `maxDelayMs` 是 fail-fast 上限：下一次等待超过它且没有凭据或模型切换时，直接报错；设为 `0` 关闭。`waitForUsageReset` 默认 `false`；为 `true` 时，只有 provider 给出权威重置时间的用量上限才允许等待超过该上限。
 
-`fallbackRevertPolicy: cooldown-expiry` 在切换后抑制主模型；provider 没给 retry-after 且限流原因未知时默认 `5 * 60 * 1000`（5 分钟），已知限流原因按对应窗口；冷却结束后尝试切回主模型。`never` 留在 fallback，直到手动切换。
+`fallbackRevertPolicy: cooldown-expiry` 在切换后抑制主模型；provider 没给 retry-after 且限流原因未知时默认 `5 * 60 * 1000`（5 分钟），已知限流原因按对应窗口（本机实测 429 rpm exhausted 归为 RATE_LIMIT_EXCEEDED 冷却 30000 ms，首事件超时归为 UNKNOWN 冷却 300000 ms）；冷却结束后尝试切回主模型。2026-12-16 advisor 场景中，30 秒冷却在 90.655 秒的 fallback 等待期间过期，下一轮维护钩子提前切回主模型并多撞一次 429，见 [advisor 链页](advisor-web-fallback-chain.md)。`never` 留在 fallback，直到手动切换。
 
 ## fallbackChains 的多个消费者
 
@@ -66,7 +66,7 @@ fallback 链的查询在预算判断之前，条件里没有 `retryBudgetExhaust
 
 ## 证据边界
 
-安装包 19.4.0 源码与本地 checkout 的 `docs/non-compaction-retry-policy.md` 是主证据；没有真实触发 provider 限流或故障。请求次数示例按源码推导；provider 传输重试是另一层。本机快照会随配置变化。
+安装包 19.4.0 源码与本地 checkout 的 `docs/non-compaction-retry-policy.md` 是主证据；没有真实触发 provider 限流或故障。请求次数示例按源码推导；provider 传输重试是另一层。本机快照会随配置变化；2026-12-16 补 429 rpm 冷却 30000 ms、首事件超时冷却 300000 ms 的 bun -e 实测与 advisor 提前回切时间线，日志、源码直读和轨迹均已核对。
 
 ## See Also
 
