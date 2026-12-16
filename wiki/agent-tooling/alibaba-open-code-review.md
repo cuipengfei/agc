@@ -1,7 +1,7 @@
 # Alibaba Open Code Review（ocr）：六阶段审查管线、双模式边界与本机接入
 
-> Sources: alibaba/open-code-review v1.14.3 (commit f6379f71) 源码与本机接入实测, 2026-11-25; v1.14.14 (commit 9cb5ae13) 本机实测与超时配置, 2026-12-16
-> Raw: [Alibaba Open Code Review (v1.14.3) 源码摘录与本机接入实测](../../raw/agent-tooling/2026-11-25-alibaba-open-code-review-source-and-local-setup.md); [Open Code Review 经 8787/4140 Copilot 网关 Responses 跨实例 401 与 {ocr_session_key} 修复证据](../../raw/copilot-gateway/2026-11-25-ocr-responses-cross-instance-401-and-session-key.md); [Open Code Review v1.14.14 本机实测、超时配置与 2026-12-16 审查记录](../../raw/agent-tooling/2026-12-16-ocr-v1-14-14-local-run-and-timeout-config.md)
+> Sources: alibaba/open-code-review v1.14.3 (commit f6379f71) 源码与本机接入实测, 2026-11-25; v1.14.14 (commit 9cb5ae13) 本机实测与超时配置, 2026-12-16; v1.14.14 CLI 帮助与本地 skill 核查, 2026-12-16
+> Raw: [Alibaba Open Code Review (v1.14.3) 源码摘录与本机接入实测](../../raw/agent-tooling/2026-11-25-alibaba-open-code-review-source-and-local-setup.md); [Open Code Review 经 8787/4140 Copilot 网关 Responses 跨实例 401 与 {ocr_session_key} 修复证据](../../raw/copilot-gateway/2026-11-25-ocr-responses-cross-instance-401-and-session-key.md); [Open Code Review v1.14.14 本机实测、超时配置与 2026-12-16 审查记录](../../raw/agent-tooling/2026-12-16-ocr-v1-14-14-local-run-and-timeout-config.md); [Open Code Review v1.14.14 CLI 运行模式与旗标实测（2026-12-16）](../../raw/agent-tooling/2026-12-16-ocr-cli-run-modes-and-flags.md)
 > Updated: 2026-12-16
 
 ## Overview
@@ -51,6 +51,36 @@
 | `4057ba8` | 21 | 12 | 60,278 | 33,046 (54.8%) | 剔除 9 个 `*.test.ts` 与 `fixtures/*.ts` |
 
 在 `ebd28b2` Diff 上对 `ResolveComment` + `RelocateAcrossFiles` 的 5 类偏差实测：① 带 `+` 前缀与缩进偏移精确定位到 `font-registration.mjs:21-22`；② 漏掉中间空行精确定位到 `check-skill.py:6-10`；③ 挂在 `cli.mjs` 下的 `classifyFonts` 代码片段自动重定位至 `font-check.mjs:13-14`；④ 引用已删除旧行定位到 `font-check.mjs` 旧侧第 `15` 行；⑤ 捏造的不存在代码 `export function parseCliOptions(args) {` 返回 `0:0` 拦截假行号。
+
+## 运行方式与模式矩阵（3 主模式 / 4 目标范围 / 开关与输出）
+
+以下来自本机 v1.14.14 的 CLI 帮助输出与两个本地 skill 文本核查，未新增审查运行。
+
+| 互斥主模式 | 调用 OCR 自己的模型 | 用途与边界 |
+|---|---|---|
+| `ocr review`（`r`） | 是 | 原生审查指定改动，运行审查 Agent 与定位、反思等阶段。 |
+| `ocr scan`（`s`） | 是 | 全量扫描指定目录或文件。 |
+| `ocr delegate`（`d`） | 否，不需要 LLM | 仅有 `preview` 和 `rule`，供宿主 Agent 筛选文件、取得规则；不运行原生审查 Agent、定位或反思模块。宿主必须对每个 `reviewable_files` 条目标记 `reviewed` 或附原因的 `skipped`，并报告 `total_files`、`reviewed_files`、`skipped_files`、`coverage_rate`。 |
+
+**四种互斥目标范围**：
+
+1. **工作区快照**：审查启动时捕获的快照，之后的编辑不纳入；快照捕获失败则不启动审查。
+2. **单提交**：`-c/--commit` 对比该提交与其父提交，与 `--from/--to` 互斥。
+3. **提交区间**：`--from` / `--to` 中 `--to` 默认 `HEAD`；比较 merge-base 与目标提交，不含工作区改动。
+4. **GitHub PR**：通过 `open-code-review` skill 的 `scripts/review_pr.py`，需要 Python 3 和已登录的 `gh`，且 `OCR_HOME` 必须未设置或为空；忽略 PR 自带规则，遇到外部 MCP 服务器或 Git filter 元数据变更时按策略停止。
+
+**关键旗标与冲突**：
+
+- `review`：`--analysis` 不可与 `--preview`、`--resume` 或 `sarif` 同用；`--audience human|agent` 控制受众；`-b/--background` 与 `-B/--background-file` 同时提供时以后者为准。`--concurrency` 默认 8，`--max-git-procs` 默认 16；`--effort low|medium|high` 为空时使用配置值或默认 `medium`，`--timeout` 默认 15 分钟并按 1/2/3 轮相乘。`--exclude` 与 rule.json 的排除项合并；`-f/--format text|json|sarif` 中 `sarif` 不可与 `--preview` 同用。
+- `review` 的预算与其他选项：`--max-tokens`、`--max-tokens-budget`（0 为无限制）、`--max-tools`（0 为模板默认值，最小 50）；`--no-filter`、`-o/--output`、`-p/--preview`、`--provider` / `--model`、`--rule`、`--repo`、`--resume`。单次请求超时另由 `OCR_LLM_TIMEOUT` 或 provider 的 `timeout_sec` 控制，默认 300 秒。
+- `scan`：`--path` 接受逗号分隔的仓库相对目录或文件，不存在的路径报错；`--batch none|by-language|by-directory` 控制分批。`--no-plan` 跳过逐文件 `PLAN_TASK`，`--no-dedup` 跳过 `DEDUP_TASK`，`--no-summary` 跳过 `PROJECT_SUMMARY_TASK`；另有 `--preview`、`--resume`、格式、provider、model、background、exclude、超时、预算及输出选项。
+- `delegate`：仅有 `preview` 和 `rule`；共享旗标包括 `--from`、`--to`、`-c/--commit`、`--repo`、`--rule`、`--exclude`、`-b` / `-B`、`-f/--format text|json`。没有 `--analysis`；skill 明确要求不要传入该旗标，也不要运行 `ocr review --analysis`。
+
+### 输出与历史
+
+`--audience` 选择 human 或 agent 受众，`--format` 选择输出格式。`ocr session` 提供 `comments`、`compare`、`export`（导出自包含 HTML）、`list`、`rm` 和 `show`。`ocr viewer`（`v`）默认监听 `localhost:5483`，可用 `--addr` 修改地址，`--open auto|always|never` 控制打开浏览器：`--open=never` 打印 URL，`--open=always` 在管道或 WSL 等场景也尝试打开。
+
+本节证据仅来自帮助输出与本地 skill 文本，没有新增审查实跑；PR 细节来自 skill 文档。
 
 ## Native 模式、Delegate 模式与本机纯 Skill 对比
 

@@ -3963,3 +3963,9 @@
 - Raw: raw/agent-tooling/2026-12-16-ocr-v1-14-14-local-run-and-timeout-config.md
 - Updated: wiki/agent-tooling/alibaba-open-code-review.md
 - 要点：v1.14.14 本机实测记录 `94f2359` 38s、`9a9a538` 50s、`c5d94ed` 66s；旧 8787 无监听与非流式 Plan 深推理双层超时根因及 `url=127.0.0.1:4140/v1`、`extra_body.reasoning.effort=low`、`timeout_sec=600` 修复；`ValidateTimeoutSec` 无 300 秒上限、`OCR_LLM_TIMEOUT` 仅当次覆盖、`ocr review` 无 `--no-plan`；17 份提示词、71 份规则、不自动读 `CLAUDE.md`/`AGENTS.md` 与按需读仓库 `AGENTS.md`；`c5d94ed` 3 条已核对源码的评论与 `./pull.sh` 同步结果。
+
+## [2026-12-16] ingest | Alibaba Open Code Review（ocr）：六阶段审查管线、双模式边界与本机接入
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-16-ocr-cli-run-modes-and-flags.md
+- Updated: wiki/agent-tooling/alibaba-open-code-review.md
+- 要点：`ocr v1.14.14` 3 种核心模式（`review`/`scan`/`delegate`）、4 种目标范围（工作区快照/单提交/区间/经 skill PR 封装）、各模式关键旗标与互斥约束（`--analysis` 不可配 `--preview`/`--resume`/`sarif`、`--commit` 与 `--from/--to` 互斥、`--effort` 与 `--timeout` 倍数关系、`scan` 的 `--path`/`--batch`/阶段开关）、`--audience`/`--format` 输出与 `session` 子命令/`viewer` 默认 `localhost:5483`。
