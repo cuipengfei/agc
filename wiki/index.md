@@ -555,6 +555,7 @@ AI software factory 的概念判据、部署形态、真工厂短名单与机械
 | [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](software-factory/software-factory-slop-and-verification-limits.md) | 综合 Dex Horthy（Slop Code Bench 16.3%、12 条实践、Anti-Slop Manifesto）、Armin & Mario（Lean 形式化验证局限、跨模型对抗审查、回路里的人）与 Steve Yegge（Wyvern 日产 50–100 功能、Trash Mountain、over-fencing、每两月重建）三场一线演讲 | 2026-12-12 |
 | [面向 Agent 的语言演化与人类代码审美分裂](software-factory/agent-native-languages-and-human-code-schism.md) | Armin Ronacher（2026-12-13）：Go→Rust 迁移与编译痛点、Astral Ohm（>2x/~50%）与 Anomaly Blood（营销口径边界）、Oracle 爬坡、Astra 6.3 面向 agent 的代码审美分裂与 Zig/Bun 开源社区分化 | 2026-12-14 |
 | [AI 网络攻击与传统企业的灾备工程护城河](software-factory/ai-cyberattacks-and-disaster-recovery-moat.md) | Sean Goedecke（2026-12-13）：16 世纪火炮类比（700% 防御预算）、Woolworths $150M 损失与 Terraform 4 天宕机、大英图书馆三年未恢复、$1,000 攻击集群推测与常备灾备工程团队护城河 | 2026-12-14 |
+| [Claude Code 团队验证体系与 39 项可靠性核对表边界](software-factory/claude-code-team-verification.md) | Addy Osmani（2026-11-16）：约 90% 代码由 Claude 编写与审查、结构化文件生成独立 grader 最高 +10 points；E2E（verify skill + Feature Map）/属性/差异三类测试；3 轮自修升级、`REVIEW.md` base 分支隔离、commit gate 三态与 2 次拦截逃生阀、三阶段召回评测与漏网 bug 转规则双通道；39 项可靠性核对表仅公开 `--resume` 1 条例证与多渠道核查边界 | 2026-12-17 |
 
 ## software-testing
 
@@ -568,6 +569,7 @@ AI software factory 的概念判据、部署形态、真工厂短名单与机械
 | [发布资产与镜像的验证方法](software-testing/release-artifact-verification.md) | 从 release `tag_name` 构造资产 URL；HEAD 探测与版本检查分工；原始 CI 日志逐项 PASS/FAIL；按平台和 manifest digest 对照测试与发布产物；2026-11-30 补测试失败会跳过打包与冒烟、此类包只能自行解压验证，以及草稿阶段上传后回下载逐字节比对与公开 SHA-256 | 2026-11-30 |
 | [OMP 扩展测试与本地质量工具链的五个实际约束](software-testing/omp-extension-test-tooling-pitfalls.md) | 宿主真实加载器与 `ExtensionRunner` 构造上下文；Bun LCOV 的 `SF:` 带 `?mtime` 查询键导致覆盖率 0% 与 CRAP 虚高；覆盖率文件须落在 `target/coverage` 或 `coverage`；变异测试必须与变异副本加载同一份源码，存活位点用于定位未覆盖分支；同一扩展只加载一侧守卫时另一侧零覆盖（read 分支逐候选 catch 吞掉接口漂移异常），需两侧成对断言；2026-12-14 补 Python 侧 `Path(__file__).resolve()` 穿透 mutator 符号链接目录覆写导致 0% 击杀的实测对照 | 2026-12-14 |
 | [终端颜色与日志断言的测试确定性](software-testing/terminal-color-log-assertions.md) | 环境自适应着色与日志精确断言的耦合风险；测试非确定性成因；真实 PTY 与环境重置的复现方法；断言解耦、入口统一设置与专项覆盖的治理策略 | 2026-11-28 |
+| [PBT、差异测试与 Golden Fixture 工程实践](software-testing/pbt-differential-testing-and-golden-fixtures.md) | PBT 工具框架（fast-check/Hypothesis/proptest/jqwik）与差异测试 oracle 思路的层次分工；四类迁移粒度选型；shrinking 自动缩减与 jqwik 写法；删旧代码后的 Git worktree 单用例归因；golden fixture 三类来源、防锁入旧 bug 纪律、四把覆盖度尺子（分支覆盖率/变异测试/业务矩阵/线上长尾）与录制/回放分离 | 2026-12-17 |
 
 ## technology-radar
 

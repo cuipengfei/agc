@@ -139,3 +139,4 @@ distort 的《Verification Engineering》把 agent 产出的验收组织成一�
 - [长时间自主编码后的审查策略](../harness-engineering/long-running-agent-review-strategies.md)
 - [Factory Gate 参照标准](factory-gate-reference.md) — Goossaert 七阶段机械关卡，与本体系的互补对照
 - [Mutation testing、test oracle 与 invariant](../software-testing/mutation-testing-oracles-and-invariants.md) — oracle 概念谱系，本体系「从源头重新计算」的机械 oracle 归属
+- [Claude Code 团队验证体系与 39 项可靠性核对表边界](claude-code-team-verification.md)

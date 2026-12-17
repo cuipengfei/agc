@@ -4048,3 +4048,13 @@
 ## [2026-12-17] lint | 712 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 5 份 raw、新建 2 篇 wiki、更新 4 篇 wiki 与 index 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 712 fidelity suspect(s)、0 evidence error(s)、0 unreferenced raw file(s)。
 - 本次新增/更新的 6 篇文章共 4 个 suspect（`release-config-changes-19-7-1.md` `## See Also` 标题中的 `19.7.0`/`19.6.0`、`config-inventory-skill-maintenance.md` 对应 raw `1.127s` 截断出的 `1.12`，以及 `antigravity-replay-limit-failure-taxonomy.md` 原文既有的 `152,227`），均为已核实的正则假阳性或既有条目；`release-19-7-0-to-19-7-1.md`、`antigravity-cli-acp-provider.md` 与 `copilot-changelog-2026-12.md` 均为 0 suspect。
+
+## [2026-12-17] ingest | Claude Code 团队验证体系与 39 项可靠性核对表边界
+- Disposition: New
+- Raw: raw/software-factory/2026-11-16-anthropic-claude-code-verification.md
+- 要点：整理 claude.dev（2026-11-16）Addy Osmani 博文的三类测试、verify skill、3 轮升级、base 分支规则隔离、commit gate 三态与审查员评测体系，并记录 39 项可靠性核对表多渠道核查（仅 `--resume` 1 条例证公开）。
+
+## [2026-12-17] ingest | PBT、差异测试与 Golden Fixture 工程实践
+- Disposition: New
+- Raw: raw/software-testing/2026-12-17-pbt-differential-golden-fixtures-notes.md
+- 要点：梳理 PBT 框架（含 jqwik 与 shrinking）与差异测试的分工、按粒度选型、删 old 后归因路径、golden fixture 覆盖度四把尺子（分支覆盖率/变异测试/业务矩阵/线上长尾）与录制/回放分离模式。

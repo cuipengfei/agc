@@ -88,3 +88,4 @@ pstack 的生成技能要求交付前做定向破坏（删校验或调换步骤�
 ## See Also
 
 - [Deterministic Simulation Testing（确定性模拟测试）：单线程 Tick 驱动与故障重放](deterministic-simulation-testing.md)
+- [PBT、差异测试与 Golden Fixture 工程实践](pbt-differential-testing-and-golden-fixtures.md)
