@@ -552,6 +552,13 @@
         "task/executor.ts:5836",
         "task/persisted-revive.ts:505-509,584"
       ]
+    },
+    "providers.antigravity-cli.conversationSweep": {
+      "version": "19.7.1",
+      "paths": [
+        "session/settings.ts:1371-1376",
+        "../../pi-ai/src/providers/antigravity-cli/conversation-store.ts:18-45"
+      ]
     }
   }
 }

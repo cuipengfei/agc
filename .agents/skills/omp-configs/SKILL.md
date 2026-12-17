@@ -31,7 +31,7 @@ description: 查询本机 OMP 设置、斜杠命令（slash commands）、键位
 
 ## 分支 A：回答查询
 
-1. 读取快照和翻译；缺失、过期或需查指定项目时，设置探测目录并运行 `bun $S/scripts/dump-settings.mjs`。
+1. 读取快照和翻译；缺失、过期或需查指定项目时，设置探测目录。若已安装 OMP 版本高于 `$S/cache/settings.json`，不要直接覆盖：先执行 `cp $S/cache/settings.json $S/cache/settings-prev.json` 保留升级前基线，再运行 `bun $S/scripts/dump-settings.mjs`；其他情况直接运行该命令。若用户仅查询变化或设置、未要求修改仓库跟踪文件，更新未跟踪的 `cache/` 快照后停止，并报告版本和翻译缺口；若要求升级复查或完整同步，则继续执行分支 C。
 2. 按问题核查 `$OMP_SRC` 源码。设置项先查 `behavior-evidence.json` 的版本和路径，仅补查缺口或过期证据；指纹不变也不代表消费方未变。其他对象按需核查源码。
 3. 新核对的设置消费方写入 `behavior-evidence.json` 的 `settings["<id>"]`：`{"version": "<快照版本>", "paths": ["<源码相对路径>:<行号>"]}`。
 
@@ -55,6 +55,7 @@ description: 查询本机 OMP 设置、斜杠命令（slash commands）、键位
 
 ## 操作边界
 
+- 显式调用 `omp-configs` 即授权更新未跟踪的 `$S/cache/` 文件（`settings.json`、`settings-prev.json`、`settings.html`）；跟踪文件（`translations.json`、`behavior-evidence.json`）在分支 C 或记录新核对的消费方证据时更新。
 - `Settings.loadReadOnly` 不包含环境变量和命令行覆盖；涉及运行时行为须查消费方源码。
 - 键位探测只读 `keybindings.json`，不要通过 OMP 键位管理器写回用户配置。
 - 脱敏依赖凭据标记与字符串形态，可能漏掉自定义凭据或拼接地址；检查产物，发现遗漏时修复脱敏并补行为测试后重生成。

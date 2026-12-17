@@ -813,7 +813,27 @@
  },
  "live.voice": {
   "label": "实时语音",
-  "desc": "Codex 支持的实时语音会话使用的语音"
+  "desc": "实时语音会话使用的语音（可填 ID 或名称；留空时使用 ChatGPT 账号选择的语音，默认空串；自定义 live 端点可在配置中填写其他名称）"
+ },
+ "live.autoGain": {
+  "label": "实时语音自动增益",
+  "desc": "实时语音通话期间自动均衡本机麦克风音量（默认 true）"
+ },
+ "live.echoCancellation": {
+  "label": "实时语音回声消除",
+  "desc": "从本机麦克风输入中消除通话自身声音，使用扬声器时无需戴耳机（默认 true）"
+ },
+ "live.inputDevice": {
+  "label": "实时语音麦克风",
+  "desc": "本机实时语音会话使用的麦克风设备 ID；留空（null）时使用系统默认设备"
+ },
+ "live.noiseSuppression": {
+  "label": "实时语音降噪",
+  "desc": "实时语音通话期间抑制本机麦克风的持续背景噪声（默认 true）"
+ },
+ "live.outputDevice": {
+  "label": "实时语音扬声器",
+  "desc": "本机实时语音会话使用的扬声器设备 ID；留空（null）时使用系统默认设备"
  },
  "live.endpoint": {
   "label": "Live 服务端点",
@@ -837,7 +857,7 @@
  },
  "speech.cloud": {
   "label": "云端语音合成",
-  "desc": "通过 modelRoles.speech 及其回退列表里配置的云端语音模型（openai-speech / xai-tts）进行语音合成，并将每段播报文本发送至对应端点（默认 false）；设为 false 时使用本地 Phonon 进行语音合成。"
+  "desc": "通过 modelRoles.speech 及其回退列表里配置的云端语音模型（openai-speech / xai-tts / xiaomi-tts）进行语音合成，并将每段播报文本发送至对应端点（默认 false）；设为 false 时使用本地 Phonon 进行语音合成。"
  },
  "speech.mode": {
   "label": "语音朗读模式",
@@ -914,10 +934,6 @@
  "claudeResets.salvageHorizonHours": {
   "label": "Claude 重置抢救时限",
   "desc": "启用自动兑换时，在距过期不超过此小时数、且 Cedar 覆盖的窗口有值得恢复的用量时，使用服务端选定的 Cedar 重置。0 禁用提前抢救；符合条件的 Cedar 或 Juniper 重置若在 5 分钟内过期，仍会尝试使用，不受用量或保留额度影响；provider 限额要求仍然有效。"
- },
- "provider.appendOnlyContext": {
-  "label": "仅追加上下文",
-  "desc": "缓存系统提示词 + 工具规格，并保持仅追加的消息日志，使 provider 的前缀缓存（DeepSeek、小米/SGLang、Anthropic）以最大命中率命中。已知支持前缀缓存的 provider 自动启用。"
  },
  "thinkingBudgets.minimal": {
   "label": null,
@@ -1694,6 +1710,10 @@
  "computer.enabled": {
   "label": "Computer",
   "desc": "是否启用可编程的宿主桌面 eval 前置环境（截图、输入、无障碍）"
+ },
+ "computer.agentCursor": {
+  "label": "Computer 代理光标",
+  "desc": "在 agent 指向、点击和拖拽的位置显示独立的动画光标（不移动用户鼠标指针，也不会出现在截图中；默认 true，对下一个桌面会话生效）"
  },
  "ratchet.enabled": {
   "label": "Ratchet",
@@ -2663,6 +2683,18 @@
   "label": "输入预测超时",
   "desc": "等待输入预测结果的超时毫秒数（默认 15000）；超时后不再展示该次预测。在较慢 provider 上预测频繁超时时可调大此值。"
  },
+ "composer.bar": {
+  "label": "输入框底栏",
+  "desc": "控制原生输入框底栏（Tern）在模型、推理强度和发送按钮之外显示的条目与顺序（默认 [\"mode\",\"path\",\"git\",\"pr\",\"collab\",\"stream\",\"cost\"]）。目录、分支和 PR 固定在前半段，费用固定在末尾；其余按从左到右排列，宽度不足时优先隐藏靠后的条目。"
+ },
+ "context.applyToolChangesImmediately": {
+  "label": "立即应用工具变更",
+  "desc": "启用、禁用或连接工具与 MCP 服务器时是否立即刷新给模型（默认 false）。开启后每次变更都会改写已缓存的提示词前缀并导致下次请求破一次缓存；关闭则在提示词缓存仍热时暂缓变更并告知模型变动内容，待下次刷新、压缩或执行 /reload 时生效（提示词缓存不过期的模型始终立即生效）。"
+ },
+ "images.evictionStep": {
+  "label": "图片驱逐步长",
+  "desc": "当对话中的图片数量或总字节数超过 provider 上限时，按上限的该百分比批量丢弃最早的图片（默认 25）。步长越大越少改写已缓存前缀；设为 0 则仅删除超出部分，达到上限后每加一张新图都会破坏提示词缓存。"
+ },
  "dev.perfSampling": {
   "label": "后台 CPU 采样",
   "desc": "是否在 agent 活跃运行期间按随机间隔（平均每 2 分钟）开启 5–20 秒窗口对全线程做 CPU 性能采样，默认 false（环境变量 PI_PERF_SAMPLING 可覆盖）；daemon 将热点与事件循环停顿汇总写入 agent 目录下的 perf/perf.db，供 /perf 查看。"
@@ -2791,6 +2823,14 @@
  "providers.anthropic.cacheKeepalive": {
   "label": "Anthropic 缓存保活",
   "desc": "活跃期间每 30 秒续期一次 Claude 订阅会话的 1 小时提示词缓存（使用 Anthropic cache-keepalive-2026-09-03 测试特性，需账号支持）。持续续期期间，缓存会在最后一次续期约 5 分钟后过期，不再按最后一次请求后 1 小时计算。"
+ },
+ "providers.antigravity-cli.conversationSweep": {
+  "label": "Antigravity CLI 会话清理",
+  "desc": "仅配置文件生效：是否每日自动清理闲置超过 14 天的 Antigravity CLI（agy）已保存会话数据库（默认 true）；设为 false 可长期保留旧会话。"
+ },
+ "providers.geminiStreamToolArguments": {
+  "label": "Gemini 流式工具参数",
+  "desc": "在 Vertex AI 与 Google AI Ultra 上为 Gemini 3+ 启用工具调用参数的流式输出（默认 false）。开启后长参数调用能实时看到进度，但更容易出现格式错误导致调用失败。"
  },
  "providers.openaiExternalWebAccess": {
   "label": "OpenAI 实时网页搜索",
@@ -3050,8 +3090,8 @@
    "record": {
     "desc": "开始或停止录制屏幕，生成可回放文件（omp play）"
    },
-   "reload-plugins": {
-    "desc": "重新加载插件的 skills、commands、agents 与 MCP（extension 钩子 / 工具需重启生效）"
+   "reload": {
+    "desc": "立即重新加载进入上下文的全部来源（提示词文件、规则、skills、agents、命令、MCP），会破坏一次提示词缓存；支持 /reload keep（不破缓存）与 /reload tree（连同所有存活子代理一起重载），保留 /refresh 别名"
    },
    "remove-dir": {
     "desc": "从当前会话移除一个工作区目录"
@@ -3139,6 +3179,9 @@
    },
    "vibe": {
     "desc": "切换 vibe 模式（直连持久的 fast/good worker 会话；只读工具集）"
+   },
+   "wrapped": {
+    "desc": "以 Wrapped 卡片形式回顾你在 omp 的年度使用记录（支持可选年份参数 [year]）"
    },
    "wt": {
     "desc": "把当前会话（含改动）移入新的 worktree"
@@ -3454,7 +3497,7 @@
   },
   "mentions": {
    "prelude:browser": {
-    "label": "浏览器",
+    "label": "浏览器操作",
     "desc": "脚本化浏览器自动化 prelude"
    },
    "prelude:computer": {
