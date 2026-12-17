@@ -134,10 +134,10 @@ test("通过 ProviderHooks.stream 原位注册 antigravity-cli，不改写 model
 
     // 回归校验：保留 model.api === "antigravity-acp" 时，宿主能够查询到活跃 AgyHost 的 replayedDigests；
     // 旧版改写成自定义 api 会令 antigravityCliReplayedDigests 返回 undefined，导致 /shake 误删 thinking。
-    const host = new AgyHost("/tmp/fake-agy-dir");
+    const host = new AgyHost();
     const digests = new Set(["digest-1"]);
     host.replayedDigests = () => digests;
-    const sessions = new Map([["antigravity-acp:acct:sess-1", host]]);
+    const sessions = new Map([["antigravity-acp:sess-1", host]]);
     expect(antigravityCliReplayedDigests(baseModel, sessions, "sess-1")).toBe(digests);
     expect(
         antigravityCliReplayedDigests({ ...baseModel, api: "antigravity-schema-compat" } as SelectedModel, sessions, "sess-1"),
