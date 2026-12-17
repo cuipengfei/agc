@@ -70,14 +70,14 @@
       "updatedAt": "2026-09-06T09:52:31.187Z"
     },
     "asd-ste100": {
-      "commit": "c5026c9e262e62bf8c500a46a195a92b2469765f",
+      "commit": "3ff5599c02129656008d3775dbbb53dba60873f8",
       "installedAt": "2026-10-24T07:57:31.304Z",
-      "skillFolderHash": "c5026c9e262e62bf8c500a46a195a92b2469765f",
+      "skillFolderHash": "3ff5599c02129656008d3775dbbb53dba60873f8",
       "skillPath": "SKILL.md",
       "source": "danyuchn/asd-ste100-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/danyuchn/asd-ste100-skill.git",
-      "updatedAt": "2026-12-04T15:34:03.407Z"
+      "updatedAt": "2026-12-17T12:10:21.633Z"
     },
     "ask-matt": {
       "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
@@ -1448,15 +1448,15 @@
       "updatedAt": "2026-11-03T11:55:09.757Z"
     },
     "ultrawork": {
-      "commit": "c7b62004ab2649f689fa717f23086c1b1862f084",
+      "commit": "79a0efa5efe4c6a02130ab3d82131b0cd9538d41",
       "installedAt": "2026-10-08T16:13:21.148Z",
       "ref": "dev",
-      "skillFolderHash": "3d995a91506c1a889bb33c600cf3aa326fc4f45e",
+      "skillFolderHash": "738dfe9ee9e8b1e024bb521786734e89c76c1edd",
       "skillPath": "packages/omo-senpi/skills/ultrawork/SKILL.md",
       "source": "code-yeongyu/oh-my-openagent",
       "sourceType": "github",
       "sourceUrl": "https://github.com/code-yeongyu/oh-my-openagent.git",
-      "updatedAt": "2026-11-26T14:19:42.697Z"
+      "updatedAt": "2026-12-17T12:36:55.548Z"
     },
     "uncharted": {
       "installedAt": "2026-09-20T14:59:10.401Z",
@@ -1509,15 +1509,15 @@
       "updatedAt": "2026-12-13T04:50:14.341Z"
     },
     "wayfinder": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "installedAt": "2026-08-05T13:34:32.066Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "1ff04a2f61432554ac7cac676c0b01e682474dd6",
+      "skillFolderHash": "d1a09107256c675ba10ad0947ca14f348e68accd",
       "skillPath": "skills/engineering/wayfinder/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.343Z"
+      "updatedAt": "2026-12-17T12:10:21.653Z"
     },
     "why": {
       "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
