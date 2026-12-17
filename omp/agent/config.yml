@@ -49,6 +49,8 @@ providers:
     serverSideFallback: false
   ollama-cloud:
     maxConcurrency: 3
+  antigravity-cli:
+    conversationSweep: true
   fireworksTier: standard
   tinyModelDevice: default
   tinyModelDtype: default
