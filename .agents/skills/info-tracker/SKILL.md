@@ -15,6 +15,15 @@ description: Use when 需要汇总上游 agent 工具的发布动态、GitHub Co
 uv run --with-requirements .agents/skills/info-tracker/requirements.txt .agents/skills/info-tracker/scripts/run.py
 ```
 
+可使用 `--source <key>` 按来源筛选，或使用 `--repo <repo|owner/repo>` 按仓库筛选；两者均可重复指定。例如：
+
+```bash
+uv run --with-requirements .agents/skills/info-tracker/requirements.txt .agents/skills/info-tracker/scripts/run.py --source github_copilot_pricing --source github_copilot_changelog
+uv run --with-requirements .agents/skills/info-tracker/requirements.txt .agents/skills/info-tracker/scripts/run.py --repo oh-my-pi --repo anthropics/claude-code
+```
+
+用户显式调用 `/skill:info-tracker` 提问即授权运行脚本并刷新对应本地 `state/`，不要因为用户用问句就跳过脚本或绕开状态更新。用户未限定对象时运行全量命令；用户只点名查询单个或部分仓库/来源时，使用 `--repo` 或 `--source` 局部运行，只推进目标对象的基线，避免吞掉其他来源的未读更新。
+
 脚本把一个 JSON 对象打印到 stdout，并同时写入 `state/runs/<UTC 时间戳>.json`（路径见 JSON 的 `result_path` 字段）。从 stdout 或该文件读取结果均可。任何来源有 errors 时退出码为 1，否则为 0。
 
 ## 读取结果
