@@ -4018,3 +4018,33 @@
 - Raw: raw/copilot-gateway/2026-12-17-4140-omp-model-refresh.md
 - Updated: wiki/copilot-gateway/gpt-6-luna-sol-config.md; wiki/model-gateway-mismatch/gateway-catalog-as-config-authority.md
 - 要点：4140 目录新增 Responses 通道 gpt-6.2-sol、gpt-6.3-astra、mai-code-2、mai-code-2-flash 与 Chat 通道 gemini-4-hydrogen/neon/carbon，删除 gemini-3.8-flash、gemini-4-argon，mai-code-1.1-flash 带 2026-12-18 下线通知未加入；OMP models.yml 增删后 copilot-api 11 条、copilot-api-chat 3 条，YAML 解析与 ID 唯一性通过；gpt-6.2-sol 的 supports_parallel_tool_calls: false 来自 copilot-api 对缺失内层字段的 `?? false` 补值；本机默认 plan/slow/architect 保留 gpt-6.1-sol:high，gpt-6.2-sol 仅加入列表供手选。
+
+## [2026-12-17] ingest | OMP 19.7.0–19.7.1 版本综述：稳定前缀默认化、`/reload`、`wake: "all"` 与守护进程热升级
+- Disposition: New
+- Raw: raw/omp/2026-12-17-omp-19-7-0-to-19-7-1-release-and-source-audit.md
+- 要点：汇总 v19.7.0/v19.7.1（稳定前缀默认化、`/reload` 重组、缓存复用、64K `maxTokens` 上限解除、History/Daemon 修复）与本机源码核查（`sloppy` `@@:` 归属 vs `magic`、`wake: "all"` 动态等待窗 `min(60s, max(5s, runMs/4))`、`^`+`m<N>` 严格失败、正文胶囊与 Tern `omp.composer.chips`、`__omp_worker_daemon` 租约热替换）。
+
+## [2026-12-17] ingest | OMP 19.6.1 → 19.7.1 配置增量与消费方核查
+- Disposition: New
+- Raw: raw/omp-config/2026-12-17-omp-19-7-1-config-delta-and-local-apply.md
+- 要点：记录 19.6.1→19.7.1 七面统计（708 键、+11/-1 `provider.appendOnlyContext`、`live.voice`/`speech.cloud` 指纹变化、斜杠 96/CLI 59、`prelude:browser` 改名）、本机显式写入 `providers.antigravity-cli.conversationSweep: true` 验证结果及 `omp-configs` 分支 C 全零缺口验收。
+
+## [2026-12-17] ingest | OMP `antigravity-cli`：把 Google Antigravity CLI 包装成 ACP provider
+- Disposition: Update
+- Raw: raw/omp-auth/2026-12-17-antigravity-cli-grant-staging-and-sweep.md
+- Updated: wiki/omp-auth/antigravity-replay-limit-failure-taxonomy.md
+- 要点：核实 `agy` 在进程内自动刷新原生 grant（`native grants refresh in-process`），并记录 OMP 仍导出/自刷/stage 的四条源码原因（`SSH_TTY` 隔离 keychain、哈希目录与有效期门禁、Auth Broker 置空 `refresh_token`、`accountId`/吊销校验）、每日 14 天清理与 v19.7.1 超 ~150 KB 恢复声明（未复测）。
+
+## [2026-12-17] ingest | 配置清单类 skill 的证据复用与确定性检查
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-17-info-tracker-filters-and-skill-boundaries.md
+- 要点：记录显式调用带刷新脚本 skill 与用户级只读边界的冲突收口、`omp-configs` 跨版本先备份 `settings-prev.json` 规则与 23 项测试通过、`info-tracker` 新增 `--source`/`--repo` 参数与 9 项单测及单源重试 TLS 失败来源实证。
+
+## [2026-12-17] ingest | GitHub Copilot 2026 年 12 月 Changelog 与周边定价动态
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-17-info-tracker-run-and-pricing-changelog.md
+- 要点：合入 `20261217T124556.582647Z.json`（全量）与 `20261217T124906.439054Z.json`（单源重试）结果：12 篇 Copilot 公告（GPT-6.3 Astra/Kimi K3.1 Pro GA、12-14 退役、云端 Computer Use、Xcode GA）、Copilot 3 份定价文档与 OpenCode Go 变更（Muse Ember 1.1、DeepSeek V4.1 Flash 1214）、9 仓 70 个新 tag（5 仓无变化）；例行包版本同步（`fc8dfec`）判为 No material 不入库。
+
+## [2026-12-17] lint | 712 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 5 份 raw、新建 2 篇 wiki、更新 4 篇 wiki 与 index 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 712 fidelity suspect(s)、0 evidence error(s)、0 unreferenced raw file(s)。
+- 本次新增/更新的 6 篇文章共 4 个 suspect（`release-config-changes-19-7-1.md` `## See Also` 标题中的 `19.7.0`/`19.6.0`、`config-inventory-skill-maintenance.md` 对应 raw `1.127s` 截断出的 `1.12`，以及 `antigravity-replay-limit-failure-taxonomy.md` 原文既有的 `152,227`），均为已核实的正则假阳性或既有条目；`release-19-7-0-to-19-7-1.md`、`antigravity-cli-acp-provider.md` 与 `copilot-changelog-2026-12.md` 均为 0 suspect。

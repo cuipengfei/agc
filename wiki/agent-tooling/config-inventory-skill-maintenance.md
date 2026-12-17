@@ -1,8 +1,8 @@
 # 配置清单类 skill 的证据复用与确定性检查
 
-> Sources: 本仓库 `.agents/skills/{omp-configs,opencode-configs,herdr-configs,omo-configs,info-tracker}` 正文、脚本与测试运行，2026-11-16; `.github/workflows/{skills.yml,tern-maintain.yml}`，2026-11-16; 本仓库 info-tracker 采集器修复与测试运行，2026-12-07; OMP 19.4.8 配置证据补齐与测试运行，2026-12-08; OMP 19.4.11 配置证据补齐、翻译层更新与 `pull.sh` 范围核对，2026-12-10; OMP 19.5.1 配置快照与 TUI 标记、info-tracker 采集器性能修复与测试运行, 2026-12-12; OMP 19.6.0 七面交互清单改造与 23 项测试运行, 2026-12-13; omo-configs 与 opencode-configs 的静态来源抽取改造, 2026-12-13; GitHub Actions runs `49304760487`、`49313833270`、`49313833426`、`49318845174` 与提交 `94f2359`、`ad08161`、`aaf3cf7`, 2026-12-14
-> Raw: [配置清单类 skill 的证据复用与确定性检查取证](../../raw/agent-tooling/2026-11-16-config-inventory-skill-evidence-and-checks.md); [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md); [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 阈值核查摘录](../../raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md); [info-tracker 采集器性能修复：基线、根因、前后对比与端到端摘录](../../raw/agent-tooling/2026-12-12-info-tracker-collector-performance.md); [OMP 19.6.0 七面交互清单实际抽取](../../raw/omp-config/2026-12-13-omp-interaction-surfaces-inventory.md); [OMP `omp-configs` 七面交互清单改造取证](../../raw/omp-config/2026-12-13-omp-configs-seven-surfaces-upgrade.md); [omo-configs 与 opencode-configs 的静态来源抽取改造](../../raw/agent-tooling/2026-12-13-omo-opencode-config-skill-upgrade.md); [info-tracker 与 Tern CI 回归排查、修复与验证记录](../../raw/agent-tooling/2026-12-14-info-tracker-and-tern-ci-regressions.md)
-> Updated: 2026-12-14
+> Sources: 本仓库 `.agents/skills/{omp-configs,opencode-configs,herdr-configs,omo-configs,info-tracker}` 正文、脚本与测试运行，2026-11-16; `.github/workflows/{skills.yml,tern-maintain.yml}`，2026-11-16; 本仓库 info-tracker 采集器修复与测试运行，2026-12-07; OMP 19.4.8 配置证据补齐与测试运行，2026-12-08; OMP 19.4.11 配置证据补齐、翻译层更新与 `pull.sh` 范围核对，2026-12-10; OMP 19.5.1 配置快照与 TUI 标记、info-tracker 采集器性能修复与测试运行, 2026-12-12; OMP 19.6.0 七面交互清单改造与 23 项测试运行, 2026-12-13; omo-configs 与 opencode-configs 的静态来源抽取改造, 2026-12-13; GitHub Actions runs `49304760487`、`49313833270`、`49313833426`、`49318845174` 与提交 `94f2359`、`ad08161`、`aaf3cf7`, 2026-12-14; OMP 19.7.1 `omp-configs` 分支 C 升级验收、`info-tracker` `--source`/`--repo` 过滤参数改造与测试运行、提交 `cebe3b7`/`67aab22`, 2026-12-17
+> Raw: [配置清单类 skill 的证据复用与确定性检查取证](../../raw/agent-tooling/2026-11-16-config-inventory-skill-evidence-and-checks.md); [GitHub Blog 迁移与 changelog 采集器修复取证](../../raw/agent-tooling/2026-12-07-github-copilot-changelog-collector-repair.md); [OMP v19.4.8 配置增量与新增键消费方源码核查摘录](../../raw/omp-config/2026-12-08-omp-19-4-8-config-delta-and-consumers.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md); [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 阈值核查摘录](../../raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md); [info-tracker 采集器性能修复：基线、根因、前后对比与端到端摘录](../../raw/agent-tooling/2026-12-12-info-tracker-collector-performance.md); [OMP 19.6.0 七面交互清单实际抽取](../../raw/omp-config/2026-12-13-omp-interaction-surfaces-inventory.md); [OMP `omp-configs` 七面交互清单改造取证](../../raw/omp-config/2026-12-13-omp-configs-seven-surfaces-upgrade.md); [omo-configs 与 opencode-configs 的静态来源抽取改造](../../raw/agent-tooling/2026-12-13-omo-opencode-config-skill-upgrade.md); [info-tracker 与 Tern CI 回归排查、修复与验证记录](../../raw/agent-tooling/2026-12-14-info-tracker-and-tern-ci-regressions.md); [OMP 19.6.1 → 19.7.1 配置增量与本机应用取证](../../raw/omp-config/2026-12-17-omp-19-7-1-config-delta-and-local-apply.md); [info-tracker 过滤参数改造与配置清单类 Skill 调用边界复盘](../../raw/agent-tooling/2026-12-17-info-tracker-filters-and-skill-boundaries.md)
+> Updated: 2026-12-17
 
 ## Overview
 
@@ -60,7 +60,7 @@
 
 | skill | 规模 |
 |---|---:|
-| `omp-configs` | 23 项（2026-12-13 运行 23 pass、427 expect() calls；2026-12-12 为 16 项，2026-12-08 为 14 项，初版为 10 项） |
+| `omp-configs` | 23 项（2026-12-17 运行 23 项通过；2026-12-13 运行 23 pass、427 expect() calls；2026-12-12 为 16 项，2026-12-08 为 14 项，初版为 10 项） |
 | `opencode-configs` | 72 项 |
 | `herdr-configs` | 3 项 |
 | `omo-configs` | 20 项 |
@@ -113,6 +113,14 @@
 **版本证据要带标记。** OMO 的 73 个 native 默认值中，2 项已对照安装版 5.1.72 核对，其余标 5.0.1 证据；导出时检测安装版本，不匹配的键在 HTML 里标「未核实」，默认值、生效值与状态分类一并提示可能不准确。当前安装 5.1.72 下导出 158 行，`schemaMissing=16`，71 行未核实、2 行已核对。
 
 未核实标记的作用是让读者知道哪部分可以引用。把所有键都当作同一版本已验证，会让旧证据在升级后继续冒充当前默认值。
+
+## 局部刷新与显式调用授权（2026-12-17）
+
+2026-12-17 同时调用 `/skill:info-tracker` 与 `omp-configs` 查询 OMP 更新时，暴露出两处边界冲突，已在脚本与文档层收口：
+
+1. **显式调用状态刷新型 skill 即授权维护本地未跟踪缓存**：`info-tracker/SKILL.md` 与 `omp-configs/SKILL.md` 均补入显式规则——用户调用该 skill 提问即授权更新其未跟踪的 `state/` 或 `cache/`，避免将问句误套只读红线而跳过采集。
+2. **跨版本查询时不得直接按分支 A 覆盖基线**：`omp-configs/SKILL.md` 分支 A 第 1 步改为当已安装 OMP 版本高于 `cache/settings.json` 时，必须先 `cp $S/cache/settings.json $S/cache/settings-prev.json` 再执行 `dump-settings.mjs`；仅询问变化时停在刷新 `cache/` 并报告版本/译文缺口，走完整升级复查才更新受 Git 跟踪的 `translations.json` 与 `behavior-evidence.json`。本次随 OMP `19.7.1` 完成分支 C（708 键、6 个交互面 96/102/9/5/19/59 项），`report-gaps.mjs` 缺失/过期计数全 0，`bun test ./omp-configs.test.ts` 23 项通过（提交 `67aab22`）。
+3. **`info-tracker` 支持 `--source` 与 `--repo` 局部刷新**：原 `scripts/run.py` 无过滤参数，只查单个仓库时全量运行会推进其余 13 个仓库与定价基线。`cebe3b7` 在 `run.py` 中加入可重复参数 `--source <key>` 与 `--repo <repo|owner/repo>`（仅传 `--repo` 时默认只跑 `releases`；`release.py` 按仓库键合并写回 `state.json`；未知参数或互斥组合以退出码 `2` 快速失败），并在 `.agents/skills/info-tracker/tests/test_run.py` 新增 4 项单测，技能目录测试 9/9 通过（1.127s）。当天全量采集时 `github_copilot_changelog` 遇到偶发 TLS EOF 失败，随后用 `--source github_copilot_changelog` 单独重试一次即成功补齐 12 篇更新而未重跑其余三个来源。
 
 ## See Also
 

@@ -1,8 +1,8 @@
 # GitHub Copilot 2026 年 12 月 Changelog 与周边定价动态
 
-> Sources: GitHub Blog Copilot Changelog（2026-11-30 至 2026-12-04）、github/docs 定价文件、OpenCode Go 定价页（via `info-tracker` `20261208T121059.296530Z.json`）, 2026-12-08; GitHub Blog Copilot Changelog 2026-12-09 至 2026-12-11 列表页直查、OpenCode Go 定价 diff 与 7 条 release 核对, 2026-12-12; GitHub Blog Copilot Changelog（2026-12-12）与 `info-tracker` `20261213T034050.533703Z.json` 抓取, 2026-12-13; 本机 :4140 决策模型计费字段与额度探针, 2026-12-13
-> Raw: [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md); [info-tracker 上游版本与定价增量摘录（2026-12-11T14:40Z 至 2026-12-12T04:32Z）](../../raw/agent-tooling/2026-12-12-info-tracker-upstream-release-and-pricing-delta.md); [GitHub Copilot 决策模型公开预览、本机实测与 OpenCode Go 价格变更](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-ga-preview-and-live-check.md); [计费信号与额度实测](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-billing-signals-and-quota-probe.md)
-> Updated: 2026-12-13
+> Sources: GitHub Blog Copilot Changelog（2026-11-30 至 2026-12-04）、github/docs 定价文件、OpenCode Go 定价页（via `info-tracker` `20261208T121059.296530Z.json`）, 2026-12-08; GitHub Blog Copilot Changelog 2026-12-09 至 2026-12-11 列表页直查、OpenCode Go 定价 diff 与 7 条 release 核对, 2026-12-12; GitHub Blog Copilot Changelog（2026-12-12）与 `info-tracker` `20261213T034050.533703Z.json` 抓取, 2026-12-13; 本机 :4140 决策模型计费字段与额度探针, 2026-12-13; GitHub Blog Copilot Changelog、github/docs 定价文件、OpenCode Go 定价页与 14 仓 releases（via `info-tracker` `20261217T124556.582647Z.json` 与 `20261217T124906.439054Z.json`）, 2026-12-17
+> Raw: [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md); [info-tracker 上游版本与定价增量摘录（2026-12-11T14:40Z 至 2026-12-12T04:32Z）](../../raw/agent-tooling/2026-12-12-info-tracker-upstream-release-and-pricing-delta.md); [GitHub Copilot 决策模型公开预览、本机实测与 OpenCode Go 价格变更](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-ga-preview-and-live-check.md); [计费信号与额度实测](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-billing-signals-and-quota-probe.md); [info-tracker 2026-12-17 运行记录：上游发布、Copilot/OpenCode Go 定价与 Changelog 摘录](../../raw/agent-tooling/2026-12-17-info-tracker-run-and-pricing-changelog.md)
+> Updated: 2026-12-17
 
 ## Overview
 
@@ -51,6 +51,20 @@
 - **Copilot Changelog（2026-12-12）**：发布 `Decision models in GitHub Copilot`（`https://blog.github.com/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/`），面向所有 GitHub Copilot 订阅计划开放公开预览，定位为程序化与无头调用场景，不出现在交互式模型选择器中。提供两个入口：Copilot SDK `decisions.ask` RPC（单次请求共享上下文最多 32 个结构化问题，`models.list` 可发现 `gpt-6-luna-decisions` 与 `microsoft-decision-1-1`）以及 `copilot -p --decision`（支持管道 stdin，输出文本或 JSONL）。公告未公布按次或按题价格、限流、上下文上限与 GA 日期；2026-12-13 的目录单价、套餐可见性与额度前后实测见 [决策模型计费信号](copilot-decision-models-billing.md)。
 - **OpenCode Go（2026-12-13）**：`info-tracker` 运行产物 `20261213T034050.533703Z.json` 显示 `https://opencode.ai/go/` 已移除限时条目 `DeepSeek V4.1 Flash Fast`（原 Go `4,330` 请求 / `$20`，Go Plus `17,300` 请求 / `$80`）；`Beam` 标签由 `Limited regions · Limited time` 微调为 `Limited regionsLimited time`，额度仍为 `∞`。
 - **GitHub Copilot 定价（2026-12-13）**：`github_copilot_pricing` 为 0 项变更。
+
+## 2026-12-14 至 2026-12-17：模型 GA/退役、定价与周边发布（2026-12-17 采集）
+
+`20261217T124556.582647Z.json`（全量）与 `20261217T124906.439054Z.json`（`--source github_copilot_changelog` 单源重试）补齐 2026-12-14 后的增量：
+
+- **Copilot Changelog（12 篇：1 篇修改 + 11 篇新增）**：
+  - 模型：`GPT-6.3 Astra` 修改条目更新 GA（强调 agentic coding、长任务与终端任务用更少 token/步骤）；`Kimi K3.1 Pro` 上线 GA（由 GitHub 托管在 Fireworks AI，按 Moonshot AI 标价以 GitHub AI Credits 计费）；2026-12-14 退役旧模型（Claude Haiku 4.5 对个人年付保留）。
+  - 云端代理与审查：Copilot 云端会话支持 Computer Use；云端代理沙盒提供文件系统访问、终端、端口转发与 Tailscale 连接（GA）；Copilot Code Review 的 Adaptive/Max 力度与 Secret Protection AI Scan 正式 GA（Adaptive 自动审查至 12 月 31 日享 30% 折扣）；云端 Agent Merge 支持自动修复审查阻塞；Copilot Automations 支持跨仓库复制与链接分享；`GitHub Noodles` 进入技术预览。
+  - 客户端与安全：按需 secret scanning 扩展至 VS Code Chat（2027-01-29 起按需审查默认开启）；Copilot 应用开放交互式 MCP Apps 公测；GitHub Copilot 在 Xcode 27.3 正式 GA。
+- **GitHub Copilot 定价（3 份文档全部更新）**：
+  - `models-and-pricing.yml` 与 `model-supported-plans.yml` 新增 `GPT-6.3 Astra`（`≤ 272K` 输入 `$8.00`/缓存输入 `$0.40`/输出 `$40.00`/cache write `$10.00`，`> 272K` `$16.00`/`$0.80`/`$60.00`/`$20.00`；支持 `Pro+` 至 `Enterprise`）与 `Kimi K3.1 Pro`（`$2.00`/`$0.20`/`$10.00`，全付费档位可用）；移除 `Claude Fable 5`、`Gemini 3.8 Flash`（及 `[^gemini-flash-promo]` 脚注）、`Gemini 4 Argon`、`Grok 4.6`；`Claude Haiku 4.5` 在 `max`/`business`/`enterprise` 改为 `false`。
+  - `models-and-pricing.md` 将 `gpt_63_astra` 纳入 cache write 计费名单，并说明 Copilot Code Review 开启 Secret Protection AI Scan 时 secret scanning 组件消耗额外 AI credits。
+- **OpenCode Go 定价（`https://opencode.ai/go/`）**：新增 `Muse Ember 1.1`（`New`、`Limited regions`，Go `41,200`/`$60`，Go Plus `165,000`/`$240`）；`DeepSeek V4.1 Flash 1017` 更新为 `DeepSeek V4.1 Flash 1214`（`New`，Go `43,300`/`$100`，Go Plus `86,700`/`$200`）；`Hy4 flash` 移除 `New`；`SubQ Savant 1.4 Free` 增加 `Limited regions`。
+- **上游 Releases（9 仓 70 个新 tag，5 仓无变化）**：`can1357/oh-my-pi` `v19.7.1`、`sst/opencode` `v2.6.0`（告别 Electron 迁移原生 Rune）、`openai/codex` `rust-v0.178.0`（默认 GPT-6.3 Astra、`/goal`、`/persistent`）、`anthropics/claude-code` `v2.1.347`–`v2.1.351`、`backnotprop/plannotator` `v0.29.32`–`v0.29.38`、`deepseek-ai/deepseek-harness` `dsh-v0.3.0-rc.3`–`rc.4`、`Yeachan-Heo/oh-my-claudecode` `v5.9.0`–`v5.10.0`、`Yeachan-Heo/oh-my-codex` `v0.22.68`–`v0.24.5`、`code-yeongyu/oh-my-openagent` `v5.1.112`–`v5.1.142`；其余 5 仓无新发布。
 
 ## See Also
 

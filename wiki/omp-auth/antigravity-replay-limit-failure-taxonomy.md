@@ -1,8 +1,8 @@
 # antigravity-cli 的 150000 字节重放上限：五类触发路径与恢复语义
 
-> Sources: 本机 OMP 19.6.0 安装包源码与 `~/.omp` 日志、会话文件、`agy` ACP 日志，2026-12-13；`can1357/oh-my-pi` issue 与 PR 状态查询，2026-12-13
-> Raw: [15 次命中与五类触发路径](../../raw/omp-auth/2026-12-13-antigravity-replay-limit-15-hit-taxonomy.md); [ProviderHooks.stream 与按 api 判定逻辑](../../raw/omp-extensibility/2026-12-13-provider-hooks-stream-and-api-keyed-consumers.md)
-> Updated: 2026-12-13
+> Sources: 本机 OMP 19.6.0 安装包源码与 `~/.omp` 日志、会话文件、`agy` ACP 日志，2026-12-13；`can1357/oh-my-pi` issue 与 PR 状态查询，2026-12-13; OMP v19.7.1 Release Notes, 2026-12-17
+> Raw: [15 次命中与五类触发路径](../../raw/omp-auth/2026-12-13-antigravity-replay-limit-15-hit-taxonomy.md); [ProviderHooks.stream 与按 api 判定逻辑](../../raw/omp-extensibility/2026-12-13-provider-hooks-stream-and-api-keyed-consumers.md); [OMP 19.7.1 `antigravity-cli` 凭据托管、自刷新归属与 14 天清理源码摘录](../../raw/omp-auth/2026-12-17-antigravity-cli-grant-staging-and-sweep.md)
+> Updated: 2026-12-17
 
 ## Overview
 
@@ -74,6 +74,8 @@
 ## 上游状态
 
 2026-12-13 查询：新开 #22793（未持久化消息与摘要不一致）、#22790（`restore` 严格摘要与 `holds()` 缺 `toolCallArg`／`toolExchange`）、#22791（TTSR `abort` 与发送前拒收都调 `#fail()`）。开放 PR 有 #22615（超限后压缩恢复）、#22553、#22689、#22321、#21322。已合并 #22434、#22492、#22442。
+
+2026-12-17 补充：OMP `v19.7.1` Release Notes 声明修复了账号轮换或重启后超过约 150 KB 回放上限的已保存会话恢复（上游声明，本机尚未复测），原 15 例历史归类不变。
 
 ## See Also
 
