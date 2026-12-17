@@ -1,8 +1,8 @@
 # Herdr 配置项与用户体验
 
-> Sources: Herdr configuration docs + config-reference.json, v0.9.5, 2026-10-25; 本机配置快照与校验输出, 2026-10-25; Herdr App、core 与手机官方说明, 2026-11-12; kitty_graphics 改动实测, 2026-11-15; 标签栏位置与滚轮步长源码与校验, 2026-11-20
-> Raw: [Herdr 配置参考与本机快照](../../raw/herdr-plannotator/2026-10-25-herdr-config-reference-and-local-snapshot.md); [CLI reload 边界与面板优先级](../../raw/herdr-plannotator/2026-10-25-herdr-config-cli-reload-boundary-and-panel-priority.md); [Herdr 产品关系与手机边界](../../raw/herdr-plannotator/herdr-app-core-mobile-boundaries.md); [OMP 在 Herdr 多路复用器下的 Kitty 能力与开关](../../raw/terminal-graphics/2026-11-15-omp-kitty-capabilities-under-herdr.md); [Herdr 0.9.5：标签栏位置与滚轮步长](../../raw/herdr-plannotator/2026-11-20-herdr-tab-bar-position-and-scroll-lines.md)
-> Updated: 2026-11-20
+> Sources: Herdr configuration docs + config-reference.json, v0.9.5, 2026-10-25; 本机配置快照与校验输出, 2026-10-25; Herdr App、core 与手机官方说明, 2026-11-12; kitty_graphics 改动实测, 2026-11-15; 标签栏位置与滚轮步长源码与校验, 2026-11-20; Herdr v0.9.5 WSL2 选中复制 OSC 52 源码核查, 2026-12-18
+> Raw: [Herdr 配置参考与本机快照](../../raw/herdr-plannotator/2026-10-25-herdr-config-reference-and-local-snapshot.md); [CLI reload 边界与面板优先级](../../raw/herdr-plannotator/2026-10-25-herdr-config-cli-reload-boundary-and-panel-priority.md); [Herdr 产品关系与手机边界](../../raw/herdr-plannotator/herdr-app-core-mobile-boundaries.md); [OMP 在 Herdr 多路复用器下的 Kitty 能力与开关](../../raw/terminal-graphics/2026-11-15-omp-kitty-capabilities-under-herdr.md); [Herdr 0.9.5：标签栏位置与滚轮步长](../../raw/herdr-plannotator/2026-11-20-herdr-tab-bar-position-and-scroll-lines.md); [sip v0.10.1 + Herdr v0.9.5 选区复制与 WSL2 剪贴板链路核查](../../raw/terminal-multiplexers/2026-12-18-sip-herdr-copy-on-select-and-wsl-clipboard-paths.md)
+> Updated: 2026-12-18
 
 ## Overview
 
@@ -77,6 +77,8 @@ CLI 只有 server 侧入口：`herdr config` 的子命令是 `check` 与 `reset-
 `ui.mouse_scroll_lines` 控制每个滚轮刻度滚动多少行历史，默认 `3`。类型是 `Option<NonZeroUsize>`，最小值 `1`，写 `0` 会被拒绝。浏览器终端会把像素滚动折算成行数，一次手势可能送出多个滚轮事件；两者相叠加，体感会明显变快。把值调到 `1` 是最小步长。本机在切换 sip 渲染器后设为 `1`。
 
 滚轮在存在进行中的鼠标选择时会改为扩展选区，这是单击聚焦后滚轮选中文字的触发点，机制与规避方式见 [焦点刷新期间的鼠标松开丢失](../terminal-multiplexers/focus-refresh-mouse-release-loss.md)。
+
+本机启用 `ui.copy_on_select = true`、`ui.mouse_capture` 保持默认 `true`。在 WSL2 下，`Herdr v0.9.5` 的 `selection::write_osc52_bytes()` 通过 `is_wsl()`（读取 `/proc/sys/kernel/osrelease`、`/proc/version` 等标记）命中 `should_prefer_osc52()`，直接跳过 `wl-copy`/`xclip` 向 stdout 输出 `\x1b]52;c;<base64>\x07` 交由外层浏览器终端写入宿主剪贴板；与 `sip` 自身 `Copy on select` 及本机 WSLg / `xclip` 桥的分工见 [浏览器终端链路的剪贴板路径](../terminal-multiplexers/browser-terminal-clipboard-paths.md)。
 
 ## 快捷键与临时工具窗口
 
@@ -162,3 +164,4 @@ Popup 可设宽高（字符格数或 `"80%"`）；打开期间接收全部终端
 - [Herdr App、herdr-core 与手机](herdr-app-core-mobile.md)
 - [TUIOS 配置与用户体验](../terminal-multiplexers/tuios-config-user-experience.md)
 - [终端图像协议支持矩阵](../terminal-graphics/terminal-image-protocol-matrix.md)
+- [浏览器终端链路的剪贴板路径](../terminal-multiplexers/browser-terminal-clipboard-paths.md)

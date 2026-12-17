@@ -4058,3 +4058,13 @@
 - Disposition: New
 - Raw: raw/software-testing/2026-12-17-pbt-differential-golden-fixtures-notes.md
 - 要点：梳理 PBT 框架（含 jqwik 与 shrinking）与差异测试的分工、按粒度选型、删 old 后归因路径、golden fixture 覆盖度四把尺子（分支覆盖率/变异测试/业务矩阵/线上长尾）与录制/回放分离模式。
+
+## [2026-12-18] ingest | 浏览器终端链路的剪贴板路径
+- Disposition: Update
+- Raw: raw/terminal-multiplexers/2026-12-18-sip-herdr-copy-on-select-and-wsl-clipboard-paths.md
+- Updated: sip v0.10.0 使用参考; Herdr 配置项与用户体验
+- 要点：核实本机 `/home/cpf/go/bin/sip` 为 `v0.10.1`，Worker engine 完整接通 `Copy on select` 与非 `primary` 的 OSC 52 写入，但在程序开启鼠标追踪且未按 `Shift` 时透传指针事件不进本地选区；核实 `Herdr v0.9.5` 在 WSL2 下凭 `/proc` 标记判定 `is_wsl()` 为真，`write_osc52_bytes()` 跳过 `wl-copy`/`xclip` 直接输出 OSC 52；区分本机 `WAYLAND_DISPLAY=wayland-0`（WSLg，负责 OMP `Win+V` 等主动读剪贴板）与 `/home/cpf/.local/bin/xclip` → `win32yank.exe` 包装脚本的职责边界。
+
+## [2026-12-18] lint | 713 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 1 份 raw、更新 3 篇 wiki 与 index 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 713 fidelity suspect(s)、0 evidence error(s)、0 unreferenced raw file(s)。
+- 本次更新的 3 篇文章中：`sip-v0.10.0-usage-reference.md` 为 0 suspect；`browser-terminal-clipboard-paths.md` 仅 `See Also` 链接标题里的 `0.10.0`（已知假阳性）；`herdr-config-user-experience.md` 仅原文既有的 `31,536,000`/`3,600`/`2026-11-15`，新增段落 0 suspect。

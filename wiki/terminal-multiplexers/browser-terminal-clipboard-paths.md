@@ -1,8 +1,8 @@
 # 浏览器终端链路的剪贴板路径
 
-> Sources: 本机实证, 2026-10-16
-> Raw: [浏览器终端链路剪贴板排障](../../raw/terminal-multiplexers/browser-terminal-clipboard-paste-paths.md)
-> Updated: 2026-10-16
+> Sources: 本机实证, 2026-10-16; sip v0.10.1 与 Herdr v0.9.5 源码及本机运行态快照, 2026-12-18
+> Raw: [浏览器终端链路剪贴板排障](../../raw/terminal-multiplexers/browser-terminal-clipboard-paste-paths.md); [sip v0.10.1 + Herdr v0.9.5 选区复制与 WSL2 剪贴板链路核查](../../raw/terminal-multiplexers/2026-12-18-sip-herdr-copy-on-select-and-wsl-clipboard-paths.md)
+> Updated: 2026-12-18
 
 ## Overview
 
@@ -28,6 +28,16 @@
 ## 复制方向为何零配置可用
 
 要复制的内容本就在终端字节流里：应用主动复制走 OSC52 序列（omp 的 copy 即先发射 OSC52），鼠标选区则由 xterm.js 自己掌握文本；前端只需把内容写进浏览器剪贴板，而浏览器允许网页写（Clipboard API 不可用时还有 `execCommand('copy')` 降级）。ttyd 定制前端的 OSC52 块正服务这个方向。**粘贴方向不经过该块**：浏览器只允许网页在真实 paste 事件里读剪贴板，OSC52 回查未实现。块的实现细节见 [ttyd 前端编译模型与 xterm 版本锁定](ttyd-frontend-compilation.md)。
+
+## 复制方向三条链路的分工（`sip v0.10.1` + `Herdr v0.9.5` + WSL2）
+
+2026-12-18 核查本机运行中的 `/home/cpf/go/bin/sip`（实测 `v0.10.1`）、`Herdr 0.9.5` 源码及本机配置后，鼠标选中自动复制与 WSL 剪贴板桥各自职责如下：
+
+| 场景 / 通路 | 生效机制 | 触发条件与边界 |
+|---|---|---|
+| `Herdr` 内不按 `Shift` 直接拖选 | `Herdr`（`ui.copy_on_select = true`、`ui.mouse_capture` 默认 `true`）→ `OSC 52` → `sip` 浏览器直写 Windows 剪贴板 | `Herdr v0.9.5` 的 `write_osc52_bytes()`（`src/selection.rs` 第 299–377 行）先执行 `is_wsl()`（检查 `/proc/sys/kernel/osrelease`、`/proc/version` 等标记，无需 `WSL_DISTRO_NAME`），命中 `should_prefer_osc52()` 后直接跳过 `wl-copy`/`xclip`，向 stdout 写出 `\x1b]52;c;<base64>\x07`；`sip` 默认透传，Worker engine 的 `worker.js`（`kind === 3`）→ `client.js`（`m.location !== 'primary'`）直接调 `writeClipboard()` 写入浏览器剪贴板；pane 内应用发 OSC 52 也经 `src/client/clipboard_forwarding.rs` 走同一函数 |
+| `sip` 面板 `Copy on select` | `sip` Worker engine 本地选区 → `client.js` `writeClipboard()`（`navigator.clipboard.writeText()`，失败降级隐藏 textarea + `document.execCommand('copy')`） | 代码在 `terminal.js` → `engine-webterm.js` → `client.js` → `worker.js` 完整接通；按 `worker.js` 第 1402–1431 行逻辑，仅在程序未开鼠标追踪（如裸 `zsh`）或按住 `Shift` 拖选绕过鼠标追踪时进入 `sip` 本地选区；在 `Herdr` 里不按 `Shift` 拖选时事件直接透传给 `Herdr`，不触发该开关 |
+| 本机 WSL ↔ Windows 宿主剪贴板桥 | 1）`~/.zshenv` 的 `WAYLAND_DISPLAY=wayland-0` + `/usr/bin/wl-paste` / `/usr/bin/wl-copy`（`/run/user/1000/wayland-0` symlink 指向 `/mnt/wslg/runtime-dir/wayland-0`）；2）`/home/cpf/.local/bin/xclip` bash 包装脚本转调 `/home/cpf/.local/bin/win32yank.exe`（`-i`/`-o`） | 服务 Linux 进程主动读写剪贴板。WSLg 通道负责 `Win+V`（注入 `Ctrl+V`）时 OMP 主动读回 Windows 剪贴板；`xclip` 包装脚本仅在工具显式调用 `xclip` 或走 X11 分支时生效（本机 6 个运行中 `herdr` 进程环境均带 `WAYLAND_DISPLAY=wayland-0`、无 `DISPLAY`、无 `WSL_DISTRO_NAME`/`WSL_INTEROP`） |
 
 ## omp 的读取路由与环境门控
 
@@ -58,9 +68,10 @@ WSL 判定是纯环境变量检查：`return e==="linux"&&Boolean(t.WSL_DISTRO_N
 ## 证据边界
 
 - xterm.js 把 ctrl+v 求值为 `^V` 字符的内部键盘映射未验证：前端包内只见到按键求值后的分发代码；「omp 的 ctrl+v 处理器被触发」是可观测事实。
-- 鼠标选区复制的具体触发方式未验证；图片粘贴经 WSLg 未实测；排障期间另一 pane 的 omp 环境未验证。
+- 2026-10-16 遗留的「鼠标选区复制的具体触发方式未验证」已于 2026-12-18 经 `sip v0.10.1` 与 `Herdr v0.9.5` 源码核查补齐（见上节）；以下边界仍未验证：活体浏览器标签页 `localStorage["sip-web-settings"]` 中 `copyOnSelect` 复选框当前勾选状态、真机 Windows Chrome 下 `http://localhost:7682` 的 `navigator.clipboard.writeText()` 与 `execCommand('copy')` 降级分支实际命中、图片粘贴经 WSLg 实测、其他 Linux 工具在无 `DISPLAY` 时是否会调用 `/home/cpf/.local/bin/xclip`，以及 2026-10-16 排障期间另一 pane 的 omp 环境。
 
 ## See Also
 
 - [ttyd 前端编译模型与 xterm 版本锁定](ttyd-frontend-compilation.md)
+- [sip v0.10.0 使用参考](sip-v0.10.0-usage-reference.md)
 - [Herdr + Plannotator 工具链全量 Reference](../herdr-plannotator/toolchain-reference.md)

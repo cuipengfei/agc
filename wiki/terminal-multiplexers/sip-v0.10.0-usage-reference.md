@@ -1,8 +1,8 @@
 # sip v0.10.0 使用参考
 
-> Sources: Gaurav-Gosain/sip v0.10.0 CLI 帮助与官方源码，2026-11-15；Gaurav-Gosain/webterm 字体加载源码；本机 systemd 与隔离浏览器端实测，2026-11-15；sip v0.10.0 源码与隔离 Chromium 实测（渲染器与鼠标），2026-11-20；sip v0.10.0 传输与绘制源码、IETF RFC 与 W3C WebTransport 文档，2026-11-21；WebAssembly.org 与 Mozilla Developer Network 浏览器接口文档，2026-11-21；sip 休眠重连与宽 Nerd 图标实测，2026-12-16；sip 宿主字体持久化逗号占位前缀与隔离 Chromium 四组对照，2026-12-16
-> Raw: [sip v0.10.0 CLI、URL 与设置面板使用记录](../../raw/terminal-multiplexers/2026-11-15-sip-v0.10.0-cli-url-settings-usage.md); [sip WSL systemd 自启与 uv-bun 集成](../../raw/terminal-multiplexers/2026-11-15-sip-wsl-systemd-autostart-and-uv-bun-update.md); [sip 字体匹配与 Console 验证](../../raw/terminal-multiplexers/2026-11-15-sip-maple-font-resolution-and-console.md); [sip + Herdr：焦点刷新期间的鼠标松开丢失](../../raw/terminal-multiplexers/2026-11-20-sip-herdr-focus-refresh-mouseup-loss.md); [sip v0.10.0 Worker engine：字体加载路径与宿主字体切换](../../raw/terminal-multiplexers/2026-11-20-sip-worker-engine-host-font.md); [sip 服务重启的 cgroup 波及范围](../../raw/terminal-multiplexers/2026-11-20-sip-service-cgroup-restart-blast-radius.md); [sip 传输、渲染回退与 Worker 绘制](../../raw/terminal-multiplexers/2026-11-21-sip-transport-renderer-worker.md); [WebAssembly 浏览器显示资料](../../raw/terminal-graphics/2026-11-21-webassembly-rendering-targets.md); [sip 休眠重连后的终端状态残留与启动前重置](../../raw/terminal-multiplexers/2026-12-16-sip-reconnect-terminal-reset.md); [sip Worker engine 宽 Nerd 图标被横向压窄与 Maple Mono NFM 组合](../../raw/terminal-multiplexers/2026-12-16-sip-worker-engine-wide-nerd-glyph-aspect.md); [sip 宿主字体持久化：逗号占位 --font-family 前缀与隔离 Chromium 对照](../../raw/terminal-multiplexers/2026-12-16-sip-font-family-comma-prefix-persistence.md)
-> Updated: 2026-12-16
+> Sources: Gaurav-Gosain/sip v0.10.0 CLI 帮助与官方源码，2026-11-15；Gaurav-Gosain/webterm 字体加载源码；本机 systemd 与隔离浏览器端实测，2026-11-15；sip v0.10.0 源码与隔离 Chromium 实测（渲染器与鼠标），2026-11-20；sip v0.10.0 传输与绘制源码、IETF RFC 与 W3C WebTransport 文档，2026-11-21；WebAssembly.org 与 Mozilla Developer Network 浏览器接口文档，2026-11-21；sip 休眠重连与宽 Nerd 图标实测，2026-12-16；sip 宿主字体持久化逗号占位前缀与隔离 Chromium 四组对照，2026-12-16；sip v0.10.1 Worker engine 选区复制与 OSC 52 源码核查，2026-12-18
+> Raw: [sip v0.10.0 CLI、URL 与设置面板使用记录](../../raw/terminal-multiplexers/2026-11-15-sip-v0.10.0-cli-url-settings-usage.md); [sip WSL systemd 自启与 uv-bun 集成](../../raw/terminal-multiplexers/2026-11-15-sip-wsl-systemd-autostart-and-uv-bun-update.md); [sip 字体匹配与 Console 验证](../../raw/terminal-multiplexers/2026-11-15-sip-maple-font-resolution-and-console.md); [sip + Herdr：焦点刷新期间的鼠标松开丢失](../../raw/terminal-multiplexers/2026-11-20-sip-herdr-focus-refresh-mouseup-loss.md); [sip v0.10.0 Worker engine：字体加载路径与宿主字体切换](../../raw/terminal-multiplexers/2026-11-20-sip-worker-engine-host-font.md); [sip 服务重启的 cgroup 波及范围](../../raw/terminal-multiplexers/2026-11-20-sip-service-cgroup-restart-blast-radius.md); [sip 传输、渲染回退与 Worker 绘制](../../raw/terminal-multiplexers/2026-11-21-sip-transport-renderer-worker.md); [WebAssembly 浏览器显示资料](../../raw/terminal-graphics/2026-11-21-webassembly-rendering-targets.md); [sip 休眠重连后的终端状态残留与启动前重置](../../raw/terminal-multiplexers/2026-12-16-sip-reconnect-terminal-reset.md); [sip Worker engine 宽 Nerd 图标被横向压窄与 Maple Mono NFM 组合](../../raw/terminal-multiplexers/2026-12-16-sip-worker-engine-wide-nerd-glyph-aspect.md); [sip 宿主字体持久化：逗号占位 --font-family 前缀与隔离 Chromium 对照](../../raw/terminal-multiplexers/2026-12-16-sip-font-family-comma-prefix-persistence.md); [sip v0.10.1 + Herdr v0.9.5 选区复制与 WSL2 剪贴板链路核查](../../raw/terminal-multiplexers/2026-12-18-sip-herdr-copy-on-select-and-wsl-clipboard-paths.md)
+> Updated: 2026-12-18
 
 ## Overview
 
@@ -188,6 +188,8 @@ Worker engine 搭配 WebSocket 时，网络接收仍由网络 Worker 处理。vt
 
 - 程序输出 `\e]52;c;<base64>\a` 时，浏览器直接写入系统剪贴板（默认开启）。
 - 程序发送 `\e]52;c;?\a` 查询剪贴板时，浏览器忽略该请求，不回传内容（安全设计）。
+- 2026-12-18 核实本机 `/home/cpf/go/bin/sip` 已为 `v0.10.1`（保留既有文件名避免断链）。Worker engine 完整接通设置面板的 `Copy on select`（`terminal.js` → `engine-webterm.js` → `client.js` → `worker.js`）与非 `primary` 的 OSC 52 写入（`worker.js` `kind === 3` → `client.js` `writeClipboard()`，先调 `navigator.clipboard.writeText()`，失败降级隐藏 textarea + `document.execCommand('copy')`）。
+- 按 `static/engine/worker.js` 第 1402–1431 行逻辑，程序开启鼠标追踪（如 Herdr）且未按 `Shift` 时，指针事件直接透传给程序，不进入 `sip` 本地选区，此时面板的 `Copy on select` 勾选与否不生效；仅在裸 shell 等无鼠标追踪程序，或按住 `Shift` 拖选绕过鼠标追踪时才触发 `sip` 本地选中复制。与 Herdr 的 OSC 52 及本机 WSL 剪贴板桥分工见 [浏览器终端链路的剪贴板路径](browser-terminal-clipboard-paths.md)。
 
 ## 证据边界
 
@@ -202,6 +204,7 @@ Worker engine 搭配 WebSocket 时，网络接收仍由网络 Worker 处理。vt
 - [Go 与 sip 安装升级](go-and-sip-install-upgrade.md)
 - [ttyd 与 sip 并存部署](ttyd-and-sip-side-by-side.md)
 - [sip Worker engine 下使用宿主字体](sip-worker-engine-host-font.md)
+- [浏览器终端链路的剪贴板路径](browser-terminal-clipboard-paths.md)
 - [浏览器端 Kitty 图形终端](../terminal-graphics/browser-kitty-terminals.md)
 - [sip 休眠重连后的终端状态残留](sip-reconnect-terminal-reset.md)
 - [WebAssembly 在浏览器中的运行与显示](../terminal-graphics/webassembly-browser-rendering.md)
