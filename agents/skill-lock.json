@@ -886,14 +886,14 @@
       "updatedAt": "2026-12-13T04:49:19.274Z"
     },
     "poteto-mode": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "1f97edcf43e2d2543275c28e09700e85f2a3a941",
       "installedAt": "2026-10-08T15:21:21.094Z",
-      "skillFolderHash": "99ee86294bac621b5d256acdecf14edaeffce20b",
+      "skillFolderHash": "3090ef06c485ab337542f12d5ad01b6ad8cb8dec",
       "skillPath": "skills/poteto-mode/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.277Z"
+      "updatedAt": "2026-12-18T11:31:15.909Z"
     },
     "pr": {
       "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
@@ -1258,14 +1258,14 @@
       "updatedAt": "2026-11-23T16:37:12.732Z"
     },
     "setup-pstack": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "1f97edcf43e2d2543275c28e09700e85f2a3a941",
       "installedAt": "2026-10-04T15:35:43.349Z",
-      "skillFolderHash": "33393492e19dd18116f6dfec14dd9b25e51b9cf0",
+      "skillFolderHash": "1805179920434baad7415f301709dadce205b36e",
       "skillPath": "skills/setup-pstack/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.340Z"
+      "updatedAt": "2026-12-18T11:31:15.960Z"
     },
     "sharpen": {
       "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
