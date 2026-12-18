@@ -1,8 +1,8 @@
 # OMP Turn、Run 与中途消息投递模式
 
-> Sources: 本机 OMP 19.0.1 源码直读, 2026-11-21; oh-my-pi GitHub 提交记录, 2026-11-16 与 2026-05-22; 本机安装包 @oh-my-pi/pi-coding-agent 19.4.9 的收尾续行守卫与限制源码直读, 2026-12-08
-> Raw: [turn 与 run 生命周期源码摘录](../../raw/omp-turn/2026-11-21-omp-turn-lifecycle-source.md); [中途消息投递模式源码摘录](../../raw/omp-turn/2026-11-21-omp-midrun-message-modes-source.md); [收尾续行机制与各自限制](../../raw/omp-turn/2026-12-08-continuation-mechanisms-and-limits.md); [各模式系统指令对照](../../raw/omp-modes/2026-11-02-mode-system-instructions.md); [workflowz 运行时与生命周期源码摘录](../../raw/omp-modes/2026-10-27-workflowz-runtime-source-excerpts.md); [OMP advisor 18.2.6 运行时语义核验摘录](../../raw/omp-config/2026-09-19-advisor-runtime-18-2-6.md)
-> Updated: 2026-12-08
+> Sources: 本机 OMP 19.0.1 源码直读, 2026-11-21; oh-my-pi GitHub 提交记录, 2026-11-16 与 2026-05-22; 本机安装包 @oh-my-pi/pi-coding-agent 19.4.9 的收尾续行守卫与限制源码直读, 2026-12-08; can1357/oh-my-pi v19.8.2 Release Notes 与本机 19.8.2 配置快照, 2026-12-18
+> Raw: [turn 与 run 生命周期源码摘录](../../raw/omp-turn/2026-11-21-omp-turn-lifecycle-source.md); [中途消息投递模式源码摘录](../../raw/omp-turn/2026-11-21-omp-midrun-message-modes-source.md); [收尾续行机制与各自限制](../../raw/omp-turn/2026-12-08-continuation-mechanisms-and-limits.md); [各模式系统指令对照](../../raw/omp-modes/2026-11-02-mode-system-instructions.md); [workflowz 运行时与生命周期源码摘录](../../raw/omp-modes/2026-10-27-workflowz-runtime-source-excerpts.md); [OMP advisor 18.2.6 运行时语义核验摘录](../../raw/omp-config/2026-09-19-advisor-runtime-18-2-6.md); [OMP v19.8.0 至 v19.8.2 Release Notes](../../raw/omp/2026-12-18-omp-release-19-8-0-to-19-8-2.md); [OMP 19.7.1 至 19.8.2 本机配置与交互面差异摘录](../../raw/omp-config/2026-12-18-omp-config-diff-19-7-1-to-19-8-2.md)
+> Updated: 2026-12-18
 
 ## Overview
 
@@ -91,6 +91,8 @@ followUp 消息不带 `steering: true` 标记，也不加 `<system-notice>` 外�
 
 aside 队列没有用户键盘入口，由三类调用方使用：子代理 IRC 通信（`#irc.queueAside`）、Advisor 温和提醒（`advise-tool.ts:76`）、扩展插件 `deliverAs: "aside"`。aside 消息在下一个 `turn` 边界顺带捎入上下文，不打断当前工具批次，除唤醒纯等待的 `wait` 外不会触发 `steeringSignal`。
 
+注意区分同名配置：OMP `v19.8.2` 新增的 `steeringTarget: "aside"`（默认 `"steer"`）并非把用户输入送入上述底层 `aside` 队列，而是把运行期间按回车提交的消息路由到每次 run 独立的旁白会话即时作答，仅把需要主 agent 行动的请求转发为 steering 消息（在记录中显示为 `btw → main`），未回复消息则在主 agent 结束后原样交给它。
+
 ### joinActiveTurn 的 admission 边界
 
 外部客户端（如 ACP 桥）调用 `joinActiveTurn` 时，OMP 只在客户端 `prompt` 的 `run` 仍然存活期间才接受消息，否则返回 `false` 让调用方保留内容（`agent-session.ts:10556-10621`）。
@@ -104,3 +106,4 @@ aside 队列没有用户键盘入口，由三类调用方使用：子代理 IRC 
 - [OMP 内建工具全集、会话暴露边界与内部地址空间](../omp-tools/builtin-tools-and-internal-urls.md)
 - [OMP 工具调用循环防护与 exemptTools](../omp-config/tool-call-loop-guard.md)
 - [OMP hook-status footer：主题着色与变化提示](../omp-extensibility/hook-status-footer-patterns.md)
+- [OMP 普通终端下 pendingShell 与 btwAside 挤占主输出区](../omp/terminal-dock-starvation-pending-shell-and-btw-aside.md)

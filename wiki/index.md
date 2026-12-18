@@ -355,6 +355,7 @@ OMP 配置项的源码级行为边界。
 | [OMP retry 预算与 fallback 链语义](omp-config/retry-budget-and-fallback-chain-semantics.md) | maxRetries 共享计数器与三种耗尽条件；fallback 每次失败先查链、耗尽时切换重置为 1；1+x/2x+1 只是示例；web/judge/advisor 各读 fallbackChains 子集；本机 maxRetries 5、主模型无 default 链；2026-12-10 补 tiny/side request 消费者：未配链走 rolePriorityDefaults 而非 smol，整链共用 15 秒超时；2026-12-15 补 advisor 链改为三项；2026-12-16 补 429 rpm 冷却 30000 ms / 首事件超时 300000 ms 实测与 advisor 提前回切 | 2026-12-16 |
 | [长驻 OMP 进程的模型注册表陈旧](omp-config/model-registry-staleness.md) | 推断：Provider 改名后旧进程备用链候选查找失败（现场无候选日志）；构造期读取 models.yml、refreshIfStale 按 mtime 重载、连续三次失败丢批次；隔离注册表探针复现改名→刷新 | 2026-12-05 |
 | [OMP 状态栏段与预设](omp-config/status-line-segments-and-presets.md) | 29 段与 2 自动徽章；段列表只认 custom、segmentOptions 任意预设合并；subagents 为死配置、jobs 计数排除 task 作业；top-rule-chip 下 contextLine 失效、transparent 只换标签底色；从底部栏删 cost 需切 custom 但 Tern 原生 composer 仍显示；loadReadOnly 走描述符取值与哨兵断言 | 2026-12-09 |
+| [OMP 19.8.2 配置与交互面变化（相对 19.7.1）](omp-config/release-config-changes-19-8-2.md) | 19.7.1→19.8.2 总键数 708→713；新增 live.provider、mcp.namespaceThreshold、providers.stencilDeltaTunnel、steeringTarget、tools.textToolCalls 五项设置与五项指纹变化、/live 描述更新；omp-configs 三态判定公式、6 项缺译与 68 项跨版本待复核证据边界 | 2026-12-18 |
 
 ## omp-context-files
 
@@ -724,6 +725,8 @@ OMP judgment 子系统、TypeSafe/Jev 集成与 eval 求值 helper，输入预�
 | [OMP 本地英文语音输入部署手册（无 Hugging Face / Docker Desktop Hyper-V）](omp/voice-input-docker-hyperv-setup.md) | 面向无 WSL、Docker Desktop (Hyper-V)、HF 屏蔽仅通 GitHub 的 agent 执行手册：GitHub 原版 8 文件（Loquela `tokens.txt`→`vocab.txt`、snakers4 Silero VAD，排除 TypeWhisper 魔改包）与官方 SHA-256 校验、Windows→容器麦克风三分支（PulseAudio TCP / FFmpeg 推流 / USB-IP，标明待目标机实跑）、OMP 配置与 4 步完成判据、837 MB 磁盘与 493 MiB 匿名内存实测基线 | 2026-12-14 |
 | [OMP 原生语音架构、模型评测与 Windows Voice Access 对照](omp/native-voice-and-windows-comparison.md) | OMP 19.6.1 语音三通道隔离（Dictation / Speech+`omp say`+`tts` / `/live`）、`stt.enabled: false` 停用后的控件与键位边界、`speech.mode` 三档与 `SpeakableStream` 不认中文全角标点边界、7 本地 + 18 云端 STT 与 `local/phonon-31m`/云端 TTS 全量清单与中英分档评级、上游低频更新史，以及与 Windows 11 原生 Voice Access（普通 PC vs Copilot+ PC Fluid Dictation，区分 Win+H）的同尺对照、Vocalizer 运行时打断与 Phonon 15 文件固定校验 | 2026-12-15 |
 | [OMP 语音输出：纯本地中文播报的可行路径与引擎选择](omp/voice-output-local-chinese-tts.md) | openai-speech 回环接线四要素、yield 与中文分句、sherpa Kokoro 中文资产与纯 CPU 选型、未验证边界 | 2026-12-14 |
+| [OMP 19.8.0–19.8.2 版本综述：Stencil 体系、tools.textToolCalls、steeringTarget: aside 与 MCP 命名空间](omp/release-19-8-0-to-19-8-2.md) | Stencil / omp pass 与 WebSocket delta tunnel、/live 语音、Wrapped GIF；移除 DEFAULT_SPOTLIGHT_URL 与 stripDeepseekSpecialTokens；tools.textToolCalls 与引用误触发修复；steeringTarget: aside 与 /btw 只读工具；mcp.namespaceThreshold 自动收拢；TextPredictor.close() 内存释放、Antigravity 120s steer 超时与焦点/协议修复 | 2026-12-18 |
+| [OMP 普通终端下 pendingShell 与 btwAside 挤占主输出区](omp/terminal-dock-starvation-pending-shell-and-btw-aside.md) | 普通终端 TERMINAL_DOCK 与 Tern 原生端 NATIVE_TAIL 分叉；TermBackend 无上限扣除 dockRows 致 main 可见行归零（80x24 inline/fullscreen 实测）；omp.btw.aside/omp.pending-run 缺 fittable: true 与驻留周期；上游 #23340 与 #23338 区分及绕过手段 | 2026-12-18 |
 
 ## tokscale
 
@@ -865,7 +868,7 @@ OMP 模型循环的 turn、run 生命周期与中途消息投递模式。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
-| [OMP Turn、Run 与中途消息投递模式](omp-turn/turn-run-and-midrun-messaging.md) | `turn` 定义与 `turn_end` 登记时机；`stopReason: "stop"` 与 `"toolUse"` 同样触发工具执行；`agent_pause` 与 `wakeSources` 四类唤醒源；`agent_end` 唯一终点；非 Goal 长任务步数由模型自主决定；steering / followUp / aside 三种队列的取出时机与打断行为；`joinActiveTurn` admission 边界；`steeringMode` / `followUpMode` 配置；2026-12-08 补谁决定 `turn_end`/`hasMoreToolCalls`/`agent_end`，以及关闭意外停止检测后的七条续行入路及其上限与跳过条件 | 2026-12-08 |
+| [OMP Turn、Run 与中途消息投递模式](omp-turn/turn-run-and-midrun-messaging.md) | `turn` 定义与 `turn_end` 登记时机；`stopReason: "stop"` 与 `"toolUse"` 同样触发工具执行；`agent_pause` 与 `wakeSources` 四类唤醒源；`agent_end` 唯一终点；非 Goal 长任务步数由模型自主决定；steering / followUp / aside 三种队列的取出时机与打断行为；`joinActiveTurn` admission 边界；`steeringMode` / `followUpMode` 配置；2026-12-08 补谁决定 `turn_end`/`hasMoreToolCalls`/`agent_end`，以及关闭意外停止检测后的七条续行入路及其上限与跳过条件；2026-12-18 补 v19.8.2 steeringTarget: aside 与底层 aside 队列区分 | 2026-12-18 |
 
 ## omp-widgets
 
