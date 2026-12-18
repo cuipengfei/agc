@@ -724,13 +724,14 @@
       "updatedAt": "2026-09-09T13:39:49.666Z"
     },
     "no-bs": {
+      "commit": "0eddab67e1dd14279b0cf8e7986abee6c8cee9e0",
       "installedAt": "2026-08-13T16:12:33.065Z",
-      "skillFolderHash": "692d226ba5565d255b7be27b6a620ddf20deb311",
+      "skillFolderHash": "35e1cceea0069a96c6abcb53269c4e6fdb16779d",
       "skillPath": "skills/no-bs/SKILL.md",
       "source": "cuipengfei/prompts",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cuipengfei/prompts.git",
-      "updatedAt": "2026-10-25T10:39:13.142Z"
+      "updatedAt": "2026-12-18T16:13:09.966Z"
     },
     "no-comments": {
       "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
@@ -1530,15 +1531,15 @@
       "updatedAt": "2026-12-13T04:49:19.356Z"
     },
     "wizard": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "349eb107553f051004ac8fb48323ba4e0e804193",
       "installedAt": "2026-08-05T13:34:32.067Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "937925e7d23471881ab9cdd0c04cc61af9c36a4d",
+      "skillFolderHash": "911dd23e736b0e9446790281d29c69e4413c7113",
       "skillPath": "skills/engineering/wizard/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.345Z"
+      "updatedAt": "2026-12-18T16:13:09.951Z"
     },
     "workflows": {
       "installedAt": "2026-08-15T06:30:38.420Z",
