@@ -555,9 +555,9 @@ AI software factory 的概念判据、部署形态、真工厂短名单与机械
 | [roboomp：自托管 GitHub 维护流程](software-factory/roboomp-github-maintenance-factory.md) | GitHub 事件、OMP 会话、Issue 与外部 PR 工作流、Bun 检查及跳过条件、#19164 历史处理、源码部署与网络查询边界 | 2026-11-14 |
 | [Phodal 的 Loop 软件工厂](software-factory/phodal-loop-software-factory.md) | Coding Agent 通用化后的瓶颈迁移；Loop 与软件工厂定义；Managed Agent；任务、职责、项目三种上下文；Spec 生产订单；验证、指标与自治闭环；观点文章边界 | 2026-12-03 |
 | [软件工厂应该低产出：Goedecke 的判断力优先论](software-factory/low-output-volume-software-factory.md) | 反对“工厂必喷代码”的默认框架：100x/1000x PR 焦虑、一次性迁移波峰、高价值改动约两千行、好产品瓶颈在品味与判断力；理想形态内部多写、对外一天一个小而对的 PR；2026-12-12 补 Ryo Lu 访谈（软件工厂 vs 文艺复兴）与《敏捷这次真的死了》（Value-Loop-Trust、Impatient Programming）二手观点对照 | 2026-12-12 |
-| [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](software-factory/software-factory-slop-and-verification-limits.md) | 综合 Dex Horthy（Slop Code Bench 16.3%、12 条实践、Anti-Slop Manifesto）、Armin & Mario（Lean 形式化验证局限、跨模型对抗审查、回路里的人）与 Steve Yegge（Wyvern 日产 50–100 功能、Trash Mountain、over-fencing、每两月重建）三场一线演讲 | 2026-12-12 |
+| [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](software-factory/software-factory-slop-and-verification-limits.md) | 综合 Dex Horthy（Slop Code Bench 16.3%、12 条实践、Anti-Slop Manifesto）、Armin & Mario（Lean 形式化验证局限、跨模型对抗审查、回路里的人）与 Steve Yegge（Wyvern 日产 50–100 功能、Trash Mountain、over-fencing、每两月重建）；2026-12-19 补 RPI→QRSPI 演化、状态机控制流、KV Cache 10x 惩罚与 Hooks 扩展性、Uber 70% 杂活/AutoCover/6x 账单、CodeScene 9.5 vs 5.15（厂商口径）与红/绿 TDD 边界 | 2026-12-19 |
 | [面向 Agent 的语言演化与人类代码审美分裂](software-factory/agent-native-languages-and-human-code-schism.md) | Armin Ronacher（2026-12-13）：Go→Rust 迁移与编译痛点、Astral Ohm（>2x/~50%）与 Anomaly Blood（营销口径边界）、Oracle 爬坡、Astra 6.3 面向 agent 的代码审美分裂与 Zig/Bun 开源社区分化 | 2026-12-14 |
-| [AI 网络攻击与传统企业的灾备工程护城河](software-factory/ai-cyberattacks-and-disaster-recovery-moat.md) | Sean Goedecke（2026-12-13）：16 世纪火炮类比（700% 防御预算）、Woolworths $150M 损失与 Terraform 4 天宕机、大英图书馆三年未恢复、$1,000 攻击集群推测与常备灾备工程团队护城河 | 2026-12-14 |
+| [AI 网络攻击与传统企业的灾备工程护城河](software-factory/ai-cyberattacks-and-disaster-recovery-moat.md) | Sean Goedecke（2026-12-13）：16 世纪火炮类比（700% 防御预算）、Woolworths $150M 损失与 Terraform 4 天宕机、大英图书馆三年未恢复、$1,000 攻击集群推测与常备灾备工程团队护城河；2026-12-19 补 Linux 内核日均 33 CVE/-7 天攻击窗/Mythos 79 报实审（24/14/3/15）与代理脚手架 PITAX 分类 | 2026-12-19 |
 | [Claude Code 团队验证体系与 39 项可靠性核对表边界](software-factory/claude-code-team-verification.md) | Addy Osmani（2026-11-16）：约 90% 代码由 Claude 编写与审查、结构化文件生成独立 grader 最高 +10 points；E2E（verify skill + Feature Map）/属性/差异三类测试；3 轮自修升级、`REVIEW.md` base 分支隔离、commit gate 三态与 2 次拦截逃生阀、三阶段召回评测与漏网 bug 转规则双通道；39 项可靠性核对表仅公开 `--resume` 1 条例证与多渠道核查边界 | 2026-12-17 |
 
 ## software-testing
@@ -921,6 +921,7 @@ Karpathy LLM Wiki 模式的结构、论证与标准化（OKF），以及沿该�
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [System Design 与 Software Architecture 的界线及代表流派](software-architecture/system-design-vs-software-architecture.md) | Fowler、Uncle Bob、Neal Ford 对两词的界定；多视图缩放（4+1、C4）、代码复杂度（Parnas、Ousterhout）、分布式数据（Kleppmann）、系统评审与组织拓扑（ATAM、Team Topologies、Hohpe、Brooks）四派对照；阻力来源分化、三项现实约束与三个邻近领域 | 2026-12-13 |
+| [交付提速的组织上限：认知债、3X 错配与文化天花板](software-architecture/delivery-velocity-vs-cognitive-debt-and-culture.md) | DX（>90% 采用率、每周 3h45m 中位数）、LDX3（zombie code reviews）、Fowler & Beck（3X Explore 错配、认知债、The Genie、BPlusTree3 实证 vs 老方法论路径依赖）与 Randy Shoup eBay Velocity（5,000 人产出 2x/Lead Time 10 天→1–2 天但撞上 Westrum 病理文化、缺反方证词边界） | 2026-12-19 |
 
 ## rusty-teams
 

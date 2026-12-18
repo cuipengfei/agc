@@ -39,3 +39,7 @@
 - **系统工程（Systems Engineering）**：需求分解、接口控制文档（Interface Control Document）与失效模式与影响分析（Failure Mode and Effects Analysis）可迁移到容量规划与故障域隔离；差异在于硬件规格需前置冻结，而软件持续演化。
 - **建筑分层演化（Stewart Brand 的 Shearing Layers）**：按变化速率隔离慢变化层与快变化层，对应隔离核心领域模型与外围框架；差异在于软件缺乏物理空间直观性且变更压力更高。
 - **组织设计（Organizational Design）**：控制跨度（Span of Control）与协调成本（Coordination Cost）对应自治速度与跨组复用的权衡；差异在于人的激励与沟通损耗不能机械等同于代码调用。
+
+## See Also
+
+- [交付提速的组织上限：认知债、3X 错配与文化天花板](delivery-velocity-vs-cognitive-debt-and-culture.md) — 平台工程与 AI 提速撞上认知债、3X 阶段错配与病理型组织文化的实证对照

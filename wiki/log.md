@@ -4102,3 +4102,20 @@
 ## [2026-12-18] lint | 719 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 2 份 raw、新建 1 篇 wiki、更新 1 篇 wiki 与 index 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 719 fidelity suspect(s)、0 evidence error(s)、0 unreferenced raw file(s)。
 - 本次新增/更新的 2 篇 wiki 中：`xqc-ai-game-stack-and-orchestration.md` 的 2 个 suspect 为 `See Also` 链接标题中的 `0.15.43` / `0.15.51`；`cross-harness-orchestration.md` 的 suspect 为新增标题/来源中的日期 `2026-12-18`（已在 raw 的 Collected 字段中出现，属已知日期正则假阳性）。
+
+## [2026-12-19] ingest | 2026 软件工程大会精选：Coding Agent 工程约束与安全实测
+- Disposition: Update
+- Raw: raw/software-factory/2026-12-19-2026-talks-agent-engineering-and-security-notes.md
+- Updated: Software Factory 防 Slop、验证边界与 Trash Mountain 教训
+- Updated: AI 网络攻击与传统企业的灾备工程护城河
+- 要点：补入 #7 Dexter Horthy（RPI 五类失效与 QRSPI 演化、1,000 行计划陷阱、调研藏 ticket、sub-agent 作隔离容器）、#11 David Khourshid（显式状态机控制流）、#26 Anthropic（1M 窗口平台期、LRU 换上下文打穿 KV Cache 约 10x 成本、Hooks 最可扩展、20+ 并行 worktree）、#6 Uber（异步代理 84% 覆盖、70% 打杂活、AutoCover 与 6x 成本）、#24 CodeScene（厂商口径：烂代码多烧 35%–45% token、9.5 vs 5.15）、#34 Simon Willison（红/绿 TDD 与安全三要素）；并在灾备护城河文补入 #31 Greg Kroah-Hartman（内核 CVE 33/天、-7 days 攻击窗、Mythos 79 报实审 24/14/3/15、本地开源权重模型）与 #12 Jason Haddix（代理脚手架攻击面与 PITAX）。主动剔除 #38 Headroom 演讲宣传口径与 #16 AWS 发布会。
+
+## [2026-12-19] ingest | 交付提速的组织上限：认知债、3X 错配与文化天花板
+- Disposition: New
+- Raw: raw/software-architecture/2026-12-19-fowler-beck-shoup-tacho-orosz-velocity-vs-culture.md
+- Created: 交付提速的组织上限：认知债、3X 错配与文化天花板
+- 要点：整合 #4 Laura Tacho（DX >90% 采用率、每周 3 hours and 45 minutes 中位数）、#2 Gergely Orosz（zombie code reviews）、#28 Martin Fowler & Kent Beck（3X Explore 错配、认知债、The Genie、BPlusTree3 实证 vs 老方法论路径依赖边界）与 #39 Randy Shoup（eBay Velocity 5,000 工程师产出 2x/Lead Time 10 天→1–2 天但撞上 Westrum 病理文化、缺反方证词的单方叙事边界，以及 LDX3 NY 2026 认知投降警示），并在相关认知债与软件架构文章中补互链。
+
+## [2026-12-19] lint | 721 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 2 份 raw、新建 1 篇 wiki、更新 2 篇 wiki、补 2 处 `See Also` 并更新 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 721 fidelity suspect(s)、0 evidence error(s)、0 unreferenced raw file(s)。
+- 本次新增/更新的 3 篇 wiki 中：`delivery-velocity-vs-cognitive-debt-and-culture.md` 为 0 suspect；`software-factory-slop-and-verification-limits.md` 与 `ai-cyberattacks-and-disaster-recovery-moat.md` 本次新增区段各仅出现 `2026-12-19` 一项（已在 raw 的 `Collected` 字段中出现，属已知日期正则假阳性），正文数字与引语 0 失配。

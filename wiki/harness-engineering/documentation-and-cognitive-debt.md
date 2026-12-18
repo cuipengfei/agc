@@ -79,3 +79,4 @@ Karlstad 大学研究分析了 207 名学生的 621 篇项目日记，归结出�
 - [Better Harness](../better-harness/better-harness.md) — 从会话与配置中诊断工作流缺口。
 - [四 AI Coding Agent 对比](../ai-coding-agents/4-agent-comparison.md) — 不同 harness 如何分配规划、执行与审查职责。
 - [长时间自主编码后的审查策略](long-running-agent-review-strategies.md)
+- [交付提速的组织上限：认知债、3X 错配与文化天花板](../software-architecture/delivery-velocity-vs-cognitive-debt-and-culture.md) — Fowler & Beck 认知债、eBay Velocity 与 DX 企业实证
