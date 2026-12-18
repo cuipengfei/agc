@@ -4092,3 +4092,13 @@
 ## [2026-12-18] lint | 717 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 3 份 raw、新建 3 篇 wiki、更新 1 篇 wiki 与 index 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 717 fidelity suspect(s)、0 evidence error(s)、0 unreferenced raw file(s)。
 - 本次触及的 4 篇 wiki 中：`turn-run-and-midrun-messaging.md` 为 0 suspect；其余 3 篇仅出现 `See Also` 交叉链接标题中的版本号（`19.7.0`、`19.7.1`、`19.8.0`，已知假阳性），正文 0 suspect。
+
+## [2026-12-18] ingest | xQc AI 游戏栈与跨会话编排
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-18-claude-code-cross-session-and-codex-thread-orchestration.md; raw/ai-coding-agents/2026-12-18-xqc-ai-game-stack-and-orchestration.md
+- Updated: 跨 Harness 编排：workflowz 与 orchestrate 的对应物
+- 要点：记录 Claude Code desktop Work across sessions、cross-session messaging（ListAgents/SendMessage、UDS/named pipe）、Agent Teams mailbox JSON、Projects、Codex agent threads / `agents.max_concurrent_threads_per_session` 与顶层 session 隔离；整理 xQc 的 Claude Code desktop + Fable 5.2/Opus + Codex GPT-6.3 Astra + Roblox Studio/Blender/ElevenLabs MCP 栈、主聊天跨 chat 编排、HANDOVER、Project Hivemind 粉丝复刻与证据边界。
+
+## [2026-12-18] lint | 719 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 2 份 raw、新建 1 篇 wiki、更新 1 篇 wiki 与 index 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 719 fidelity suspect(s)、0 evidence error(s)、0 unreferenced raw file(s)。
+- 本次新增/更新的 2 篇 wiki 中：`xqc-ai-game-stack-and-orchestration.md` 的 2 个 suspect 为 `See Also` 链接标题中的 `0.15.43` / `0.15.51`；`cross-harness-orchestration.md` 的 suspect 为新增标题/来源中的日期 `2026-12-18`（已在 raw 的 Collected 字段中出现，属已知日期正则假阳性）。

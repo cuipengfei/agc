@@ -1,12 +1,27 @@
 # 跨 Harness 编排：workflowz 与 orchestrate 的对应物
 
-> Sources: Claude Code 官方文档，2026-10-27；Codex 官方文档，2026-10-27；OpenCode 官方文档，2026-10-27；OMO orchestration guide，2026-10-27
-> Raw: [跨 Harness 编排官方文档摘录](../../raw/ai-coding-agents/2026-10-27-cross-harness-orchestration-official-docs.md); [OMO mass ulw 独立版专属证据](../../raw/oh-my-openagent-omo/2026-10-27-mass-ulw-native-only.md)
-> Updated: 2026-10-27
+> Sources: Claude Code 官方文档，2026-10-27、2026-12-18；Codex 官方文档，2026-10-27、2026-12-18；OpenCode 官方文档，2026-10-27；OMO orchestration guide，2026-10-27
+> Raw: [跨 Harness 编排官方文档摘录](../../raw/ai-coding-agents/2026-10-27-cross-harness-orchestration-official-docs.md); [OMO mass ulw 独立版专属证据](../../raw/oh-my-openagent-omo/2026-10-27-mass-ulw-native-only.md); [Claude Code 跨会话与 Codex thread 编排官方文档摘录](../../raw/ai-coding-agents/2026-12-18-claude-code-cross-session-and-codex-thread-orchestration.md)
+> Updated: 2026-12-18
 
 ## Overview
 
 `orchestrate` 的核心是主 agent 逐个派发子任务，四家都有近似物。`workflowz` 的核心是把编排写成 eval 代码，由池执行；四家里只有 OMO 的 `mass ulw` 接近。Claude Code、Codex、OpenCode 的并行能力都停留在模型驱动的派发层，没有 OMP 的常驻池、批次合并、结构化 yield 与一次聚合投递。
+
+## 会话与进程边界（2026-12-18 补充）
+
+Claude Code 与 Codex 的「多 agent」至少分六层，名字不能互换：
+
+| 层次 | 边界与传输 |
+|---|---|
+| Claude Code subagent | 单 session 内由主 agent 委派，own context window，结果返回调用方；不是跨进程团队。 |
+| Claude Code 跨会话消息 | 独立本地 session；`ListAgents` 找目标，`SendMessage` 发纯文本；同机走 per-session Unix domain socket（macOS/Linux）或 named pipe（native Windows），不经过 Anthropic 服务器；接收方在两次 tool call 之间读取，空闲时开启新 turn；不能代批权限，不能执行 slash command；消息计入 usage；需要 v2.1.224+（native Windows 需要 v2.1.234+）；`crossSessionInbound` 控制 `accept` / `hold` / `refuse`。 |
+| Claude Code Agent Teams | 实验性、默认关闭，需 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`；lead 加多个独立 Claude Code 实例；共享任务列表加每人的 mailbox JSON `~/.claude/teams/{team-name}/inboxes/{agent-name}.json`；任务认领用 file locking 防止竞争；桌面版不提供。 |
+| Claude Code Desktop Work across sessions | Code tab 的主 session 可列出、读取并给其他 Code tab session 发消息；只看到 local、SSH、WSL 的 Code tab session，默认最近活跃 20 个，跳过 archived，看不到 cloud、terminal CLI、VS Code；接收方 mid-task 时消息被 hold，完成后读取；消息显示为带发送 session 标题的 card，接收方回复沿原路返回；Start session 会新建一个挂在当前 session 下方的子 session。 |
+| Claude Code Projects | project coordinator 对话加多个 thread；thread 是独立 session，默认 cloud，也可经 Remote Control 在本机跑；每个 thread 有独立 context window，完成时向 project conversation 报告。 |
+| Codex subagents / agent threads | Codex 负责 spawn、转发后续指令、等待结果、关闭 agent thread；`/subagents` 用于查看和切换；app 显示每个 subagent thread；`agents.max_concurrent_threads_per_session` 控制排除 primary 后的并发 spawned-agent threads（legacy alias 为 `agents.max_threads`）；changelog 有 `codex_app.create_thread` 与 `send_message` 唤醒 worker 的条目。 |
+
+Codex 的独立顶层 session 之间没有内置 peer-to-peer messaging（Discussion #69040），替代方案限于 in-session subagents、共享本地 MCP server、共享文件加 worktree，或外部 orchestrator 通过 `codex app-server` / `codex exec` 驱动。讨论「跨进程」时要先说明指哪一层；桌面 session 消息和 CLI cross-session messaging 都是 harness 自带传输，不是自定义 IPC。
 
 ## 对照表
 
@@ -54,3 +69,4 @@ OMO 的主 agent 通过 `task` 工具派发：category 路由到对应 worker，
 - [workflowz 运行机制与生命周期](../omp-modes/workflowz-runtime-and-lifecycle.md) — 池、notice、配置项与失败语义。
 - [AI Coding Agent 对比：真正独特优势（19 家）](4-agent-comparison.md) — 独有性裁定与更广的 harness 对比。
 - [OMO 独立版与插件版](omo-native-vs-plugin.md) — 两条产品线的能力边界。
+- [xQc AI 游戏栈与跨会话编排](xqc-ai-game-stack-and-orchestration.md) — 直播案例与桌面版/Codex thread 编排证据
