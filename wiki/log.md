@@ -4068,3 +4068,9 @@
 ## [2026-12-18] lint | 713 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 1 份 raw、更新 3 篇 wiki 与 index 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 713 fidelity suspect(s)、0 evidence error(s)、0 unreferenced raw file(s)。
 - 本次更新的 3 篇文章中：`sip-v0.10.0-usage-reference.md` 为 0 suspect；`browser-terminal-clipboard-paths.md` 仅 `See Also` 链接标题里的 `0.10.0`（已知假阳性）；`herdr-config-user-experience.md` 仅原文既有的 `31,536,000`/`3,600`/`2026-11-15`，新增段落 0 suspect。
+
+## [2026-12-18] ingest | fal 收购 Stencil Labs 与 omp pass
+- Disposition: New; Update; Disputed
+- Raw: raw/omp/2026-12-18-fal-acquires-stencil-labs-and-omp-pass.md; raw/omp/2026-12-18-spotlight-access-refusal-and-quota-conflict.md; raw/opencode/2026-12-18-opencode-go-plans-and-quota-rules.md
+- Updated: Stencil Spotlight：工具输出的相关性评分
+- 要点：记录 fal 2026-12-17 收购 Stencil Labs、omp pass 三档价格与四模型、stencil provider 与 Delta Tunnel、STENCIL_CLOUD_URL 部署覆盖、Creative Coding 重绘模型例子；新建 omp pass 文章、OpenCode Go 套餐文章与对比文章；更新 Spotlight 文章加入 v19.8.2 拒绝暂停、额度过期冲突与 GET /v1/spotlight 访问检查。
