@@ -131,3 +131,5 @@ Phonon 固定清单共 15 个文件（3 个模型文件 + 12 个各 256,136 字�
 - [OMP 本地英文语音输入部署手册（无 Hugging Face / Docker Desktop Hyper-V）](voice-input-docker-hyperv-setup.md) — 面向无 WSL / Docker Desktop Hyper-V / HF 受阻环境的分步安装、SHA-256 校验与音频桥实操手册
 - [OMP /model 内置端侧模型目录（local-inference）](bundled-local-models.md) — 早期 14 模型目录与 tiny/memory/judge 本地文本模型、CUDA 回退机制
 - [OMP 快捷键与 `@` 引用面](../omp-config/keybindings-and-mentions.md) — 完整快捷键配置机制
+- [Coding Agent 语音模型与听写生态](../ai-coding-agents/coding-agent-voice-models-and-dictation-landscape.md)
+- [VS Code MAI 语音端点与 Copilot 边界](../copilot-gateway/vscode-mai-voice-endpoints-and-copilot-boundaries.md)

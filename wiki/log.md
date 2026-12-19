@@ -4209,3 +4209,19 @@
 
 ## [2026-12-19] lint | 723 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 1 份 raw 并更新 `wiki/omp-extensibility/bun-1-5-legacy-pi-shim-and-extension-loading.md` 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `723 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次更新的文章单独检查为 `0` suspect。
+
+## [2026-12-19] ingest | Coding Agent 语音输入生态、主流入口模型与 Windows 听写选型
+- Disposition: New
+- Raw: raw/ai-coding-agents/2026-12-19-coding-agent-voice-dictation-and-models.md; raw/copilot-gateway/2026-12-19-mai-voice-third-party-and-benchmarks.md
+- Created: wiki/ai-coding-agents/coding-agent-voice-models-and-dictation-landscape.md
+- 要点：市场动因与厂商口径边界；三层工具格局；五大 agent 语音入口模型与 API；ASR/TTS/S2S 商用榜参照与强弱排序；Matt Pocock 用 Wispr Flow 与 Superwhisper；Wispr Flow 定价与相对 Win+H 5 项优势及中英混说短板。
+
+## [2026-12-19] ingest | VS Code 托管语音的 MAI 端点（falcon-caas）与 Copilot 边界
+- Disposition: New; Update
+- Raw: raw/copilot-gateway/2026-12-19-vscode-mai-voice-source-and-live-probe.md; raw/copilot-gateway/2026-12-19-mai-voice-third-party-and-benchmarks.md
+- Created: wiki/copilot-gateway/vscode-mai-voice-endpoints-and-copilot-boundaries.md
+- Updated: wiki/openai-api/skydive-realtime-computer-use.md; wiki/omp/native-voice-and-windows-comparison.md; wiki/index.md
+- 要点：Copilot 模型目录与 copilot-api 无语音路由；VS Code 源码 falcon-caas 双端点协议与 ghu_ 鉴权；前端 isVoiceEntitled 拦截 vs 后端实测放行与无计费字段；三组中英混说环回实测与中文输出、三层证据边界；第三方仅 sglwsjxh/stt-input。
+
+## [2026-12-19] lint | 728 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 3 份 raw、新建 2 篇 wiki、更新 2 篇 wiki 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `728 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次新建与级联更新文章单独检查 0 evidence error、0 unreferenced，剩 5 个 suspect 均为 `0.13s`/`1.72s`/`1.40s` 等长数字子串误报。

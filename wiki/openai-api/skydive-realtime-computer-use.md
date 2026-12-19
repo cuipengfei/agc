@@ -1,7 +1,7 @@
 # Skydive：实时计算机使用的模型、WebRTC 链路与 Copilot 边界
 
-> Sources: OpenAI, 2026-12-14; OpenAI Deployment Safety, 2026-10-26; TechCrunch, 2026-12-14; jarvis-arc, Unknown; freefall, Unknown; Approximate Labs, Unknown; GitHub, 2026-12-15; Microsoft VS Code, 2026-10-15
-> Raw: [OpenAI Skydive 发布页、系统卡与媒体引述](../../raw/openai-api/2026-12-19-skydive-official-launch-and-system-card.md); [Skydive WebRTC 逆向与第三方分析摘录](../../raw/openai-api/2026-12-19-skydive-webrtc-reverse-engineering.md); [GitHub Copilot computer use 与 VS Code Voice Mode 摘录](../../raw/ai-coding-agents/2026-12-19-copilot-computer-use-and-voice-mode.md); [Skydive WebRTC 载荷、事件与无回传音频观测](../../raw/openai-api/2026-12-19-skydive-webrtc-payload-and-events.md)
+> Sources: OpenAI, 2026-12-14; OpenAI Deployment Safety, 2026-10-26; TechCrunch, 2026-12-14; jarvis-arc, Unknown; freefall, Unknown; Approximate Labs, Unknown; GitHub, 2026-12-15; Microsoft VS Code, 2026-10-15; Microsoft VS Code 源码与 falcon-caas 实测, 2026-12-19
+> Raw: [OpenAI Skydive 发布页、系统卡与媒体引述](../../raw/openai-api/2026-12-19-skydive-official-launch-and-system-card.md); [Skydive WebRTC 逆向与第三方分析摘录](../../raw/openai-api/2026-12-19-skydive-webrtc-reverse-engineering.md); [GitHub Copilot computer use 与 VS Code Voice Mode 摘录](../../raw/ai-coding-agents/2026-12-19-copilot-computer-use-and-voice-mode.md); [Skydive WebRTC 载荷、事件与无回传音频观测](../../raw/openai-api/2026-12-19-skydive-webrtc-payload-and-events.md); [GitHub Copilot 语音模型目录、VS Code MAI 源码链路与 falcon-caas 实测摘录](../../raw/copilot-gateway/2026-12-19-vscode-mai-voice-source-and-live-probe.md)
 > Updated: 2026-12-19
 
 ## Overview
@@ -63,17 +63,19 @@ Skydive 是 OpenAI 于 2026-12-14 推出的桌面 computer use 功能，官方�
 
 - GitHub Copilot 在 2026-12-15 上线自己的 computer use（公开预览），可用本地 macOS、Windows、Linux 会话与云端 Linux 沙箱；官方描述是读取可访问性内容和视觉上下文、点击、输入、按键、滚动、拖动；云会话可分享截图和视频供回看。官方未公布它使用的模型和传输协议，没有提到 Skydive 或实时音视频流。
 - Copilot 提供 GPT 系列模型不等于开放 OpenAI 的 Skydive 会话协议；模型经 Copilot 自己的后端调用，Skydive 绑定 ChatGPT 桌面应用与 OpenAI 自己的实时链路。
-- VS Code Voice Mode 有一条明确的 WebRTC 路径：配置自己的 OpenAI API key 与 OpenAI Live 模型（例如 `gpt-live-1`）时，PR #339150 写明「Connect directly to OpenAI over WebRTC」。这属于 BYOK，费用与账号走 OpenAI；语音模型只处理口语对话，编码仍用会话所选模型。不配置 BYOK 时走 GitHub 托管的 Voice Mode，文档未写其传输方式。
+- VS Code Voice Mode 有一条明确的 WebRTC 路径：配置自己的 OpenAI API key 与 OpenAI Live 模型（例如 `gpt-live-1`）时，PR #339150 写明「Connect directly to OpenAI over WebRTC」。这属于 BYOK，费用与账号走 OpenAI；语音模型只处理口语对话，编码仍用会话所选模型。不配置 BYOK 时，托管 Voice Mode 使用 GitHub OAuth token 认证，连接 Microsoft AI WebSocket 服务 `wss://falcon-caas.mai.microsoft.com/voice-code/api/v1/realtime/voice`；详见 [VS Code MAI Voice 端点与 Copilot 边界](../copilot-gateway/vscode-mai-voice-endpoints-and-copilot-boundaries.md)。
 
 ## 证据边界与未确认项
 
 - 「Skydive 使用 WebRTC」来自客户端逆向和社区实测，不是 OpenAI 官方命名；协议细节随客户端版本可能变化。
 - 官方未公布绝对延迟的完整方法学，17 倍与 26 倍是相对旧 computer use 的反应时间。
-- Copilot computer use 的底层模型与传输方式、托管 Voice Mode 的传输方式，公开文档均未说明。
+- Copilot computer use 的底层模型与传输协议仍未公开。
+- 托管 Voice Mode 的传输方式已由 microsoft/vscode 源码与 2026-12-19 实测确认：通过 falcon-caas WebSocket 连接；具体模型 checkpoint 仍未公开。
 - 独立复现依赖逆向脚本与有效账号，本仓库未执行真机复验。
 
 ## See Also
 
+- [VS Code MAI Voice 端点与 Copilot 边界](../copilot-gateway/vscode-mai-voice-endpoints-and-copilot-boundaries.md)
 - [OpenAI Responses API 原生 `computer` Tool、Codex `@Computer` 与客户端生态](responses-native-computer-tool-and-clients.md)
 - [Responses API WebSocket 模式](responses-websocket-mode.md)
 - [WebRTC 分层、WebAssembly 与 Zoom 网页端案例](../realtime-transport/webrtc-layers-and-zoom-case.md)
