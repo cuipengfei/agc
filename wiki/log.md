@@ -4119,3 +4119,15 @@
 ## [2026-12-19] lint | 721 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 2 份 raw、新建 1 篇 wiki、更新 2 篇 wiki、补 2 处 `See Also` 并更新 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 721 fidelity suspect(s)、0 evidence error(s)、0 unreferenced raw file(s)。
 - 本次新增/更新的 3 篇 wiki 中：`delivery-velocity-vs-cognitive-debt-and-culture.md` 为 0 suspect；`software-factory-slop-and-verification-limits.md` 与 `ai-cyberattacks-and-disaster-recovery-moat.md` 本次新增区段各仅出现 `2026-12-19` 一项（已在 raw 的 `Collected` 字段中出现，属已知日期正则假阳性），正文数字与引语 0 失配。
+
+## [2026-12-19] ingest | Headroom 压缩率与节省金额的计价边界
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-19-headroom-post-off-fair-comparison.md; raw/agent-tooling/2026-12-19-headroom-external-independent-benchmarks.md
+- Updated: Headroom 压缩率与节省金额的计价边界
+- 要点：补停用后 20.4 天与停用前 29.8 天全量配对对照（严格 1,182 对、简单口径 6,327 对、29.8 天 9,473 对；统一 Fusion 70% 与 Gemini 标准价后总费 −2.5%、实际扣款 +0.6%；原始跨 272K 0 对、压回 272K Sol 143/Terra 66）；更正折扣档与 Gemini 推广价口径及收益归因（常规压缩与 272K 避档各约一半）；补外部独立实测（Brandon Barker、CodePointer、GPT-6 Astra、Issue #855）与维持全局停用的决策门槛。
+
+## [2026-12-19] ingest | Headroom 压缩率与节省金额的计价边界
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-19-headroom-oss-talk-and-repo-claims.md; raw/agent-tooling/2026-12-19-headroom-cost-claim-audits.md
+- Updated: Headroom 压缩率与节省金额的计价边界
+- 要点：补 OSS 演讲 #38 与当前 README 口径、PR #3699 计价修复、Issue #2085 缓存失效、PointFive/arXiv 2607.12161 的 Headroom 口径（+48.4%、CPS 1.464、r=0.154 仅 RTK-ML 100 Haiku 任务、Codex 反例）与 Mateusz/jairod/tokbench 实测；顺手修正旧 raw 3 处笔误。
