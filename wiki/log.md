@@ -4231,3 +4231,13 @@
 - Raw: raw/omp/2026-12-19-omp-speech-output-practicality-check.md
 - Updated: wiki/omp/native-voice-and-windows-comparison.md; wiki/index.md
 - 要点：本机 omp/19.8.4 语音输出实用性核查；Speech Vocalizer 独立于 stt.enabled；/live toggleMute 可静音麦克风但不是普通回复朗读；SpeakableStream 只认行首 `|` 表格与行首代码围栏；enhanced 关闭时长内容不自动摘要、按 280 字符分段线性朗读，enhanced 开启时单块超 4000 字符只送首尾各 2000 字符改写；中文输出保持 speech.enhanced: false（英文改写提示词风险）。
+
+## [2026-12-19] ingest | OMP 19.8.4 客户端续行机制分类与 2,629 份历史会话长跑实证
+- Disposition: New; Update
+- Raw: raw/omp-turn/2026-12-19-omp-19-8-4-continuation-pipeline-source.md; raw/omp-turn/2026-12-19-local-sessions-continuation-and-long-runs-audit.md
+- Created: wiki/omp-turn/session-history-continuation-and-long-runs.md
+- Updated: wiki/omp-turn/turn-run-and-midrun-messaging.md; wiki/index.md
+- 要点：按本机实装 OMP 19.8.4 源码按触发子系统梳理 6 大类 / 28 种客户端续行机制（注明 `agent-loop.ts:2059-2100` 队列先于 `agent_end` 恢复）、`length` 截断 `toolCall` 下轮回放与 `drop-unparsed-tool-calls` 边界、`advisor.continueSeverity` 门控与顺路捎带项分界；清洗 `/home/cpf/.omp/agent/sessions/` 3,200 份 JSONL（排除 568 份 Advisor 日志与 3 份当前会话文件）得 2,629 份历史会话并按 `id <- parentId` 父子树核验，核实 18 类实证案例、3 类写入 JSONL 0 命中与 7 类仅存内存或无专用标记，并记 `unexpected-stop` 仅记调用不记判决与 `discarded-turn` 不可反推正文边界；统计 1,926 段零人工输入自主长跑（95.9% 单步工具自推进，主会话 66.4% 观察到非工具调用续行或客户端介入，未识别触发源项单列），复盘 6 场代表长跑（含案例 4 的 19 次显式 `/goal` 与 8 次仅 `mode_change: "goal"` 隐式拉回分列）及 7/10/11 月三场纯工具长跑中的 Advisor 介入演变。
+
+## [2026-12-19] lint | 728 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 2 份 raw、新建 1 篇 wiki、更新 1 篇 wiki 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `728 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次新增与更新的两篇 `wiki/omp-turn/` 文章单独检查均为 `0` suspect。

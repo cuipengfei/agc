@@ -1,8 +1,8 @@
 # OMP Turn、Run 与中途消息投递模式
 
-> Sources: 本机 OMP 19.0.1 源码直读, 2026-11-21; oh-my-pi GitHub 提交记录, 2026-11-16 与 2026-05-22; 本机安装包 @oh-my-pi/pi-coding-agent 19.4.9 的收尾续行守卫与限制源码直读, 2026-12-08; can1357/oh-my-pi v19.8.2 Release Notes 与本机 19.8.2 配置快照, 2026-12-18
-> Raw: [turn 与 run 生命周期源码摘录](../../raw/omp-turn/2026-11-21-omp-turn-lifecycle-source.md); [中途消息投递模式源码摘录](../../raw/omp-turn/2026-11-21-omp-midrun-message-modes-source.md); [收尾续行机制与各自限制](../../raw/omp-turn/2026-12-08-continuation-mechanisms-and-limits.md); [各模式系统指令对照](../../raw/omp-modes/2026-11-02-mode-system-instructions.md); [workflowz 运行时与生命周期源码摘录](../../raw/omp-modes/2026-10-27-workflowz-runtime-source-excerpts.md); [OMP advisor 18.2.6 运行时语义核验摘录](../../raw/omp-config/2026-09-19-advisor-runtime-18-2-6.md); [OMP v19.8.0 至 v19.8.2 Release Notes](../../raw/omp/2026-12-18-omp-release-19-8-0-to-19-8-2.md); [OMP 19.7.1 至 19.8.2 本机配置与交互面差异摘录](../../raw/omp-config/2026-12-18-omp-config-diff-19-7-1-to-19-8-2.md)
-> Updated: 2026-12-18
+> Sources: 本机 OMP 19.0.1 源码直读, 2026-11-21; oh-my-pi GitHub 提交记录, 2026-11-16 与 2026-05-22; 本机安装包 @oh-my-pi/pi-coding-agent 19.4.9 的收尾续行守卫与限制源码直读, 2026-12-08; can1357/oh-my-pi v19.8.2 Release Notes 与本机 19.8.2 配置快照, 2026-12-18; 本机安装包 @oh-my-pi/pi-coding-agent 19.8.4、pi-agent-core 19.8.4、pi-ai 19.8.4 客户端续行机制源码直读, 2026-12-19
+> Raw: [turn 与 run 生命周期源码摘录](../../raw/omp-turn/2026-11-21-omp-turn-lifecycle-source.md); [中途消息投递模式源码摘录](../../raw/omp-turn/2026-11-21-omp-midrun-message-modes-source.md); [收尾续行机制与各自限制](../../raw/omp-turn/2026-12-08-continuation-mechanisms-and-limits.md); [OMP 19.8.4 客户端续行机制分类与持久化边界源码摘录](../../raw/omp-turn/2026-12-19-omp-19-8-4-continuation-pipeline-source.md); [各模式系统指令对照](../../raw/omp-modes/2026-11-02-mode-system-instructions.md); [workflowz 运行时与生命周期源码摘录](../../raw/omp-modes/2026-10-27-workflowz-runtime-source-excerpts.md); [OMP advisor 18.2.6 运行时语义核验摘录](../../raw/omp-config/2026-09-19-advisor-runtime-18-2-6.md); [OMP v19.8.0 至 v19.8.2 Release Notes](../../raw/omp/2026-12-18-omp-release-19-8-0-to-19-8-2.md); [OMP 19.7.1 至 19.8.2 本机配置与交互面差异摘录](../../raw/omp-config/2026-12-18-omp-config-diff-19-7-1-to-19-8-2.md)
+> Updated: 2026-12-19
 
 ## Overview
 
@@ -14,7 +14,9 @@ OMP 中 `turn` 是一次模型 HTTP 响应及其产生的工具调用和结果�
 
 正常流程中一个 `turn` 对应一次 HTTP 请求和流式响应。模型在同一条响应里可以同时输出 `text` 块和 `toolCall` 块。OMP 提取 `toolCall` 后执行工具，执行完毕发出 `turn_end`，然后根据 `hasMoreToolCalls` 决定是否开启下一个 `turn`。
 
-`stopReason` 的语义需要区分：API 返回 `"stop"` 只表示模型停止生成文字，不表示工具循环结束。只要消息中包含未截断的 `toolCall` 块，即使 `stopReason === "stop"`，OMP 仍会执行这些工具并进入下一个 `turn`（`agent-loop.ts:1677-1701`）。只有 `stopReason === "length"`（达到 max_tokens 截断）时，尾部不完整的 `toolCall` 才会被放弃。
+`stopReason` 的语义需要区分：API 返回 `"stop"` 只表示模型停止生成文字，不表示工具循环结束。只要消息中包含未截断的 `toolCall` 块，即使 `stopReason === "stop"`，OMP 仍会执行这些工具并进入下一个 `turn`（19.8.4 `pi-agent-core/src/agent-loop.ts:830,1714,1855,1869`）。只有 `stopReason === "length"`（达到输出 token 上限）时，尾部被截断的 `toolCall` 才不会被执行。
+
+遇到 `stopReason === "length"` 截断 `toolCall` 且未超 `deadline` 时，客户端会跳过执行并配发 `source: "assistant_stop_length"` 的合成错误 `toolResult`，提示模型改用更小调用并继续循环（`pi-agent-core/src/agent-loop.ts:1971,1990,4301,4344,4367`）。下轮发往 provider 前，`sanitizeMalformedToolCalls`（`pi-ai/src/providers/transform-messages.ts:369-389,470-483`）按参数解析状态分流：流式局部 JSON 解析器若已闭合截断参数为合法对象，该截断 `toolCall` 与合成错误结果会一并送回下轮模型；若参数未能解析（含 `__parseError`）且目标模型策略声明 `drop-unparsed-tool-calls`（如 Gemini），则在发送前把损坏的 `toolCall` 与配对错误结果一起剥除。
 
 ## Run 的生命周期
 
@@ -57,6 +59,25 @@ Advisor 收到的「本轮仍在进行」标记同源：代码在记录 `turn_en
 7. **外层循环模式**：`/loop --until <命令>` 用退出码决定是否重发同一提示，`/green` 盯 CI，`workflowz` 以池中工作项是否排空为准。
 
 关掉意外停止检测后，模型写一段纯文字准备收尾时，是否被接回取决于当时还有哪些信号：有待办但提醒已达上限、被关闭，或正在等用户回答，收尾仍会成立；有活动检查点、后台唤醒源或环绕模式，则会被接回循环。因此「建了待办」不等于完成保证，每条入路都有次数与状态条件，真正的完成判定要靠外部验证或模式门槛。
+
+## 客户端六大类续行机制（OMP 19.8.4 全量，按子系统归类）
+
+OMP `19.8.4` 收到一次模型 HTTP 响应后，共有 **6 大类、28 种客户端续行机制**可能触发下一次请求。下表按触发子系统归类，不代表 6 组之间的全局先后顺序；实际执行顺序上，`pi-agent-core/src/agent-loop.ts:2059-2100` 会先在内层循环与让出边界取出 `steering`、`onBeforeYield` 与 `followUp`，待循环结束发出 `agent_end` 后，才进入 `pi-coding-agent/src/session/agent-session.ts:6690` 及之后的错误恢复与停后守卫。
+
+| 触发子系统 | 包含机制（共 28 种） | 核心源码位置（OMP `19.8.4`） |
+|---|---|---|
+| 内层工具循环与流内续接 | 1) 正常 `toolUse`；2) `stop` 带完整 `toolCall`；3) `length` 截断 `toolCall` 合成错误续跑；4) `pause_turn` 续行；5) `softRequiredTool` 升级续行；6) `HarmonyLeakInterruption` 最多 2 次截断恢复 | `pi-agent-core/src/agent-loop.ts:1534-2023,242-249,1737-1743` |
+| 流式守卫、协议错误与溢出恢复 | 7) TTSR 流中拦截重发；8) `StreamingEditGuard` 预览失败恢复；9) 思考循环检测续行（19.8.4 由 `withThinkingLoopGuard` 在流层处理，早期版本发 `thinking-loop-redirect`）；10) 可重试错误原模型重试与备用链切换；11) 畸形函数调用重试（上限 3 次）；12) 已输出正文后断流续写（上限 3 次）；13) 溢出升窗（`context-promotion-overflow`）与溢出压缩续行；14) 常规压缩后 `auto-continue`；15) 无工具 `length` 截断重试（`incomplete-retry`） | `ttsr-coordinator.ts:88,620,636-637`；`stream-guards.ts:11,24-33`；`pi-ai/src/utils/thinking-loop.ts:56,72,89,584`；`agent-session.ts:6690-6776,7205-7237`；`turn-recovery.ts:137-138,892-1014`；`session-maintenance.ts:273-428,4270,4420-4540` |
+| 停下后的完整性检查、规则判官与规划守卫 | 16) 空停止重试（上限 3 次）；17) 意外停止判官（超时 15,000 ms，上限 3 次）；18) 精确模式续行（`precise-mode`）；19) TTSR 停后判官召回；20) `prewalk-continue` 规划期防早停；21) 未完成待办提醒（`todo-reminder`，默认上限 3 次）；22) 活动检查点未 rewind 守卫（`checkpoint-rewind-reminder`）；23) 计划模式提醒（`plan-mode-reminder`）；24) 残留后台进程提醒（`leftover-processes`）与停滞等待守卫（`stalled-waiters`）；25) 子代理空转 / 未回收后台作业 `yield` 守卫 | `turn-recovery.ts:130-136,1395-1751`；`ttsr-coordinator.ts:620,888`；`prewalk.ts:23,37`；`todo-tracker.ts:257-351`；`agent-session.ts:1306,4744,6877-6884,16342,16512`；`task/yield-driver.ts:8` |
+| 运行中队列与旁白转发 | 26) `steering`、`followUp`（在 `onBeforeYield` 之后取出）与 `steeringTarget: "aside"` 转发的 `btw-inject`（`btw → main`） | `agent-loop.ts:1463,2059,2083-2100`；`btw-controller.ts:97,810` |
+| 异步唤醒源与 Advisor 收尾复核 | 27) `agent_pause` 下的 `async-result`、`irc:incoming`、`launch-completion` 唤醒，以及 Advisor 收尾复核 | `agent-session.ts:518,1573,2329-2342`；`session-advisors.ts:574,840,1937-2043` |
+| 外层自主模式与扩展停止钩子 | 28) `/goal`（`goal-continuation`）、`autolearn-nudge`、扩展 `session_stop` 钩子（`session-stop-continuation`），以及 `/loop --until`、`/green`、`workflowz`、`autoresearch` 外层循环 | `interactive-mode.ts:3084,3650`；`autolearn/controller.ts:19,24`；`sdk.ts:2069`；`agent-session.ts:7427-7438,7647-7655` |
+
+### Advisor 收尾续行门控与顺路捎带项分界
+
+- **`advisor.continueSeverity` 门控**：在 OMP `19.8.4` 中，主模型交出最终文本且无排队工作时，Advisor 笔记由 `#continuesFinishedRun(severity)` 对照 `advisor.continueSeverity` 决定是否拉起下一轮（`session-advisors.ts:574,840,1937-2043`）；严重度低于该阈值的笔记通过 `preserveAdvisorCard` 只保留展示卡片，不触发续行。
+- **顺路捎带项不等于续行触发项**：`tool-call-loop-redirect`、`prewalk-checklist`、`todo-error-reminder`（`deliverAs: "nextTurn"`）、`date-cwd-reminder`、`lsp-late-diagnostic`、`plannotator-inbox-reminder` 仅在已经决定发送下一轮时附带注入上下文，自身不会把准备结束的对话拉起新回合。
+- **部分续行提示只存内存**：`malformed-function-call-retry`、`stream-stall-continue`、`empty-stop-retry`、`unexpected-stop-retry`、`precise-mode`、`checkpoint-rewind-reminder`、`stalled-waiters` 均通过 `agent.appendMessage` 注入内存提示而不直接写入 JSONL；事后分析历史日志需结合树结构与 `model_usage` 判别（详见历史会话实证文章）。
 
 ## 中途消息投递模式
 
@@ -103,6 +124,8 @@ aside 队列没有用户键盘入口，由三类调用方使用：子代理 IRC 
 
 ## See Also
 
+- [OMP 历史会话续行实证与长时自主运行分析](session-history-continuation-and-long-runs.md)
+- [OMP Advisor Concern 投递策略](../omp-config/advisor-concern-delivery-policy.md)
 - [OMP 内建工具全集、会话暴露边界与内部地址空间](../omp-tools/builtin-tools-and-internal-urls.md)
 - [OMP 工具调用循环防护与 exemptTools](../omp-config/tool-call-loop-guard.md)
 - [OMP hook-status footer：主题着色与变化提示](../omp-extensibility/hook-status-footer-patterns.md)

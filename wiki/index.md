@@ -884,7 +884,8 @@ OMP 模型循环的 turn、run 生命周期与中途消息投递模式。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
-| [OMP Turn、Run 与中途消息投递模式](omp-turn/turn-run-and-midrun-messaging.md) | `turn` 定义与 `turn_end` 登记时机；`stopReason: "stop"` 与 `"toolUse"` 同样触发工具执行；`agent_pause` 与 `wakeSources` 四类唤醒源；`agent_end` 唯一终点；非 Goal 长任务步数由模型自主决定；steering / followUp / aside 三种队列的取出时机与打断行为；`joinActiveTurn` admission 边界；`steeringMode` / `followUpMode` 配置；2026-12-08 补谁决定 `turn_end`/`hasMoreToolCalls`/`agent_end`，以及关闭意外停止检测后的七条续行入路及其上限与跳过条件；2026-12-18 补 v19.8.2 steeringTarget: aside 与底层 aside 队列区分 | 2026-12-18 |
+| [OMP Turn、Run 与中途消息投递模式](omp-turn/turn-run-and-midrun-messaging.md) | `turn` 定义与 `turn_end` 登记时机；`stopReason: "stop"` 与 `"toolUse"` 同样触发工具执行；`agent_pause` 与 `wakeSources` 四类唤醒源；`agent_end` 唯一终点；非 Goal 长任务步数由模型自主决定；steering / followUp / aside 三种队列的取出时机与打断行为；`joinActiveTurn` admission 边界；`steeringMode` / `followUpMode` 配置；2026-12-08 补谁决定 `turn_end`/`hasMoreToolCalls`/`agent_end`，以及关闭意外停止检测后的七条续行入路及其上限与跳过条件；2026-12-18 补 v19.8.2 steeringTarget: aside 与底层 aside 队列区分；2026-12-19 升级至 OMP 19.8.4 六大类 28 种客户端续行机制（按子系统归类，注明循环内队列先于 agent_end 恢复）、`length` 截断 `toolCall` 下轮回放与 `drop-unparsed-tool-calls` 边界、`advisor.continueSeverity` 门控与顺路捎带项分界 | 2026-12-19 |
+| [OMP 历史会话续行实证与长时自主运行分析](omp-turn/session-history-continuation-and-long-runs.md) | 2,629 个干净历史会话父子树核验审计（18 类真实案例 / 3 类写入 JSONL 实证 0 次 / 7 类仅存内存或无专用标记；`unexpected-stop` 仅记调用不记判决字段）；排除 `__advisor*.jsonl` 与 `discarded-turn` 不可反推正文边界；1,926 段零人工输入自主长跑 95.9% 单步工具自推进、主会话 66.4% 观察到非工具调用续行或客户端介入（未识别触发源单列）；6 场代表长跑复盘与 7/10/11 月纯工具长跑中的 Advisor 介入演变 | 2026-12-19 |
 
 ## omp-widgets
 
