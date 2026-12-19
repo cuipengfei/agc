@@ -1,8 +1,8 @@
 # OMP tool_call 范围防护扩展：执行前阻断危险 Grep
 
-> Sources: 本会话实现与验收记录, 2026-11-02; OMP SDK 18.15.0 扩展类型声明, 2026-11-02; 本机 agy-sensitive-guard 扩展源码, 2026-11-25; 本机 OMP 19.4.0 扩展源码、真实回调复现与修复后测试，2026-12-01
-> Raw: [2026-11-02-grep-guard-extension](../../raw/omp-mnemopi/2026-11-02-grep-guard-extension.md); [2026-11-03-history-and-agent-db-index-repair](../../raw/omp/2026-11-03-history-and-agent-db-index-repair.md); [agy-sensitive-guard 源码片段与 dotenvx 密钥供给摘录](../../raw/agent-auth-boundary/2026-11-25-dotenvx-key-supply-and-os-keychains.md); [探索范围语义与验收工具链](../../raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md); [2026-12-01 异步路径解析接口漂移](../../raw/omp-extensibility/2026-12-01-omp-guard-async-path-resolution-drift.md)
-> Updated: 2026-12-01
+> Sources: 本会话实现与验收记录, 2026-11-02; OMP SDK 18.15.0 扩展类型声明, 2026-11-02; 本机 agy-sensitive-guard 扩展源码, 2026-11-25; 本机 OMP 19.4.0 扩展源码、真实回调复现与修复后测试，2026-12-01; 本机 Bun 1.5.0 / OMP v19.8.4 故障排查与验证, 2026-12-19
+> Raw: [2026-11-02-grep-guard-extension](../../raw/omp-mnemopi/2026-11-02-grep-guard-extension.md); [2026-11-03-history-and-agent-db-index-repair](../../raw/omp/2026-11-03-history-and-agent-db-index-repair.md); [agy-sensitive-guard 源码片段与 dotenvx 密钥供给摘录](../../raw/agent-auth-boundary/2026-11-25-dotenvx-key-supply-and-os-keychains.md); [探索范围语义与验收工具链](../../raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md); [2026-12-01 异步路径解析接口漂移](../../raw/omp-extensibility/2026-12-01-omp-guard-async-path-resolution-drift.md); [2026-12-19-bun-1-5-omp-legacy-pi-shim-deadlock](../../raw/omp-extensibility/2026-12-19-bun-1-5-omp-legacy-pi-shim-deadlock.md)
+> Updated: 2026-12-19
 
 ## Overview
 
@@ -70,7 +70,15 @@ TTSR 的适用面是模型输出流与判定问题（分层见 [OMP Extension �
 
 同类扩展 `agy-sensitive-guard` 的保护名单是七个硬编码凭据路径，`tool_call` 阶段阻断 `read`、`grep` 读取这些文件及其父目录，`grep` 的默认 cwd 与纯排除项也经过同一判定；`readlink` 解析区分缺失路径与无法确认路径，缺失的无关断链放行、循环与权限失败阻断。`bash` 分支只匹配 `agy mcp list|add` 一条正则；`cat`、`printenv` 与名单外路径都不经过它。这类扩展降低误读概率，不构成文件隔离，凭据隔离的层级划分见 [Agent 凭据隔离](../agent-auth-boundary/agent-key-isolation.md)。
 
+## Bun 1.5.0 下 `@oh-my-pi/pi-natives` 导入绕路（2026-12-19）
+
+在 Bun 1.5.0 与 OMP v19.8.4 组合下，`deny-mnemopi-grep.ts` 顶层的裸导入 `import { FileType, glob } from "@oh-my-pi/pi-natives"` 会触发 `omp:legacy-pi-shim` 对外部原生包的自循环 `deadlock`，在 `omp --resume` 等非延迟扩展加载路径上直接导致事件循环排空退出（详见 [Bun 1.5 与 OMP legacy-pi-shim：模块拦截自循环与扩展加载边界](bun-1-5-legacy-pi-shim-and-extension-loading.md)）。
+
+本机采取的临时绕路是保留 `import type * as PiNatives from "@oh-my-pi/pi-natives"`，运行期改用 `createRequire` 加载磁盘入口 `install/global/node_modules/@oh-my-pi/pi-natives/native/index.js`。修改后 `deny-mnemopi-grep.test.ts` 24 pass、0 fail，全量 20 扩展 `--resume` 探针全部完成加载。该绕路耦合了 Bun 全局安装目录与 `native/index.js` 内部路径，等上游合入 `can1357/oh-my-pi#23416`（commit `3205060a3f`）并发布新版后应还原为标准裸导入。
+
 ## See Also
+
+- [Bun 1.5 与 OMP legacy-pi-shim：模块拦截自循环与扩展加载边界](bun-1-5-legacy-pi-shim-and-extension-loading.md)
 
 - [OMP Extension 与 TTSR 分层防护](../omp-ttsr/extension-and-ttsr-layering.md)
 - [Mnemopi SQLite 损坏恢复](../omp-mnemopi/sqlite-corruption-recovery.md)

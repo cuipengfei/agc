@@ -1,8 +1,8 @@
 # OMP 扩展测试与本地质量工具链的五个实际约束
 
-> Sources: OMP 19.3.0 宿主源码与扩展测试运行、Bun LCOV 输出、crapper/mutator/dryer 实际运行结果，2026-11-29; 扩展护栏 read 分支零覆盖与修复后测试, 2026-12-01; 本仓库 Python 测试在 mutator worker 下的实测对照，2026-12-14
-> Raw: [扩展护栏的搜索范围语义与探测脚本的健壮性要求](../../raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md); [模型访问接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [2026-12-01 护栏异步路径解析接口漂移](../../raw/omp-extensibility/2026-12-01-omp-guard-async-path-resolution-drift.md); [tree-sitter-language-pack 2.2.0 依赖断层与 mutator 符号链接穿透实测](../../raw/agent-tooling/2026-12-14-ub-mode-tools-tslp-v2-break-and-mutator-symlink.md)
-> Updated: 2026-12-14
+> Sources: OMP 19.3.0 宿主源码与扩展测试运行、Bun LCOV 输出、crapper/mutator/dryer 实际运行结果，2026-11-29; 扩展护栏 read 分支零覆盖与修复后测试, 2026-12-01; 本仓库 Python 测试在 mutator worker 下的实测对照，2026-12-14; Bun 1.5.0 下源码加载测试复现与 can1357/oh-my-pi#23416 核对, 2026-12-19
+> Raw: [扩展护栏的搜索范围语义与探测脚本的健壮性要求](../../raw/agent-tooling/2026-11-29-extension-guard-scope-and-probe-script-robustness.md); [模型访问接口与提示词改写](../../raw/omp-extensibility/2026-11-18-before-agent-start-model-context-and-adapter.md); [2026-12-01 护栏异步路径解析接口漂移](../../raw/omp-extensibility/2026-12-01-omp-guard-async-path-resolution-drift.md); [tree-sitter-language-pack 2.2.0 依赖断层与 mutator 符号链接穿透实测](../../raw/agent-tooling/2026-12-14-ub-mode-tools-tslp-v2-break-and-mutator-symlink.md); [2026-12-19-bun-1-5-omp-legacy-pi-shim-deadlock](../../raw/omp-extensibility/2026-12-19-bun-1-5-omp-legacy-pi-shim-deadlock.md)
+> Updated: 2026-12-19
 
 ## Overview
 
@@ -24,6 +24,8 @@ const { ExtensionRunner } = await import(
 再用 `ExtensionRunner` 与 `SessionManager.inMemory(...)` 构造真实 `ExtensionContext`。手写 `{ getModel: () => ... }` 这类替身能通过、真实运行却报 `ctx.getModel is not a function`，因为宿主把 `getModel` 留在 `createContext` 内部，没有挂到返回对象上；替身把这一差异掩盖了。
 
 同时，测试只注入被测逻辑真正需要的外部动作（例如 `setModel` 返回布尔值），核心投影函数保持真实实现，否则断言变成实现自洽。
+
+2026-12-19 在 Bun 1.5.0 与 OMP v19.8.4 下实测到该模式的一处运行时限制：测试若直接导入未打包源码 `legacy-pi-compat.ts`（例如 `antigravity-schema-adapter.test.ts` 第 10 行），会直接命中 `can1357/oh-my-pi#23416`，在用例执行前报 `SyntaxError: Export named 'streamSimple' not found in module '/home/cpf/.bun/install/global/node_modules/@oh-my-pi/pi-coding-agent/src/extensibility/legacy-pi-ai-shim.ts'`。这是宿主全局 `onResolve` 在 Bun 1.5.0 下拦截了 shim 自身 re-export 所致，不代表被测扩展本身失效；机制与上游修复进度见 [Bun 1.5 与 OMP legacy-pi-shim：模块拦截自循环与扩展加载边界](../omp-extensibility/bun-1-5-legacy-pi-shim-and-extension-loading.md)。
 
 ## Bun 的 LCOV 源码键带查询参数
 
@@ -78,3 +80,7 @@ bun test omp/agent/extension-tests/antigravity-prompt-adapter.test.ts omp/agent/
 ## 证据边界
 
 上述数字来自 OMP 19.3.0 与 crapper、mutator、dryer 的当前版本，工具升级后行为可能变化。`?mtime` 键是格式归一处理后用于评分，未修改 Bun 本身。变异结果只覆盖指定的 4 个位点。
+
+## See Also
+
+- [Bun 1.5 与 OMP legacy-pi-shim：模块拦截自循环与扩展加载边界](../omp-extensibility/bun-1-5-legacy-pi-shim-and-extension-loading.md)

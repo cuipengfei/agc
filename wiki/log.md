@@ -4190,3 +4190,13 @@
 - Created: wiki/openai-api/responses-native-computer-tool-and-clients.md
 - Updated: wiki/openai-api/skydive-realtime-computer-use.md; wiki/omp-tools/computer-prelude-desktop-automation.md; wiki/index.md
 - 要点：整理 Responses API 两条回合制 computer use 路线与原生 `{"type": "computer"}` 三槽位 schema；分层归属 Codex/ChatGPT `@Computer` 的 `#25139`、`#33681`、`#34039` 证据；记录 OMP `#6448` 到 `19.8.4` 协议层保留与 `eval` prelude 转向、生态支持矩阵及本机 `copilot-api` 4 模型 5 次 HTTP 400 实测拒绝。
+
+## [2026-12-19] ingest | Bun 1.5 与 OMP legacy-pi-shim：模块拦截自循环与扩展加载边界
+- Disposition: New; Update
+- Raw: raw/omp-extensibility/2026-12-19-bun-1-5-omp-legacy-pi-shim-deadlock.md
+- Created: wiki/omp-extensibility/bun-1-5-legacy-pi-shim-and-extension-loading.md
+- Updated: wiki/omp-extensibility/tool-call-range-guard-extension.md; wiki/software-testing/omp-extension-test-tooling-pitfalls.md; wiki/index.md
+- 要点：记录 Bun 1.5.0（`oven-sh/bun#44833`）扩大 `onResolve` 拦截范围引爆 OMP `v19.8.4` `omp:legacy-pi-shim` 两类故障的根因与证据；区分 `antigravity-schema-adapter.ts` 的长期正经修法与 `deny-mnemopi-grep.ts` 的临时绕路（24 项回归与全量 20 扩展 `--resume` 探针通过）；补录上游 `#23416` / `3205060a3f` / `#23481` 进度以及 Bun 1.5.0 下扩展单测直引 OMP 源码命中 `#23416` 的边界。
+
+## [2026-12-19] lint | 723 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 1 份 raw、新建 1 篇 wiki、更新 2 篇 wiki 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `723 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次触及的 3 篇 wiki 单独检查均为 `0` suspect。

@@ -7,7 +7,7 @@ import { normalizeSchemaForMCP, toolWireSchema } from "@oh-my-pi/pi-ai/utils/sch
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import type schemaTraverse from "json-schema-traverse";
 
-const hostRequire = createRequire(Bun.resolveSync("@oh-my-pi/pi-ai", path.resolve(process.env.BUN_INSTALL ?? path.join(homedir(), ".bun"), "install/global")));
+const hostRequire = createRequire(path.join(process.env.BUN_INSTALL ?? path.join(homedir(), ".bun"), "install/global/node_modules/@oh-my-pi/pi-ai/package.json"));
 const traverse: typeof schemaTraverse = hostRequire("json-schema-traverse");
 
 const projectedSchemas = new WeakMap<object, Tool["parameters"]>();

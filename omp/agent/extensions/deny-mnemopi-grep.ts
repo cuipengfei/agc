@@ -2,6 +2,8 @@
 // 正常搜索可指定安全目录、文本 glob，或排除受保护目录与 SQLite 文件系列。
 import { existsSync } from "node:fs";
 import { realpath, stat } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { homedir } from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ExtensionAPI, ExtensionContext, ToolCallEvent, ToolCallEventResult } from "@oh-my-pi/pi-coding-agent";
@@ -16,8 +18,12 @@ import {
     splitPathAndSelPreferringLiteral,
     splitDelimitedPathEntry,
 } from "@oh-my-pi/pi-coding-agent/tools/path-utils";
-import { FileType, glob } from "@oh-my-pi/pi-natives";
+import type * as PiNatives from "@oh-my-pi/pi-natives";
 import { getAgentDbPath, getHistoryDbPath, getMemoriesDir } from "@oh-my-pi/pi-utils";
+
+// 绕过 OMP v19.8.4+ npm bundle 下 omp:legacy-pi-shim 对 external @oh-my-pi/pi-natives 的自循环加载问题。
+const piNativesEntry = path.join(process.env.BUN_INSTALL ?? path.join(homedir(), ".bun"), "install/global/node_modules/@oh-my-pi/pi-natives/native/index.js");
+const { FileType, glob } = createRequire(piNativesEntry)(piNativesEntry) as typeof PiNatives;
 
 export interface ProtectedLocation {
     path: string;
