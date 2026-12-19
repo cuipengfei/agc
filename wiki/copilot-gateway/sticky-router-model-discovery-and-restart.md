@@ -1,14 +1,18 @@
 # 本机 sticky-router：模型目录与重启状态
 
-> Sources: 本机 copilot-api router 源码, 2026-11-14; 本次会话日志, 2026-11-13
-> Raw: [sticky-router 模型目录与重启状态证据](../../raw/copilot-gateway/sticky-router-model-discovery-and-restart.md)
-> Updated: 2026-11-14
+> Sources: 本机 copilot-api router 源码, 2026-11-14; 本次会话日志, 2026-11-13; 本机 4142 usage-viewer 与 4140/4142–4146 目录实测（2026-12-19）
+> Raw: [sticky-router 模型目录与重启状态证据](../../raw/copilot-gateway/sticky-router-model-discovery-and-restart.md); [4142 usage-viewer Models 标签页逻辑与 mai-code-1.1-flash 下线实测（2026-12-19）](../../raw/copilot-gateway/2026-12-19-4142-usage-viewer-models-and-mai-code-1-1-flash-removal.md)
+> Updated: 2026-12-19
 
 ## 模型目录什么时候更新
 
 本机 sticky-router 在启动时执行 `discoverModels`：读取每个实例的 `/v1/models`，按 `allowedModels` 过滤后建立 `portToModels` 和 `modelToPorts`。当前 router 源码中，这个函数在启动时调用一次；实例之后增加模型，运行中的路由目录不会自动更新。
 
 例如，2026-11-13 的本机记录中，4142 的 `/models` 已包含 `gpt-6.1-terra`，4140 的 `/v1/models` 清单没有该模型，经 8787 请求返回 `no instance serves model: gpt-6.1-terra`。
+
+下架模型时也会出现反向陈迹。2026-12-19 实测 `4142`–`4146` 五个实例的 `/v1/models` 均返回 `18` 个模型，而未重启的 `4140` `/v1/models` 仍保留 `19` 个条目；逐项比对多出 `mai-code-1.1-flash`（该条目自带 `info_messages` 提示计划下线日为 `2026-12-18`）。
+
+另外，实例面板 `http://127.0.0.1:4142/usage-viewer?...&period=today&tab=models` 中的 `period=today` 只传给 `token-usage` 系列接口；`Models` 标签页通过 `deriveEndpointUrl(endpoint, "models")` 直接请求 `GET /models`，不按当天有无调用过滤，因此面板少 1 项反映的是实时实例目录减少，并非当日无流量。
 
 遇到这个错误时，可先比较目标实例的 `/v1/models` 与 4140 的 `/v1/models`，再检查实例的 `allowedModels` 和路由启动时的发现日志。实例目录和路由目录不一致时，启动时保存的目录可能已经过时。
 

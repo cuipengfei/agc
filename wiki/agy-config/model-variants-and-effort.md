@@ -1,8 +1,8 @@
 # Antigravity CLI 模型标识与推理强度
 
-> Sources: Google Antigravity Docs（Choose a model、/effort、Headless mode），2026-12-03; 本机 `agy models` 输出，2026-12-03；Antigravity 后端 responseModel 与路由后缀调查，2026-12-15
-> Raw: [Antigravity CLI 模型标识、推理强度与 Argon 移除](../../raw/ai-coding-agents/2026-12-03-agy-model-variants-and-argon-removal.md); [Antigravity 后端 response_model 与路由后缀调查](../../raw/ai-coding-agents/2026-12-15-antigravity-response-model-and-routing-suffixes.md)
-> Updated: 2026-12-15
+> Sources: Google Antigravity Docs（Choose a model、/effort、Headless mode），2026-12-03; 本机 `agy models` 输出，2026-12-03；Antigravity 后端 responseModel 与路由后缀调查，2026-12-15; 本机 agy 1.6.1 models 输出（2026-12-19）
+> Raw: [Antigravity CLI 模型标识、推理强度与 Argon 移除](../../raw/ai-coding-agents/2026-12-03-agy-model-variants-and-argon-removal.md); [Antigravity 后端 response_model 与路由后缀调查](../../raw/ai-coding-agents/2026-12-15-antigravity-response-model-and-routing-suffixes.md); [Gemini Helium 在本机 OMP 与关联渠道的可用性核查（2026-12-19）](../../raw/ai-coding-agents/2026-12-19-gemini-helium-omp-and-local-channels.md)
+> Updated: 2026-12-19
 
 ## Overview
 
@@ -21,6 +21,8 @@
 | Claude Sonnet 5.5 | low、medium、high | 3 |
 
 另有三个 Orchestrator 条目：`gemini-pro-orchestrator-neon`、`gemini-pro-orchestrator`、`gemini-pro-orchestrator-argon`。
+
+2026-12-19 在本机升级后运行 `agy --version`（`1.6.1`）与 `agy models`，清单共 22 行：在保留 Gemini 4 Neon / Carbon / Hydrogen 与 Claude Opus 5.5 / Sonnet 5.5 全部档位的基础上，新增 `gemini-helium` 四档（`low`、`medium`、`high`、`xhigh`）；Orchestrator 条目余 `gemini-pro-orchestrator-neon` 与 `gemini-pro-orchestrator` 两项（原 `gemini-pro-orchestrator-argon` 不再列出）。
 
 ## 后缀就是强度变体
 

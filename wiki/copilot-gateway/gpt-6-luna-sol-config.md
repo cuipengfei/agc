@@ -1,8 +1,8 @@
 # GPT-6 Luna 与 Sol（8787 Copilot 网关）三宿主接入记录
 
-> Sources: 本机 8787/4140 `/v1/models` 实测与三宿主配置校验, 2026-09-25; OMO native models.json 校验, 2026-09-27; 8787 `/v1/models` 复测, 2026-10-01; 三宿主 provider 改名与模型清单复核, 2026-12-13; 4140 模型目录刷新与 OMP 配置增删, 2026-12-17
-> Raw: [gpt6-three-host-config](../../raw/copilot-gateway/2026-09-25-gpt6-three-host-config.md); [OMO native 模型配置结构与 senpi adapter 集合](../../raw/oh-my-openagent-omo/2026-09-27-omo-native-model-config.md); [8787 实测 limits 与 maxTokens 调整](../../raw/copilot-gateway/2026-10-01-v1-models-live-limits.md); [OMP 本机 provider 端点切换](../../raw/omp-config/2026-11-28-local-provider-8787-to-4140-switch.md); [OpenCode V2 2.5.1：provider、decision 模型与 MCP 的实测结构](../../raw/opencode/2026-12-13-opencode-v2-provider-decision-and-mcp-schema.md); [OMO Native 的 provider 结构、认证绑定与路由改动](../../raw/oh-my-openagent-omo/2026-12-13-omo-native-provider-and-api-boundary.md); [4140 网关模型目录刷新与本机 OMP models.yml 增删](../../raw/copilot-gateway/2026-12-17-4140-omp-model-refresh.md)
-> Updated: 2026-12-17
+> Sources: 本机 8787/4140 `/v1/models` 实测与三宿主配置校验, 2026-09-25; OMO native models.json 校验, 2026-09-27; 8787 `/v1/models` 复测, 2026-10-01; 三宿主 provider 改名与模型清单复核, 2026-12-13; 4140 模型目录刷新与 OMP 配置增删, 2026-12-17; 4142/4140 目录比对（2026-12-19）
+> Raw: [gpt6-three-host-config](../../raw/copilot-gateway/2026-09-25-gpt6-three-host-config.md); [OMO native 模型配置结构与 senpi adapter 集合](../../raw/oh-my-openagent-omo/2026-09-27-omo-native-model-config.md); [8787 实测 limits 与 maxTokens 调整](../../raw/copilot-gateway/2026-10-01-v1-models-live-limits.md); [OMP 本机 provider 端点切换](../../raw/omp-config/2026-11-28-local-provider-8787-to-4140-switch.md); [OpenCode V2 2.5.1：provider、decision 模型与 MCP 的实测结构](../../raw/opencode/2026-12-13-opencode-v2-provider-decision-and-mcp-schema.md); [OMO Native 的 provider 结构、认证绑定与路由改动](../../raw/oh-my-openagent-omo/2026-12-13-omo-native-provider-and-api-boundary.md); [4140 网关模型目录刷新与本机 OMP models.yml 增删](../../raw/copilot-gateway/2026-12-17-4140-omp-model-refresh.md); [4142 usage-viewer Models 标签页逻辑与 mai-code-1.1-flash 下线实测（2026-12-19）](../../raw/copilot-gateway/2026-12-19-4142-usage-viewer-models-and-mai-code-1-1-flash-removal.md)
+> Updated: 2026-12-19
 
 ## 一句话
 
@@ -88,3 +88,5 @@ OMO 独立版（omo-ai）的 `~/.omo/agent/models.json` 同样按 API 协议分�
 本机 OMP 配置按通道分别登记：`copilot-api` 加 4 个 Responses 模型，`copilot-api-chat` 留 3 个 Gemini 模型。新增条目均带 `compactionModel: copilot-api/gpt-6.1-terra`。删除后 `copilot-api` 共 11 条、`copilot-api-chat` 共 3 条，YAML 解析和 ID 唯一性校验通过；未做推理调用。
 
 `gpt-6.2-sol` 的目录外层字段 `supports_parallel_tool_calls` 为 `false`，来源是内层 `capabilities.supports` 缺 `parallel_tool_calls` 后由 `http://localhost:4140` 背后的 copilot-api 用 `?? false` 补值，详见 [Gateway catalog 是客户端配置的权威源](../model-gateway-mismatch/gateway-catalog-as-config-authority.md)。本机 OMP 默认的 `plan`、`slow`、`architect` 角色继续使用 `gpt-6.1-sol:high`，`gpt-6.2-sol` 只加入列表供手选；依据为第三方评测中代码库问答项退步的摘要，未做本机同任务对照。
+
+2026-12-19 核对实例与路由目录：`mai-code-1.1-flash` 已按计划从 `4142`–`4146` 实时 `/v1/models` 移除（各返回 `18` 项），未重启的 `4140` 路由器仍保留启动时的 `19` 项快照，详见 [sticky-router 模型目录与重启状态](sticky-router-model-discovery-and-restart.md)。

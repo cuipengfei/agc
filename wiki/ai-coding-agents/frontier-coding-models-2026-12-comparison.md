@@ -1,8 +1,8 @@
 # 2026 年 12 月前沿编码模型三维度多源对比（Gemini 4 / GPT Astra / GPT Sol）
 
-> Sources: Artificial Analysis, Terminal-Bench, SWE-bench, Arena.ai, Cubic Bug Bench, OpenAI & Google 官方发布页/模型卡, GitHub `openai/codex` issues, Reddit & Hacker News 社区实测, 2026-12-12; Vonng (老冯) 单日工程实测, 2026-12-13; Latent Space AINews / OpenAI GPT-6.3 Astra 发布汇总, 2026-12-12
-> Raw: [2026-12-12-gemini4-gpt6-astra-sol-multisource-eval.md](../../raw/ai-coding-agents/2026-12-12-gemini4-gpt6-astra-sol-multisource-eval.md); [2026-12-13-vonng-gpt-astra-63-shock-and-release-facts.md](../../raw/ai-coding-agents/2026-12-13-vonng-gpt-astra-63-shock-and-release-facts.md)
-> Updated: 2026-12-14
+> Sources: Artificial Analysis, Terminal-Bench, SWE-bench, Arena.ai, Cubic Bug Bench, OpenAI & Google 官方发布页/模型卡, GitHub `openai/codex` issues, Reddit & Hacker News 社区实测, 2026-12-12; Vonng (老冯) 单日工程实测, 2026-12-13; Latent Space AINews / OpenAI GPT-6.3 Astra 发布汇总, 2026-12-12; Google DeepMind & AI Studio 文档 / Artificial Analysis 测评（2026-12-18）
+> Raw: [2026-12-12-gemini4-gpt6-astra-sol-multisource-eval.md](../../raw/ai-coding-agents/2026-12-12-gemini4-gpt6-astra-sol-multisource-eval.md); [2026-12-13-vonng-gpt-astra-63-shock-and-release-facts.md](../../raw/ai-coding-agents/2026-12-13-vonng-gpt-astra-63-shock-and-release-facts.md); [Gemini Helium 发布规格、官方模型卡与 Artificial Analysis 评测摘录](../../raw/ai-coding-agents/2026-12-18-gemini-helium-release-and-benchmarks.md)
+> Updated: 2026-12-19
 
 ## Overview
 
@@ -48,9 +48,14 @@
 - **底层系统工程单日实测与代码审美对照**：Pigsty 作者老冯（2026-12-13）报告其在已由 Fable 5.2 / Opus 5.5 复查一周的 Pigsty v4.7 中再揪出深层问题；在对象存储 `Silo` 找出约十来个 Bug；在 `mcli` 用 Codex Persist 模式连续运行 `4 小时 20 分` 修复并关闭全部 `29 个缺陷`（经 Opus 5.5 与 Gemini 4 Neon 交叉验收）；并在 PostgreSQL 19.x 上构建支持 8 种协议（PostgreSQL / MySQL / MSSQL / MongoDB / Redis / etcd / S3 / Kafka）的魔改内核 `Mimus`（其“跨进 ASI 门槛”“压过 Fable 5.2 一头”属个人强主观判断）。同期 Armin Ronacher（2026-12-13）虽认可 Astra 6.3 能力强，但指其面向 agent 与 token 效率生成的代码对人类读者仍极具排斥感。
 - **“Babel 预训练底座”传闻边界**：老冯文中以“据传”提及底层换为新一代 `Babel`，截至 2026-12-14 无 OpenAI 官方或权威媒体证实；公开架构讨论集中在 Astra 系列采用 `looped transformer` 的传闻，唯一早期提及仅见于 2026-09-12 Reddit 对内部 Navier-Stokes 模型 `Bel` 的猜测评论。
 
+## Gemini Helium 接替 Hydrogen 补充（2026-12-19）
+
+`2026-12-18` Google 发布 `Gemini Helium`（`gemini-helium`），属于 Gemini 4 系列但正式命名去掉版本号，以同价位（`$1.50` / `$0.075` / `$7.50`）接替 `Gemini 4 Hydrogen`。需要注意，Artificial Analysis 于同日将 Intelligence Index 由上表所用的 `v5.0.2` 口径（旧表 `GPT-6.3 Astra` `64`、`Gemini 4 Neon` `61`、`Gemini 4 Carbon` `60`、`Gemini 4 Hydrogen` `54`）升级为 `v5.1`，各模型平均下降约 `3` 分；按 `v5.1` 同口径，`GPT-6.3 Astra (max)` 为 `61`、`Gemini 4 Neon (xhigh)` 为 `59`、`Gemini 4 Carbon (high)` 为 `55`、`GPT-6.2 Sol (max)` 为 `54`，而 `Gemini Helium (xhigh)` 为 `55`、`Gemini 4 Hydrogen (xhigh)` 为 `50`（Helium 默认 `high` 档即可拿到 `50` 分且单任务成本降约 `37%`，`$2.28` vs `$3.61`），不可把 Helium 的 `55` 分直接混同 `v5.0.2` 旧表比较。Antigravity CLI 下 SWE-sweep 由 `13.5%` 升至 `18.9%`。AA-Omniscience 测得 Helium（`xhigh`）准确率由 Hydrogen 的 `50%` 升至 `56%`，同时幻觉率从 `8%` 升至 `18%`（仍低于 `Claude Opus 5.5 (max)` 的 `50%` 与 `GPT-6.2 Sol (max)` 的 `55%`），降到 `low` 与 `minimal` 档时幻觉率进一步升至 `30%` 与 `59%`；完整规格与本机 OMP 渠道现状见 [Gemini Helium：代际定位、性能权衡与本机 OMP 渠道状态](gemini-helium-positioning-and-channels.md)。
+
 ## See Also
 
 - [LLM 多准则评测框架](../agent-tooling/llm-multicriteria-eval-framework.md)
 - [Google Antigravity：套餐、模型、额度与地区](google-antigravity-plans-and-regions.md)
 - [GPT-6 Luna 与 Sol 三宿主接入记录](../copilot-gateway/gpt-6-luna-sol-config.md)
 - [面向 Agent 的语言演化与人类代码审美分裂](../software-factory/agent-native-languages-and-human-code-schism.md)
+- [Gemini Helium：代际定位、性能权衡与本机 OMP 渠道状态](gemini-helium-positioning-and-channels.md)

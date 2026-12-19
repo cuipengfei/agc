@@ -4131,3 +4131,21 @@
 - Raw: raw/agent-tooling/2026-12-19-headroom-oss-talk-and-repo-claims.md; raw/agent-tooling/2026-12-19-headroom-cost-claim-audits.md
 - Updated: Headroom 压缩率与节省金额的计价边界
 - 要点：补 OSS 演讲 #38 与当前 README 口径、PR #3699 计价修复、Issue #2085 缓存失效、PointFive/arXiv 2607.12161 的 Headroom 口径（+48.4%、CPS 1.464、r=0.154 仅 RTK-ML 100 Haiku 任务、Codex 反例）与 Mateusz/jairod/tokbench 实测；顺手修正旧 raw 3 处笔误。
+
+## [2026-12-19] ingest | Gemini Helium：代际定位、性能权衡与本机 OMP 渠道状态
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-18-gemini-helium-release-and-benchmarks.md; raw/ai-coding-agents/2026-12-19-gemini-helium-omp-and-local-channels.md
+- Updated: 2026 年 12 月前沿编码模型三维度多源对比（Gemini 4 / GPT Astra / GPT Sol）
+- Updated: Antigravity CLI 模型标识与推理强度
+- Updated: OMP `antigravity-cli`：把 Google Antigravity CLI 包装成 ACP provider
+- 要点：整理 Gemini Helium（`2026-12-18` 发布、归入 Gemini 4 谱系并取消版本号、接替 Hydrogen、`$1.50/$7.50`、5 档 thinking 含 `minimal`、显式缓存停用、AI Studio `65,536` vs DeepMind `128K` 口径差异、AA v5.1 `55` 分与 AA-Omniscience 幻觉率升至 `18%`/`30%`/`59%`），并核查本机 `agy 1.6.1`、`omp/19.8.2` 与上游 `[Unreleased]`、`8083`（`23` 项）及 `2048`（`68` 项）状态。
+
+## [2026-12-19] ingest | sticky-router 模型目录与重启状态
+- Disposition: Update
+- Raw: raw/copilot-gateway/2026-12-19-4142-usage-viewer-models-and-mai-code-1-1-flash-removal.md
+- Updated: GPT-6 Luna 与 Sol（8787 Copilot 网关）三宿主接入记录
+- 要点：确认 `4142/usage-viewer` `Models` 标签页通过 `deriveEndpointUrl` 直读 `/models`、不受 `period=today` 过滤；实测 `4142`–`4146` 降至 `18` 项而未重启 `4140` 保持 `19` 项，唯一差项为按 `2026-12-18` 计划下线的 `mai-code-1.1-flash`。
+
+## [2026-12-19] lint | 723 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 3 份 raw、新建 1 篇 wiki、更新 5 篇 wiki 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `723 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 本次触及的 6 篇 wiki 中：`gemini-helium-positioning-and-channels.md` 为 `0` suspect；`frontier-coding-models-2026-12-comparison.md`、`model-variants-and-effort.md`、`antigravity-cli-acp-provider.md` 新增项各仅命中标题/正文日期 `2026-12-19`（均已在对应 raw 的 `Collected` 字段中出现，属已知日期正则假阳性）；其余均为既有历史条目。
