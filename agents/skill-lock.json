@@ -31,14 +31,14 @@
       "updatedAt": "2026-12-10T12:44:57.626Z"
     },
     "archify": {
-      "commit": "0c968f643e96cba83a6e60c7d36a3235b8e1157f",
+      "commit": "b05877ee517da09a838e78574811d0fa4dd85945",
       "installedAt": "2026-07-11T15:33:28.854Z",
-      "skillFolderHash": "daf4c4b8f234956f3fe267b5063780040e1e1c00",
+      "skillFolderHash": "d30c4c1501229edfcdd598c1d9f96044c2c4e65e",
       "skillPath": "archify/SKILL.md",
       "source": "tt-a1i/archify",
       "sourceType": "github",
       "sourceUrl": "https://github.com/tt-a1i/archify.git",
-      "updatedAt": "2026-12-06T13:54:08.451Z"
+      "updatedAt": "2026-12-19T03:41:09.249Z"
     },
     "architect": {
       "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
@@ -70,14 +70,14 @@
       "updatedAt": "2026-09-06T09:52:31.187Z"
     },
     "asd-ste100": {
-      "commit": "3ff5599c02129656008d3775dbbb53dba60873f8",
+      "commit": "c2e068569684c6504d759b037529a4d08ae70888",
       "installedAt": "2026-10-24T07:57:31.304Z",
-      "skillFolderHash": "3ff5599c02129656008d3775dbbb53dba60873f8",
+      "skillFolderHash": "c2e068569684c6504d759b037529a4d08ae70888",
       "skillPath": "SKILL.md",
       "source": "danyuchn/asd-ste100-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/danyuchn/asd-ste100-skill.git",
-      "updatedAt": "2026-12-17T12:10:21.633Z"
+      "updatedAt": "2026-12-19T03:41:09.272Z"
     },
     "ask-matt": {
       "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
@@ -130,14 +130,14 @@
       "updatedAt": "2026-12-13T04:49:19.233Z"
     },
     "book-to-skill": {
-      "commit": "9b81bceb3ea9637e1aaadc600957753a462c0054",
+      "commit": "47ebe3b06f741a4c751766adc3bb3ebf34a546ff",
       "installedAt": "2026-08-17T13:12:19.212Z",
-      "skillFolderHash": "9b81bceb3ea9637e1aaadc600957753a462c0054",
+      "skillFolderHash": "47ebe3b06f741a4c751766adc3bb3ebf34a546ff",
       "skillPath": "SKILL.md",
       "source": "virgiliojr94/book-to-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/virgiliojr94/book-to-skill.git",
-      "updatedAt": "2026-12-09T15:20:27.510Z"
+      "updatedAt": "2026-12-19T03:41:09.350Z"
     },
     "bro": {
       "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
@@ -286,14 +286,14 @@
       "updatedAt": "2026-12-13T04:50:14.300Z"
     },
     "diagram-design": {
-      "commit": "f2013f5efdaedc65706aaf4fecedce7687c1223e",
+      "commit": "ff5f21a83c6d9376c111024d0fa8f375c01627fd",
       "installedAt": "2026-09-07T13:20:44.395Z",
-      "skillFolderHash": "e310ac9ff4e3ebc4bbf9c3be9d974105df9e71ba",
+      "skillFolderHash": "777bc461ae5ca0162dd9e59c18132eef073acb95",
       "skillPath": "skills/diagram-design/SKILL.md",
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "updatedAt": "2026-12-16T11:16:08.431Z"
+      "updatedAt": "2026-12-19T03:41:09.472Z"
     },
     "domain-modeling": {
       "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
