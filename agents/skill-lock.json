@@ -887,14 +887,14 @@
       "updatedAt": "2026-12-13T04:49:19.274Z"
     },
     "poteto-mode": {
-      "commit": "1f97edcf43e2d2543275c28e09700e85f2a3a941",
+      "commit": "a86b33b6e47eeadebc3d9b3f75716734679e821e",
       "installedAt": "2026-10-08T15:21:21.094Z",
-      "skillFolderHash": "3090ef06c485ab337542f12d5ad01b6ad8cb8dec",
+      "skillFolderHash": "337367a558b40c74bbb25d966cfb9b2b6cba567d",
       "skillPath": "skills/poteto-mode/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-18T11:31:15.909Z"
+      "updatedAt": "2026-12-19T13:58:47.183Z"
     },
     "pr": {
       "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
@@ -1238,15 +1238,15 @@
       "updatedAt": "2026-12-13T04:50:14.326Z"
     },
     "setup-matt-pocock-skills": {
-      "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-07-05T14:33:58.685Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "0b4c5caae7759a359178e2958ee89643864ab5c1",
+      "skillFolderHash": "6127a96e3b4cb8bdb3a5f088d3a549c20863c3e0",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-16T11:16:08.288Z"
+      "updatedAt": "2026-12-19T13:58:47.198Z"
     },
     "setup-pre-commit": {
       "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
