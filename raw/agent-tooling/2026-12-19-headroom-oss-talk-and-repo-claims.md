@@ -54,6 +54,6 @@ Tech Talks Weekly《100 Most Watched Software Engineering Talks Of 2026》（202
 - About 行：`Compress tool outputs, logs, files, and RAG chunks before they reach the LLM. 20% fewer tokens for coding agents, 60-95% fewer tokens for JSON, same answers. Library, proxy, MCP server.`
 - README 正文：`Measured: 21–57% fewer input tokens on four agent scenarios, 90%+ on repeated JSON arrays and log lines, little on prose`。
 - README 对 CacheAligner 的说明：`CacheAligner flags volatile content that would bust a provider KV-cache prefix. It never rewrites prompts.`
-- 对比：视频简介写 50–90%，讲者台上说 20–30%，当前 README 收窄为 21–57%（重复 JSON/日志 90%+、散文几乎为零），About 行写 20%/60-95%；演讲时 1,900 stars，当前 82,289。
+- 对比：视频简介写 50–90%，讲者台上说 20–30%，当前 README 收窄为 21–57%（重复 JSON/日志 90%+、散文几乎为零），About 行写 20%/60-95%；演讲时 1,900 stars，当前 82,289。行为也变了：5 月演讲里 CacheAligner 是把日期、UUID 等动态字段抽出来挪到消息末尾（会改写消息结构），12 月 README 写它只标记不改写 prompt；这条从改写结构退为只标记的演变，与 Issue #855（改写历史导致缓存失效）的教训一致，也属于宣传口径收窄的一部分。
 
 与本机 29.8 天实测（输入 token 压缩率 3.41%）的关系：本机以读源码和连续工具调用为主、缓存命中率 95% 以上，低于 README 所述四个场景的下沿，不属于 JSON/日志重复内容那一类。

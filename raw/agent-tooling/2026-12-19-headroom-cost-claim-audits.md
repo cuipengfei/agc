@@ -11,7 +11,7 @@
 - 题目：`fix(pricing): price savings against the cache mix, not flat list price`
 - 旧问题：所有节省金额用 `tokens_saved * input_cost_per_token` 按全价列表价折算。真实语料 **238M input tokens**、其中 **87.8% cache reads**：实际支付有效费率 **$1.592/M**，节省却按 **$4.339/M** 计价，高 **2.73 倍**；报告压缩节省 **$330.89**，按观察到的缓存构成实际约 **$121**。
 - 工具定义延后（tool-schema deferral）一项差距约 **10x**，因为工具定义在 prompt 最前端、最容易被缓存。
-- 账本 schema：v1 只存一个列表价金额、没有缓存构成，历史不仅高估而且**无法回算**；v2 存节省拆分与观察到的缓存构成，并给每个数字标 basis 标签（`catalog`、`list` 等），总数取最弱的 basis。v1 事件仍可读。
+- 账本 schema：v1 只存一个列表价金额、没有缓存构成，历史不仅高估而且**无法回算**；v2 存节省的分项与观察到的缓存构成，并给每个数字标 basis 标签（`catalog`、`list` 等），总数取最弱的 basis。v1 事件仍可读。
 - 同 PR 修复：1h TTL 写入按 5m 费率计价、前缀 token 按比例分摊写入溢价、OTel exporter 对非数字字段调用 float() 的崩溃风险、ledger 每次追加都重写整个文件的 thrash。
 - 测试：904 passed，review 修复后 125 passed。
 
