@@ -4200,3 +4200,12 @@
 
 ## [2026-12-19] lint | 723 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 1 份 raw、新建 1 篇 wiki、更新 2 篇 wiki 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `723 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次触及的 3 篇 wiki 单独检查均为 `0` suspect。
+
+## [2026-12-19] ingest | Bun 1.5 与 OMP legacy-pi-shim：模块拦截自循环与扩展加载边界
+- Disposition: Update
+- Raw: raw/omp-extensibility/2026-12-19-bun-1-5-omp-legacy-pi-shim-prompt-adapter.md
+- Updated: wiki/omp-extensibility/bun-1-5-legacy-pi-shim-and-extension-loading.md; wiki/index.md
+- 要点：补录 `antigravity-prompt-adapter.ts` 惰性 `Bun.resolveSync("@oh-my-pi/pi-coding-agent", ...)` 在 `before_agent_start` 回调期报错的复现与全量 16 个用户扩展扫描结果；记录改用 `pi-coding-agent/package.json` 路径加载 `@babel/parser` 的长期修法与 `antigravity-prompt-adapter.test.ts` 16 pass / 0 fail 验证。
+
+## [2026-12-19] lint | 723 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 1 份 raw 并更新 `wiki/omp-extensibility/bun-1-5-legacy-pi-shim-and-extension-loading.md` 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `723 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次更新的文章单独检查为 `0` suspect。

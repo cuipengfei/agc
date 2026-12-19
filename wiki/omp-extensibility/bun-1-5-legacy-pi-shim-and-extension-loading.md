@@ -1,7 +1,7 @@
 # Bun 1.5 与 OMP legacy-pi-shim：模块拦截自循环与扩展加载边界
 
 > Sources: 本机诊断日志与 OMP v19.8.4 / Bun 1.5.0 源码核对, 2026-12-19; can1357/oh-my-pi Issue #23416 与 commit 3205060a3f, 2026-12-19
-> Raw: [2026-12-19-bun-1-5-omp-legacy-pi-shim-deadlock](../../raw/omp-extensibility/2026-12-19-bun-1-5-omp-legacy-pi-shim-deadlock.md)
+> Raw: [2026-12-19-bun-1-5-omp-legacy-pi-shim-deadlock](../../raw/omp-extensibility/2026-12-19-bun-1-5-omp-legacy-pi-shim-deadlock.md); [2026-12-19-bun-1-5-omp-legacy-pi-shim-prompt-adapter](../../raw/omp-extensibility/2026-12-19-bun-1-5-omp-legacy-pi-shim-prompt-adapter.md)
 > Updated: 2026-12-19
 
 ## Overview
@@ -23,6 +23,7 @@ Bun 1.5.0（`oven-sh/bun#44833`）扩大了运行时 `Bun.plugin` 中 `onResolve
 `bundle-dist.ts` 在构建 npm 产物 `dist/cli.js` 时注入 `process.env.PI_BUNDLED = "true"`，`legacy-pi-compat.ts` 据此开启 `USE_BUNDLED_PI_MODULES = true`，把 `@oh-my-pi/pi-ai` 等包根映射到 `omp-legacy-pi-bundled:` 命名空间。
 
 - 扩展 `antigravity-schema-adapter.ts` 原先用 `Bun.resolveSync("@oh-my-pi/pi-ai", ...)` 获取磁盘路径再传给 `createRequire()`。在 Bun 1.5.0 下该调用返回 `'omp-legacy-pi-bundled:@oh-my-pi/pi-ai'`，`createRequire()` 抛出 `The argument 'filename' must be a file URL object, file URL string, or absolute path string. Received 'omp-legacy-pi-bundled:@oh-my-pi/pi-ai'`。
+- 同类调用若写在运行期回调而非模块顶层，会在启动探针阶段逃过检测，直到首次命中钩子才报错。本机 `antigravity-prompt-adapter.ts` 第 58–61 行在 `stripToolInventory()` 内部惰性调用 `Bun.resolveSync("@oh-my-pi/pi-coding-agent", ...)` 加载 `@babel/parser`，切到 `antigravity-cli` 模型触发 `before_agent_start` 且系统提示词含 `## functions\n\nnamespace functions {` 时抛出 `Received 'omp-legacy-pi-bundled:@oh-my-pi/pi-coding-agent'`。全量扫描本机 16 个活跃 `.ts` 用户扩展（`resolveSync`、`require.resolve`、`pi-natives`、动态 `import(`）后确认无其他同类残留。
 - OMP 自身同样受到波及：日志 `omp.2026-12-19.1819719.log` 第 17 行记录 daemon build stamp 探测报 `ENOENT: no such file or directory, scandir 'omp-legacy-pi-bundled:@oh-my-pi'`。
 
 ### 2. `@oh-my-pi/pi-natives` 的 `onLoad` 自循环 `deadlock`
@@ -55,12 +56,13 @@ PI_DEBUG_STARTUP=1 omp --resume <session-id> --unknown-flag-probe </dev/null
 | 目标扩展 | 改动内容 | 验证结果 | 定性 |
 |---|---|---|---|
 | `antigravity-schema-adapter.ts` | 去掉 `Bun.resolveSync("@oh-my-pi/pi-ai", ...)`，直接传 `install/global/node_modules/@oh-my-pi/pi-ai/package.json` 给 `createRequire` | 启动 0 警告；`projectAntigravityTools` 将 `["a", "b", null]` 投影为 `["a", "b"]` | 长期正经修法 |
+| `antigravity-prompt-adapter.ts` | 在 `stripToolInventory()` 中去掉 `Bun.resolveSync("@oh-my-pi/pi-coding-agent", ...)`，直接传 `install/global/node_modules/@oh-my-pi/pi-coding-agent/package.json` 给 `createRequire` 加载 `@babel/parser` | 冒烟通过；OMP 加载探针 `importModule:done`；`antigravity-prompt-adapter.test.ts` 16 pass、0 fail（51 expect() calls） | 长期正经修法 |
 | `deny-mnemopi-grep.ts` | 改为 `import type * as PiNatives` + `createRequire` 加载磁盘入口 `install/global/node_modules/@oh-my-pi/pi-natives/native/index.js` | 全量 20 扩展 `--resume` 探针通过；`deny-mnemopi-grep.test.ts` 24 pass、0 fail | 临时绕路（workaround） |
 
 **两项改法区分对待的依据（基于上游修复源码推断，未在含该 commit 的构建上实跑）**：
 
 - 上游修复 commit `3205060a3f` 在 `legacy-pi-compat.ts` 中通过 `isExtensionGraphImporter(args.importer)` 把重定向范围收窄到已加载扩展图内的文件，宿主 `dist/cli.js` 发起的 `import("@oh-my-pi/pi-natives")` 将直接走原生解析，合入发版后 `deny-mnemopi-grep.ts` 应改回标准裸导入 `import { FileType, glob } from "@oh-my-pi/pi-natives"`，避免长期耦合 Bun 全局目录布局和内部入口 `native/index.js`。
-- `antigravity-schema-adapter.ts` 自身位于扩展图内，即便上游合入 `3205060a3f`，扩展内部调用 `Bun.resolveSync("@oh-my-pi/pi-ai", ...)` 在 Bun 1.5.0 下仍会命中拦截返回合成名，因此直接传 `package.json` 磁盘路径应长期保留。
+- `antigravity-schema-adapter.ts` 与 `antigravity-prompt-adapter.ts` 自身均位于扩展图内，即便上游合入 `3205060a3f`，扩展内部调用 `Bun.resolveSync("@oh-my-pi/...", ...)` 在 Bun 1.5.0 下仍会命中拦截返回合成名，因此直接传 `package.json` 磁盘路径应长期保留。
 
 ## 上游追踪状态
 

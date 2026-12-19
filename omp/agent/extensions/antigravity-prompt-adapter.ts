@@ -55,10 +55,13 @@ const INVENTORY_END = "\n\n} // namespace functions";
 
 function stripToolInventory(text: string): string {
     if (!text.includes(INVENTORY_START)) return text;
-    parse ??= createRequire(Bun.resolveSync(
-        "@oh-my-pi/pi-coding-agent",
-        path.resolve(process.env.BUN_INSTALL ?? path.join(homedir(), ".bun"), "install/global"),
-    ))("@babel/parser").parse as typeof BabelParse;
+    if (!parse) {
+        const hostRequire = createRequire(path.join(
+            process.env.BUN_INSTALL ?? path.join(homedir(), ".bun"),
+            "install/global/node_modules/@oh-my-pi/pi-coding-agent/package.json",
+        ));
+        parse = (hostRequire("@babel/parser") as { parse: typeof BabelParse }).parse;
+    }
     // Only guard fenced examples; TypeScript structure is validated by Babel below.
     const fences = text.matchAll(/^ {0,3}(`{3,}|~{3,})([^\n]*)$/gm);
     let nextFence = fences.next();
