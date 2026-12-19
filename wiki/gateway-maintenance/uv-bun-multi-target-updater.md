@@ -1,8 +1,8 @@
 # uv-bun 多目标网关更新器：三服务接入与安全替换
 
-> Sources: 本机 `/home/cpf/.local/bin/uv-bun` 与 `~/.local/lib/uv-bun-tests/` 源码与测试直读；GitHub Releases API 的版本与资产 digest（zexadev/gemini-web2api-go、Mag1cFall/AIStudio2API）；`go version -m` 元数据；用户级 systemd 与 Windows 计划任务实测，2026-12-06；2026-12-09 超时修复与 v0.3.18 验收实测
-> Raw: [uv-bun 多目标网关更新器：三服务接入与安全替换](../../raw/ai-coding-agents/2026-12-06-uv-bun-gateway-updater-implementation.md); [AIStudio2API v0.3.18 升级、续签恢复与验证闸门](../../raw/ai-coding-agents/2026-12-09-aistudio2api-upgrade-renewal-and-verification.md)
-> Updated: 2026-12-09
+> Sources: 本机 `/home/cpf/.local/bin/uv-bun` 与 `~/.local/lib/uv-bun-tests/` 源码与测试直读；GitHub Releases API 的版本与资产 digest（zexadev/gemini-web2api-go、Mag1cFall/AIStudio2API）；`go version -m` 元数据；用户级 systemd 与 Windows 计划任务实测，2026-12-06；2026-12-09 超时修复与 v0.3.18 验收实测；2026-12-19 `/home/cpf/.local/bin/uv-bun` 576–587 行核对与 `gemini-web2api-go` 二进制/源码树版本分叉排查
+> Raw: [uv-bun 多目标网关更新器：三服务接入与安全替换](../../raw/ai-coding-agents/2026-12-06-uv-bun-gateway-updater-implementation.md); [AIStudio2API v0.3.18 升级、续签恢复与验证闸门](../../raw/ai-coding-agents/2026-12-09-aistudio2api-upgrade-renewal-and-verification.md); [Gemini Web2API v4.37.0 二进制与源码树版本分叉及 Chrome 扩展三方对照（2026-12-19）](../../raw/ai-coding-agents/2026-12-19-gemini-web2api-v4370-binary-tree-and-extension-audit.md)
+> Updated: 2026-12-19
 
 ## Overview
 
@@ -12,7 +12,7 @@
 
 | 目标 | 安装方式 | 版本判定 | 验收 |
 |---|---|---|---|
-| gemini-web2api-go | 源码编译 | `go version -m`，伪版本时比对 tag commit 与 `vcs.revision` | `GET http://127.0.0.1:8083/` |
+| gemini-web2api-go | 初始源码编译，后续由 release 二进制原地替换 | `go version -m`，伪版本时比对 tag commit 与 `vcs.revision` | `GET http://127.0.0.1:8083/` |
 | AIStudio2API | 发布版二进制 | 同上 | `GET http://127.0.0.1:2048/api/status` |
 | AIStudio2API Windows 客户端 | 发布版 ZIP | 同上 | `manage.ps1 -Action Status` |
 
@@ -52,6 +52,14 @@ systemd `Type=simple` 会在进程完成 exec 前就报 active，此时 `/proc/<
 
 补例后 `bun test` 为 29 pass / 0 fail，224 次断言。真实执行中 WSL 侧升到 `v0.3.18`，Windows 侧显示 `already latest`。
 
+## 2026-12-19 排查：二进制替换与 Git 源码树分叉
+
+`/home/cpf/.local/bin/uv-bun` 第 `576-587` 行的 `goServiceTargets` 对 `gemini-web2api-go`（`repository: "zexadev/gemini-web2api-go"`、`service: "gemini-web2api.service"`、`binary: "gemini-web2api-go"`、`port: 8083`）直接拉取 GitHub Release 资产 `gemini-web2api-go_{tag}_linux_amd64`（`member: null`）并原子替换二进制，不会同步更新 `/home/cpf/code-inside/gemini-web2api-go` 下的 Git 工作树。
+
+2026-12-19 实测核对显示：运行中的 `/home/cpf/code-inside/gemini-web2api-go/gemini-web2api-go` 为 `v4.37.0`（`vcs.revision=56db53eac3fb45d290db4ece3e99b3c0c4c86b1a`，短 hash `56db53e`，`vcs.time=2026-12-17T08:55:03Z`，`vcs.modified=false`，`go1.26.8`，`mtime=2026-12-17 20:21:36 +0800`，`19910818` 字节）；同目录 Git `HEAD` 仍停留在 `0eafbdb0263ca9afe5ddd5ee03cb143f6b9c7403`（短 hash `0eafbdb`，`2026-12-02 16:02:57 +0800`，`4.33.1` 加 `#118`）。
+
+这带来两项维护前提：排障读源码前须先用 `go version -m` 对齐运行中的 `vcs.revision`，不能直接把本地源码树当成线上代码；若要打本地补丁并用 `go build` 重编，必须先把 Git 工作树同步到当前运行 tag，否则直接编译会把服务从 `v4.37.0` 静默降级回 `4.33.1` 加 `#118`。
+
 ## 验证结果
 
 2026-12-06 的 `gemini.test.ts` 11 例与 `windows.test.ts` 12 例，合计 23 例通过。2026-12-09 补下载重试、断点续传、v0.3.18 空闲验收与 Windows 调用用例后为 29 pass / 0 fail，224 次断言。
@@ -68,5 +76,7 @@ systemd `Type=simple` 会在进程完成 exec 前就报 active，此时 `/proc/<
 
 ## See Also
 
+- [Gemini Web2API：WSL2 休眠唤醒后的半开 HTTP/2 连续 502 与上游 Issue #182](gemini-web2api-sleep-wake-stale-http2-502.md) — 在 v4.37.0 上排查半开 HTTP/2 连接超时并发现二进制与源码树版本分叉的现场记录
+- [Gemini Web2API：Windows Chrome Cookie 自动同步与恢复](gemini-web2api-chrome-cookie-sync.md) — 8083 服务的 Cookie 同步扩展与 v4.37.0 上游扩展对照
 - [AIStudio2API 的账户状态与 Windows 远程续签](../ai-coding-agents/aistudio2api-account-state-and-pairing.md) — Windows 客户端的职责边界
 - [Gemini 网页池反代项目对照与工具调用机制](../ai-coding-agents/gemini-web-reverse-proxy-ecosystem.md) — 本机两套反代的选型依据

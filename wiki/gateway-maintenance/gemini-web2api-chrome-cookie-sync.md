@@ -1,8 +1,8 @@
 # Gemini Web2API：Windows Chrome Cookie 自动同步与恢复
 
-> Sources: 本机 agy 会话 `7f8d873c-8dc5-4016-82ef-c2d007c11d97`（标题 `Local Setup And Cookie Automation`）的 transcript、源码摘录与命令输出，2026-12-12 19:09–19:50 +08:00；本机扩展源码与 2026-12-12 20:15–20:28 +08:00 实测输出；Google Security Blog DBSC 公告（2026-04-09）；本机 AIStudio2API v0.4.0 camoufox 对照与扫码被拒实测，2026-12-13
-> Raw: [Gemini Web2API 的 Windows Chrome Cookie 自动同步会话摘录](../../raw/ai-coding-agents/2026-12-12-gemini-web2api-chrome-cookie-sync-session.md); [RotateCookiesPage 实测与扩展调用边界](../../raw/ai-coding-agents/2026-12-12-gemini-web2api-rotate-probe-and-vdesktop.md); [AIStudio2API Camoufox 对照实测与 DBSC/AI Studio 风控策略官方依据](../../raw/ai-coding-agents/2026-12-13-aistudio2api-camoufox-control-and-dbsc-vs-aistudio-strategy.md)
-> Updated: 2026-12-13
+> Sources: 本机 agy 会话 `7f8d873c-8dc5-4016-82ef-c2d007c11d97`（标题 `Local Setup And Cookie Automation`）的 transcript、源码摘录与命令输出，2026-12-12 19:09–19:50 +08:00；本机扩展源码与 2026-12-12 20:15–20:28 +08:00 实测输出；Google Security Blog DBSC 公告（2026-04-09）；本机 AIStudio2API v0.4.0 camoufox 对照与扫码被拒实测，2026-12-13；上游 v4.37.0 扩展源码与本机 v1.1.0、Windows 部署目录三方对照及过夜休眠验收输出，2026-12-19
+> Raw: [Gemini Web2API 的 Windows Chrome Cookie 自动同步会话摘录](../../raw/ai-coding-agents/2026-12-12-gemini-web2api-chrome-cookie-sync-session.md); [RotateCookiesPage 实测与扩展调用边界](../../raw/ai-coding-agents/2026-12-12-gemini-web2api-rotate-probe-and-vdesktop.md); [AIStudio2API Camoufox 对照实测与 DBSC/AI Studio 风控策略官方依据](../../raw/ai-coding-agents/2026-12-13-aistudio2api-camoufox-control-and-dbsc-vs-aistudio-strategy.md); [Gemini Web2API v4.37.0 二进制与源码树版本分叉及 Chrome 扩展三方对照（2026-12-19）](../../raw/ai-coding-agents/2026-12-19-gemini-web2api-v4370-binary-tree-and-extension-audit.md)
+> Updated: 2026-12-19
 
 ## Overview
 
@@ -68,6 +68,21 @@ Google Security Blog 的 2026-04-09 公告讲清了这条链路的官方前提�
 
 加载扩展只能由 Chrome 自己完成：`Secure Preferences` 有 HMAC 完整性校验，外部进程写进去等于伪造。本机由 Windows UI Automation 打开 `chrome://extensions`、开启开发者模式、选择目录完成加载，命令行无法替代这一步。
 
+## 与上游 v4.37.0 官方扩展的版本对照
+
+2026-12-19 逐文件核对了上游 `https://github.com/zexadev/gemini-web2api-go/tree/v4.37.0/extension`（共 8 个文件）、本机源码 `/home/cpf/.local/lib/gemini-cookie-sync/` 与 Windows 部署目录 `C:\Users\<USER>\AppData\Local\GeminiWeb2API-CookieSync`。
+
+上游仓库的扩展代码仅有 2 笔 commit：`f4941f7`（`2026-11-24T08:25:46Z`）与 `c0907c3`（`2026-12-01T02:57:33Z`，PR `#120` 补齐 `https://*.google.com/*`、`http://google.com/*`、`http://*.google.com/*` 权限），`manifest.json` 停留在 `v1.0.0`。从 `v4.34.0` 到 `v4.37.0`，服务端接收端点 `POST /admin/api/cookies/sync` 没有协议变更。
+
+本机源码为 `v1.1.0`（2026-12-12），已包含 `#120` 的全部域名权限，并较上游 `v1.0.0` 多出四项增强：
+
+1. `mergeConfig` 在 `chrome.storage.local` 缺失时回退读取随扩展部署、NTFS ACL 仅限当前用户的 `local_config.json`；
+2. `ensurePeriodicAlarm` 在后台工作进程唤醒时重建缺失的周期闹钟，并通过 `computeRetryDelayMin` / `updateRetryAlarm` 在前 3 次失败按 1 分钟、后续按 2 分钟退避重试；
+3. 同步前满足 5 分钟间隔时触发 `maybeWarmup`（`GET RotateCookiesPage`）；
+4. `manifest.json` 预先声明 `http://127.0.0.1:8083/*` 主机权限。
+
+运行 `/home/cpf/.local/bin/gemini-cookie-sync-deploy --verify` 确认 Windows 部署副本与本机源码完全一致：`files_ok: true`、`file_problems: []`，`local_config.json` 的 ACL 仅限当前用户，`local_api_auth.ok: true`（HTTP `200`），`registered: true`（来源 `Secure Preferences`，`disable_reasons: []`）。当前无需用上游 `v1.0.0` 覆盖本机 `v1.1.0`。
+
 ## 已验证与未验证
 
 | 项目 | 结果 | 依据 |
@@ -78,10 +93,12 @@ Google Security Blog 的 2026-04-09 公告讲清了这条链路的官方前提�
 | 扩展注册 | `registered: true`，来源 `Secure Preferences`，`location: 4`，`disable_reasons: []` | `--verify` |
 | 服务端接收 | 19:34:42、19:35:35、19:43:25、19:44:37 四次 `扩展同步：账号 #17 updated` | systemd 日志 |
 | 同步后 Cookie 与登录 | 28 项 Cookie，`has_1psidts`/`has_osid` 均 true，检查返回 `登录态有效`、`took_ms: 2072` | `--verify` 与在线检查 |
+| 过夜休眠后自动同步（2026-12-19） | 休眠 `01:49:46`–`11:31:59`（约 `9h42m`）唤醒后完成 10 次同步（`11:32:05`–`12:04:37`），24 小时 `recent_extension_sync_count: 77`，`000003.log` 尾部全为 `ok: true`；账号 `#18` 保持 `status=enabled`、`fail_count=0`、`cookie_count=27` | systemd 日志、`000003.log` 与 `--verify` |
+| 同步后真实生成验收（2026-12-19） | 12:03 `GET /admin/api/test` HTTP `200`（`total_ms: 10480`）；12:06:20–12:06:57 四笔业务请求 `id=2208`–`2211` HTTP `200`（TTFB `1283`–`1930` ms）；12:07:07 `id=2212` HTTP `200`（TTFB `530` ms） | 管理端接口与 `gemini.db` |
 
 后续实测进一步确认了两项环境状态：`127.0.0.1` 的 `9222` 端口实测未监听（返回 `False`）；Windows `UIAutomationClient` 从 `RootElement` 只枚举到 PID `16520` 在首个虚拟桌面上的 3 个 Chrome 窗口，而 Win32 `EnumWindows` 同进程枚举出跨虚拟桌面的 8 个 `Chrome_WidgetWin_1` 顶层窗口，因此排查浏览器标签页不能只看 UIA 首桌面结果。
 
-未验证：在全虚拟桌面没有打开任何 Google 或 Gemini 标签页、且 `__Secure-1PSIDTS` 接近 30 分钟窗口时的独立长期维持（`20:24:35` 前两分钟刚在 `20:22:29` 换过票，且另外 5 个窗口未枚举标签页）；若需完全脱离 Google 标签页工作，还需另测扩展直接发 `POST /RotateCookies` 或无界面页面加载能否换发 `__Secure-1PSIDTS`。一直开着 `gemini.google.com` 标签页时连续运行超过 2 小时且不被标签页省电机制冻结、完整关机重启、过夜休眠以及安装后的真实生成请求仍待验收。crapper 与 dryer 本轮没有产出有效分析（前者导入失败，后者未找到源文件），覆盖率与重复度结论缺失。
+未验证：在全虚拟桌面没有打开任何 Google 或 Gemini 标签页、且 `__Secure-1PSIDTS` 接近 30 分钟窗口时的独立长期维持（`20:24:35` 前两分钟刚在 `20:22:29` 换过票，且其余 5 个窗口未枚举标签页）；若需完全脱离 Google 标签页工作，还需另测扩展直接发 `POST /RotateCookies` 或无界面页面加载能否换发 `__Secure-1PSIDTS`。一直开着 `gemini.google.com` 标签页时连续运行超过 2 小时且不被标签页省电机制冻结、以及完整关机重启后的恢复仍待验收（过夜休眠约 `9h42m` 自动恢复与同步后真实生成请求已于 2026-12-19 验收通过）。crapper 与 dryer 在 2026-12-12 验收轮次没有产出有效分析（前者导入失败，后者未找到源文件），覆盖率与重复度结论缺失。
 
 ## 凭据与文件边界
 
@@ -89,6 +106,7 @@ Google Security Blog 的 2026-04-09 公告讲清了这条链路的官方前提�
 
 ## See Also
 
+- [Gemini Web2API：WSL2 休眠唤醒后的半开 HTTP/2 连续 502 与上游 Issue #182](gemini-web2api-sleep-wake-stale-http2-502.md) — 唤醒后扩展同步正常、业务请求却连续 502 的传输层根因与排障闭环
 - [Gemini 网页池反代项目对照与工具调用机制](../ai-coding-agents/gemini-web-reverse-proxy-ecosystem.md) — Cookie 认证形态与设备绑定会话的选型背景
 - [AIStudio2API 双进程运行手册（WSL 服务端 + Windows 续签客户端）](aistudio2api-dual-process-runbook.md) — 另一套服务的 Windows 续签客户端
 - [uv-bun 多目标网关更新器：三服务接入与安全替换](uv-bun-multi-target-updater.md) — 同一台机器上反代的版本升级与回滚

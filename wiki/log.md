@@ -4155,3 +4155,15 @@
 - Raw: raw/ai-coding-agents/2026-12-19-gemini-web2api-two-repos-comparison.md
 - Updated: Gemini 网页池反代项目对照与工具调用机制
 - 要点：更新截至 2026-12-19 的两项目元数据与 #110、#111、#91 状态；核对本机 8083 运行版本为 4.37.0、模型目录含 23 项，修正仍称本机为 v4.34.1 的过时表述。
+
+## [2026-12-19] ingest | Gemini Web2API：WSL2 休眠唤醒后的半开 HTTP/2 连续 502、上游 Issue #182 与 v4.37.0 分叉审计
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-19-gemini-web2api-sleep-wake-http2-502-and-issue-182.md; raw/ai-coding-agents/2026-12-19-gemini-web2api-v4370-binary-tree-and-extension-audit.md
+- Created: Gemini Web2API：WSL2 休眠唤醒后的半开 HTTP/2 连续 502 与上游 Issue #182
+- Updated: Gemini Web2API：Windows Chrome Cookie 自动同步与恢复
+- Updated: uv-bun 多目标网关更新器：三服务接入与安全替换
+- 要点：记录 2026-12-19 及前夜两次 Windows 休眠唤醒后 8083 在约 13–15.7 分钟内连续 502 后自愈的根因闭环（`tls-client v1.14.0` `ReadIdleTimeout: 0`、`fhttp v0.6.8` 超时仅 `RST_STREAM` 不 `MarkDead`、WSL2 休眠冻结 `CLOCK_MONOTONIC` 与 `tcp_retries2=15`、`doXSRFFlight` 合并与 `convXSRF` 吞掉二次错误）及上游 Issue #182；补充上游 v4.37.0 扩展（v1.0.0）与本机 v1.1.0、Windows 副本三方对照及过夜休眠 9h42m 恢复和真实生成验收；记录 `uv-bun` 原地替换 release 二进制（`v4.37.0` / `56db53e`）导致同目录 Git 工作树停留在 `0eafbdb`（`4.33.1` + `#118`）的版本分叉。
+
+## [2026-12-19] lint | 723 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 2 份 raw、新建 1 篇 wiki、更新 2 篇 wiki 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `723 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 本次触及的 3 篇 wiki 中：`gemini-web2api-sleep-wake-stale-http2-502.md` 与 `uv-bun-multi-target-updater.md` 均为 `0` suspect；`gemini-web2api-chrome-cookie-sync.md` 仅命中既有历史条目 `0.1`（`2026-12-12` 原文 `0.1 分钟后安排一次同步`），本次新增内容 0 suspect。
