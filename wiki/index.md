@@ -284,8 +284,17 @@ OpenAI API 协议层传输模式与事件语义。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
-| [Responses API WebSocket 模式](openai-api/responses-websocket-mode.md) | `response.create` 帧、`stream_id` 通道与 16/32 上限、连接内内存缓存与 `previous_response_id` 续接、`store=false` 兼容、60 分钟寿命与三条重连路径、四个错误码、SDK 版本门；条目来自 OpenAI 平台指南 | 2026-10-24 |
+| [Responses API WebSocket 模式](openai-api/responses-websocket-mode.md) | `response.create` 帧、`stream_id` 通道与 16/32 上限、连接内内存缓存与 `previous_response_id` 续接、`store=false` 兼容、60 分钟寿命与三条重连路径、四个错误码、SDK 版本门；条目来自 OpenAI 平台指南 | 2026-12-19 |
 | [OpenAI Responses API Remote Compaction 与客户端 Normal Compaction 对比](openai-api/responses-compaction-vs-normal-compaction.md) | 四个核心定义、三条固定方案路径（`normal compact`、无状态 `/responses/compact`、`/responses` 内联自动压缩）、本地保留完整记录省 Token 原理、共有能力 vs 增量差异与代价、Kangwook Lee 提示词同源性观察与跨模型 Agent 取舍 | 2026-10-24 |
+| [Skydive：实时计算机使用的模型、WebRTC 链路与 Copilot 边界](openai-api/skydive-realtime-computer-use.md) | GPT-6.1 Terra 与 Fastest 档位、持续视频/音频流与回合制截图对比、官方口径与客户端逆向的 WebRTC 证据（信令端点、SDP、H.264/Opus、SCTP 数据通道）、Copilot computer use 与 VS Code Voice Mode BYOK 边界 | 2026-12-19 |
+
+## realtime-transport
+
+实时媒体传输协议的层次、与 HTTP 流式传输的差别，以及 WebRTC 与 WebAssembly 的边界。
+
+| Article | Summary | Updated |
+|---------|---------|---------|
+| [WebRTC 分层、WebAssembly 与 Zoom 网页端案例](realtime-transport/webrtc-layers-and-zoom-case.md) | 信令/ICE/SDP/DTLS/SCTP/RTP 分层；WebRTC 与 SSE/WebSocket 差别；WebAssembly 与 WebRTC 不互斥；Zoom 网页端从 WebSocket + WebAssembly 到 WebRTC DataChannel，Video SDK 2.1.0 的 WebRTC/WebAssembly 选择 | 2026-12-19 |
 
 ## omp-auth
 

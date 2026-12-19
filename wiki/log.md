@@ -4167,3 +4167,13 @@
 ## [2026-12-19] lint | 723 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 2 份 raw、新建 1 篇 wiki、更新 2 篇 wiki 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `723 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 本次触及的 3 篇 wiki 中：`gemini-web2api-sleep-wake-stale-http2-502.md` 与 `uv-bun-multi-target-updater.md` 均为 `0` suspect；`gemini-web2api-chrome-cookie-sync.md` 仅命中既有历史条目 `0.1`（`2026-12-12` 原文 `0.1 分钟后安排一次同步`），本次新增内容 0 suspect。
+
+## [2026-12-19] ingest | Skydive：实时计算机使用的模型、WebRTC 链路与 Copilot 边界
+- Disposition: New; Update
+- Raw: raw/openai-api/2026-12-19-skydive-official-launch-and-system-card.md; raw/openai-api/2026-12-19-skydive-webrtc-reverse-engineering.md; raw/openai-api/2026-12-19-webrtc-and-zoom-web-client.md; raw/ai-coding-agents/2026-12-19-copilot-computer-use-and-voice-mode.md
+- Created: wiki/openai-api/skydive-realtime-computer-use.md; wiki/realtime-transport/webrtc-layers-and-zoom-case.md
+- Updated: wiki/openai-api/responses-websocket-mode.md; wiki/index.md
+- 要点：记录 Skydive 官方口径与客户端逆向的 WebRTC 协议证据、GPT-6.1 Terra 与 Fastest 档位、速度来源与证据边界；新建 WebRTC 分层与 Zoom 案例文章；补齐 GitHub Copilot computer use 与 VS Code Voice Mode BYOK WebRTC 的边界。
+
+## [2026-12-19] lint | 723 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 4 份 raw、新建 2 篇 wiki、更新 2 篇 wiki 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `723 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次新建与更新的 3 篇 wiki 单独检查为 `0` suspect。

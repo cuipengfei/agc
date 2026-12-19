@@ -2,7 +2,7 @@
 
 > Sources: OpenAI Developers, Unknown
 > Raw: [openai-websocket-mode-guide](../../raw/openai-api/openai-websocket-mode-guide.md)
-> Updated: 2026-10-24
+> Updated: 2026-12-19
 
 ## Overview
 
@@ -93,5 +93,7 @@ Responses API 提供 WebSocket 模式：客户端建立一条长连接到 `/v1/r
 
 ## See Also
 
+- [Skydive：实时计算机使用的模型、WebRTC 链路与 Copilot 边界](skydive-realtime-computer-use.md)
+- [WebRTC 分层、WebAssembly 与 Zoom 网页端案例](../realtime-transport/webrtc-layers-and-zoom-case.md)
 - [OMP Codex WebSocket 传输判定与回退](../omp-config/websocket-transport-policy.md)
 - [SDK 对非标准 Responses 帧的严格度](../model-gateway-mismatch/sdk-strictness-on-nonstandard-responses-frames.md)
