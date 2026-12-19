@@ -1,7 +1,7 @@
 # Skydive：实时计算机使用的模型、WebRTC 链路与 Copilot 边界
 
 > Sources: OpenAI, 2026-12-14; OpenAI Deployment Safety, 2026-10-26; TechCrunch, 2026-12-14; jarvis-arc, Unknown; freefall, Unknown; Approximate Labs, Unknown; GitHub, 2026-12-15; Microsoft VS Code, 2026-10-15
-> Raw: [OpenAI Skydive 发布页、系统卡与媒体引述](../../raw/openai-api/2026-12-19-skydive-official-launch-and-system-card.md); [Skydive WebRTC 逆向与第三方分析摘录](../../raw/openai-api/2026-12-19-skydive-webrtc-reverse-engineering.md); [GitHub Copilot computer use 与 VS Code Voice Mode 摘录](../../raw/ai-coding-agents/2026-12-19-copilot-computer-use-and-voice-mode.md)
+> Raw: [OpenAI Skydive 发布页、系统卡与媒体引述](../../raw/openai-api/2026-12-19-skydive-official-launch-and-system-card.md); [Skydive WebRTC 逆向与第三方分析摘录](../../raw/openai-api/2026-12-19-skydive-webrtc-reverse-engineering.md); [GitHub Copilot computer use 与 VS Code Voice Mode 摘录](../../raw/ai-coding-agents/2026-12-19-copilot-computer-use-and-voice-mode.md); [Skydive WebRTC 载荷、事件与无回传音频观测](../../raw/openai-api/2026-12-19-skydive-webrtc-payload-and-events.md)
 > Updated: 2026-12-19
 
 ## Overview
@@ -43,7 +43,21 @@ Skydive 是 OpenAI 于 2026-12-14 推出的桌面 computer use 功能，官方�
 | 连接 | `a=ice-lite` 应答；ICE 候选包含 4 个 UDP 端口 `3478` 和 2 个被动 TCP 端口 `443`；完整 ICE、DTLS、SCTP 与数据通道打开约 `~1.6 s`（ICE RTT 约 `~141 ms`） |
 | 数据通道 | 预协商 SCTP stream 0（空标签），承载 JSON 事件，协议名 `SkydiveEvents/1`；`input.text.append` 到 `input.accepted` 约 `~145 ms`，动作批次约 `~380-700 ms` 内完成 |
 
-数据通道承载鼠标键盘命令、确认、标注和会话事件；事件大小上限有 `65,536` 字节等约束。
+事件大小上限有 `65,536` 字节（单条数据通道事件）、`8,192` 字节（用户输入）等约束。
+
+### 双向流量承载内容与事件分工
+
+| 方向 | 通道 | 承载内容（逆向与探测观测） |
+| --- | --- | --- |
+| 客户端 → 服务端 | 视频轨（H.264） | 整个桌面的直播视频（Statsig `skydive-fps-cap` 为 `30`），动作执行期间持续发送 |
+| 客户端 → 服务端 | 音频轨（48 kHz Opus） | 麦克风语音直入模型；仅发语音不发数据通道文字也可触发操作，且可出现话未说完即先发动作的重叠（例如 `computer.text "banana"` 在句子结束前约 `~60 ms` 到达） |
+| 客户端 → 服务端 | SCTP 数据通道（JSON） | 打字输入 `input.text.append`（`source: "typed"`）、动作执行回报 `computer.command.results`（`succeeded`/`failed`）、自定义工具回传 `tool.result.submit`、`audio_clear`、会话上下文与历史/附件相关消息 |
+| 服务端 → 客户端 | SCTP 数据通道（JSON） | 键鼠操作（`computer.move`、`computer.click`、`computer.drag`、`scroll`、`computer.hold`/`press`/`release`、`computer.text`）、屏幕文字回复与墨迹标注（`computer.ink` 的 `text1`/`pen`/`eraser`，以及 `box`/`line`/`arc`/`platter`/`label`）、流式命令预览（`op: begin|delta|ready`）、安全状态与人工确认（`computer.safety.started`/`finished`、`computer.confirm`/`computer.confirm.cancel`）、自定义函数工具调用（`tool.call`）、记忆与清理事件（`memory.history.request`/`page`、`annotations.clear`、`computer.hangup`） |
+
+- **`computer.text` 与 `computer.ink` 分工**：`freefall` 记录 `computer.text` 是向当前聚焦应用打字输入；模型在屏幕上显示文字回复走的是 `computer.ink`（`tool: "text1"`），配合 `pen` 与 `eraser` 绘制或擦除屏幕标注。
+- **自定义工具调用闭环**：`jarvis-arc` 探测到会话可通过 `session.tools` 声明自定义函数工具，服务端在 `session.created` 回显，通过 `tool.call` 调用，客户端提交 `tool.result.submit` 并收到 `input.accepted` 后继续。
+- **模型无语音输出**：尽管音频轨 SDP 协商为 `sendrecv`，`jarvis-arc` 在 `37` 个会话中测得入站音频 RTP 包为 `0`，且 macOS 二进制里没有音频播放桩；`freefall` 的语音测试同样只收到屏幕墨迹回复而无入站音频包（`--speak-labels` 属客户端可选的本地语音合成）。
+- **媒体不存储边界**：OpenAI 官方声明使用 Skydive 期间不保存屏幕图像、视频与麦克风音频；仅在安全检查标记风险时，可能保留提示或口述文本记录、屏幕内容的文本摘要与动作记录。
 
 ## 与 GitHub Copilot 的边界
 
@@ -60,5 +74,6 @@ Skydive 是 OpenAI 于 2026-12-14 推出的桌面 computer use 功能，官方�
 
 ## See Also
 
+- [OpenAI Responses API 原生 `computer` Tool、Codex `@Computer` 与客户端生态](responses-native-computer-tool-and-clients.md)
 - [Responses API WebSocket 模式](responses-websocket-mode.md)
 - [WebRTC 分层、WebAssembly 与 Zoom 网页端案例](../realtime-transport/webrtc-layers-and-zoom-case.md)

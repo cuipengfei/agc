@@ -2,7 +2,7 @@
 
 > Sources: 本机安装包 `@oh-my-pi/pi-coding-agent` 18.12.6 与 `@oh-my-pi/pi-natives`, 2026-10-26; can1357/oh-my-pi 的 `crates/pi-natives/src/desktop/`, 2026-10-26; Chromium 与 Electron 无障碍文档, 2026-10-26; Microsoft Learn《UI Automation Support for Standard Controls》与 Oracle Java 无障碍文档, 2026-10-26; 本机 WSL 桌面能力实测, 2026-10-26; OMP 打包文档 `omp://computer-use.md`, 2026-11-20; 本机 OMP 19.1.1 computer.takeover 设置源码与发布记录, 2026-11-23
 > Raw: [computer prelude 与桌面后端摘录](../../raw/omp-tools/2026-10-26-omp-computer-prelude-and-desktop-backends.md); [Electron 与 Windows 无障碍文档摘录](../../raw/omp-tools/2026-10-26-electron-uia-and-windows-accessibility-docs.md); [WSL 回环与桌面能力实测](../../raw/wsl-windows/2026-10-26-wsl-mirrored-loopback-and-desktop-capability-probe.md); [computer use 文档摘录：browser 分工、控制语义与平台边界](../../raw/omp-tools/2026-11-20-omp-computer-use-doc-boundary-and-control.md); [OMP 19.1.1–19.0.1 配置项增量](../../raw/omp-config/2026-11-23-omp-19-1-release-config-inventory.md)
-> Updated: 2026-12-16
+> Updated: 2026-12-19
 
 ## Overview
 
@@ -170,3 +170,4 @@ const obs = await win.observe({ maxDepth: 8 });
 - [OMP computer use 与 agent-desktop 对照](../agent-tooling/omp-computer-use-vs-agent-desktop.md)
 - [Cua Driver 与 OMP computer use 对照](../agent-tooling/cua-driver-vs-omp-computer-use.md)
 - [OMP 19.1.1–19.0.1 配置项增量](../omp-config/release-config-changes-19-1-1-to-19-0-1.md)
+- [OpenAI Responses API 原生 `computer` Tool、Codex `@Computer` 与客户端生态](../openai-api/responses-native-computer-tool-and-clients.md)

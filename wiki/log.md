@@ -4177,3 +4177,16 @@
 
 ## [2026-12-19] lint | 723 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 4 份 raw、新建 2 篇 wiki、更新 2 篇 wiki 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `723 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次新建与更新的 3 篇 wiki 单独检查为 `0` suspect。
+
+## [2026-12-19] ingest | Skydive：实时计算机使用的模型、WebRTC 链路与 Copilot 边界
+- Disposition: Update
+- Raw: raw/openai-api/2026-12-19-skydive-webrtc-payload-and-events.md
+- Updated: wiki/openai-api/skydive-realtime-computer-use.md; wiki/index.md
+- 要点：补摘 `jarvis-arc` 与 `freefall` 的双向载荷与事件原文；补充视频/音频/SCTP 双向分工、`computer.text` 与 `computer.ink`（`text1`）区分、`session.tools`/`tool.call`/`tool.result.submit` 工具闭环、37 会话 0 入站音频包与媒体不存储边界。
+
+## [2026-12-19] ingest | OpenAI Responses API 原生 `computer` Tool、Codex `@Computer` 与客户端生态
+- Disposition: New; Update
+- Raw: raw/openai-api/2026-12-19-responses-computer-tool-schema-and-codex-issues.md; raw/openai-api/2026-12-19-native-computer-tool-clients-and-copilot-probe.md
+- Created: wiki/openai-api/responses-native-computer-tool-and-clients.md
+- Updated: wiki/openai-api/skydive-realtime-computer-use.md; wiki/omp-tools/computer-prelude-desktop-automation.md; wiki/index.md
+- 要点：整理 Responses API 两条回合制 computer use 路线与原生 `{"type": "computer"}` 三槽位 schema；分层归属 Codex/ChatGPT `@Computer` 的 `#25139`、`#33681`、`#34039` 证据；记录 OMP `#6448` 到 `19.8.4` 协议层保留与 `eval` prelude 转向、生态支持矩阵及本机 `copilot-api` 4 模型 5 次 HTTP 400 实测拒绝。
