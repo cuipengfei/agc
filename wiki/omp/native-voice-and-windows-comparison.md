@@ -1,8 +1,8 @@
 # OMP 原生语音架构、模型评测与 Windows Voice Access 对照
 
-> Sources: `can1357/oh-my-pi@0bc4fde7` 源码与官方文档, 2026-12-14; 本机 `omp/19.6.1` CLI 与 `dist/cli.js` 核查, 2026-12-14; Open ASR Leaderboard / Cekura / Coval / Artificial Analysis / Gradium 模型卡与第三方评测, 2026-11 至 2026-12; Microsoft Support & Windows Insider 官方文档, 2025-03 至 2026-08; 本机 dist/cli.js 语音输出设置、Vocalizer 生命周期与 openai-speech 客户端核查, 2026-12-14; 本机源码 interactive-mode.ts stt.enabled 停用边界核查, 2026-12-15
-> Raw: [omp-voice-architecture-and-benchmarks](../../raw/omp/2026-12-14-omp-voice-architecture-and-benchmarks.md); [fluid-speech-pro-github-install-and-docker-audio](../../raw/omp/2026-12-14-fluid-speech-pro-github-install-and-docker-audio.md); [omp-voice-output-local-chinese-tts](../../raw/omp/2026-12-14-omp-voice-output-local-chinese-tts.md); [OMP cfg:// 写入保存实测与 stt.enabled 停用源码摘录](../../raw/omp-config/2026-12-15-cfg-save-runtime-and-stt-disable.md)
-> Updated: 2026-12-15
+> Sources: `can1357/oh-my-pi@0bc4fde7` 源码与官方文档, 2026-12-14; 本机 `omp/19.6.1` CLI 与 `dist/cli.js` 核查, 2026-12-14; Open ASR Leaderboard / Cekura / Coval / Artificial Analysis / Gradium 模型卡与第三方评测, 2026-11 至 2026-12; Microsoft Support & Windows Insider 官方文档, 2025-03 至 2026-08; 本机 dist/cli.js 语音输出设置、Vocalizer 生命周期与 openai-speech 客户端核查, 2026-12-14; 本机源码 interactive-mode.ts stt.enabled 停用边界核查, 2026-12-15; 本机 omp/19.8.4 语音输出实用性核查, 2026-12-19
+> Raw: [omp-voice-architecture-and-benchmarks](../../raw/omp/2026-12-14-omp-voice-architecture-and-benchmarks.md); [fluid-speech-pro-github-install-and-docker-audio](../../raw/omp/2026-12-14-fluid-speech-pro-github-install-and-docker-audio.md); [omp-voice-output-local-chinese-tts](../../raw/omp/2026-12-14-omp-voice-output-local-chinese-tts.md); [OMP cfg:// 写入保存实测与 stt.enabled 停用源码摘录](../../raw/omp-config/2026-12-15-cfg-save-runtime-and-stt-disable.md); [omp-speech-output-practicality-check](../../raw/omp/2026-12-19-omp-speech-output-practicality-check.md)
+> Updated: 2026-12-19
 
 ## 概述
 
@@ -124,6 +124,14 @@ Phonon 固定清单共 15 个文件（3 个模型文件 + 12 个各 256,136 字�
 - **Copilot+ PC（可开 Fluid Dictation）或需要跨全 Windows 桌面通用并维护自定义项目词表**：优先用 **Windows 11 原生 Voice Access**，省去容器音频桥且有端侧 SLM 润色与词典纠偏。
 
 ---
+
+### 纯语音输出实用性评估（本机 `19.8.4` 核查）
+
+- **通道选择**：只听回复不碰麦克风时，使用独立于 `stt.enabled` 的 Speech Vocalizer。`/live`（GPT-Live）活跃期间会暂停 Vocalizer；其 `toggleMute()`（`src/live/controller.ts:364-365`）可在通话中静音麦克风并保留输出，但仍属双向通话会话，不是普通回复朗读模式。
+- **长内容 + 表格 + 列表 + 代码的实用性（机制推断，未实测试听）**：
+  - **短回复 / 状态汇报**：一两段自然语言结论配合 `speech.mode: yield`（轮末播报）适合边看别处边听。
+  - **长内容 / 表格 / 列表 / 代码**：实用性低。`SpeakableStream` 会跳过行首 `|` 的表格行与行首代码围栏（```` ``` ```` / `~~~`；无前导竖线或缩进的格式不一定跳过），工具调用与工具输出也不读；剩余正文在 `speech.enhanced: false` 下不做全文摘要，按最多 280 字符分段连续读到底；开启 `speech.enhanced` 时按 Markdown 块由 tiny/smol 改写，单块超 4000 字符只把首尾各 2000 字符交给模型（中间省略），改写也可能精简内容。线性听取无法跳读或定位。
+- **中文输出避坑**：本机默认 `speech.cloud` 关闭且未配 `modelRoles.speech`，直接打开只走纯英文 `local/phonon-31m`，中文不出声。配好中文 TTS 后仍应保持 **`speech.enhanced: false`**，因为内置 `src/prompts/system/speech-rewrite.md` 是全英文提示词且无保留原语言约束，开启后中文可能被改写成英文再送 TTS（详见 [OMP 语音输出与本地中文 TTS](voice-output-local-chinese-tts.md)）。
 
 ## See Also
 

@@ -4225,3 +4225,9 @@
 
 ## [2026-12-19] lint | 728 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 3 份 raw、新建 2 篇 wiki、更新 2 篇 wiki 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `728 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次新建与级联更新文章单独检查 0 evidence error、0 unreferenced，剩 5 个 suspect 均为 `0.13s`/`1.72s`/`1.40s` 等长数字子串误报。
+
+## [2026-12-19] ingest | OMP 原生语音架构、模型评测与 Windows Voice Access 对照
+- Disposition: Update
+- Raw: raw/omp/2026-12-19-omp-speech-output-practicality-check.md
+- Updated: wiki/omp/native-voice-and-windows-comparison.md; wiki/index.md
+- 要点：本机 omp/19.8.4 语音输出实用性核查；Speech Vocalizer 独立于 stt.enabled；/live toggleMute 可静音麦克风但不是普通回复朗读；SpeakableStream 只认行首 `|` 表格与行首代码围栏；enhanced 关闭时长内容不自动摘要、按 280 字符分段线性朗读，enhanced 开启时单块超 4000 字符只送首尾各 2000 字符改写；中文输出保持 speech.enhanced: false（英文改写提示词风险）。
