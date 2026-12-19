@@ -4149,3 +4149,9 @@
 ## [2026-12-19] lint | 723 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 3 份 raw、新建 1 篇 wiki、更新 5 篇 wiki 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `723 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 本次触及的 6 篇 wiki 中：`gemini-helium-positioning-and-channels.md` 为 `0` suspect；`frontier-coding-models-2026-12-comparison.md`、`model-variants-and-effort.md`、`antigravity-cli-acp-provider.md` 新增项各仅命中标题/正文日期 `2026-12-19`（均已在对应 raw 的 `Collected` 字段中出现，属已知日期正则假阳性）；其余均为既有历史条目。
+
+## [2026-12-19] ingest | Gemini 网页池反代项目对照与工具调用机制
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-19-gemini-web2api-two-repos-comparison.md
+- Updated: Gemini 网页池反代项目对照与工具调用机制
+- 要点：更新截至 2026-12-19 的两项目元数据与 #110、#111、#91 状态；核对本机 8083 运行版本为 4.37.0、模型目录含 23 项，修正仍称本机为 v4.34.1 的过时表述。
