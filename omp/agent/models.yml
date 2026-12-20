@@ -394,6 +394,15 @@ providers:
           - image
         contextWindow: 1048576
         maxTokens: 65536
+      - id: gemini-helium
+        compactionModel: copilot-api/gpt-6.1-terra
+        name: Gemini Helium (AI Studio)
+        reasoning: true
+        input:
+          - text
+          - image
+        contextWindow: 1048576
+        maxTokens: 65536
       - id: gemini-4-hydrogen
         compactionModel: copilot-api/gpt-6.1-terra
         name: Gemini 4 Hydrogen (AI Studio)
