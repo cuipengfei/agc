@@ -4262,3 +4262,14 @@
 ## [2026-12-20] lint | 728 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 3 份 raw、新建 1 篇 wiki 并更新 3 篇 wiki 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `728 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次涉及的 4 篇文章单独检查均为 `0` suspect。
 - 凭据检查：对本次涉及的 9 个 raw/wiki 文件运行 `gitleaks detect --no-git --config .gitleaks.toml` 均为 `no leaks found`；自定义模式扫描命中的 3 处 `ghu_` 均位于 `wiki/index.md` 与 `wiki/log.md` 的既有描述性文字（说明 `ghu_` 为一种鉴权方式名），非本次写入引入的真实凭据。`git diff --check` 无输出；`raw/` 与 `wiki/` 下 0 个 symlink。
+
+## [2026-12-20] ingest | Gemini Web2API：180 秒总超时、跨重试累计耗时与两类 context deadline exceeded 分诊
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-20-gemini-web2api-request-timeout-and-long-tail-audit.md
+- Created: wiki/gateway-maintenance/gemini-web2api-request-timeout-and-triage.md
+- Updated: wiki/gateway-maintenance/gemini-web2api-sleep-wake-stale-http2-502.md; wiki/index.md
+- 要点：新建独立分诊条目，把 27 条超时按错误文本分两族——休眠唤醒半开 HTTP/2 连续 502（10 条，维持既有专文）与非休眠 180 秒流式截断（17 条，7 条裸 deadline + 10 条 reading body，全部 prompt_chars 在 151536–531325，按 UTC+8 夜间 20:00–01:06 共 14 条含 21:00–22:59 的 11 条，午间 12:00 档 3 条）；按 v4.37.0 的 conversation.go:527-619、gemini.go:1025-1215,1666-1670 与 tls-client/fhttp 双计时器源码坐实 180 秒单次硬上限及 context.WithDeadline 与 time.Timer 竞态文案；更正 >180s 成功行的 total_ms 口径——t0 在重试循环外、retry_on_timeout=true/retry_delay_sec=2/retry_attempts=3 下每失败轮占 182000 ms，9/9 成功记录命中 N×182000+余数、ttfb 只记末轮、175000–180000 ms 为空档、单次成功 max 174218 ms（#2675），据此撤回上一轮把 request_timeout_sec 调到 240s 的建议、维持 180s 加超时重试；记录 OMP 全局 streamFirstEventTimeoutSeconds=45 与 gemini.go:1355,1377 未绑定 r.Context() 造成的后台孤儿（#2347/#2348、#1959/#1956）；级联更新休眠 502 文章补两族分界、Raw 与 2026-12-20 Issue #182 复核（仍 OPEN、0 评论）。
+
+## [2026-12-20] lint | 728 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 1 份 raw、新建 1 篇 wiki、更新 1 篇 wiki 与 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `728 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`（与写入前基线一致）；本次新建与更新的两篇 `wiki/gateway-maintenance/` 文章单独检查均为 `0` suspect、`0` evidence error、`0` unreferenced。
+- 凭据检查：对新增 raw、新建 wiki、级联更新 wiki 与 `wiki/index.md`、`wiki/log.md` 分别运行 `gitleaks detect --no-git --config .gitleaks.toml --source <file>` 均为 `no leaks found`。`git diff --check` 退出 0；`git ls-files -s raw wiki` 中 symlink 模式（`120000`）条目数为 0。仓库中其他已存在的改动不属于本次写入。

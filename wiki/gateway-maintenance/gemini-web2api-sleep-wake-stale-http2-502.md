@@ -1,8 +1,8 @@
 # Gemini Web2API：WSL2 休眠唤醒后的半开 HTTP/2 连续 502 与上游 Issue #182
 
-> Sources: 本机 `gemini-web2api-go`（`http://127.0.0.1:8083`）排障实测与系统日志，2026-12-19；`zexadev/gemini-web2api-go` `v4.37.0`、`bogdanfinn/tls-client@v1.14.0` 与 `bogdanfinn/fhttp@v0.6.8` 源码直读，2026-12-19；GitHub Issue https://github.com/zexadev/gemini-web2api-go/issues/182，2026-12-19
-> Raw: [Gemini Web2API：WSL2 休眠唤醒后半开 HTTP/2 连续 502 实测与上游 Issue #182（2026-12-19）](../../raw/ai-coding-agents/2026-12-19-gemini-web2api-sleep-wake-http2-502-and-issue-182.md)
-> Updated: 2026-12-19
+> Sources: 本机 `gemini-web2api-go`（`http://127.0.0.1:8083`）排障实测与系统日志，2026-12-19；`zexadev/gemini-web2api-go` `v4.37.0`、`bogdanfinn/tls-client@v1.14.0` 与 `bogdanfinn/fhttp@v0.6.8` 源码直读，2026-12-19；GitHub Issue https://github.com/zexadev/gemini-web2api-go/issues/182，2026-12-19；本机 180 秒超时与跨重试累计耗时分诊实测，2026-12-20
+> Raw: [Gemini Web2API：WSL2 休眠唤醒后半开 HTTP/2 连续 502 实测与上游 Issue #182（2026-12-19）](../../raw/ai-coding-agents/2026-12-19-gemini-web2api-sleep-wake-http2-502-and-issue-182.md)；[Gemini Web2API：180 秒总超时、跨重试累计耗时与两类 context deadline exceeded 分诊实测（2026-12-20）](../../raw/ai-coding-agents/2026-12-20-gemini-web2api-request-timeout-and-long-tail-audit.md)
+> Updated: 2026-12-20
 
 ## Overview
 
@@ -15,6 +15,8 @@ Windows 宿主机睡眠唤醒后，若睡前几十秒内刚向 `gemini.google.co
 1. **检查扩展注册与同步状态**：运行 `/home/cpf/.local/bin/gemini-cookie-sync-deploy --verify`，确认 `files_ok: true`、`local_api_auth.status: 200`、`registered: true`、`disable_reasons: []` 以及近期同步计数正常增长（2026-12-19 故障时 24 小时同步 `77` 次，账号 `#18` 保持 `status=enabled`、`fail_count=0`、`cookie_count=27`）。
 2. **检查本地 IP slot 限流**：查询 `GET /admin/api/usage`，确认直连 slot 未顶满 `limit_rph=80`、`limit_rpm=30` 或 `limit_concurrent=5`（2026-12-19 11:57 读得 `rph=7/80`，12:06 读得 `rph=13/80`、`rpm=4/30`、`inflight=2/5`）。
 3. **独立新进程带同 Cookie 对照请求**：从 `data/gemini.db` 取出同一账号的 Cookie（不在终端打印明文），用独立 `curl` 或新起一个同款 `bogdanfinn/tls-client`（`profiles.Chrome_146`）进程请求 `https://gemini.google.com/app`。若新进程 1–2 秒即返回 HTTP/2 `200` 并提取出 `SNlM0e`（2026-12-19 实测独立 `curl` 耗时 `1.59` 秒、新进程 `tls-client` 带账号 `#18` Cookie 耗时 `1.735` 秒、`body_len=911762`、`has_SNlM0e=true`），而 8083 进程自身对 `accounts.google.com` 的 `[rotate]` 保活 1 秒成功、唯独对 `gemini.google.com` 连续卡满 180 秒，问题即锁定在 8083 进程内部的长连接复用。
+
+补充分界（2026-12-20）：本文只覆盖休眠唤醒后半开 HTTP/2 的连续 502（8 条 `取 XSRF 失败` 加 2 条 `awaiting headers`，均落在上述两个唤醒窗口）。若报错是裸 `context deadline exceeded` 或 `net/http: request canceled (Client.Timeout or context cancellation while reading body)`、发生在非唤醒时段且已有部分思考链输出，那是 180 秒单次总超时族（17 条），与休眠连接池无关，改查 [Gemini Web2API：180 秒总超时、跨重试累计耗时与两类 context deadline exceeded 分诊](gemini-web2api-request-timeout-and-triage.md)。两族在 `requests` 表里都记为 `status=502`、`total_ms=0`，只能靠错误文本与发生窗口区分。
 
 ## 两次同型故障窗口实测
 
@@ -57,12 +59,14 @@ Windows 宿主机睡眠唤醒后，若睡前几十秒内刚向 `gemini.google.co
 
 - **本机即时止损**：Windows 休眠唤醒后若立刻撞上 8083 连续超时，直接执行 `systemctl --user restart gemini-web2api.service` 清空旧连接池即可恢复，不必等待 15 分钟。
 - **依赖 API 边界与上游建议**：直读 `bogdanfinn/tls-client@v1.14.0/client_options.go` 确认 `TransportOptions` 未暴露 `http2.Transport` 的 `ReadIdleTimeout` / `PingTimeout`，只提供 `IdleConnTimeout`、`DisableKeepAlives` 和客户端级 `CloseIdleConnections()`。2026-12-19 提交的 [zexadev/gemini-web2api-go#182](https://github.com/zexadev/gemini-web2api-go/issues/182)（状态 `OPEN`，查重全部 `23` 条 open issue 及历史记录无重复）提出三项方向：
+- **2026-12-20 复核**：Issue #182 仍为 `OPEN`，0 评论；运行二进制与上游最新正式版均仍为 `v4.37.0`，未合入修复。
   1. **主建议**：直连路径遇到 `isUpstreamTimeout(err)` 时，对命中的 `tls_client.HttpClient` 调用 `CloseIdleConnections()` 并按指针比对从 `clientCache` 驱逐该条目（若有并发流占用旧连接，`len(cc.streams) > 0` 时单靠 `CloseIdleConnections()` 关不掉活跃连接，配合缓存驱逐可让后续请求新建连接）。
   2. **可选补充**：后续若 `tls-client` 暴露 `ReadIdleTimeout` 则开启 HTTP/2 PING 探活；或在 `getTLSClient()` / 后台监测墙钟相对单调时钟的跳跃，检测到休眠暂停后主动轮换直连客户端。
   3. **报错可观测性**：修复 `convXSRF`（`internal/app/conversation.go:370-382`）丢弃二次错误 `err2` 的行为。
 
 ## See Also
 
+- [Gemini Web2API：180 秒总超时、跨重试累计耗时与两类 context deadline exceeded 分诊](gemini-web2api-request-timeout-and-triage.md) — 非休眠单笔 180 秒截断与跨重试 `total_ms` 统计口径，与本文休眠半开连接族互补
 - [Gemini Web2API：Windows Chrome Cookie 自动同步与恢复](gemini-web2api-chrome-cookie-sync.md) — 排查 8083 故障时用来排除 Cookie 与扩展断联
 - [Gemini Web2API 本地 IP Slot 限流与 RPH 80 依据](gemini-web2api-rate-limit-and-ip-slots.md) — 区分本地限流 429 与上游超时 502
 - [uv-bun 多目标网关更新器：三服务接入与安全替换](uv-bun-multi-target-updater.md) — 运行二进制版本与同目录 Git 源码树分叉说明
