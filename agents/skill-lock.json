@@ -70,14 +70,14 @@
       "updatedAt": "2026-09-06T09:52:31.187Z"
     },
     "asd-ste100": {
-      "commit": "c2e068569684c6504d759b037529a4d08ae70888",
+      "commit": "d0840dcf1696a499e86b80a1f49af674b53f419c",
       "installedAt": "2026-10-24T07:57:31.304Z",
-      "skillFolderHash": "c2e068569684c6504d759b037529a4d08ae70888",
+      "skillFolderHash": "d0840dcf1696a499e86b80a1f49af674b53f419c",
       "skillPath": "SKILL.md",
       "source": "danyuchn/asd-ste100-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/danyuchn/asd-ste100-skill.git",
-      "updatedAt": "2026-12-19T03:41:09.272Z"
+      "updatedAt": "2026-12-20T03:37:06.841Z"
     },
     "ask-matt": {
       "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
@@ -130,14 +130,14 @@
       "updatedAt": "2026-12-13T04:49:19.233Z"
     },
     "book-to-skill": {
-      "commit": "47ebe3b06f741a4c751766adc3bb3ebf34a546ff",
+      "commit": "f42edd62ce7d4839dd73e1ecd25aa513d287dcae",
       "installedAt": "2026-08-17T13:12:19.212Z",
-      "skillFolderHash": "47ebe3b06f741a4c751766adc3bb3ebf34a546ff",
+      "skillFolderHash": "f42edd62ce7d4839dd73e1ecd25aa513d287dcae",
       "skillPath": "SKILL.md",
       "source": "virgiliojr94/book-to-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/virgiliojr94/book-to-skill.git",
-      "updatedAt": "2026-12-19T03:41:09.350Z"
+      "updatedAt": "2026-12-20T03:37:06.935Z"
     },
     "bro": {
       "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
@@ -454,15 +454,15 @@
       "updatedAt": "2026-12-13T04:49:19.251Z"
     },
     "humanizer": {
-      "commit": "a7d8ee075f06e624024beac0d4485b179a5e16ab",
+      "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
       "installedAt": "2026-09-02T12:55:58.315Z",
       "pluginName": "humanizer",
-      "skillFolderHash": "a7d8ee075f06e624024beac0d4485b179a5e16ab",
+      "skillFolderHash": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
       "skillPath": "SKILL.md",
       "source": "blader/humanizer",
       "sourceType": "github",
       "sourceUrl": "https://github.com/blader/humanizer.git",
-      "updatedAt": "2026-12-13T08:30:31.463Z"
+      "updatedAt": "2026-12-20T03:37:06.955Z"
     },
     "i-have-adhd": {
       "commit": "cac5dd3efd9edbc241056c5059e0d7cf6da89311",
@@ -601,13 +601,14 @@
       "updatedAt": "2026-04-26T12:08:03.861Z"
     },
     "karpathy-llm-wiki": {
+      "commit": "eafcc77001e496cc43499e4923b663aec722c813",
       "installedAt": "2026-04-17T12:58:10.544Z",
-      "skillFolderHash": "eafcc77001e496cc43499e4923b663aec722c813",
+      "skillFolderHash": "305d3c1974158554a9019f99303fd83f29f7fc34",
       "skillPath": "SKILL.md",
       "source": "astro-han/karpathy-llm-wiki",
       "sourceType": "github",
       "sourceUrl": "https://github.com/astro-han/karpathy-llm-wiki.git",
-      "updatedAt": "2026-08-19T15:08:38.661Z"
+      "updatedAt": "2026-12-20T03:40:53.293Z"
     },
     "ketchup": {
       "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
@@ -679,13 +680,14 @@
       "updatedAt": "2026-12-05T16:48:04.833Z"
     },
     "mao-zedong-perspective": {
+      "commit": "4376a65020b1fd96af65052ccd30accaddedc3f1",
       "installedAt": "2026-08-15T02:56:17.962Z",
-      "skillFolderHash": "4376a65020b1fd96af65052ccd30accaddedc3f1",
+      "skillFolderHash": "7da35ba15cfa2045e9cdfffb3a82f7aef7625b31",
       "skillPath": "SKILL.md",
       "source": "leezythu/maoxuan-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/leezythu/maoxuan-skill.git",
-      "updatedAt": "2026-08-19T15:08:56.717Z"
+      "updatedAt": "2026-12-20T03:40:53.304Z"
     },
     "mass-line": {
       "installedAt": "2026-08-15T06:30:38.414Z",
