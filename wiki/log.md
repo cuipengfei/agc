@@ -4241,3 +4241,13 @@
 
 ## [2026-12-19] lint | 728 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 2 份 raw、新建 1 篇 wiki、更新 1 篇 wiki 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `728 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次新增与更新的两篇 `wiki/omp-turn/` 文章单独检查均为 `0` suspect。
+
+## [2026-12-20] ingest | AI 时代软件工程基本功书单（95 本）与实证依据专题
+- Disposition: New
+- Raw: raw/software-fundamentals-reading/2026-12-20-industry-figures-and-95-books-catalog.md; raw/software-fundamentals-reading/2026-12-20-empirical-papers-and-debates.md; raw/software-fundamentals-reading/2026-12-20-local-benchmark-and-limits.md
+- Created: wiki/software-fundamentals-reading/ai-era-fundamentals-book-list.md; wiki/software-fundamentals-reading/evidence-contradictions-and-limits.md
+- Updated: wiki/index.md
+- 要点：新建独立专题 `software-fundamentals-reading/`；零删减沉淀 91 本业界基本功重排全量书单（补齐出版社核验作者与出版日期，收口 *Tidy First?* 2023-10-17/2023-11-03、*Systemantics* 1975/1977、*Release It!* 2e 2018-01 口径，区分 Sam Newman 明推 2 书+2 论文与节目页 References 提及）并单列本仓既有 `wiki/` 与 skill 线索补录 4 本（*Building Evolutionary Architectures*、*Your Code as a Crime Scene*、*An Introduction to Cybernetics*、*Head First Software Architecture*，全单 95 本）；另成姊妹篇汇总 8 篇 2024–2026 arXiv 实证论文、Ousterhout vs. Uncle Bob 辩论、三组核心分歧、推荐者路径依赖与商业激励审计，以及本机 15 轮小样本对照（`deepseek-v4.1-flash-fast`，每组 n=3）的过程指标与过设计教训。
+
+## [2026-12-20] lint | 728 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 3 份 raw、新建 2 篇 wiki 并更新 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `728 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次新增的两篇 `wiki/software-fundamentals-reading/` 文章单独检查均为 `0` suspect。

@@ -946,3 +946,12 @@ Karpathy LLM Wiki 模式的结构、论证与标准化（OKF），以及沿该�
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [Rusty Teams：架构、功能对齐与性能边界](rusty-teams/overview-and-performance.md) | 隐藏浏览器借 MSAL token + 原生 Graph/ic3/Trouter/libwebrtc 架构、ROADMAP 87 % 对齐与 6 项缺失/Out of scope 边界、v0.9.0 三平台产物矩阵、Windows/Linux/macOS 内存 park 与 sleep 实测及与官方 Teams 963 MB 空闲基线对照 | 2026-12-15 |
+
+## software-fundamentals-reading
+
+AI 时代软件工程基本功书单、业界人物推荐归因与实证依据。
+
+| Article | Summary | Updated |
+|---------|---------|---------|
+| [AI 时代软件工程基本功书单（全量 95 本重排）](software-fundamentals-reading/ai-era-fundamentals-book-list.md) | 跨 20 余位业界代表人物汇集的 91 本全量重排书单加本仓既有线索补录 4 本（共 95 本，零删减）；五档分层、出版社核验作者与出版日期、Sam Newman 明确推荐 vs References 边界与 TDFlow 实证口径 | 2026-12-20 |
+| [基本功重排的实证依据、核心矛盾与边界](software-fundamentals-reading/evidence-contradictions-and-limits.md) | 8 篇 2024–2026 SE 实证论文对照（SlopCodeBench、CodeTaste、TDFlow、Cohesion & Coupling、MSR '26 等）、Ousterhout vs. Uncle Bob 辩论、三组核心路线分歧、推荐者路径依赖与商业激励审计及 15 轮本机小样本实验边界与过设计教训 | 2026-12-20 |
