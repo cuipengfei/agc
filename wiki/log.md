@@ -4251,3 +4251,14 @@
 
 ## [2026-12-20] lint | 728 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 3 份 raw、新建 2 篇 wiki 并更新 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `728 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次新增的两篇 `wiki/software-fundamentals-reading/` 文章单独检查均为 `0` suspect。
+
+## [2026-12-20] ingest | 2026 年 coding agent 循环架构对照与原生逐轮 Advisor 生态
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-20-coding-agent-loop-and-orchestration-innovations.md; raw/ai-coding-agents/2026-12-20-first-class-per-turn-advisor-survey.md; raw/omp-turn/2026-12-20-omp-19-8-4-outer-inner-loop-and-advisor-model-audit.md
+- Created: wiki/ai-coding-agents/coding-agent-loop-architectures-2026.md
+- Updated: wiki/ai-coding-agents/short-feedback-loop-advisors.md; wiki/omp-turn/turn-run-and-midrun-messaging.md; wiki/omp-turn/session-history-continuation-and-long-runs.md; wiki/index.md
+- 要点：七条循环与外层调度创新路线（Qwen Code roundId 事件总线 20 文件 6,237 行、OpenHands 20 事件窗口五类卡滞熔断、Codex App Server 全双工 JSON-RPC 与 turn/steer、Claude Code Stop/StopFailure/Interrupt 三钩子与 Opus 4.5 后删外环、Ralph 暴力重启与 800000 tokens / $6000 二手自报及 Karan 本人 5 轮 $3.56 与 500K 热冷缓存对照的出处纠正、Restate/Letta、Cursor/Gas Town 与 heise 实测）；原生一等公民逐轮 Advisor 基本仅 OMP，Claude Code /advisor 2027-01 下线、Codex Guardian 仅审批 fail-close、OMO Kibitzer 仅记忆召回、Hermes PR 60798 CLOSED 未合并；OMP agent-loop.ts:1535-1539,2050-2092 内外双层循环与三队列分流；单场 Advisor 分模型快照按 2026-12-20T04:02:04Z 记录并注明会话进行中数字漂移。
+
+## [2026-12-20] lint | 728 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 3 份 raw、新建 1 篇 wiki 并更新 3 篇 wiki 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `728 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次涉及的 4 篇文章单独检查均为 `0` suspect。
+- 凭据检查：对本次涉及的 9 个 raw/wiki 文件运行 `gitleaks detect --no-git --config .gitleaks.toml` 均为 `no leaks found`；自定义模式扫描命中的 3 处 `ghu_` 均位于 `wiki/index.md` 与 `wiki/log.md` 的既有描述性文字（说明 `ghu_` 为一种鉴权方式名），非本次写入引入的真实凭据。`git diff --check` 无输出；`raw/` 与 `wiki/` 下 0 个 symlink。

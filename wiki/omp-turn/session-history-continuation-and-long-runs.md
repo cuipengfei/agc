@@ -1,8 +1,8 @@
 # OMP 历史会话续行实证与长时自主运行分析
 
-> Sources: 本机 `/home/cpf/.omp/agent/sessions/` 历史 JSONL 全量清洗与父子树核验扫描, 2026-12-19; 本机安装包 `@oh-my-pi/pi-coding-agent` 19.8.4、`pi-agent-core` 19.8.4、`pi-ai` 19.8.4 源码直读, 2026-12-19
-> Raw: [本机 OMP 历史会话客户端续行与长时自主运行实证审计摘录](../../raw/omp-turn/2026-12-19-local-sessions-continuation-and-long-runs-audit.md); [OMP 19.8.4 客户端续行机制分类与持久化边界源码摘录](../../raw/omp-turn/2026-12-19-omp-19-8-4-continuation-pipeline-source.md)
-> Updated: 2026-12-19
+> Sources: 本机 `/home/cpf/.omp/agent/sessions/` 历史 JSONL 全量清洗与父子树核验扫描, 2026-12-19; 本机安装包 `@oh-my-pi/pi-coding-agent` 19.8.4、`pi-agent-core` 19.8.4、`pi-ai` 19.8.4 源码直读, 2026-12-19; 当前会话与 `__advisor.default.jsonl` 旁路日志直读, 2026-12-20
+> Raw: [本机 OMP 历史会话客户端续行与长时自主运行实证审计摘录](../../raw/omp-turn/2026-12-19-local-sessions-continuation-and-long-runs-audit.md); [OMP 19.8.4 客户端续行机制分类与持久化边界源码摘录](../../raw/omp-turn/2026-12-19-omp-19-8-4-continuation-pipeline-source.md); [OMP 19.8.4 内外双层循环源码摘录与单场 Advisor 分模型审查快照](../../raw/omp-turn/2026-12-20-omp-19-8-4-outer-inner-loop-and-advisor-model-audit.md)
+> Updated: 2026-12-20
 
 ## Overview
 
@@ -98,6 +98,25 @@
 | 案例 3（2026-11-21，`agc` Tern 287 轮） | 主会话 2 小时内 **0 条** | 旁路日志 `__advisor.default.jsonl` 证实 Advisor 在后台同步跑了 **257 轮**（`read` 40、`grep` 13、`glob` 6、`bash` 2）并产出 **7 条非阻断意见**（3 `concern` + 4 `nit`、0 `blocker`），全程未打断主线程；用户稍后手动 `/continue` 时，Advisor 在 L3219 发出首个 `blocker` 拦住未授权的线上服务热替换 |
 
 上述 7 月、10 月、11 月三场表现出的中途打断门槛收紧，在时间线上与 [OMP Advisor Concern 投递策略](../omp-config/advisor-concern-delivery-policy.md) 记录的 8–9 月 `deferredNotes` 暂存与 blocker-only 演进相呼应；本次未回查 11 月 21 日进程当时生效的 `advisor.*` 用户配置快照，因此仅记为时间线与现象呼应，不把该单场零打断直接归因于某一项单独配置。
+
+## 单场对照组：同一 Advisor 上下文下的分模型审查表现
+
+对上述三场之外的本次会话（`/home/cpf/.omp/agent/sessions/-code-inside-agc/2026-12-19T04-36-11-185Z_01a28c96-0331-7507-a035-3668b88ad78f.jsonl`），直读主会话与其 `__advisor.default.jsonl` 旁路日志，得到一组同任务、同增量喂料下的分模型对照。
+
+> 快照时点会话尚未结束，此后新增的 advise 与投递不计入本节；用终局日志复核时若数字更大属预期漂移，不是矛盾。
+
+快照时刻为 `2026-12-20T04:02:04Z`。
+
+| 模型 | 旁路 assistant 轮次 | `advise` 严重度分布 | 主要工具动作 |
+|---|---|---|---|
+| `copilot-api/gpt-6.1-terra` | 45 | 4 `blocker` + 1 `concern`，0 `nit` | `read` 19、`grep` 11 |
+| `sensenova/glm-5.3` | 55 | 4 `nit` | `grep` 2、`read` 2 |
+| `aistudio-local/gemini-4-hydrogen` | 24 | 2 `nit` | `read` 16、`eval` 1 |
+| `gemini-web-local/gemini-4-hydrogen` | 12 | 1 `concern` | `read` 3 |
+
+快照时刻旁路 `advise()` 共 12 次，主会话收到 `custom_message(customType="advisor")` 投递 12 条。四位 `blocker` 全部由 `gpt-6.1-terra` 发出，先后拦截统计口径混用、源码六阶段顺序写反、观测写成因果与时间戳语义写串；它发的另 1 条 `concern` 拦的是 `followUp` 证据强度。`gemini-web-local/gemini-4-hydrogen` 的 1 条 `concern` 纠正了 Ralph 循环 token 数字的出处归属。`nit` 全部来自 `sensenova/glm-5.3` 与 `aistudio-local/gemini-4-hydrogen`，内容多为点评或迟到建议。
+
+这是单场实证，只记录投递与采纳事实（每条 `blocker` 后主会话都实际改动了对应内容），没有关闭 Advisor 的对照实验，不对模型能力作普遍化结论。行业层面的同类机制格局见 [逐轮 Advisor 短反馈闭环](../ai-coding-agents/short-feedback-loop-advisors.md)。
 
 ## See Also
 

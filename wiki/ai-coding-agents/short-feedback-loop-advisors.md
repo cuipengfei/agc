@@ -1,12 +1,14 @@
 # Coding Agent 的短反馈闭环：逐轮 Advisor
 
-> Sources: OMP 源码调查，2026-09-05；Pi Advisor，Unknown；Pi OMP-like Advisor，Unknown；DSH Advisor，Unknown
-> Raw: [OMP Advisor 源码调查](../../raw/omp-slash-commands/2026-09-05-scout-collaboration.md); [OMP CLI Advisor 选项](../../raw/ai-coding-agents/2026-09-05-cli-help-recursive-survey.md); [Pi Advisor](../../raw/ai-coding-agents/2026-09-10-pi-advisor.md); [Pi OMP-like Advisor](../../raw/ai-coding-agents/2026-09-10-pi-omplike-advisor.md); [DSH Advisor](../../raw/ai-coding-agents/2026-09-10-dsh-advisor.md)
-> Updated: 2026-09-10
+> Sources: OMP 源码调查，2026-09-05；Pi Advisor，Unknown；Pi OMP-like Advisor，Unknown；DSH Advisor，Unknown；联网调研与 GitHub CLI 直查（Codex Guardian、Claude Code /advisor、Pi/OpenCode 插件、Hermes PR 60798）, 2026-12-20
+> Raw: [OMP Advisor 源码调查](../../raw/omp-slash-commands/2026-09-05-scout-collaboration.md); [OMP CLI Advisor 选项](../../raw/ai-coding-agents/2026-09-05-cli-help-recursive-survey.md); [Pi Advisor](../../raw/ai-coding-agents/2026-09-10-pi-advisor.md); [Pi OMP-like Advisor](../../raw/ai-coding-agents/2026-09-10-pi-omplike-advisor.md); [DSH Advisor](../../raw/ai-coding-agents/2026-09-10-dsh-advisor.md); [原生一等公民逐轮 Advisor 生态调研摘录](../../raw/ai-coding-agents/2026-12-20-first-class-per-turn-advisor-survey.md); [OMO Native Kibitzer 机制与模型路由直读证据](../../raw/oh-my-openagent-omo/2026-09-27-kibitzer-dream-mechanisms.md)
+> Updated: 2026-12-20
 
 ## 概览
 
-短反馈闭环指：主模型完成一轮工作后，第二模型自动审查这一轮，并把 advice 回流同一 session，供主模型下一轮修正。严格按这个定义，当前资料确认的实现有 OMP Advisor、Pi `pi-advisor`、Pi `pi-omplike-advisor` 和 DSH `dsh-advisor`。
+短反馈闭环指：主模型完成一轮工作后，第二模型自动审查这一轮，并把 advice 回流同一 session，供主模型下一轮修正。
+
+2026-12-20 补充区分两种落地形态：**原生一等公民**（harness 内部自带）与**社区插件移植**（外部扩展实现）。原生内置且严格同类的，截至 2026 年底基本只有 OMP Advisor 一家；其余严格同类实现都在插件层，且多数直接移植 OMP 逻辑。
 
 ## 定义
 
@@ -19,23 +21,41 @@
 
 普通 reviewer、并行 subagent、一次性 diff/PR review、CI/test-only retry 不归入本模式。
 
-## 四个严格同类实现
+## 严格同类实现：原生与插件两层
 
-### OMP Advisor
+### 原生一等公民：基本只有 OMP
 
 OMP 的 `/advisor` 描述为第二模型逐轮审查并注入 notes。`omp --advisor` 启用 Advisor runtime，CLI 描述同样明确为被动审查每一轮并注入 notes。Advisor 的角色是旁审者，主 agent 继续负责执行。
 
-### Pi `pi-advisor`
+OMP 把 `/advisor` 与第二模型逐轮旁审做成 harness 内部能力。横向评测（State of CLI Coding Agents, Mid-2026）的 Second-model oversight 一行仅 OMP 标 Yes，多数主流 CLI 标 No。另有小众 Finch 自称内置「带收敛门的多角色对抗批评循环」，属单源自述，未读源码。
+
+### 社区插件移植（严格同类但非原生）
+
+#### Pi `pi-advisor`
 
 `pi-advisor` 在每个主 agent turn 后运行第二模型。Advisor 可以读取用户提示、assistant 消息、工具调用和工具结果，并使用隔离的只读工具检查项目；它可以发出 `nit`、`concern` 或 `blocker` 建议，但不能编辑文件、执行命令或改变 session 状态。
 
-### Pi `pi-omplike-advisor`
+#### Pi `pi-omplike-advisor`
 
 这是 OMP Advisor 在 Pi 公共 extension 接口上的移植版。它按每轮 transcript delta 审查主 agent，并将建议放入 pending queue，在 turn 边界或 review 完成时 flush。高严重度建议会先暂存并由下一次 review 重新确认，以降低异步建议过时的风险。
 
-### DSH `dsh-advisor`
+另有 `@ian-pascoe/pi-advisor`：`"turn"` 默认模式在每次非只读 turn 后审查，支持 `nit` / `concern` / `blocker` 三档，Concern 与 Blocker 可在 agent 仍运行时转向。
+
+#### DSH `dsh-advisor`
 
 `dsh-advisor` 是 DeepSeek Harness plugin。它为每个 session 使用独立 reviewer model，审查每个 stepped turn，并把 `nit`、`concern` 或 `blocker` 注入原 session。它只提供建议，不批准或拒绝主 agent 动作，也不会递归审查自己的 advice。
+
+#### OpenCode V2 `Kayphoon/opencode-advisor`
+
+自称「OMP-style Watchdog Advisor plugin for OpenCode V2 with read-only tools and anti-loop safety」，按每轮或每 N 轮审查增量 delta。对照 `hareeshkar/opencode-advisor` 只在被问时运行，不自动逐轮，不计入严格同类。
+
+#### Claude Code 外挂 Kibitz
+
+在后台跑 Codex 盯 Claude Code 的工具调用与 diff，往对话丢非阻断评论，不做裁决、不阻断，由 Claude 自己决定取舍。属外挂而非原生。
+
+#### Hermes Agent PR 60798（已关闭未合并）
+
+`feat(plugins): add advisor plugin — persistent second-model review` 想把逐轮三档 Advisor 做成官方内置插件，但 GitHub CLI 直查状态为 `CLOSED`、`mergedAt: null`（创建于 2026-07-08），不能算已有原生实现。PR 正文描述的 advisor 为无状态 reviewer，每轮后跑独立模型，`[NIT]` / `[CONCERN]` / `[BLOCKER]` 三档，concern 与 blocker 用 hold-and-reconfirm 模式。
 
 ## 共同结构
 
@@ -60,18 +80,23 @@ advice 回流同一 session
 
 ## 不纳入的相邻机制
 
-- Claude Code Advisor 是关键时刻的按需咨询，不是每轮自动审查。
-- OpenHands Critic 是完成或评估节点后的 follow-up，不是逐轮 Advisor。
-- MetaGPT 的代码审查失败后重写属于阶段级循环。
-- Codex、Cursor、Junie、Devin 的现有材料主要是 diff、PR、hook、审批或显式 review。
-- 普通 reviewer、并行 subagent 和 CI/test loop 缺少本定义要求的逐轮第二模型回流。
+- **Claude Code `/advisor`（Advisor Tool）**：关键时刻的按需咨询，不是每轮自动审查；且官方已标注 deprecated，2027 年 1 月起下线。
+- **OpenAI Codex CLI Guardian**：`approvals_reviewer = "auto_review"` 确为原生内置双模型审查，但只审命令执行、文件改动、网络/MCP 授权与委派子代理审批等权限安全问题，出错 fail-close；不审代码逻辑、不逐轮挑错。
+- **OMO Native Kibitzer**：原生常驻第二 agent loop，但 5 个只读工具、Nudge ≤200 字符、只陈述笔记事实、禁指示 agent、禁评论决策，注入块明写「仅供参考，你当前的任务不变」——是记忆召回助手，不是代码审查 Advisor。
+- **Finch**：小众 harness 自称内置对抗批评收敛循环，单源未核实源码，单列不并入严格同类。
+- **Amp Oracle**：卡壳时手动咨询强模型，非自动逐轮盯梢。
+- **Aider Architect Mode**：两模型顺序分工（出方案 / 改代码），无逐轮复核。
+- OpenHands Critic、MetaGPT 阶段级 code review、Codex / Cursor / Junie / Devin 的一次性 diff / PR / hook / 显式 review、普通 reviewer、并行 subagent 与 CI/test loop，均不满足逐轮第二模型回流的定义。
 
 ## 结论
 
-OMP Advisor 不是唯一实现，但这种短反馈闭环仍然少见。当前已确认的严格同类集中在 OMP、Pi 和 DSH 生态；主流 coding agent 更多提供一次性 review、按需咨询、任务级 critic 或确定性测试反馈。
+OMP Advisor 不是唯一实现，但把逐轮第二模型审查做成原生一等公民的，截至 2026 年底仍基本只有 OMP。严格同类其余实现集中在 Pi、OpenCode、DSH 与 Claude Code 外挂层，多数直接移植 OMP 逻辑；主流 harness 更多提供一次性 review、按需咨询、审批守门、任务级 critic 或确定性测试反馈。
 
 ## See Also
 
+- [2026 年 Coding Agent 循环与外层调度架构对照](coding-agent-loop-architectures-2026.md)
+- [OMP 历史会话续行实证与长时自主运行分析](../omp-turn/session-history-continuation-and-long-runs.md)
+- [OMO 独立版与插件版（Kibitzer 定位）](omo-native-vs-plugin.md)
 - [OMP 内置 Slash 命令全表](../omp-slash-commands/builtin-slash-commands.md)
 - [Reviewer Blind Spots](../harness-engineering/reviewer-blind-spots.md)
 - [四 Agent CLI 能力面对比](cli-capability-surface.md)

@@ -1,8 +1,8 @@
 # OMP Turn、Run 与中途消息投递模式
 
-> Sources: 本机 OMP 19.0.1 源码直读, 2026-11-21; oh-my-pi GitHub 提交记录, 2026-11-16 与 2026-05-22; 本机安装包 @oh-my-pi/pi-coding-agent 19.4.9 的收尾续行守卫与限制源码直读, 2026-12-08; can1357/oh-my-pi v19.8.2 Release Notes 与本机 19.8.2 配置快照, 2026-12-18; 本机安装包 @oh-my-pi/pi-coding-agent 19.8.4、pi-agent-core 19.8.4、pi-ai 19.8.4 客户端续行机制源码直读, 2026-12-19
-> Raw: [turn 与 run 生命周期源码摘录](../../raw/omp-turn/2026-11-21-omp-turn-lifecycle-source.md); [中途消息投递模式源码摘录](../../raw/omp-turn/2026-11-21-omp-midrun-message-modes-source.md); [收尾续行机制与各自限制](../../raw/omp-turn/2026-12-08-continuation-mechanisms-and-limits.md); [OMP 19.8.4 客户端续行机制分类与持久化边界源码摘录](../../raw/omp-turn/2026-12-19-omp-19-8-4-continuation-pipeline-source.md); [各模式系统指令对照](../../raw/omp-modes/2026-11-02-mode-system-instructions.md); [workflowz 运行时与生命周期源码摘录](../../raw/omp-modes/2026-10-27-workflowz-runtime-source-excerpts.md); [OMP advisor 18.2.6 运行时语义核验摘录](../../raw/omp-config/2026-09-19-advisor-runtime-18-2-6.md); [OMP v19.8.0 至 v19.8.2 Release Notes](../../raw/omp/2026-12-18-omp-release-19-8-0-to-19-8-2.md); [OMP 19.7.1 至 19.8.2 本机配置与交互面差异摘录](../../raw/omp-config/2026-12-18-omp-config-diff-19-7-1-to-19-8-2.md)
-> Updated: 2026-12-19
+> Sources: 本机 OMP 19.0.1 源码直读, 2026-11-21; oh-my-pi GitHub 提交记录, 2026-11-16 与 2026-05-22; 本机安装包 @oh-my-pi/pi-coding-agent 19.4.9 的收尾续行守卫与限制源码直读, 2026-12-08; can1357/oh-my-pi v19.8.2 Release Notes 与本机 19.8.2 配置快照, 2026-12-18; 本机安装包 @oh-my-pi/pi-coding-agent 19.8.4、pi-agent-core 19.8.4、pi-ai 19.8.4 客户端续行机制源码直读, 2026-12-19 与 2026-12-20
+> Raw: [turn 与 run 生命周期源码摘录](../../raw/omp-turn/2026-11-21-omp-turn-lifecycle-source.md); [中途消息投递模式源码摘录](../../raw/omp-turn/2026-11-21-omp-midrun-message-modes-source.md); [收尾续行机制与各自限制](../../raw/omp-turn/2026-12-08-continuation-mechanisms-and-limits.md); [OMP 19.8.4 客户端续行机制分类与持久化边界源码摘录](../../raw/omp-turn/2026-12-19-omp-19-8-4-continuation-pipeline-source.md); [OMP 19.8.4 内外双层循环源码摘录与单场 Advisor 分模型审查快照](../../raw/omp-turn/2026-12-20-omp-19-8-4-outer-inner-loop-and-advisor-model-audit.md); [各模式系统指令对照](../../raw/omp-modes/2026-11-02-mode-system-instructions.md); [workflowz 运行时与生命周期源码摘录](../../raw/omp-modes/2026-10-27-workflowz-runtime-source-excerpts.md); [OMP advisor 18.2.6 运行时语义核验摘录](../../raw/omp-config/2026-09-19-advisor-runtime-18-2-6.md); [OMP v19.8.0 至 v19.8.2 Release Notes](../../raw/omp/2026-12-18-omp-release-19-8-0-to-19-8-2.md); [OMP 19.7.1 至 19.8.2 本机配置与交互面差异摘录](../../raw/omp-config/2026-12-18-omp-config-diff-19-7-1-to-19-8-2.md)
+> Updated: 2026-12-20
 
 ## Overview
 
@@ -33,6 +33,16 @@ OMP 中 `turn` 是一次模型 HTTP 响应及其产生的工具调用和结果�
 非 Goal 模式下，模型自主决定每一步调用什么工具。外层 `while (true)` 循环没有预设最大步数上限。只要模型在每个 `turn` 的响应中继续输出 `toolCall`，OMP 执行完工具就会自动开启下一个 `turn`。
 
 `onBeforeYield` 是宿主在模型停止后的最后一个续行检查点（`agent-loop.ts:1901-1902`）。如果 OMP 需要注入续行指令（例如 JEV decision API 判定模型提前停止），通过 `config.onBeforeYield` 或 `followUp` 队列实现。
+
+## 内层循环、外层循环与会话层三层分工
+
+把单次模型循环再拆开看，`19.8.4` 的 `pi-agent-core/src/agent-loop.ts` 实际是内外两层嵌套，外面再接会话层：
+
+- **内层（`agent-loop.ts:1537-1539`，`while (hasMoreToolCalls || pendingMessages.length > 0)`）**：连续跑工具调用与实时插话 `steering`。每轮结束时（`agent-loop.ts:2050-2066`），若还要继续调工具，把 `work` 档非打断旁注 `resolveAsides(getAsideMessages("work"))` 与 `steering` 合并成下一轮输入；若模型准备停下，则只留 `steering`，故意把 `aside` 留给外层——源码注释明写这是为了防止一条被动旁注抢在 `followUp` 之前单独多触发一轮。
+- **外层（`agent-loop.ts:1535` 注释 `Outer loop: continues when queued follow-up messages arrive after agent would stop`，随后 `while (true)`）**：内层退出后运行 `onBeforeYield`，补 poll 一次 `steering`（防止插话在 `onBeforeYield` 执行期间落入队列而滞留），再一次性拉取 `stop` 档旁注与 `followUp`（`agent-loop.ts:2077-2092`）。三类任一非空就 `continue` 重启内层，全空才 `break` 退出本次模型循环。
+- **会话层（`pi-coding-agent/src/session/agent-session.ts`）**：两层都退出后才接管错误重试、压缩、停后守卫与 `agent_pause` 异步唤醒。
+
+行业归属上，内层工具循环与外层会话编排是主流 coding agent 的通用职责；把单次模型循环再分成内外两层来隔开 `steering` / `followUp` / `aside` 三套优先级队列，属于 Pi / OMP 家族特有实现。它与方法论上的「双层循环（外层 PDCA 规划 + 内层操控循环）」同名不同义，后者是任务设计框架。完整对照见 [2026 年 Coding Agent 循环与外层调度架构对照](../ai-coding-agents/coding-agent-loop-architectures-2026.md)。
 
 ## 谁决定生命周期事件与循环推进
 
@@ -125,6 +135,7 @@ aside 队列没有用户键盘入口，由三类调用方使用：子代理 IRC 
 ## See Also
 
 - [OMP 历史会话续行实证与长时自主运行分析](session-history-continuation-and-long-runs.md)
+- [2026 年 Coding Agent 循环与外层调度架构对照](../ai-coding-agents/coding-agent-loop-architectures-2026.md)
 - [OMP Advisor Concern 投递策略](../omp-config/advisor-concern-delivery-policy.md)
 - [OMP 内建工具全集、会话暴露边界与内部地址空间](../omp-tools/builtin-tools-and-internal-urls.md)
 - [OMP 工具调用循环防护与 exemptTools](../omp-config/tool-call-loop-guard.md)
