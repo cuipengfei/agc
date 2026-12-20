@@ -1,0 +1,91 @@
+---
+name: read-book
+description: 人机分工精读技术书：按章切书、验货砍页、Plannotator 批注裸读、反讨好对线、按需代码对照与 3 条手写产出。
+disable-model-invocation: true
+---
+
+本 skill 编排一本技术书的端到端精读流程。AI 负责切章、摊出章节验货表、提供反讨好（disconfirming）对线与按需代码对照（anchor）；人负责给筛选标尺（ruler）、决定跳过哪些章、独立读完核心章并手写 3 条产出（takeaway）。
+
+编写或更新 `map.md`、`ai-index.md`、`memo.md`、`takeaways.md`，以及执行阶段 2 反讨好对线前，先读取 [`references/formats.md`](references/formats.md)。
+
+## 存储位置与边界
+
+- **本机工作区（已被 `.gitignore` 忽略）**：`local/reading/<book-slug>/`
+  - `source/`：原始无 DRM 书籍文件（EPUB / PDF）
+  - `chapters/`：按章切好的 Markdown 正文（`01-<slug>.md` …）
+  - `toc.json`：切章元数据与篇幅占比清单
+  - `ai-index.md`：只给 AI 当全书背景的每章 2–3 句索引，放在 `local/` 避免用户审 `map.md` 时被剧透
+- **Git 追踪区**：`reading/<book-slug>/`
+  - `map.md`：源文件指纹、章节清单、用户标尺与 4 列章节验货表（A 精读 / B 备查 / C 跳过 + 完成状态）
+  - `memo.md`：每章收尾压缩的 5–10 行争论备忘，用于跨章与跨会话接力
+  - `takeaways.md`：用户亲手写的每章 3 条极简产出
+- **检索 `local/reading/` 必须绕开 `.gitignore`**：按具体路径直接 `read`，或在 `grep`/`glob` 中显式传 `gitignore: false`。
+- **进 Git 文本的版权与隐私规矩**：`map.md`、`memo.md`、`takeaways.md` 一律用归纳语言和章节标题定位；引用原书文字单处控制在 1–2 句短语以内。Plannotator 回传的批注往往附带整段原句，写进 `memo.md` 或 `takeaways.md` 前先压缩转述。对照外部私有仓库代码时，只写抽象后的设计教训，去掉真实源码块、内部主机名、IP 与专有业务标识。
+
+## 入口路由
+
+根据用户参数与磁盘状态直接进入对应阶段：
+
+1. **传入新书文件路径（EPUB / PDF / Markdown 目录）** → 进入**阶段 0**。
+2. **传入已有 `<book-slug>` 或未带参数** → 检查 `reading/` 下已有的 `map.md`（若有多本且未指定，让用户选一本）：
+   - `map.md` 尚未经用户确认 → 回到阶段 0 打开 `map.md` 确认档位；
+   - `local/reading/<slug>/chapters/` 缺失（例如换机后首次续读）→ 提示用户把 `map.md` 头部记录的同版源文件放入 `local/reading/<slug>/source/` 并重跑切章脚本对齐路径；
+   - 正常续读 → 读取 `reading/<slug>/map.md`、`reading/<slug>/memo.md` 与 `local/reading/<slug>/ai-index.md`，定位用户指定章节或下一未完成的 **A 级章**，进入**阶段 1**（若用户已离线读完并直接带来问题，跳到**阶段 2**）。
+3. **用户要求把全书或某主题沉淀进 `wiki/`** → 直接转交仓库现有的 `.agents/skills/wiki-session-extract/SKILL.md` 产出入库提案，不在本 skill 内另写 `raw/` 或 `wiki/`。
+
+## 阶段 0：切章与验货砍页（Triage）
+
+1. **执行切章**：运行本 skill 自带的切章脚本：
+   ```bash
+   python3 .agents/skills/read-book/scripts/split_book.py <input-path> --slug <book-slug>
+   ```
+   - 复杂双栏、公式或表格密集的 PDF 改加 `--pdf-engine docling`（通过 `uv run --with docling` 按需转换）。
+   - 需要覆盖已有切章时显式加 `--overwrite`。
+   - **完成条件**：脚本返回码 0，输出 `toc.json` 且 `local/reading/<slug>/chapters/` 存在全部章节文件。
+2. **收集筛选标尺（ruler）**：若用户调用时未提供，用一条简短消息问齐 3 项——已熟领域、读这本书想解决的具体问题、愿意投入的时间预算。已提供则直接跳过。
+3. **逐章验货（不只看标题）**：读取 `toc.json` 获取准确篇幅占比（`share_pct`），并逐章抽读小节标题与正文中段，按 [`references/formats.md`](references/formats.md) 生成：
+   - `reading/<slug>/map.md`（只放验货表与源文件指纹，不写剧透正文摘要）；
+   - `local/reading/<slug>/ai-index.md`（每章 2–3 句背景索引，仅供 AI 跨章参考）。
+4. **用户拍板砍页**：用 `plannotator` 打开验货表：
+   ```bash
+   plannotator annotate --target reading/<book-slug>/map.md --gate
+   ```
+   等待用户批注调整档位或点 Approve。若收到改档位批注，立即更新 `map.md` 并确认最终清单；若用户直接关闭窗口（`dismissed` 或关闭标签页），简短确认并停下，不推进到阶段 1。
+   - **完成条件**：用户明确批准 `map.md` 的 A/B/C 档位清单。
+
+## 阶段 1：人读单章原文
+
+默认用 Plannotator 打开当前选定章节：
+
+```bash
+plannotator annotate --target local/reading/<book-slug>/chapters/<chapter-file>.md --gate
+```
+
+- 提示用户按自然习惯划批注即可（使用原生标签或直接写人话，如没懂、质疑、联想到自家代码），读完点 Approve 或 Submit 送回。
+- 若会话无批注且被直接关闭（`dismissed` 或 `closedBy: "tab"`），一句确认并询问是否重开，不直接推进。
+- 若用户点 Approve（无论是否附带批注）或提交批注，进入阶段 2。
+
+## 阶段 2：反方陪练（Disconfirming）与按需代码对照（Anchor）
+
+1. **组装最小上下文**：只读取当前章完整原文（`local/reading/<slug>/chapters/<chapter-file>.md`）、`reading/<slug>/memo.md`、`local/reading/<slug>/ai-index.md` 与本轮用户批注。严格限定讨论范围在已读章节内，保持后续章节无剧透。
+2. **按意图归类并逐条回应**（细则见 [`references/formats.md`](references/formats.md)）：
+   - **扫盲类**（没懂 / 术语 / 背景）：结合本章原文补足前置背景，答清即回到本章主线；
+   - **质疑与思考类**（怀疑 / 不同意 / 个人理解）：执行 **disconfirming** 回应——直接检验用户理解里的前提漏洞，从本章原文找反例、边界条件或作者真正依赖的假设，用具体论证对线，跳过礼貌附和；
+   - **代码对照类（anchor，按需触发）**：仅当用户在批注或对话中提及自家代码、项目名或给出路径时，读取对应真实文件或 `git diff`，按本章作者的原则逐条挑刺，并点出套用作者方案在该项目里的具体代价，由用户拍板取舍。
+3. **无批注直通**：若用户在阶段 1 零批注直接 Approve，主动从本章提 2 个检验型反问（要求用户拿本章边界条件作答；`memo.md` 已有前章记录时，其中 1 题结合前章原则做跨章区分）确认理解无误，再进入阶段 3。
+   - **完成条件**：本轮所有批注与追问已逐条回应完毕，用户表示可以收尾本章。
+
+## 阶段 3：3 条手写产出（Takeaway）与状态同步
+
+1. **提示用户手写 3 条短句**（总长建议 10 行内）：
+   1. 一条改掉旧习惯的判断（写清适用条件）；
+   2. 一条不同意作者或认为 AI 时代已失效的点；
+   3. 一条马上能用上的动作。
+   若用户明确说「这章跳过 takeaways」，直接放行进入第 3 步。
+2. **只挑刺不代写**：用户发出 3 条草稿后，对照本章原文检查逻辑跳步、偷换概念或漏掉的前提条件并指出；保留用户自己的表达，不替用户重写成公文。用户确认定稿后再写入文件。
+3. **同步三个 Git 文件**（按 [`references/formats.md`](references/formats.md) 的模板与版权/隐私边界写入）：
+   - 将定稿 3 条追加到 `reading/<slug>/takeaways.md`；
+   - 将本轮核心争论与已澄清问题压成 5–10 行追加到 `reading/<slug>/memo.md`（先压缩 Plannotator 原句摘录，抽象化外部私有代码）；
+   - 将 `reading/<slug>/map.md` 中本章状态更新为已完成（`done`）。
+4. **交还节奏控制权**：简短报告本章已同步的文件路径与下一未读 A 级章，由用户自主决定继续下一章、`/compact`、`/handoff` 或结束本次会话。
+   - **完成条件**：`map.md`、`memo.md`（及未跳过时的 `takeaways.md`）均已更新完毕，且未触碰 `raw/` 或 `wiki/`。

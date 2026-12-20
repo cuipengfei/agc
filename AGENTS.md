@@ -63,6 +63,7 @@ pull.sh / sync.py pull
 | `raw/`          | 学习记录原始材料（repo-owned，不同步）           |
 | `experiments/`  | 结构化实验记录（repo-owned，不同步）             |
 | `wiki/`         | 编译后的知识文章（repo-owned，不同步）           |
+| `reading/`      | 按书组织的精读产物（`map.md`、`memo.md`、`takeaways.md`，repo-owned，不同步；书原文与切章放已被 `.gitignore` 忽略的 `local/reading/`） |
 
 ## 开发命令
 
