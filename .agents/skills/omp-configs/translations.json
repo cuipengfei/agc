@@ -421,7 +421,11 @@
  },
  "paste.largeMenuThreshold": {
   "label": "大段粘贴菜单",
-  "desc": "当粘贴内容达到这个行数时，弹出一个菜单，可选择用代码块包裹、用 XML 标签包裹，或保存为文件。设为 0 关闭此菜单（大段粘贴仍会折叠为一个 [Paste] 标记）。"
+  "desc": "当粘贴内容达到这个行数时，弹出一个菜单，可选择用代码块包裹、用 XML 标签包裹，或保存为文件。设为 0 关闭此菜单（大段粘贴仍会折叠为一个 [Paste] 标记）；超过 paste.autoFileThreshold 行的粘贴会跳过菜单并直接保存为 local:// 文件。"
+ },
+ "paste.autoFileThreshold": {
+  "label": "大段粘贴自动存文件",
+  "desc": "粘贴行数超过此阈值时跳过大段粘贴菜单，直接保存为 local:// 文件；默认 2000 行，设为 0 则关闭自动保存。"
  },
  "startup.quiet": {
   "label": "静默启动",
@@ -789,7 +793,7 @@
  },
  "providers.cacheWarming": {
   "label": "缓存预热",
-  "desc": "在提示词缓存条目即将过期前刷新最近一次请求以延长缓存寿命（支持 off、streaming、idle，默认 idle；支持预热的 Anthropic 模型发送 max_tokens 为 0 的预热请求，其余通过重放 1 个输出 token 的请求刷新，且仅针对声明了缓存保留期生命周期的模型）。off 关闭预热；streaming 仅在长工具调用等活动运行期间保护前缀，agent 空闲即停止；idle 还会在两次运行间隔最多 30 分钟窗口内继续刷新 5 分钟缓存条目，前提是预计节省费用高于刷新成本且未超过当前会话的 cacheWarming 上限。"
+  "desc": "在提示词缓存条目即将过期前刷新最近一次请求以延长缓存寿命（支持 off、streaming、idle，默认 idle；支持预热的 Anthropic 模型发送 max_tokens 为 0 的预热请求，其余通过带输出上限的重放请求刷新，且仅针对声明了缓存保留期生命周期的模型）。off 关闭预热；streaming 仅在长工具调用等活动运行期间保护前缀，agent 空闲即停止；idle 还会在两次运行间隔最多 30 分钟窗口内继续刷新 5 分钟缓存条目，前提是预计节省费用高于刷新成本且未超过当前会话的 cacheWarming 上限。"
  },
  "providers.cacheWarmingStrategy": {
   "label": "缓存预热策略",
@@ -2451,9 +2455,21 @@
   "label": "MCP 命名空间阈值",
   "desc": "当单个 MCP 服务器的工具数超过此阈值时，将其收拢为单个命名空间（一个 eval 全局对象与一条 mcp-<server> bash 命令），并按共同名称前缀（如 auth_*、cloud_*）分组；设为 0 则禁用"
  },
- "providers.stencilDeltaTunnel": {
-  "label": "Stencil 增量隧道",
-  "desc": "每个会话通过单条 WebSocket 发送 omp pass 请求，仅上传相对上一轮变化的增量；服务端拒绝时自动回退至 HTTP"
+ "providers.deltaTunnel": {
+  "label": "增量隧道",
+  "desc": "每个会话通过单条 WebSocket 发送 omp pass 与 auth-gateway（pi-native）请求，仅上传相对上一轮变化的增量；服务端拒绝时自动回退至 HTTP（原 providers.stencilDeltaTunnel，默认开启）。"
+ },
+ "display.requestStatusDelaySeconds": {
+  "label": "请求状态提示延迟",
+  "desc": "回复持续无进展达到该秒数后，在下方显示一行说明当前 provider 请求状态（等待响应、重试或未收到数据）；默认 60 秒。"
+ },
+ "live.idleStopMinutes": {
+  "label": "Live 语音空闲自动挂断",
+  "desc": "音频在本机或 Tern 视图上运行的 /live 通话，连续这么多分钟没有语音或代理活动时自动挂断（静音通话仍按分钟计费）；默认 10 分钟，设为 0 则一直保持直到手动结束。"
+ },
+ "task.promptCacheFanout": {
+  "label": "子代理共享提示词缓存头",
+  "desc": "同时启动的 OpenAI GPT-5.6+ 子代理先由首个子代理把共享系统提示词写入提示词缓存，其余子代理等待其首条输出后再读取该缓存，默认关闭。"
  },
  "mcp.builtinTransforms": {
   "label": "MCP 内置工具替换",
@@ -2645,7 +2661,7 @@
  },
  "spotlight.experiment.enabled": {
   "label": "Spotlight 实验",
-  "desc": "使用 Stencil Spotlight 整理工具输出并为 find 结果排序，将每次整理结果记录到会话中。"
+  "desc": "使用 Stencil Spotlight 整理工具输出、为 find 结果排序并压缩上下文，同时将每次整理结果记录到会话中；关闭时不会调用 Spotlight。"
  },
  "spotlight.experiment.holdout": {
   "label": null,
@@ -2693,7 +2709,7 @@
  },
  "compaction.idleMethodOrder": {
   "label": "空闲压缩方式顺序",
-  "desc": "空闲压缩的优先回退顺序（默认 [\"spotlight\", \"shake\"]）。不依赖前缀缓存的方式（spotlight、shake、smolscan、snapcompact）推迟到冷恢复时执行，依赖热前缀的方式（remote、handoff、soft）在空闲计时器触发时运行。"
+  "desc": "空闲压缩的优先回退顺序（默认 [\"spotlight\", \"shake\"]）。不依赖前缀缓存的方式（如 shake、smolscan、snapcompact）推迟到冷恢复时执行，依赖热前缀的方式（remote、handoff、soft）在空闲计时器触发时运行。"
  },
  "compaction.spotlightTargetTokens": {
   "label": "Spotlight 压缩目标 Token",
@@ -3199,9 +3215,6 @@
    },
    "vibe": {
     "desc": "切换 vibe 模式（直连持久的 fast/good worker 会话；只读工具集）"
-   },
-   "wrapped": {
-    "desc": "以 Wrapped 卡片形式回顾你在 omp 的年度使用记录（支持可选年份参数 [year]）"
    },
    "wt": {
     "desc": "把当前会话（含改动）移入新的 worktree"

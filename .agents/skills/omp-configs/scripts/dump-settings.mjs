@@ -62,6 +62,21 @@ function resolveOmpSrc() {
 }
 
 const SRC = resolveOmpSrc();
+
+// Each surface module is optional; missing or unimportable modules yield an empty surface.
+async function loadSurface(relPath) {
+	const full = join(SRC, relPath);
+	if (!existsSync(full)) return null;
+	try {
+		return await import(full);
+	} catch (err) {
+		console.warn(`[omp-configs] failed to load surface ${relPath}: ${err instanceof Error ? err.message : String(err)}`);
+		return null;
+	}
+}
+
+// config/settings.ts registers omp:legacy-pi-shim, which intercepts @oh-my-pi/pi-ai under Bun 1.5.
+const slashMod = await loadSurface("slash-commands/builtin-registry.ts");
 const { orderedSettings } = await import(join(SRC, "config/all-settings.ts"));
 const { settingValuesEqual } = await import(join(SRC, "config/registry.ts"));
 const { Settings } = await import(join(SRC, "config/settings.ts"));
@@ -206,17 +221,6 @@ for (const setting of orderedSettings()) {
 }
 
 // --- Non-setting surfaces -------------------------------------------------
-// Each surface module is optional (minimal source trees ship mocks): a missing
-// or unimportable module yields an empty surface, never a failed dump.
-async function loadSurface(relPath) {
-	const full = join(SRC, relPath);
-	if (!existsSync(full)) return null;
-	try {
-		return await import(full);
-	} catch {
-		return null;
-	}
-}
 
 function fp(value) {
 	return createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 16);
@@ -225,7 +229,6 @@ function fp(value) {
 const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 const withFingerprint = (item) => ({ ...item, fingerprint: fp(item) });
 
-const slashMod = await loadSurface("slash-commands/builtin-registry.ts");
 const slashCommands = (slashMod?.BUILTIN_SLASH_COMMANDS ?? [])
 	.map((c) => ({
 		id: c.name,

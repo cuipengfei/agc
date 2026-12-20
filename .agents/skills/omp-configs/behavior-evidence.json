@@ -396,12 +396,13 @@
       ]
     },
     "compaction.idleMethodOrder": {
-      "version": "19.4.11",
+      "version": "19.8.6",
       "paths": [
-        "session/context-settings.ts:351-370,473",
+        "session/context-settings.ts:364-370,487",
         "session/idle-maintenance.ts:23,67",
-        "session/compaction/registry.ts:208-235",
-        "modes/interactive-mode.ts:430,535"
+        "session/compaction/registry.ts:206-235",
+        "modes/interactive-mode.ts:441,555,3878",
+        "session/session-maintenance.ts:3658,6743"
       ]
     },
     "compaction.spotlightTargetTokens": {
@@ -558,6 +559,43 @@
       "paths": [
         "session/settings.ts:1371-1376",
         "../../pi-ai/src/providers/antigravity-cli/conversation-store.ts:18-45"
+      ]
+    },
+    "display.requestStatusDelaySeconds": {
+      "version": "19.8.6",
+      "paths": [
+        "modes/settings.ts:1115-1133",
+        "modes/interactive-mode.ts:582,858,3831,3907",
+        "modes/interactive/transcript.tsx:135-136"
+      ]
+    },
+    "live.idleStopMinutes": {
+      "version": "19.8.6",
+      "paths": [
+        "live/settings.ts:178-201",
+        "live/controller.ts:1222-1226"
+      ]
+    },
+    "paste.autoFileThreshold": {
+      "version": "19.8.6",
+      "paths": [
+        "modes/settings.ts:1734-1750",
+        "modes/controllers/input-controller.ts:3926-3929"
+      ]
+    },
+    "providers.deltaTunnel": {
+      "version": "19.8.6",
+      "paths": [
+        "session/settings.ts:1332-1340",
+        "session/settings-stream-fn.ts:224",
+        "config/settings.ts:3765-3776"
+      ]
+    },
+    "task.promptCacheFanout": {
+      "version": "19.8.6",
+      "paths": [
+        "task/settings.ts:797-805",
+        "sdk.ts:3103"
       ]
     }
   }

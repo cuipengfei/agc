@@ -451,6 +451,23 @@ describe("dump-settings (multi-surface)", () => {
 		expect(b.surfaces.slashCommands[1].fingerprint).toBe(a.surfaces.slashCommands[1].fingerprint);
 		expect(b.surfaces.keybindings).toEqual(a.surfaces.keybindings);
 	});
+
+	test("warns instead of silently swallowing errors when an existing surface fails to import", () => {
+		const copy = join(tmp, "full-broken-surface");
+		cpSync(join(FIXTURES, "mock-src-full"), copy, { recursive: true });
+		writeFileSync(join(copy, "src/slash-commands/builtin-registry.ts"), 'throw new Error("boom-surface");');
+		const out = join(tmp, "broken-surface.json");
+		const res = runScript("dump-settings.mjs", [out], {
+			OMP_SRC: join(copy, "src"),
+			OMP_AGENT_DIR: makeAgent({}),
+			OMP_PROBE_CWD: tmp,
+		});
+		expect(res.exitCode).toBe(0);
+		expect(res.stderr.toString()).toContain("slash-commands/builtin-registry.ts");
+		expect(res.stderr.toString()).toContain("boom-surface");
+		const data = JSON.parse(readFileSync(out, "utf8"));
+		expect(data.surfaces.slashCommands).toEqual([]);
+	});
 });
 
 describe("report-gaps (multi-surface)", () => {
