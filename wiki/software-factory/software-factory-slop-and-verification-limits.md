@@ -2,7 +2,7 @@
 
 > Sources: Dex Horthy (Coding Agents Conference, 2026-03-24; AI Engineer, 2026-11-23); Matt Pocock, Armin Ronacher & Mario Zechner (YouTube, 2026-11-17); Steve Yegge (AI Engineer CODE 2026 / YouTube, 2026-11-11 / 2026-11-24); David Khourshid (Agent Conf, 2026-09-22); Daisy Hollman / Anthropic (NDC Copenhagen, 2026-08-11); Ty Smith & Anshu Chadha / Uber (The Pragmatic Summit, 2026-03-10); Adam Tornhill / CodeScene (GOTO Copenhagen, 2026-11-04); Simon Willison (The Pragmatic Summit, 2026-03-19)
 > Raw: [2026-11-23-dex-horthy-12-rules-software-factory-no-slop](../../raw/software-factory/2026-11-23-dex-horthy-12-rules-software-factory-no-slop.md); [2026-11-17-armin-mario-writing-code-that-doesnt-suck](../../raw/software-factory/2026-11-17-armin-mario-writing-code-that-doesnt-suck.md); [2026-11-24-steve-yegge-escape-from-trash-mountain](../../raw/software-factory/2026-11-24-steve-yegge-escape-from-trash-mountain.md); [2026-12-19-2026-talks-agent-engineering-and-security-notes](../../raw/software-factory/2026-12-19-2026-talks-agent-engineering-and-security-notes.md)
-> Updated: 2026-12-19
+> Updated: 2026-12-20
 
 ## Overview
 
@@ -76,3 +76,4 @@ Steve Yegge 在 AI Engineer CODE 2026 以自建工厂 Gas Town 与 Wheelhouse（
 - [交付提速的组织上限：认知债、3X 错配与文化天花板](../software-architecture/delivery-velocity-vs-cognitive-debt-and-culture.md) — 工程产出提速撞上认知债与组织文化天花板的对照
 - [长跑 Agent 审查策略](../harness-engineering/long-running-agent-review-strategies.md) — 大批量 diff 审查顺序与语义降噪工具
 - [OMP Mnemopi Consolidation 生命周期](../omp-mnemopi/consolidation-lifecycle.md) — 本机记忆系统自动降级与清理边界实测
+- [Poteto Pyramid（v1→v2）与软件工厂高信任循环](poteto-pyramid-and-software-factory-loop.md) — Lauren Tan 的五层倒金字塔、底部成本账与高信任循环前提

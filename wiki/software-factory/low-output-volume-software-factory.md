@@ -2,7 +2,7 @@
 
 > Sources: Sean Goedecke, Software factories should have a low output volume, 2026-12-11; 公众号「歪脖抠腚」转述《塞掐 Side Chat》E435（二手）, 2026-12-11; 公众号「撞击复杂核作社」《敏捷这次真的死了》, 2026-12-10
 > Raw: [Software factories should have a low output volume](../../raw/software-factory/2026-12-11-goedecke-software-factories-low-output-volume.md); [Ryo Lu 访谈与《敏捷这次真的死了》观点摘录](../../raw/software-factory/2026-12-12-ryo-lu-interview-and-agile-death-commentary.md)
-> Updated: 2026-12-12
+> Updated: 2026-12-20
 
 ## Overview
 
@@ -46,3 +46,7 @@ Sean Goedecke 反对当前关于 software factory 的默认前提——即工厂
 - 文中 100x/1000x、十亿行、三千多万行、两千行、每天一个 PR、数百万美元 token 均为作者举例或个人经验估算，没有外部实测数据支撑。
 - 文章是观点评论，不是对现有工厂产品的评测；对具体实现是否真能“内部多写、外部少交付”未给工程方案。
 - 2026-12-12 补充的 Ryo Lu 访谈系公众号据播客 YouTube 英文字幕二次转译，涉及公司人数与个人动向均属单方口述；《敏捷这次真的死了》属敏捷教练的行业观点评论，均无独立实证统计。
+
+## See Also
+
+- [Poteto Pyramid（v1→v2）与软件工厂高信任循环](poteto-pyramid-and-software-factory-loop.md) — Lauren Tan 本人对倒金字塔、底部成本与自动化前提的论述

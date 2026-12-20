@@ -4363,3 +4363,14 @@
 ## [2026-12-20] lint | 742 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 2 份新 raw、新建 2 篇新 wiki、更新 2 篇旧 wiki 的 `See Also` 与《人月神话》`Status: Disputed` 交叉说明，以及 `wiki/index.md` 与 `wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `742 fidelity suspect(s)`（与上一基线 `742` 持平，零新增）、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次涉及的 4 篇 wiki 单独运行检查为 `0 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 凭据与格式：对全部 8 个新建及修改文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描覆盖 gitleaks 默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`git diff --check -- raw wiki` 无输出；`raw/` 与 `wiki/` 下无 symlink。
+
+## [2026-12-20] ingest | Poteto Pyramid（v1→v2）与软件工厂高信任循环
+- Disposition: New; Update
+- Raw: raw/software-factory/2026-12-10-poteto-pyramid-v2-software-factory-stream.md; raw/software-factory/2026-11-14-poteto-pyramid-v1-and-all-code-is-slop.md
+- Created: wiki/software-factory/poteto-pyramid-and-software-factory-loop.md
+- Updated: Verification Engineering：六级完成度与 maker/checker 工作流; 软件工厂应该低产出：Goedecke 的判断力优先论; Software Factory 防 Slop、验证边界与 Trash Mountain 教训; 中文社区转述的 poteto 提示词与 pstack 技能映射
+
+## [2026-12-20] lint | 742 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 2 份新 raw、新建 1 篇新 wiki、级联更新 4 篇旧 wiki 与 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `742 fidelity suspect(s)`（与上一基线 `742` 持平，零新增）、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 单独运行检查 5 篇涉及文章：新建 `wiki/software-factory/poteto-pyramid-and-software-factory-loop.md` 为 `0 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；其余 4 篇共 `8` 项 suspect（`TASK: weekly client report...`、`2026-12`/`2026-12-12`、`2026-11-23`/`humans are the bottleneck...`/`2026-12-19`、`0.15.43`/`0.15.51`），均为旧文既有内容。
+- 凭据与格式：对全部 9 个新建及修改文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描覆盖 gitleaks 默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`git diff --check -- raw wiki` 无输出（退出码 `0`）；`raw/` 与 `wiki/` 下无 symlink。

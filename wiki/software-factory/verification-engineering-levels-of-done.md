@@ -1,8 +1,8 @@
 # Verification Engineering：六级完成度与 maker/checker 工作流
 
-> Sources: distort (@distortgeekin), 2026-11-12; Matt Van Horn, Unknown; The New Stack, Unknown; tenten, Unknown; Lauren Tan × Matt Pocock 访谈, 2026-10-10
-> Raw: [Verification Engineering 全文](../../raw/software-factory/2026-11-12-verification-engineering-distort.md); [Lauren Tan 每月 PR 数量核对摘录](../../raw/software-factory/2026-11-15-lauren-tan-monthly-pr-counts.md); [长时间自主编码后如何审查：一手来源摘录](../../raw/harness-engineering/2026-12-11-long-running-agent-review-primary-sources.md); [轨迹审计、证据包、奖励作弊与理解债：论文与实证摘录](../../raw/harness-engineering/2026-12-11-trajectory-evidence-and-comprehension-debt.md); [大 AI Diff 审查工具、导览界面与可视化实测摘录](../../raw/harness-engineering/2026-12-11-guided-review-tools-and-diff-ux.md)
-> Updated: 2026-12-12
+> Sources: distort (@distortgeekin), 2026-11-12; Matt Van Horn, Unknown; The New Stack, Unknown; tenten, Unknown; Lauren Tan × Matt Pocock 访谈, 2026-10-10; poteto.fyi 演讲纪要（2026-11-14）与 AI Heartland（2026-11-18）
+> Raw: [Verification Engineering 全文](../../raw/software-factory/2026-11-12-verification-engineering-distort.md); [Lauren Tan 每月 PR 数量核对摘录](../../raw/software-factory/2026-11-15-lauren-tan-monthly-pr-counts.md); [长时间自主编码后如何审查：一手来源摘录](../../raw/harness-engineering/2026-12-11-long-running-agent-review-primary-sources.md); [轨迹审计、证据包、奖励作弊与理解债：论文与实证摘录](../../raw/harness-engineering/2026-12-11-trajectory-evidence-and-comprehension-debt.md); [大 AI Diff 审查工具、导览界面与可视化实测摘录](../../raw/harness-engineering/2026-12-11-guided-review-tools-and-diff-ux.md); [Poteto Pyramid 早期版本与第三方同名仓库核查](../../raw/software-factory/2026-11-14-poteto-pyramid-v1-and-all-code-is-slop.md)
+> Updated: 2026-12-20
 
 ## Overview
 
@@ -105,6 +105,8 @@ distort 的《Verification Engineering》把 agent 产出的验收组织成一�
 > **Status: Disputed**
 > 这组 809 → 10,926/月的数字只出现在 distort 文章中，未找到对应原始统计。Lauren Tan 本人的公开说法是另一组数量级：about 1,000 in July, about 2,000 in August by the talk, and 2,500 in the post（Matt Van Horn 长文引她本人）；The New Stack 写作 2,000 PRs a month；tenten 汇总中 The Neuron 引她的指南给出 August close 为 2,462，她本人在 Matt Pocock 访谈（2026-10-02）中的说法是 "2,000 or however many"，talk 标题（2026-09-21）是 "how i shipped 2,500 PRs last month to production"。tenten 同时注明没有人核对过任何一组数字。distort 说的「checks got longer」对应她公开讲的「每个错误一条书面规则」，但 809 与 10,926 两个数字目前只有 distort 文章这一个出处。
 
+**2026-12-20 补注**：在 2026-11-14 整理的演讲《All Code Is Slop (Except Mine)》中，出现了另一组时间更晚的数字：本人上月 `3,000` 个 PR、团队上月 `11,000` 个 PR、`relative revert rate` 约 `0.5%`（`ai-heartland.com/agent/code-is-slop/` 注明该比例仅统计 revert，不含后续 PR 修复的 bug）。上述数字来自社区整理页，无外部原始统计后台，且个人/团队统计口径与 7–10 月记录不同，原有 `Status: Disputed` 判定维持不变；演讲与倒金字塔背景见 [Poteto Pyramid（v1→v2）与软件工厂高信任循环](poteto-pyramid-and-software-factory-loop.md)。
+
 文章开篇还引 Boris Cherny 的话：「给模型一个验证自己工作的方式，结果质量提升 2-3 倍」。这一说法以文章引用为准，本次未找到其测试条件。
 
 ## 与 Factory Gate 参照标准的关系
@@ -140,3 +142,4 @@ distort 的《Verification Engineering》把 agent 产出的验收组织成一�
 - [Factory Gate 参照标准](factory-gate-reference.md) — Goossaert 七阶段机械关卡，与本体系的互补对照
 - [Mutation testing、test oracle 与 invariant](../software-testing/mutation-testing-oracles-and-invariants.md) — oracle 概念谱系，本体系「从源头重新计算」的机械 oracle 归属
 - [Claude Code 团队验证体系与 39 项可靠性核对表边界](claude-code-team-verification.md)
+- [Poteto Pyramid（v1→v2）与软件工厂高信任循环](poteto-pyramid-and-software-factory-loop.md) — 倒金字塔五层结构、成本论证与 11 月演讲 PR 口径对照

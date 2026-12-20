@@ -2,7 +2,7 @@
 
 > Sources: 老金带你玩AI 公众号《@土豆姐Lauren的那些神级提示词》（发布日期未载）；菠菜的数字花园 公众号《poteto 姐分享了 2 套工程治理的焚决》（发布日期未载）；本机 skill 目录、lock 与 `poteto-mode/playbooks/eval.md` 核对（2026-12-09）
 > Raw: [第一篇公众号转述](../../raw/ai-coding-agents/2026-12-09-poteto-prompt-plays-wechat-laojin.md); [第二篇公众号转述](../../raw/ai-coding-agents/2026-12-09-poteto-engineering-plays-wechat-bocai.md); [本机 principle 目录与 eval playbook 核对](../../raw/ai-coding-agents/2026-12-09-pstack-principle-dirs-and-eval-playbook.md)
-> Updated: 2026-12-09
+> Updated: 2026-12-20
 
 ## Overview
 
@@ -77,3 +77,4 @@
 - [pstack 近期新增能力（0.15.43–0.15.51）](pstack-0-15-51-additions-and-prompt-prep-trio.md)
 - [技能系统的组织轴](skill-system-organization-axes.md)
 - [pstack 与 matt 技能选型](pstack-vs-matt-skill-selection.md)
+- [Poteto Pyramid（v1→v2）与软件工厂高信任循环](../software-factory/poteto-pyramid-and-software-factory-loop.md) — 倒金字塔约束模型三次演化、成本论证与软件工厂前置条件
