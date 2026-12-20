@@ -4314,3 +4314,36 @@
 ## [2026-12-20] lint | 732 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 5 份 raw、新建 3 篇 wiki、更新 2 篇 wiki 的 `See Also` 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `732 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`（与 `wiki/log.md` 上一条记录基线持平）；本次新建与更新的 5 篇文章单独运行检查为 `0` suspect、`0` evidence error、`0` unreferenced。
 - 凭据与格式：对 5 份新 raw、3 篇新 wiki、2 篇更新 wiki、`wiki/index.md` 与 `wiki/log.md` 共 12 个文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`，全部 `no leaks found`；`git diff --check -- raw wiki` 无输出；`raw/` 与 `wiki/` 下无 symlink。
+
+## [2026-12-20] ingest | OpenAI GPT-5.6+ 显式缓存断点、Copilot `/responses` 实测与子代理 Fanout
+- Disposition: New; Update
+- Raw: raw/prompt-caching/2026-12-20-openai-explicit-breakpoints-copilot-probe-and-fanout.md
+- Created: wiki/prompt-caching/openai-explicit-breakpoints-copilot-and-fanout.md
+- Updated: Prompt Cache：前缀匹配与 cache key 的真实分工
+
+## [2026-12-20] ingest | OMP 19.8.3–19.8.6 版本综述：显式缓存头、子代理思考封顶、新 Provider 与 `/wrapped` 移除
+- Disposition: New
+- Raw: raw/omp/2026-12-20-omp-release-19-8-3-to-19-8-6.md
+- Created: wiki/omp/release-19-8-3-to-19-8-6.md
+
+## [2026-12-20] ingest | OMP 19.8.6 配置与交互面变化（相对 19.8.2）
+- Disposition: New; Update
+- Raw: raw/omp-config/2026-12-20-omp-config-diff-19-8-2-to-19-8-6-and-bun-shim-fix.md
+- Created: wiki/omp-config/release-config-changes-19-8-6.md
+- Updated: Bun 1.5 与 OMP legacy-pi-shim：模块拦截自循环与扩展加载边界
+
+## [2026-12-20] ingest | OMP 命令的等价与不等价
+- Disposition: Update
+- Raw: raw/omp-slash-commands/2026-12-20-compact-vs-handoff-with-text-source-audit.md
+- Updated: OMP Compaction Methods & History URI Tool Support
+
+## [2026-12-20] ingest | GitHub Copilot 2026 年 12 月 Changelog 与周边定价动态
+- Disposition: Update; New
+- Raw: raw/agent-tooling/2026-12-20-info-tracker-run-copilot-and-plannotator.md
+- Created: wiki/herdr-plannotator/plannotator-0-29-41-to-0-29-47.md
+- Updated: Gemini Helium：代际定位、性能权衡与本机 OMP 渠道状态
+
+## [2026-12-20] lint | 742 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 5 份 raw、新建 4 篇 wiki、更新 6 篇 wiki 及 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `742 fidelity suspect(s)`（较上一基线 `732` 新增 10 项）、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 10 篇涉及文章单独运行检查共 16 项 suspect（其中 6 项为旧文既有，10 项为本次新增）：全部属于 `AGENTS.md` 记录的两类假阳性——`See Also` 链接标题中的版本号（`19.8.2`、`19.8.0`、`19.8.3`、`19.7.1`、`0.29.23`、`0.29.26` 共 7 项）与正文中的产品版本号（`19.8.2`、`19.8.6` 共 3 项，均已存在于对应 raw 标题与来源头），无真实事实不符。
+- 凭据与格式：对 5 份新 raw、4 篇新 wiki、6 篇更新 wiki、`wiki/index.md` 与 `wiki/log.md` 共 17 个文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描覆盖 gitleaks 默认与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`git diff --check -- raw wiki` 无输出；`raw/` 与 `wiki/` 下无 symlink。

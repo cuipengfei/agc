@@ -1,8 +1,8 @@
 # OMP Compaction Methods & History URI Tool Support
 
-> Sources: can1357/oh-my-pi source code at `/home/cpf/code-inside/oh-my-pi` (`d2c894854d`), 2026-10-09; installed `@oh-my-pi/pi-coding-agent` 18.8.7 source, 2026-10-10; OMP session JSONL `01a1163e` + log `omp.2026-10-10.41920.log`, 2026-10-10; 本机 oh-my-pi 源码直读（换窗门控、前瞻带宽、裁剪保护区）, 2026-11-01; installed `@oh-my-pi/pi-coding-agent` 19.0.1 source + session JSONL + log `omp.2026-11-21.<PID>.log`, 2026-11-21; oh-my-pi v19.4.6 与 v19.4.9 release notes, 2026-12-06 至 2026-12-08; `@oh-my-pi/pi-agent-core` v19.6.0 `shake.ts` 源码直读与 v19.6.0 release notes, 2026-12-13
-> Raw: [compaction methods and history URI (2026-10-09)](../../raw/omp-config/2026-10-09-compaction-methods-and-history-uri.md); [experimental context management (2026-09-11)](../../raw/omp-config/2026-09-11-experimental-context-management.md); [experimental context deep dive (2026-09-12)](../../raw/omp-config/2026-09-12-experimental-context-deep-dive.md); [Vibe mode 关闭实验性 rollover (2026-10-10)](../../raw/omp-config/2026-10-10-vibe-mode-disables-experimental-rollover.md); [OpenAI Responses API Compaction 官方指南、Codex 源码与社区取舍摘录](../../raw/openai-api/2026-10-24-responses-compaction-docs-and-community.md); [OMP 换窗与裁剪机制](../../raw/omp-config/2026-11-01-omp-experimental-rollover-and-prune-mechanics.md); [OMP 19.0.1 自动换窗运行取证](../../raw/omp-config/2026-11-21-omp-19-rollover-runtime-forensics.md); [OMP v19.4.6 Release Notes 摘录](../../raw/omp/2026-12-06-omp-19-4-6-release-notes.md); [OMP v19.4.9 发布说明摘录](../../raw/omp/2026-12-08-omp-19-4-9-release-notes.md); [OMP 19.6.0 配置增量、/precise 门控与 Shake 配对折叠源码取证](../../raw/omp-config/2026-12-13-omp-19-6-0-config-precise-and-shake-audit.md); [OMP v19.6.0 Release Notes 摘录](../../raw/omp/2026-12-13-omp-19-6-0-release-notes.md)
-> Updated: 2026-12-13
+> Sources: can1357/oh-my-pi source code at `/home/cpf/code-inside/oh-my-pi` (`d2c894854d`), 2026-10-09; installed `@oh-my-pi/pi-coding-agent` 18.8.7 source, 2026-10-10; OMP session JSONL `01a1163e` + log `omp.2026-10-10.41920.log`, 2026-10-10; 本机 oh-my-pi 源码直读（换窗门控、前瞻带宽、裁剪保护区）, 2026-11-01; installed `@oh-my-pi/pi-coding-agent` 19.0.1 source + session JSONL + log `omp.2026-11-21.<PID>.log`, 2026-11-21; oh-my-pi v19.4.6 与 v19.4.9 release notes, 2026-12-06 至 2026-12-08; `@oh-my-pi/pi-agent-core` v19.6.0 `shake.ts` 源码直读与 v19.6.0 release notes, 2026-12-13; installed `@oh-my-pi/pi-coding-agent` 19.8.6 `/compact` 与 `/handoff` 源码直读, 2026-12-20
+> Raw: [compaction methods and history URI (2026-10-09)](../../raw/omp-config/2026-10-09-compaction-methods-and-history-uri.md); [experimental context management (2026-09-11)](../../raw/omp-config/2026-09-11-experimental-context-management.md); [experimental context deep dive (2026-09-12)](../../raw/omp-config/2026-09-12-experimental-context-deep-dive.md); [Vibe mode 关闭实验性 rollover (2026-10-10)](../../raw/omp-config/2026-10-10-vibe-mode-disables-experimental-rollover.md); [OpenAI Responses API Compaction 官方指南、Codex 源码与社区取舍摘录](../../raw/openai-api/2026-10-24-responses-compaction-docs-and-community.md); [OMP 换窗与裁剪机制](../../raw/omp-config/2026-11-01-omp-experimental-rollover-and-prune-mechanics.md); [OMP 19.0.1 自动换窗运行取证](../../raw/omp-config/2026-11-21-omp-19-rollover-runtime-forensics.md); [OMP v19.4.6 Release Notes 摘录](../../raw/omp/2026-12-06-omp-19-4-6-release-notes.md); [OMP v19.4.9 发布说明摘录](../../raw/omp/2026-12-08-omp-19-4-9-release-notes.md); [OMP 19.6.0 配置增量、/precise 门控与 Shake 配对折叠源码取证](../../raw/omp-config/2026-12-13-omp-19-6-0-config-precise-and-shake-audit.md); [OMP v19.6.0 Release Notes 摘录](../../raw/omp/2026-12-13-omp-19-6-0-release-notes.md); [OMP 19.8.6 `/compact <text>` 与 `/handoff <text>` 源码与本机路由取证](../../raw/omp-slash-commands/2026-12-20-compact-vs-handoff-with-text-source-audit.md)
+> Updated: 2026-12-20
 
 ## Overview
 
@@ -42,6 +42,8 @@ OMP 提供五种本地压缩方法（remote、snapcompact、handoff、shake、so
 | 输入 pipeline | 对话序列化成纯文本，包在 `<conversation>` 标签里 | 完整 live pipeline（系统提示、工具定义、消息历史） |
 | 落盘 | 不写磁盘 | 自动触发且 `handoffSaveToDisk=true` 时写磁盘 |
 | 失败行为 | 自动 fallback 到下一个方法 | 手动直接报错，无 fallback |
+
+19.8.6 源码补充（`compaction/registry.ts:50-58`、`compaction/handoff.ts:105-198`、`session-maintenance.ts:1736-1790, 2178-2201`）：`handoff` 标记为 `background: true`，在后台基于分支 `snapshot` 运行且复用当前主对话热缓存（`toolChoice: "none"`），若生成期间会话 `generation` 推进则提交前丢弃并报错；`countContextOverrun` 超窗时直接报错不回退 `soft`，而 `soft` 支持窗口分块滚动折叠。在未显式指定模式子命令的手动 `/compact <text>` 下，`customInstructions` 会跳过实验性 `rollover`，且 `runsManually` 会跳过 `shake` 与 `handoff`，直接落入 `soft`（`/handoff <text>` 等价于 `/compact handoff <text>`）。
 
 ## 实验性 rollover
 
@@ -109,6 +111,7 @@ rollover 后模型有三样恢复机制：
 
 ## See Also
 
+- [OMP 命令的等价与不等价](../omp-slash-commands/command-equivalents-and-semantics.md) — `/compact <text>` 与 `/handoff <text>` 逐维对照与选型
 - [OMP Experimental Context Management vs OpenCode DCP](experimental-context-vs-dcp.md) — 实验性 rollover 与 DCP 的对比
 - [Compaction Model 与 Thinking Level](compaction-model.md) — 压缩模型选择与 thinking 档位
 - [Compaction 阈值解析机制](compaction-threshold.md) — 阈值计算与后备空间

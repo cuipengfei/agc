@@ -1,8 +1,8 @@
 # Gemini Helium：代际定位、性能权衡与本机 OMP 渠道状态
 
-> Sources: Google Keyword、Google DeepMind Model Card、Google Antigravity Blog、Google AI Studio 文档（`gemini-helium`、`choosing-a-model`、`whats-new-gemini-helium`、`deprecations`）、Artificial Analysis、9to5Google（2026-12-18）; 本机 CLI 与代理目录核查及 `can1357/oh-my-pi` 上游对照（2026-12-19）
-> Raw: [Gemini Helium 发布规格、官方模型卡与 Artificial Analysis 评测摘录](../../raw/ai-coding-agents/2026-12-18-gemini-helium-release-and-benchmarks.md); [Gemini Helium 在本机 OMP 与关联渠道的可用性核查（2026-12-19）](../../raw/ai-coding-agents/2026-12-19-gemini-helium-omp-and-local-channels.md)
-> Updated: 2026-12-19
+> Sources: Google Keyword、Google DeepMind Model Card、Google Antigravity Blog、Google AI Studio 文档（`gemini-helium`、`choosing-a-model`、`whats-new-gemini-helium`、`deprecations`）、Artificial Analysis、9to5Google（2026-12-18）; 本机 CLI 与代理目录核查及 `can1357/oh-my-pi` 上游对照（2026-12-19）; 本机 OMP `19.8.6` 四渠道复测、GitHub Copilot 定价与公告及 `aistudio-local` 配置补齐（2026-12-20）
+> Raw: [Gemini Helium 发布规格、官方模型卡与 Artificial Analysis 评测摘录](../../raw/ai-coding-agents/2026-12-18-gemini-helium-release-and-benchmarks.md); [Gemini Helium 在本机 OMP 与关联渠道的可用性核查（2026-12-19）](../../raw/ai-coding-agents/2026-12-19-gemini-helium-omp-and-local-channels.md); [info-tracker 2026-12-20 运行记录、Copilot 定价与公告、Plannotator v0.29.41–v0.29.47 及本机 Gemini Helium 渠道复测](../../raw/agent-tooling/2026-12-20-info-tracker-run-copilot-and-plannotator.md)
+> Updated: 2026-12-20
 
 ## Overview
 
@@ -57,6 +57,13 @@ Google 官方文档与 Antigravity 博客均推荐与 Neon/Carbon 分工：由 `
 | 本机 `gemini-web-local`（`8083`） | `GET /v1/models` | **未列出**（HTTP `200`，`23` 项） | 只含 `gemini-4-hydrogen`/`neon`/`carbon` 及其 `-thinking`；官方 Gemini app 已开始向全员推出 |
 | 本机 `aistudio-local`（`2048`） | `GET /v1beta/models?pageSize=200` | **当前返回未列出**（HTTP `200`，`68` 项） | 官方 AI Studio 已支持；因 `AIStudio2API` 存在本地目录缓存机制，是否已同步上游须先在管理面板刷新目录后再判定 |
 | `copilot-api` / `opencode-go` | `omp models --json` | **未列出** | 本机 `copilot-api`（`9` 项）与 `opencode-go`（`33` 项）均未收录 |
+
+## 2026-12-20 复测更新（OMP `19.8.6` 与本机渠道）
+
+- **OMP `19.8.6` `antigravity-cli`**：已随 `v19.8.3` 内置 `antigravity-cli.kdl` 收录 `antigravity-cli/gemini-helium`（支持 `minimal`–`xhigh`，默认 `high`），搭配本机 `agy 1.6.1` 与已放行的 `antigravity-cli/*` 开箱可用。
+- **本机 `aistudio-local`（`127.0.0.1:2048/v1beta`）**：`/v1beta/models` 已返回 `models/gemini-helium` 与 `models/gemini-helium-search`；2026-12-20 已向 `/home/cpf/.omp/agent/models.yml` 补入 `gemini-helium`（`1048576` 上下文、`65536` 输出、图文与推理、`compactionModel: copilot-api/gpt-6.1-terra`）并同步提交 `69715a8`。
+- **本机 `gemini-web-local`（`127.0.0.1:8083/v1`）**：`/v1/models` 共 23 个模型，仍未出现 `gemini-helium`。
+- **GitHub Copilot 与本机 `copilot-api`（`127.0.0.1:4140/v1`）**：GitHub Copilot 官方已于 2026-12-18 宣布 Gemini Helium GA（`$1.50` / `$0.075` / `$7.50`，含 Pro 在内全套餐开放），但本机 `copilot-api` `/v1/models`（共 18 个模型）暂未列出 `gemini-helium`。
 
 ## 证据边界
 

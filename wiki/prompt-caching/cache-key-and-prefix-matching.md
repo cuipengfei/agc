@@ -1,8 +1,8 @@
 # Prompt Cache：前缀匹配与 cache key 的真实分工
 
-> Sources: OpenAI 官方文档与 API Reference, 2026-09-04; Anthropic Claude Platform 文档, 2026-09-04; Claude Code 2.1.261 本机安装直读, 2026-09-05; 本机 Argon 受控对照, 2026-11-28
-> Raw: [OpenAI Prompt Caching 官方文档摘录](../../raw/prompt-caching/2026-09-04-openai-prompt-caching-docs.md); [Anthropic Prompt Caching 官方文档摘录](../../raw/prompt-caching/2026-09-04-anthropic-prompt-caching-docs.md); [OMP /tan 命令源码验证摘录](../../raw/omp-background-agents/2026-09-04-tan-command-verification.md); [Claude Code 与 Codex 入列](../../raw/ai-coding-agents/2026-09-05-claude-code-and-codex-enrollment.md); [账号绑定与交互标识对照](../../raw/prompt-caching/2026-11-28-argon-account-binding-and-interaction-id.md)
-> Updated: 2026-11-28
+> Sources: OpenAI 官方文档与 API Reference, 2026-09-04; Anthropic Claude Platform 文档, 2026-09-04; Claude Code 2.1.261 本机安装直读, 2026-09-05; 本机 Argon 受控对照, 2026-11-28; OMP 19.8.6 源码与 Copilot `/responses` 显式断点受控实测, 2026-12-20
+> Raw: [OpenAI Prompt Caching 官方文档摘录](../../raw/prompt-caching/2026-09-04-openai-prompt-caching-docs.md); [Anthropic Prompt Caching 官方文档摘录](../../raw/prompt-caching/2026-09-04-anthropic-prompt-caching-docs.md); [OMP /tan 命令源码验证摘录](../../raw/omp-background-agents/2026-09-04-tan-command-verification.md); [Claude Code 与 Codex 入列](../../raw/ai-coding-agents/2026-09-05-claude-code-and-codex-enrollment.md); [账号绑定与交互标识对照](../../raw/prompt-caching/2026-11-28-argon-account-binding-and-interaction-id.md); [OpenAI GPT-5.6+ 显式缓存断点、Copilot `/responses` 实测与子代理 Fanout 摘录](../../raw/prompt-caching/2026-12-20-openai-explicit-breakpoints-copilot-probe-and-fanout.md)
+> Updated: 2026-12-20
 
 ## Overview
 
@@ -67,8 +67,15 @@ OMP 侧的一个加重证据（单源，仅 OMP auth-gateway 源码注释）："
 
 同一账号更换 Copilot token、更换 `vscode-sessionid` 后，重复请求仍命中 3,268 tokens；保持其余条件不变而更换账号，命中归零。这说明缓存归属跟着账号，不跟着进程或会话标识。对 `gemini-4-argon` 做的 5 组配对共 60 次请求中，一个臂全程固定同一个 `x-interaction-id`，另一臂每轮换新 ID，两臂都是 20 次追加请求里 1 次严重掉点、1 次归零，命中比例 0.8931 至 0.8934，未观察到固定标识的优势。该结论覆盖单一模型与单一账号。
 
+## GPT-5.6+ 显式静态头断点与无 `prompt_cache_key` 跨会话共享（2026-12-20 实测）
+
+OMP `19.8.6` 对命中 `sharesPromptCacheHead`（`openai-responses` + `supportsPromptCacheBreakpoints: true` + `cacheRetention !== "none"`）的 GPT-5.6+ 模型改为**顶层不传 `prompt_cache_key` 与 `prompt_cache_retention: "24h"`**，而在静态系统提示词末块挂 `prompt_cache_breakpoint: { mode: "explicit", ttl: "12h" }`（`long`）或 `{ mode: "explicit" }`（`short`），由主会话、并行子代理与 `/fork` 共用静态前缀头。
+
+2026-12-20 直连 `https://api.business.githubcopilot.com/responses`（`gpt-6-luna`，不传 `prompt_cache_key`，每次换全新 `x-request-id` 与 `x-interaction-id`）实测确认：两个独立请求跨会话命中 `3,553` / `3,566` tokens（`99.6%`），总费用由 `$0.000449` 降至 `$0.000040`；顶层叠加 `prompt_cache_options: { mode: "explicit", ttl: "30m" }` 后，未挂断点的尾部 10 tokens 停止写入缓存（`cache_write_tokens` 由 `10` 降为 `0`）。详细配置条件（含必填 `supportsDeveloperRole: true`）与 `task.promptCacheFanout` 见 [OpenAI GPT-5.6+ 显式缓存断点、Copilot `/responses` 实测与子代理 Fanout](openai-explicit-breakpoints-copilot-and-fanout.md)。
+
 ## See Also
 
+- [OpenAI GPT-5.6+ 显式缓存断点、Copilot `/responses` 实测与子代理 Fanout](openai-explicit-breakpoints-copilot-and-fanout.md) — OMP 19.8.6 显式静态头断点、Copilot 三组探测与本机启用校验
 - [OMP /tan：后台 fork 分身命令](../omp-background-agents/tan-command.md)
 - [模型 capability 与 gateway wire 参数不一致](../model-gateway-mismatch/reasoning-capability-vs-wire-parameter.md)
 - [Gemini 3.8 Flash 经 Copilot 的缓存归零与恢复](gemini-38-flash-copilot-cache-drop.md)

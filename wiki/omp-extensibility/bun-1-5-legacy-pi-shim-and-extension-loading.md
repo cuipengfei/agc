@@ -1,8 +1,8 @@
 # Bun 1.5 与 OMP legacy-pi-shim：模块拦截自循环与扩展加载边界
 
-> Sources: 本机诊断日志与 OMP v19.8.4 / Bun 1.5.0 源码核对, 2026-12-19; can1357/oh-my-pi Issue #23416 与 commit 3205060a3f, 2026-12-19
-> Raw: [2026-12-19-bun-1-5-omp-legacy-pi-shim-deadlock](../../raw/omp-extensibility/2026-12-19-bun-1-5-omp-legacy-pi-shim-deadlock.md); [2026-12-19-bun-1-5-omp-legacy-pi-shim-prompt-adapter](../../raw/omp-extensibility/2026-12-19-bun-1-5-omp-legacy-pi-shim-prompt-adapter.md)
-> Updated: 2026-12-19
+> Sources: 本机诊断日志与 OMP v19.8.4 / Bun 1.5.0 源码核对, 2026-12-19; can1357/oh-my-pi Issue #23416 与 commit 3205060a3f, 2026-12-19; 本仓 `omp-configs` `dump-settings.mjs` 复现与修复（commit `f79d071`）, 2026-12-20
+> Raw: [2026-12-19-bun-1-5-omp-legacy-pi-shim-deadlock](../../raw/omp-extensibility/2026-12-19-bun-1-5-omp-legacy-pi-shim-deadlock.md); [2026-12-19-bun-1-5-omp-legacy-pi-shim-prompt-adapter](../../raw/omp-extensibility/2026-12-19-bun-1-5-omp-legacy-pi-shim-prompt-adapter.md); [OMP 19.8.2 → 19.8.6 配置与交互面增量、deltaTunnel 源码核查及 Bun 1.5 加载修复摘录](../../raw/omp-config/2026-12-20-omp-config-diff-19-8-2-to-19-8-6-and-bun-shim-fix.md)
+> Updated: 2026-12-20
 
 ## Overview
 
@@ -64,6 +64,10 @@ PI_DEBUG_STARTUP=1 omp --resume <session-id> --unknown-flag-probe </dev/null
 - 上游修复 commit `3205060a3f` 在 `legacy-pi-compat.ts` 中通过 `isExtensionGraphImporter(args.importer)` 把重定向范围收窄到已加载扩展图内的文件，宿主 `dist/cli.js` 发起的 `import("@oh-my-pi/pi-natives")` 将直接走原生解析，合入发版后 `deny-mnemopi-grep.ts` 应改回标准裸导入 `import { FileType, glob } from "@oh-my-pi/pi-natives"`，避免长期耦合 Bun 全局目录布局和内部入口 `native/index.js`。
 - `antigravity-schema-adapter.ts` 与 `antigravity-prompt-adapter.ts` 自身均位于扩展图内，即便上游合入 `3205060a3f`，扩展内部调用 `Bun.resolveSync("@oh-my-pi/...", ...)` 在 Bun 1.5.0 下仍会命中拦截返回合成名，因此直接传 `package.json` 磁盘路径应长期保留。
 
+## 宿主辅助脚本波及案例：`omp-configs` `dump-settings.mjs`（2026-12-20）
+
+在 Bun 1.5 下直接动态导入 OMP 源码模块的自建脚本同样受 `omp:legacy-pi-shim` 影响。本仓 `.agents/skills/omp-configs/scripts/dump-settings.mjs` 采集 `19.8.6` 配置快照时，因先加载 `config/settings.ts`（在进程内注册 `omp:legacy-pi-shim` 拦截 `@oh-my-pi/pi-ai`），导致后加载的 `slash-commands/builtin-registry.ts` 抛出导入错误，而 `loadSurface` 原本静默吞掉异常，误报 96 条内置斜杠命令全部消失（`slashCommands=0`）。commit `f79d071` 将 `slash-commands/builtin-registry.ts` 提前至 `config/settings.ts` 之前加载，并把存在文件的 `import` 异常改为 `console.warn` 且补入回归测试（24 pass / 0 fail，459 assertions）。
+
 ## 上游追踪状态
 
 - **Issue #23416**（`https://github.com/can1357/oh-my-pi/issues/23416`，2026-12-19 创建，`OPEN`）：报告 Bun 1.5.0 下源码启动报 `SyntaxError: Export named 'streamSimple' not found in module '.../legacy-pi-ai-shim.ts'`，原帖注明未测 npm 打包安装与编译产物。
@@ -72,6 +76,7 @@ PI_DEBUG_STARTUP=1 omp --resume <session-id> --unknown-flag-probe </dev/null
 
 ## See Also
 
+- [OMP 19.8.6 配置与交互面变化（相对 19.8.2）](../omp-config/release-config-changes-19-8-6.md)
 - [OMP tool_call 范围防护扩展：执行前阻断危险 Grep](tool-call-range-guard-extension.md)
 - [OMP Hooks vs Extensions](hooks-vs-extensions.md)
 - [OMP 扩展测试与本地质量工具链的五个实际约束](../software-testing/omp-extension-test-tooling-pitfalls.md)
