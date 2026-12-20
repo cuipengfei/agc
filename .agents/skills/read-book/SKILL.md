@@ -61,13 +61,14 @@ disable-model-invocation: true
 plannotator annotate --target local/reading/<book-slug>/chapters/<chapter-file>.md --gate
 ```
 
+- **可选读前立场卡**：若本章属用户已有经验的领域，开读前允许用户顺手丢 1–2 句此刻对本章核心问题的直觉判断（不强制，不给就跳过），留到阶段 2 与本章原话并列对照。
 - 提示用户按自然习惯划批注即可（使用原生标签或直接写人话，如没懂、质疑、联想到自家代码），读完点 Approve 或 Submit 送回。
 - 若会话无批注且被直接关闭（`dismissed` 或 `closedBy: "tab"`），一句确认并询问是否重开，不直接推进。
 - 若用户点 Approve（无论是否附带批注）或提交批注，进入阶段 2。
 
 ## 阶段 2：反方陪练（Disconfirming）与按需代码对照（Anchor）
 
-1. **组装最小上下文**：只读取当前章完整原文（`local/reading/<slug>/chapters/<chapter-file>.md`）、`reading/<slug>/memo.md`、`local/reading/<slug>/ai-index.md` 与本轮用户批注。严格限定讨论范围在已读章节内，保持后续章节无剧透。
+1. **组装最小上下文**：只读取当前章完整原文（`local/reading/<slug>/chapters/<chapter-file>.md`）、`reading/<slug>/memo.md`、`local/reading/<slug>/ai-index.md`、本轮用户批注与读前立场卡（如有）。严格限定讨论范围在已读章节内，保持后续章节无剧透。
 2. **按意图归类并逐条回应**（细则见 [`references/formats.md`](references/formats.md)）：
    - **扫盲类**（没懂 / 术语 / 背景）：结合本章原文补足前置背景，答清即回到本章主线；
    - **质疑与思考类**（怀疑 / 不同意 / 个人理解）：执行 **disconfirming** 回应——直接检验用户理解里的前提漏洞，从本章原文找反例、边界条件或作者真正依赖的假设，用具体论证对线，跳过礼貌附和；
