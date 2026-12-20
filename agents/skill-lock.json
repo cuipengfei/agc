@@ -1308,6 +1308,16 @@
       "sourceUrl": "https://github.com/anthropics/claude-plugins-official.git",
       "updatedAt": "2026-10-07T15:54:30.905Z"
     },
+    "socratic-tutor": {
+      "commit": "45a7e47ad18b692e0df94df5619bc38b482f3d51",
+      "installedAt": "2026-12-20T13:52:22.455Z",
+      "skillFolderHash": "13f2666c7b404ce5a0a4b93a3613b99e415a48bc",
+      "skillPath": "socratic-tutor/SKILL.md",
+      "source": "janestreet/agent_skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/janestreet/agent_skills.git",
+      "updatedAt": "2026-12-20T13:52:22.455Z"
+    },
     "software-factory": {
       "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
       "installedAt": "2026-11-23T16:37:12.731Z",
