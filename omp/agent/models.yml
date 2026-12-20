@@ -32,6 +32,9 @@ providers:
         promptCache:
           short: 1500
           long: 1500
+        compat:
+          supportsPromptCacheBreakpoints: true
+          supportsDeveloperRole: true
       - id: gpt-6.1-sol
         compactionModel: copilot-api/gpt-6.1-terra
         name: GPT-6.1 Sol
@@ -43,6 +46,9 @@ providers:
         promptCache:
           short: 1500
           long: 1500
+        compat:
+          supportsPromptCacheBreakpoints: true
+          supportsDeveloperRole: true
       - id: gpt-6.1-terra
         compactionModel: copilot-api/gpt-6.1-terra
         name: GPT-6.1 Terra
@@ -54,6 +60,9 @@ providers:
         promptCache:
           short: 1500
           long: 1500
+        compat:
+          supportsPromptCacheBreakpoints: true
+          supportsDeveloperRole: true
       - id: gpt-6-astra
         compactionModel: copilot-api/gpt-6.1-terra
         name: GPT-6 Astra
@@ -65,6 +74,9 @@ providers:
         promptCache:
           short: 1500
           long: 1500
+        compat:
+          supportsPromptCacheBreakpoints: true
+          supportsDeveloperRole: true
       - id: gpt-6.2-sol
         compactionModel: copilot-api/gpt-6.1-terra
         name: GPT-6.2 Sol
@@ -76,6 +88,9 @@ providers:
         promptCache:
           short: 1500
           long: 1500
+        compat:
+          supportsPromptCacheBreakpoints: true
+          supportsDeveloperRole: true
       - id: gpt-6.3-astra
         compactionModel: copilot-api/gpt-6.1-terra
         name: GPT-6.3 Astra
@@ -87,6 +102,9 @@ providers:
         promptCache:
           short: 1500
           long: 1500
+        compat:
+          supportsPromptCacheBreakpoints: true
+          supportsDeveloperRole: true
       - id: mai-code-2
         compactionModel: copilot-api/gpt-6.1-terra
         name: MAI Code 2

@@ -640,6 +640,7 @@ task:
   showResolvedModelBadge: true
   structured: true
   file: true
+  promptCacheFanout: true
 tasks:
   todoClearDelay: 300
 skills:
