@@ -130,14 +130,14 @@
       "updatedAt": "2026-12-13T04:49:19.233Z"
     },
     "book-to-skill": {
-      "commit": "f42edd62ce7d4839dd73e1ecd25aa513d287dcae",
+      "commit": "b5e41347341942cc8e6529946599e226271838d6",
       "installedAt": "2026-08-17T13:12:19.212Z",
-      "skillFolderHash": "f42edd62ce7d4839dd73e1ecd25aa513d287dcae",
+      "skillFolderHash": "b5e41347341942cc8e6529946599e226271838d6",
       "skillPath": "SKILL.md",
       "source": "virgiliojr94/book-to-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/virgiliojr94/book-to-skill.git",
-      "updatedAt": "2026-12-20T03:37:06.935Z"
+      "updatedAt": "2026-12-20T13:17:30.846Z"
     },
     "bro": {
       "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
@@ -603,12 +603,12 @@
     "karpathy-llm-wiki": {
       "commit": "eafcc77001e496cc43499e4923b663aec722c813",
       "installedAt": "2026-04-17T12:58:10.544Z",
-      "skillFolderHash": "305d3c1974158554a9019f99303fd83f29f7fc34",
+      "skillFolderHash": "eafcc77001e496cc43499e4923b663aec722c813",
       "skillPath": "SKILL.md",
       "source": "astro-han/karpathy-llm-wiki",
       "sourceType": "github",
       "sourceUrl": "https://github.com/astro-han/karpathy-llm-wiki.git",
-      "updatedAt": "2026-12-20T03:40:53.293Z"
+      "updatedAt": "2026-12-20T13:17:30.865Z"
     },
     "ketchup": {
       "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
@@ -682,12 +682,12 @@
     "mao-zedong-perspective": {
       "commit": "4376a65020b1fd96af65052ccd30accaddedc3f1",
       "installedAt": "2026-08-15T02:56:17.962Z",
-      "skillFolderHash": "7da35ba15cfa2045e9cdfffb3a82f7aef7625b31",
+      "skillFolderHash": "4376a65020b1fd96af65052ccd30accaddedc3f1",
       "skillPath": "SKILL.md",
       "source": "leezythu/maoxuan-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/leezythu/maoxuan-skill.git",
-      "updatedAt": "2026-12-20T03:40:53.304Z"
+      "updatedAt": "2026-12-20T13:17:30.877Z"
     },
     "mass-line": {
       "installedAt": "2026-08-15T06:30:38.414Z",
@@ -1451,15 +1451,15 @@
       "updatedAt": "2026-11-03T11:55:09.757Z"
     },
     "ultrawork": {
-      "commit": "79a0efa5efe4c6a02130ab3d82131b0cd9538d41",
+      "commit": "23afabd6105ddb8c4b9f9dec69bfcb6d104a2f20",
       "installedAt": "2026-10-08T16:13:21.148Z",
       "ref": "dev",
-      "skillFolderHash": "738dfe9ee9e8b1e024bb521786734e89c76c1edd",
+      "skillFolderHash": "0871f6fab7b9818fcf1934d7a2873009123cd471",
       "skillPath": "packages/omo-senpi/skills/ultrawork/SKILL.md",
       "source": "code-yeongyu/oh-my-openagent",
       "sourceType": "github",
       "sourceUrl": "https://github.com/code-yeongyu/oh-my-openagent.git",
-      "updatedAt": "2026-12-17T12:36:55.548Z"
+      "updatedAt": "2026-12-20T13:17:31.734Z"
     },
     "uncharted": {
       "installedAt": "2026-09-20T14:59:10.401Z",

@@ -228,6 +228,7 @@ display:
       - request.ttft
       - request.rate
       - request.delta
+  requestStatusDelaySeconds: 30
 showHardwareCursor: true
 defaultThinkingLevel: high
 hideThinkingBlock: false
