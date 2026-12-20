@@ -4347,3 +4347,19 @@
 - 写入 5 份 raw、新建 4 篇 wiki、更新 6 篇 wiki 及 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `742 fidelity suspect(s)`（较上一基线 `732` 新增 10 项）、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 10 篇涉及文章单独运行检查共 16 项 suspect（其中 6 项为旧文既有，10 项为本次新增）：全部属于 `AGENTS.md` 记录的两类假阳性——`See Also` 链接标题中的版本号（`19.8.2`、`19.8.0`、`19.8.3`、`19.7.1`、`0.29.23`、`0.29.26` 共 7 项）与正文中的产品版本号（`19.8.2`、`19.8.6` 共 3 项，均已存在于对应 raw 标题与来源头），无真实事实不符。
 - 凭据与格式：对 5 份新 raw、4 篇新 wiki、6 篇更新 wiki、`wiki/index.md` 与 `wiki/log.md` 共 17 个文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描覆盖 gitleaks 默认与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`git diff --check -- raw wiki` 无输出；`raw/` 与 `wiki/` 下无 symlink。
+
+## [2026-12-20] ingest | AI 时代新锐人物全量书单与非书学习载体清单
+- Disposition: New; Update; Disputed
+- Raw: raw/software-fundamentals-reading/2026-12-20-new-era-books-and-nonbook-catalog.md; raw/software-fundamentals-reading/2026-12-20-new-era-builders-63-figures-and-stances.md
+- Created: wiki/software-fundamentals-reading/new-era-builders-reading-and-learning-catalog.md
+- Updated: AI 时代软件工程基本功书单（全量 95 本重排）; 基本功重排的实证依据、核心矛盾与边界
+
+## [2026-12-20] ingest | AI 时代新锐人物的基本功立场：63 位样本双轴对照、反方实证与归因纠正
+- Disposition: New; Update
+- Raw: raw/software-fundamentals-reading/2026-12-20-new-era-builders-63-figures-and-stances.md; raw/software-fundamentals-reading/2026-12-20-new-era-books-and-nonbook-catalog.md
+- Created: wiki/software-fundamentals-reading/new-era-builders-fundamentals-stances-and-counterevidence.md
+- Updated: AI 时代软件工程基本功书单（全量 95 本重排）; 基本功重排的实证依据、核心矛盾与边界
+
+## [2026-12-20] lint | 742 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 2 份新 raw、新建 2 篇新 wiki、更新 2 篇旧 wiki 的 `See Also` 与《人月神话》`Status: Disputed` 交叉说明，以及 `wiki/index.md` 与 `wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `742 fidelity suspect(s)`（与上一基线 `742` 持平，零新增）、`0 evidence error(s)`、`0 unreferenced raw file(s)`；本次涉及的 4 篇 wiki 单独运行检查为 `0 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 凭据与格式：对全部 8 个新建及修改文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描覆盖 gitleaks 默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`git diff --check -- raw wiki` 无输出；`raw/` 与 `wiki/` 下无 symlink。

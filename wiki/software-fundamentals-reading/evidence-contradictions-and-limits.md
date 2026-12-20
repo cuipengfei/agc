@@ -1,7 +1,7 @@
 # 基本功重排的实证依据、核心矛盾与边界
 
 > Sources: arXiv 8 篇软件工程实证论文（2024–2026）；John Ousterhout & Robert C. Martin（GitHub 书面辩论，2024–2025）；Justin Holt（2026-09-24）；Casey Muratori（2026-08-26）；Matt Pocock（aihero.dev，2026）；本机 15 轮受控对照记录（2026-12-19）
-> Raw: [实证论文、作者原辩论与反例摘录](../../raw/software-fundamentals-reading/2026-12-20-empirical-papers-and-debates.md); [本机 15 轮小样本对照实验记录与方法论复盘](../../raw/software-fundamentals-reading/2026-12-20-local-benchmark-and-limits.md); [业界人物一手出处与 95 本书目核验记录](../../raw/software-fundamentals-reading/2026-12-20-industry-figures-and-95-books-catalog.md)
+> Raw: [实证论文、作者原辩论与反例摘录](../../raw/software-fundamentals-reading/2026-12-20-empirical-papers-and-debates.md); [本机 15 轮小样本对照实验记录与方法论复盘](../../raw/software-fundamentals-reading/2026-12-20-local-benchmark-and-limits.md); [业界人物一手出处与 95 本书目核验记录](../../raw/software-fundamentals-reading/2026-12-20-industry-figures-and-95-books-catalog.md); [AI 时代新锐人物全量书目与非书学习载体核验摘录](../../raw/software-fundamentals-reading/2026-12-20-new-era-books-and-nonbook-catalog.md)
 > Updated: 2026-12-20
 
 ## Overview
@@ -35,6 +35,9 @@ AI 编码工具把初稿代码生产成本压低后，行业人物纷纷呼吁�
 3. **教条 DRY vs 可控局部重复（RYAN）**
    - Justin Holt（2026-09-24）提出 RYAN（Repeat Yourself As Needed）：在代理编程时代，为了消除三五处长相相近的代码而强行抽离共享 helper，会放大 agent 改一处坏多处的连带半径；*The Pragmatic Programmer* 原意是「同一条业务知识只留一份权威来源」，并非代码外观去重。
 
+> **Status: Disputed**
+> 在新时代一线构建者对照中，旧时代书单高频经典 *The Mythical Man-Month: Essays on Software Engineering*（《人月神话》）也出现了跨代际分歧：OpenAI Sherwin Wu（2026-02-12）仍明确推荐该书，而 Claude Code 核心成员 Thariq Shihipar（2026-07-21）公开反对其中「绝不重写」信条，主张在具备完善测试套件的前提下赞成重写并以 Anthropic 内部用 Rust 重写 Bun 上线为例。详见 [AI 时代新锐人物全量书单与非书学习载体清单](new-era-builders-reading-and-learning-catalog.md)。
+
 ## 推荐者路径依赖与商业激励审计
 
 - **作者自推与怀旧路径依赖**：多位大师开出的药方与其毕生代表作高度重合（如 Uncle Bob 推 Clean 系列、Kent Beck 推 TDD 与 Tidy First、Dave Farley 推持续交付与现代软件工程）。引用时应把「方法论本身被独立实证复现的部分」与「个人职业立场」分开看待。
@@ -57,6 +60,8 @@ AI 编码工具把初稿代码生产成本压低后，行业人物纷纷呼吁�
 ## See Also
 
 - [AI 时代软件工程基本功书单（全量 95 本重排）](ai-era-fundamentals-book-list.md) — 完整 95 本选书池与出版社核验日期
+- [AI 时代新锐人物全量书单与非书学习载体清单](new-era-builders-reading-and-learning-catalog.md) — 新时代全量书目差集、跨界读物与四类 18 项非书学习载体
+- [AI 时代新锐人物的基本功立场：63 位样本双轴对照、反方实证与归因纠正](new-era-builders-fundamentals-stances-and-counterevidence.md) — 63 位新时代人物双轴 MECE 定位、无人审码与 vibe coding 复盘及数据源纠正
 - [交付提速的组织上限：认知债、3X 错配与文化天花板](../software-architecture/delivery-velocity-vs-cognitive-debt-and-culture.md) — Fowler & Beck 怀旧路径依赖边界与 DX 企业实证
 - [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](../software-factory/software-factory-slop-and-verification-limits.md) — SlopCodeBench 演讲补充、Anti-Slop Manifesto 与自动化验证边界
 - [范围控制与验证纪律](../agent-tooling/scope-control-and-verification-discipline.md) — 证据口径与避免过度实验的通用纪律对照

@@ -957,11 +957,13 @@ Karpathy LLM Wiki 模式的结构、论证与标准化（OKF），以及沿该�
 
 ## software-fundamentals-reading
 
-AI 时代软件工程基本功书单、业界人物推荐归因、实证依据与 AI 辅助精读流程。
+AI 时代软件工程基本功书单（旧时代 95 本与新时代新锐全量对照）、人物推荐归因与双轴立场、非书学习载体、实证依据及 AI 辅助精读流程。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [AI 时代软件工程基本功书单（全量 95 本重排）](software-fundamentals-reading/ai-era-fundamentals-book-list.md) | 跨 20 余位业界代表人物汇集的 91 本全量重排书单加本仓既有线索补录 4 本（共 95 本，零删减）；五档分层、出版社核验作者与出版日期、Sam Newman 明确推荐 vs References 边界与 TDFlow 实证口径 | 2026-12-20 |
-| [基本功重排的实证依据、核心矛盾与边界](software-fundamentals-reading/evidence-contradictions-and-limits.md) | 8 篇 2024–2026 SE 实证论文对照（SlopCodeBench、CodeTaste、TDFlow、Cohesion & Coupling、MSR '26 等）、Ousterhout vs. Uncle Bob 辩论、三组核心路线分歧、推荐者路径依赖与商业激励审计及 15 轮本机小样本实验边界与过设计教训 | 2026-12-20 |
+| [基本功重排的实证依据、核心矛盾与边界](software-fundamentals-reading/evidence-contradictions-and-limits.md) | 8 篇 2024–2026 SE 实证论文对照（SlopCodeBench、CodeTaste、TDFlow、Cohesion & Coupling、MSR '26 等）、Ousterhout vs. Uncle Bob 辩论、三组核心路线分歧、新时代《人月神话》重写的 Status: Disputed 对照、推荐者路径依赖与商业激励审计及 15 轮本机小样本实验边界与过设计教训 | 2026-12-20 |
+| [AI 时代新锐人物全量书单与非书学习载体清单](software-fundamentals-reading/new-era-builders-reading-and-learning-catalog.md) | 零删减、全称中英文收录原 95 本之外新增明确外部推荐技术书 7 本（N1–N7）、历史与延伸技术书 9 本（E1–E9）、单列自著与厂商在线教材 5 本（S1–S5）、高频跨界非工程与科幻书 17 本、原 95 本重合与《人月神话》分裂对照 11 本（Status: Disputed），及四类 18 项非书学习载体全表 | 2026-12-20 |
+| [AI 时代新锐人物的基本功立场：63 位样本双轴对照、反方实证与归因纠正](software-fundamentals-reading/new-era-builders-fundamentals-stances-and-counterevidence.md) | 无预设人名发现 63 位新时代具名人物（商业 19 + 开源/harness 21 含 Can Bölük 与 Lauren Tan + AI 工程/推理/评测 15 + 反方/复盘/高校 8）；知识门槛 × 代码审查留存双轴 MECE 定位、无人审码与 vibe coding 生产复盘、`lennysbooks.com` 5 类纠正、商业激励审计与反方查询日志 | 2026-12-20 |
 | [AI 辅助读书：重度读者做法与认知实证边界](software-fundamentals-reading/ai-assisted-book-reading-practices-and-evidence.md) | Karpathy reader3、fast.ai、Raschka、Cowen、Maes/HN 与 Dornea 的上下文形态与两处归因更正（Thanos 拼写与 Answer.AI 创办人），对照 Frontiers 2025、MSR CHI 2025、Princeton arXiv:2602.14270 与 Memory Machines 四项实证及边界 | 2026-12-20 |
 | [read-book 技能的设计依据与验证边界](software-fundamentals-reading/read-book-skill-design-rationale.md) | read-book 技能三处设计前纠正、Q1–Q12 规则与证据映射（双层目录、Plannotator 闭环、反讨好增量细则、行号锚点与读前立场卡）、6/6 单元测试通过与未实跑真实书籍边界 | 2026-12-20 |
