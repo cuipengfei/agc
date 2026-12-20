@@ -160,3 +160,5 @@
 - [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](../software-factory/software-factory-slop-and-verification-limits.md) — SlopCodeBench、CodeScene 健康度门槛与大厂工程防线
 - [用控制论评估 Agent 系统](../harness-engineering/evaluating-agent-systems-with-cybernetics.md) — Ashby 必需变异度定律与规约下界
 - [中文社区转述的 poteto 提示词与 pstack 技能映射](../ai-coding-agents/poteto-prompt-plays-and-pstack-mapping.md) — 本仓另一处提及的非工程畅销书 *10x Is Easier Than 2x*（未并入主书单）
+- [AI 辅助读书：重度读者做法与认知实证边界](ai-assisted-book-reading-practices-and-evidence.md) — 消化本书单时避免摘要替读与讨好陷阱的做法与四项实证
+- [read-book 技能的设计依据与验证边界](read-book-skill-design-rationale.md) — 本仓库 `.agents/skills/read-book/` 的设计决策、规则映射与验证边界

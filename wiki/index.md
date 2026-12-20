@@ -83,6 +83,7 @@ Agent 周边工具、安装配置与工作流 Skill。
 | [LLM 多准则模型评测框架：术语、邻近领域与混杂控制](agent-tooling/llm-multicriteria-eval-framework.md) | 8 篇核验文献沉淀的 10 个评测术语（三角互证、帕累托前沿、排序聚合、测量风险、规约投机、指令遵循、风格控制、谄媚、信任校准、路由级联）、3 个邻近领域失效边界与 4 个必查混杂项 | 2026-12-12 |
 | [a7S Builder：Cloudflare AI SaaS 模板底座的源码深度、商业结构与首发边界](agent-tooling/a7s-builder.md) | 2026-12-14 开源（v1.0.7）的 Cloudflare AI 产品模板包（389 文件、51 测试、37 表 26 触发器 D1 FIFO 账本、Stripe/Dodo/Waffo 三网关、Streamable HTTP MCP），零外部 ORM 与手写 PBKDF2 认证取舍、默认遥测关闭与 Skillget 静态误报、四赞助商与 A7s.ai 导流结构、首发 24h 运行缺陷（#1/#4/#5/#9）与 README 对比表四处差异 | 2026-12-15 |
 | [Agent 时代的 SaaS 与 Cloudflare 建站模板格局（2026-12）](agent-tooling/agent-era-saas-starter-landscape.md) | 横向对照 2026-12 开源 Cloudflare 竞品（a7s-builder、ShrimpReel、Sextant、SaaSy Land、FlareStarter、Supermemory）、通用开源标杆（Open SaaS、Next.js SaaS Starter、Kriasoft）与商业套件（MakerKit、Supastarter、ShipFast、ShipAny），覆盖积分账本原子性、手写 SQL 与 Drizzle/Better Auth 取舍、高 Star 陷阱与按场景选型 | 2026-12-15 |
+| [读书类 Agent Skill 与 NotebookLM 生态对照](agent-tooling/book-reading-skills-and-notebooklm-landscape.md) | 2026-12-20 skills.sh 与 GitHub 读书类 skill 快照（book-study、socratic-tutor 等）、NotebookLM 2025–2026 功能与反方批评证据、Open Notebook/MarginNote/LiquidText/Heptabase 单点机制对照及对 read-book 的取舍 | 2026-12-20 |
 
 ## gateway-maintenance
 
@@ -952,9 +953,11 @@ Karpathy LLM Wiki 模式的结构、论证与标准化（OKF），以及沿该�
 
 ## software-fundamentals-reading
 
-AI 时代软件工程基本功书单、业界人物推荐归因与实证依据。
+AI 时代软件工程基本功书单、业界人物推荐归因、实证依据与 AI 辅助精读流程。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [AI 时代软件工程基本功书单（全量 95 本重排）](software-fundamentals-reading/ai-era-fundamentals-book-list.md) | 跨 20 余位业界代表人物汇集的 91 本全量重排书单加本仓既有线索补录 4 本（共 95 本，零删减）；五档分层、出版社核验作者与出版日期、Sam Newman 明确推荐 vs References 边界与 TDFlow 实证口径 | 2026-12-20 |
 | [基本功重排的实证依据、核心矛盾与边界](software-fundamentals-reading/evidence-contradictions-and-limits.md) | 8 篇 2024–2026 SE 实证论文对照（SlopCodeBench、CodeTaste、TDFlow、Cohesion & Coupling、MSR '26 等）、Ousterhout vs. Uncle Bob 辩论、三组核心路线分歧、推荐者路径依赖与商业激励审计及 15 轮本机小样本实验边界与过设计教训 | 2026-12-20 |
+| [AI 辅助读书：重度读者做法与认知实证边界](software-fundamentals-reading/ai-assisted-book-reading-practices-and-evidence.md) | Karpathy reader3、fast.ai、Raschka、Cowen、Maes/HN 与 Dornea 的上下文形态与两处归因更正（Thanos 拼写与 Answer.AI 创办人），对照 Frontiers 2025、MSR CHI 2025、Princeton arXiv:2602.14270 与 Memory Machines 四项实证及边界 | 2026-12-20 |
+| [read-book 技能的设计依据与验证边界](software-fundamentals-reading/read-book-skill-design-rationale.md) | read-book 技能三处设计前纠正、Q1–Q12 规则与证据映射（双层目录、Plannotator 闭环、反讨好增量细则、行号锚点与读前立场卡）、6/6 单元测试通过与未实跑真实书籍边界 | 2026-12-20 |

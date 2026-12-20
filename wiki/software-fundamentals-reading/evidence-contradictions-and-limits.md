@@ -60,3 +60,5 @@ AI 编码工具把初稿代码生产成本压低后，行业人物纷纷呼吁�
 - [交付提速的组织上限：认知债、3X 错配与文化天花板](../software-architecture/delivery-velocity-vs-cognitive-debt-and-culture.md) — Fowler & Beck 怀旧路径依赖边界与 DX 企业实证
 - [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](../software-factory/software-factory-slop-and-verification-limits.md) — SlopCodeBench 演讲补充、Anti-Slop Manifesto 与自动化验证边界
 - [范围控制与验证纪律](../agent-tooling/scope-control-and-verification-discipline.md) — 证据口径与避免过度实验的通用纪律对照
+- [AI 辅助读书：重度读者做法与认知实证边界](ai-assisted-book-reading-practices-and-evidence.md) — 读这些书时的人机分工与四项认知实证依据
+- [read-book 技能的设计依据与验证边界](read-book-skill-design-rationale.md) — `.agents/skills/read-book/` 的设计决策与验证边界

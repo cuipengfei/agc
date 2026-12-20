@@ -4293,3 +4293,24 @@
 - 依据 advisor 指出的冲突，重读 subq-bench 与 billmoore.ai 原文，改正「尚无独立复现」的错误表述，重写 raw/opencode/2026-12-20-subq-savant-1-4-model-profile.md、对应 wiki 文章、index 行与上一条 ingest 要点。
 - 复核 `python3 tools/wiki-check/check_evidence.py .`：732 fidelity suspect(s)、0 evidence error(s)、1 unreferenced raw file(s)。相对 728 基线新增的 4 个（`28.1`、`10.2`、`48.9`、`65.7`）来自 `28.18s`、`10.28s`、`48.91s`、`65.71s` 被截成一位小数，raw 中原文逐字存在，判为假阳性；唯一 unreferenced raw 为其他会话写入的 `raw/software-fundamentals-reading/2026-12-20-ai-reading-power-user-practices.md`，不属于本次改动。
 - 凭据与格式：4 个改动文件分别运行 `gitleaks detect --no-git --config .gitleaks.toml --source <file>` 均 `no leaks found`；`git diff --check` 退出 0。
+
+## [2026-12-20] ingest | AI 辅助读书：重度读者做法与认知实证边界
+- Disposition: New
+- Raw: raw/software-fundamentals-reading/2026-12-20-ai-reading-power-user-practices.md; raw/software-fundamentals-reading/2026-12-20-ai-reading-cognitive-studies.md
+- Created: wiki/software-fundamentals-reading/ai-assisted-book-reading-practices-and-evidence.md
+- Updated: AI 时代软件工程基本功书单（全量 95 本重排）; 基本功重排的实证依据、核心矛盾与边界
+
+## [2026-12-20] ingest | read-book 技能的设计依据与验证边界
+- Disposition: New
+- Raw: raw/software-fundamentals-reading/2026-12-20-read-book-skill-design-decisions.md
+- Created: wiki/software-fundamentals-reading/read-book-skill-design-rationale.md
+- Updated: AI 时代软件工程基本功书单（全量 95 本重排）; 基本功重排的实证依据、核心矛盾与边界
+
+## [2026-12-20] ingest | 读书类 Agent Skill 与 NotebookLM 生态对照
+- Disposition: New
+- Raw: raw/agent-tooling/2026-12-20-book-reading-skills-ecosystem-audit.md; raw/agent-tooling/2026-12-20-notebooklm-features-critiques-and-alternatives.md
+- Created: wiki/agent-tooling/book-reading-skills-and-notebooklm-landscape.md
+
+## [2026-12-20] lint | 732 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 5 份 raw、新建 3 篇 wiki、更新 2 篇 wiki 的 `See Also` 与 `wiki/index.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `732 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`（与 `wiki/log.md` 上一条记录基线持平）；本次新建与更新的 5 篇文章单独运行检查为 `0` suspect、`0` evidence error、`0` unreferenced。
+- 凭据与格式：对 5 份新 raw、3 篇新 wiki、2 篇更新 wiki、`wiki/index.md` 与 `wiki/log.md` 共 12 个文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`，全部 `no leaks found`；`git diff --check -- raw wiki` 无输出；`raw/` 与 `wiki/` 下无 symlink。
