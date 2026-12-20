@@ -1,8 +1,8 @@
 # skills CLI 性能模型：目录发现比安装数量更关键
 
-> Sources: 本机 `skills` CLI 源码检查与命令实测, 2026-09-03; 批量卸载与锁定文件匹配实测, 2026-10-08; 全局 skill 更新与 lock 核对, 2026-10-24; 安装模式与同名换源实测, 2026-11-07; OMP skills 文档、skills CLI agent 定义与本机会话观察，2026-11-15
-> Raw: [skills CLI 性能模型调查](../../raw/agent-tooling/2026-09-03-skills-cli-performance-model.md); [skill 清理与锁定匹配实录](../../raw/skills-cli/2026-10-08-skill-cleanup-and-lock-matching.md); [空格名锁条目清理实录](../../raw/skills-cli/2026-10-08-lock-space-name-cleanup.md); [全局 skill 更新与 lock 核对](../../raw/skills-cli/2026-10-25-global-skill-update-and-lock-audit.md); [tdd 与 teach 四份 SKILL.md 全文与换源记录](../../raw/ai-coding-agents/2026-11-07-tdd-teach-dual-repo-versions.md); [OMP 共享 skill 目录发现证据](../../raw/agent-tooling/omp-agent-skills-discovery-evidence.md)
-> Updated: 2026-11-15
+> Sources: 本机 `skills` CLI 源码检查与命令实测, 2026-09-03; 批量卸载与锁定文件匹配实测, 2026-10-08; 全局 skill 更新与 lock 核对, 2026-10-24; 安装模式与同名换源实测, 2026-11-07; OMP skills 文档、skills CLI agent 定义与本机会话观察，2026-11-15；skill-lock hash 记法核对与上游 blob 比对，2026-12-20
+> Raw: [skills CLI 性能模型调查](../../raw/agent-tooling/2026-09-03-skills-cli-performance-model.md); [skill 清理与锁定匹配实录](../../raw/skills-cli/2026-10-08-skill-cleanup-and-lock-matching.md); [空格名锁条目清理实录](../../raw/skills-cli/2026-10-08-lock-space-name-cleanup.md); [全局 skill 更新与 lock 核对](../../raw/skills-cli/2026-10-25-global-skill-update-and-lock-audit.md); [tdd 与 teach 四份 SKILL.md 全文与换源记录](../../raw/ai-coding-agents/2026-11-07-tdd-teach-dual-repo-versions.md); [OMP 共享 skill 目录发现证据](../../raw/agent-tooling/omp-agent-skills-discovery-evidence.md); [skill-lock hash 记法与内容变化取证](../../raw/agent-tooling/2026-12-20-skill-lock-hash-notation-vs-content-change.md)
+> Updated: 2026-12-20
 
 ## Overview
 
@@ -56,9 +56,13 @@ CLI 在源码中静态列出多个 agent skill 目录，例如 `.agents/skills`�
 
 2026-10-24，对照本仓库 35 项 skill、全局 CLI 清单、`~/.agents/skills/` 与 `~/.agents/.skill-lock.json`：18 项有来自 `cuipengfei/prompts` 的全局安装记录，其中 8 项随仓库路径更新，另 10 项已有安装；本次核对时安装内容与仓库源文件逐文件一致。另 17 项未出现在该 CLI 清单、共享安装目录或 lock 中；这不排除机器其他位置存在手动副本。
 
-18 项记录的 `source`、`sourceType`、`sourceUrl` 和 `skillPath` 均与提交后的仓库来源相符。每项 `skillFolderHash` 均与对应 Git tree hash 相等，安装文件与仓库内容一致。`restating-complete-answers` 的 `skillPath` 从旧插件路径改为 `skills/restating-complete-answers/SKILL.md`；正文未变，因此 hash 保持一致。会话未保留完整更新前 lock 快照，无法据此声称掌握整份 lock 的所有变化。
+18 项记录的 `source`、`sourceType`、`sourceUrl` 和 `skillPath` 均与提交后的仓库来源相符。每项 `skillFolderHash` 均与对应 Git tree hash 相等，安装文件与仓库内容一致。（2026-12-20 复核：这只是 2026-10-24 的时点观察，并不保证长期成立。）`restating-complete-answers` 的 `skillPath` 从旧插件路径改为 `skills/restating-complete-answers/SKILL.md`；正文未变，因此 hash 保持一致。会话未保留完整更新前 lock 快照，无法据此声称掌握整份 lock 的所有变化。
 
 全局检查曾报告 `restating-complete-answers` 的本地路径无法自动检查。按 CLI 输出手动安装后，八个本次更新项均有 GitHub 来源记录。该安装日志还报告 PromptScript 不支持全局安装，但 Claude Code 与共享目录的安装成功。对当次检查进程启用 TLS 证书验证后，`skills check -g` 输出 `All global skills are up to date`。
+
+## skillFolderHash 的记法不固定
+
+2026-12-20 核对 `~/.agents/.skill-lock.json` 时发现，`skillFolderHash` 既可能是 skill 目录的 Git tree SHA，也可能是 commit SHA 本身，所以单个 hash 变化不能当作「技能已更新」的证据。例如 `karpathy-llm-wiki` 的旧值 `305d3c1974158554a9019f99303fd83f29f7fc34` 正是其 commit `eafcc77001e496cc43499e4923b663aec722c813` 的 tree SHA，新值就是 commit SHA；`mao-zedong-perspective` 同样由 tree SHA `7da35ba15cfa2045e9cdfffb3a82f7aef7625b31` 归一为 commit `4376a65020b1fd96af65052ccd30accaddedc3f1`。这两项本机 `SKILL.md` 的 blob 与上游 commit 一致，内容并没有变化。同期真正变了的只有 `ultrawork`（commit `79a0efa5…` → `23afabd6…`，`ref: dev`），其 `SKILL.md` 的实际改动是：跨文件架构分析与外部调研统一改为后台并行 `explore` 任务并去掉 `librarian` 选项。核验顺序应该是先看 `commit` 是否变化；未变时比对 tree/commit SHA；最后用本机文件 blob 与上游 blob 对照内容。
 
 ## 安装模式与共享存储
 

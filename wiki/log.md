@@ -4273,3 +4273,23 @@
 ## [2026-12-20] lint | 728 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 1 份 raw、新建 1 篇 wiki、更新 1 篇 wiki 与 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `728 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`（与写入前基线一致）；本次新建与更新的两篇 `wiki/gateway-maintenance/` 文章单独检查均为 `0` suspect、`0` evidence error、`0` unreferenced。
 - 凭据检查：对新增 raw、新建 wiki、级联更新 wiki 与 `wiki/index.md`、`wiki/log.md` 分别运行 `gitleaks detect --no-git --config .gitleaks.toml --source <file>` 均为 `no leaks found`。`git diff --check` 退出 0；`git ls-files -s raw wiki` 中 symlink 模式（`120000`）条目数为 0。仓库中其他已存在的改动不属于本次写入。
+
+## [2026-12-20] ingest | SubQ Savant 1.4：4M 上下文的稀疏注意力推理模型
+- Disposition: New
+- Raw: raw/opencode/2026-12-20-subq-savant-1-4-model-profile.md
+- Updated: OpenCode Go 套餐、共享额度与跨客户端规则
+- 要点：Subquadratic 的 4M（4194304）上下文推理模型，Sparse Attention、常开推理、工具调用、JSON schema、图片与 PDF 输入；AA-LCR 84.5 对 GPT-6 Luna 84.2 与 Sonnet 5.5 82.2 领先，DeepSWE 66.4 对 71、GPQA Diamond 92.4 对 95.6、Fin-RATE 52.2 对 64.8 落后；厂商基准之外有两份独立评测：subq-bench 1,083 次调用确认 3.52M 内 RULER 28/28、上下文实际约 3.5M，但 1M 首字 28.18s 与 258.8 tok/s 未达 10.28s/386 tok/s 的目标；billmoore.ai 全量 503 题 LongBench v2 为 69.2%，而 Oolong 从 128K 的 82% 跌到 4M 的 40%，计数/求和与开放式 pytest 任务偏弱。opencode-go 免费兜底行补链接。
+
+## [2026-12-20] ingest | skills CLI 性能模型：目录发现比安装数量更关键
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-20-skill-lock-hash-notation-vs-content-change.md
+- 要点：`skillFolderHash` 可为 Git tree SHA 或 commit SHA，单独 hash 变化不等于内容更新；`karpathy-llm-wiki` 由 tree `305d3c19…` 归一为 commit `eafcc770…`、`mao-zedong-perspective` 由 tree `7da35ba1…` 归一为 commit `4376a650…`，本机 SKILL.md blob 与上游一致；真正变化的是 `ultrawork`（`79a0efa5…` → `23afabd6…`，`ref: dev`），其 SKILL.md 把外部调研并入后台并行 `explore` 并去掉 `librarian`。同一 pull 还同步了 `requestStatusDelaySeconds: 30`、4 个全局包版本（pi-coding-agent `^19.8.6` 等）；pull 全量同步行为已有文章覆盖，不另立条目。
+
+## [2026-12-20] lint | 仓库基线 728 fidelity suspect(s)，本次新增 0，0 evidence error，0 unreferenced raw
+- 写入 2 份 raw、新建 1 篇 wiki、更新 2 篇 wiki 与 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `728 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`，与写入前基线计数相同；本次涉及的三篇单独检查只有 `wiki/agent-tooling/skills-cli-performance-model.md` 的 `2026-10-08`、`2026-10-24` 两个既有 suspect（历史事件日期，非本次新增，非真实 mismatch）。
+- 凭据检查：对 2 份 raw、3 篇 wiki 与 `wiki/index.md`、`wiki/log.md` 分别运行 `gitleaks detect --no-git --config .gitleaks.toml --source <file>`，全部 `no leaks found`；`git diff --check` 退出 0。
+
+## [2026-12-20] lint | 修正 Savant 条目后复验：4 个新 suspect 均为检查器假阳性
+- 依据 advisor 指出的冲突，重读 subq-bench 与 billmoore.ai 原文，改正「尚无独立复现」的错误表述，重写 raw/opencode/2026-12-20-subq-savant-1-4-model-profile.md、对应 wiki 文章、index 行与上一条 ingest 要点。
+- 复核 `python3 tools/wiki-check/check_evidence.py .`：732 fidelity suspect(s)、0 evidence error(s)、1 unreferenced raw file(s)。相对 728 基线新增的 4 个（`28.1`、`10.2`、`48.9`、`65.7`）来自 `28.18s`、`10.28s`、`48.91s`、`65.71s` 被截成一位小数，raw 中原文逐字存在，判为假阳性；唯一 unreferenced raw 为其他会话写入的 `raw/software-fundamentals-reading/2026-12-20-ai-reading-power-user-practices.md`，不属于本次改动。
+- 凭据与格式：4 个改动文件分别运行 `gitleaks detect --no-git --config .gitleaks.toml --source <file>` 均 `no leaks found`；`git diff --check` 退出 0。

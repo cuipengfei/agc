@@ -1,8 +1,8 @@
 # OpenCode Go 套餐、共享额度与跨客户端规则
 
-> Sources: OpenCode Go 官方文档与 Console 页, 2026-12-18; GitHub `anomalyco/opencode` issues #60311/#54875 与 PR #61406, 2026-12-18
-> Raw: [OpenCode Go 套餐、共享额度与跨客户端规则摘录](../../raw/opencode/2026-12-18-opencode-go-plans-and-quota-rules.md)
-> Updated: 2026-12-18
+> Sources: OpenCode Go 官方文档与 Console 页, 2026-12-18; GitHub `anomalyco/opencode` issues #60311/#54875 与 PR #61406, 2026-12-18；SubQ Savant 1.4 官方文档与基准表, 2026-12-20
+> Raw: [OpenCode Go 套餐、共享额度与跨客户端规则摘录](../../raw/opencode/2026-12-18-opencode-go-plans-and-quota-rules.md); [SubQ Savant 1.4 模型档案与基准定位](../../raw/opencode/2026-12-20-subq-savant-1-4-model-profile.md)
+> Updated: 2026-12-20
 
 ## Overview
 
@@ -44,7 +44,7 @@ Console 页当前列出 `31 models`，所有 Go 模型共享同一限额。与�
 | DeepSeek V4.1 Flash 1214 | 43,300; 86,700 | $100; $200 |
 
 - 列表里没有 Opus 5.5、Astra 6.3、Gemini 4 Neon 这类前沿闭源旗舰；Anthropic/OpenAI/Google 行是 Claude Haiku 5.5、GPT-5.6 Luna、GPT-6 Luna、Gemini 4 Argon 等。
-- 免费模型兜底包括 Beam Contributor、Iceman Contributor、SubQ Savant 1.4 Free（标 `∞`，部分有地区与限时限制）。
+- 免费模型兜底包括 Beam Contributor、Iceman Contributor、SubQ Savant 1.4 Free（标 `∞`，部分有地区与限时限制），其 4M 上下文长文本模型定位见 [SubQ Savant 1.4 模型档案](../ai-coding-agents/subq-savant-1-4-long-context-model-profile.md)。
 
 ## 共享额度机制
 
