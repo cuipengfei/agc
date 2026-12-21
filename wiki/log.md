@@ -4429,3 +4429,14 @@
 - 写入 3 份新 raw、新建 1 篇 wiki（`nano-banana-3-and-noslop-prompting.md`）、更新 4 篇旧 wiki 与 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `748 fidelity suspect(s)`（上一基线 `744`，新增 4 项均在 5 篇涉及文章的 scoped 检查中核实：分别为 `2026-12-20`、`2026-12-21` 元数据日期与 `19.8.6` 产品版本号假阳性，原值均存于对应 raw 的标题/元数据头），`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 限定 5 篇涉及文章复查：5 项 suspect（含旧文既有 1 条 2026-11-29 引文）、0 evidence error、0 unreferenced raw。
 - 凭据与格式：对 8 个新建及修改文件逐文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`git diff --check -- raw wiki` 无输出（clean）；`raw/` 与 `wiki/` 下无 symlink。
+
+## [2026-12-21] ingest | read-book 技能的设计依据与验证边界
+- Disposition: Update
+- Raw: raw/software-fundamentals-reading/2026-12-21-read-book-shelf-skill-and-browser-verification.md
+- Updated: `read-book` 技能的设计依据与验证边界; 读书选材分类方案：浅目录、分面与按需视图
+- 要点：将选书书架分支并入 `.agents/skills/read-book/`（不另建技能），新增 `render_shelf.py`（1,820 行）与 `test_render_shelf.py`（750 行），`reading/queue.md` 与 `map.md` `Catalog ID` 解耦个人进度；按 `no-prose` 精简 `SKILL.md` 重复说明并记录字节数（13,141 B → 13,439 B）；修复跨层 `#5` / 双载体 `#32` 标签筛选漏书、勾选目录折叠及 `file://` 复制仅弹窗缺陷；14/14 测试通过（0.942s，含 Chromium CDP 剪贴板粘贴回读），224 条渲染实测 9.1 ms。顺带将 `reading-list-classification-scheme.md` 与 `wiki/index.md` 中过时的「13 条」年份待核标记更正为「14 条」。
+
+## [2026-12-21] lint | 748 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 1 份新 raw（`2026-12-21-read-book-shelf-skill-and-browser-verification.md`）、更新 2 篇 wiki（`read-book-skill-design-rationale.md`、`reading-list-classification-scheme.md`）与 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `748 fidelity suspect(s)`（与上一基线 `748` 持平，零新增）、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 限定 2 篇涉及文章复查：`0 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 凭据与格式：对 5 个新建及修改文件逐文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖 gitleaks 默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`git diff --check -- raw wiki` 无输出（退出码 `0`）；`raw/` 与 `wiki/` 下无 symlink。

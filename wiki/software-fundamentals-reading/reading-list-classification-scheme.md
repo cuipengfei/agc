@@ -141,7 +141,8 @@
 
 ## 在本库里的对应
 
-- **全量分类索引已建成**：全部 222 个原清单编目项（188 个书目项 + 34 个非书项）已逐项归入 [软件工程基本功选材全量分类索引](classified-master-reading-index.md)（按一作品一主记录将 `C5` 与 `C28` 各展开为 2 条后共 224 条主记录），逐条标注主主题目录、辅助主题、技术层次（含 `不适用`）、载体形式、出版／发布年份（含 13 条未知／待核／未正式出版标记）及原清单位置。
+- **全量分类索引已建成**：全部 222 个原清单编目项（188 个书目项 + 34 个非书项）已逐项归入 [软件工程基本功选材全量分类索引](classified-master-reading-index.md)（按一作品一主记录将 `C5` 与 `C28` 各展开为 2 条后共 224 条主记录），逐条标注主主题目录、辅助主题、技术层次（含 `不适用`）、载体形式、出版／发布年份（含 14 条未知／待核／未正式出版标记）及原清单位置。
+- **交互筛选与队列已接入**：上述索引与个人队列 `reading/queue.md`（并合并 `reading/*/map.md` 进度）已由 `.agents/skills/read-book/scripts/render_shelf.py` 接入，设计与验证见 [read-book 技能的设计依据与验证边界](read-book-skill-design-rationale.md)。
 - 原四份按批次存放的明细清单继续保留为核验与归因档案（`ai-era-fundamentals-book-list.md`、`new-era-builders-reading-and-learning-catalog.md`、`cn-native-and-thoughtworks-book-catalog.md`、`non-book-materials-and-thoughtworks-ai-era-stances.md`），跨清单重合条目只补充信息、不重复计数。
 
 ## 验证边界
@@ -153,4 +154,5 @@
 - [软件工程基本功选材全量分类索引（224 条主记录，覆盖全部 222 项）](classified-master-reading-index.md)
 - [Thoughtworks 中国《读书雷达》历史、点名书目与全球书籍](thoughtworks-reading-radar-history-and-books.md)
 - [中文原创技术书与 Thoughtworks 相关书目全量清单](cn-native-and-thoughtworks-book-catalog.md)
+- [read-book 技能的设计依据与验证边界](read-book-skill-design-rationale.md)
 - [Technology Radar 的结构、留存规则与 Vol 33–35 Adopt 清单](../technology-radar/radar-structure-and-adopt-lists.md)

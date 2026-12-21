@@ -1,12 +1,12 @@
 # `read-book` 技能的设计依据与验证边界
 
-> Sources: 本会话（2026-12-20）用户批注 `pn-db48b1`、两轮 grilling（Q1–Q12）确认记录、`.agents/skills/read-book/` 源码与测试运行结果、`git show --stat dd92e39 83b3077 6c8c889 bd64046`
-> Raw: [`.agents/skills/read-book/` 设计决策、用户反馈与验证记录](../../raw/software-fundamentals-reading/2026-12-20-read-book-skill-design-decisions.md)
-> Updated: 2026-12-20
+> Sources: 2026-12-20 用户批注 `pn-db48b1` 与 Q1–Q12 确认记录、`git show --stat dd92e39 83b3077 6c8c889 bd64046`；2026-12-21 选书书架分支实现、`local-diagram-skill-spectrum.md`、`.agents/skills/read-book/` 源码与实测结果（14 项单元测试与 Chromium CDP 回归）
+> Raw: [`.agents/skills/read-book/` 设计决策、用户反馈与验证记录](../../raw/software-fundamentals-reading/2026-12-20-read-book-skill-design-decisions.md); [`.agents/skills/read-book/` 选书书架分支、结构化校验与浏览器回归记录](../../raw/software-fundamentals-reading/2026-12-21-read-book-shelf-skill-and-browser-verification.md)
+> Updated: 2026-12-21
 
 ## Overview
 
-`.agents/skills/read-book/` 是本仓库用于消化 [95 本软件工程基本功书单](ai-era-fundamentals-book-list.md) 的手动触发技能。本文记录该技能各项规则背后的用户拍板、实证映射与验证边界；操作步骤、命令参数与模板全文以 `.agents/skills/read-book/SKILL.md` 和 `.agents/skills/read-book/references/formats.md` 为准，此处不重复抄写。
+`.agents/skills/read-book/` 是本仓库用于从 [224 条主记录全量分类索引](classified-master-reading-index.md) 筛选挑书并精读消化（覆盖原 [95 本软件工程基本功书单](ai-era-fundamentals-book-list.md) 及后续补充）的手动触发技能。本文记录该技能各项规则背后的用户拍板、实证映射、选书书架分支与验证边界；操作步骤、命令参数与模板全文以 `.agents/skills/read-book/SKILL.md`、`references/formats.md` 及脚本 `--help` 为准，此处不重复抄写。
 
 ## 一、三处关键纠正（设计前收口）
 
@@ -35,7 +35,7 @@
 
 暂缓项：**跨书主题对读**（从多本已读书的 `memo.md` 与 `takeaways.md` 做前提冲突表）未写进当前规则，计划等读完同主题第 2 本书后再补，避免提前写空规则。
 
-## 三、交付记录与验证边界
+## 三、早期精读闭环交付记录（2026-12-20）
 
 ### 仓库提交与文件状态
 
@@ -50,8 +50,49 @@
 - **已验证**：`python3 -m unittest discover -s .agents/skills/read-book/tests -v` 运行 6 个单元测试全部通过（`0.019s`），覆盖 EPUB 切章与代码块保留、PDF 书签切章、无书签分页分块、扫描空 PDF fast-fail、Markdown 目录导入与 `--overwrite` 保护、`docling` 导出后的标题切分与空目录拒绝；`py_compile` 通过；CLI `--help` 正常、缺失输入路径返回码 `2`；`gitleaks` 模式扫描 `.agents/skills/read-book` 无泄露；目录内无 symlink。
 - **未验证（推断与待实测）**：尚未用 95 本书单里的真实 EPUB 或 PDF 端到端跑完阶段 0–3；尚未实跑 `--pdf-engine docling` 的 `uv run --with docling` 外部拉包转换；4 条对线细则、行号锚点与读前立场卡能否提升实际理解留存，未经对照实测。
 
+## 四、选书书架分支、结构化校验与浏览器回归（2026-12-21）
+
+### 技能归属与工具分工
+
+- **并入现有 `read-book`，不新建独立选书技能**：`.agents/skills/read-book/SKILL.md` 保持 `disable-model-invocation: true`（零常驻 context load）。按 `writing-for-agents` 权衡，若新建自动触发技能会增加每轮 context load，若新建手动触发技能会增加用户记忆负担；把选书放进前置「选书分支（Shelf）」只付一次入口成本。仅当平时闲聊需要自动查书架推荐时，才值得另建自动触发技能。
+- **进度与索引解耦**：个人读书状态单独存于 Git 追踪区 `reading/queue.md`（按原编号关联全量索引），并自动扫描 `reading/*/map.md`（通过新增的 `Catalog ID` 字段或书名）合并真实章节完成度；不往受 `check_evidence.py` 和 `wiki/log.md` 约束的 `wiki/` 索引加个人进度列。
+
+| 方案 | 底层机制 | 224 条全量浏览与多维筛选 | 10–15 条候选对比与拍板 |
+|---|---|---|---|
+| `archify` | JSON spec 编译渲染 | 不适配，仅支持 5 类结构图（architecture / sequence / dataflow / lifecycle / workflow） | 不适配，无四象限散点或表格筛选 |
+| `diagram-design` | 模板参考、SVG 坐标手写 | 不适配，224 条批量坐标易错位漏行 | 不适配，每次改动需重写 SVG |
+| `visual-explainer` / `plannotator-visual-explainer` | 模型编写 HTML 并交付批注 UI | 不适合反复重绘 224 行数据表 | 适合把候选取舍做成一页并用 `plannotator annotate` 拍板 |
+| `render_shelf.py`（参照 `omp-configs` 模式） | 解析 Markdown 索引生成单文件 HTML | 适合，零外部依赖输出 `local/reading/shelf.html`，支持 8 目录折叠、多维筛选与四象限 | 只给客观分布，不负责结合当下目标论证 |
+
+### `no-prose` 结构化改动与字节数
+
+| 文件 | 改动前 | 改动后 | 关键变化 |
+|---|---:|---:|---|
+| `.agents/skills/read-book/SKILL.md` | 8,575 B | 8,786 B | 新增 4 行选书分支与入口路由；删去与 `description`、`split_book.py --help` 及正文重复的说明（+211 B） |
+| `.agents/skills/read-book/references/formats.md` | 4,566 B | 4,653 B | `map.md` 模板头部新增 `Catalog ID` 字段（+87 B） |
+| 文档合计 | 13,141 B | 13,439 B | 未新增 `references/shelf.md` 等说明文档；参数与校验交给脚本与测试 |
+
+- 新增 `.agents/skills/read-book/scripts/render_shelf.py`（1,820 行）：含 `render`、`query`、`set`、`remove` 四个子命令，强校验主题声明条数与实际行数一致、行格式损坏、编号重复、非法层次或载体、队列未知编号、非法状态或读法、含 `|` 或换行的备注、未知 `Catalog ID`，违规均以退出码 `2` 终止。
+- 新增 `.agents/skills/read-book/tests/test_render_shelf.py`（750 行）：8 项测试（7 项单元与 CLI 测试 + 1 项无头 Chromium CDP 回归）。
+
+### 三处修正与实测验证
+
+1. **撤回未实测表述**：脚本编写前曾估写「零幻觉、0.1 秒重跑」；确定性解析若缺校验同样会误读漂移源表，耗时改以真实 224 行索引实跑为准（末次渲染 `9.1 ms`，此前四次运行为 `9.2`、`9.3`、`9.7`、`10.8` ms）。
+2. **改为按标签成员筛选**：初版对层次与载体做字符串精确匹配，选「底层」漏掉 `底层 / 中层` 的 `#5`，选「纸书」漏掉 `纸书 / 在线书` 的 `#32`。改用 `split_tags` 生成 `layer_tags` 与 `medium_tags`（CLI 按标签子集匹配；页面采用 4 个原子层次标签与 6 个原子载体标签按成员匹配）。实测：`底层` 命中 73 条（41 + 32，含 `#5`；四象限排除 1 条无单一数字年份的 `新时代非书 #12` 后为 72 点），`底层 / 中层` 精确交集 32 条，`纸书` 命中 183 条（176 + 7，含 `#32`），`在线书` 命中 15 条（8 + 7，含 `#32`）。
+3. **修复折叠重置与 `file://` 复制**：
+   - 勾选复选框或点候选篮 `×` 原先整块重建 `#shelf-container` DOM，导致展开目录折叠；新增 `state.openThemes` 与 `syncPickUi(id)`，普通书架视图原地更新高亮、统计卡与候选篮。
+   - `file://` 协议下 `navigator.clipboard.writeText` 受权限拦截退回 `window.prompt`；改为检测到 `file://` 时在点击手势内同步执行临时 `<textarea>` 加 `document.execCommand("copy")`，成功则按钮显示 `已复制 (N 条)`。
+   - `test_browser_tag_filters_open_state_and_clipboard_copy_roundtrip` 在隔离临时目录用无头 Chromium 经 CDP 真实点击与 `Ctrl+V` 粘贴回读，断言展开状态保持、未触发 `window.prompt` 且粘贴文本与 `#28`、`#5` 的完整多行清单逐字一致。
+
+### 当前验证边界（2026-12-21）
+
+- **已验证**：`python3 -m unittest discover -s .agents/skills/read-book/tests -v` 运行 14 项全部通过（`0.942s`）；`py_compile` 通过；224 行真实索引渲染与 `eras`（`79 / 77 / 66 / 1 / 1`）、`layers`（`41 / 32 / 48 / 25 / 45 / 33`）、`uncertain_years: 14` 口径核对一致；`gitleaks` 模式扫描无泄露；`git diff --check -- .agents/skills/read-book` 无输出；无 symlink。
+- **未验证与待办**：未在桌面 GUI 浏览器手动执行跨应用粘贴；未实测 `plannotator annotate` 直接打开 `local/reading/shelf.html` 时是否拦截筛选与折叠控件；未实际委托 `plannotator-visual-explainer` 完成一次 10–15 条候选对比；未执行 `no-prose` 第 3 步三组模型盲测消融；`.agents/skills/read-book/` 上述四处代码改动（`2 files changed, 23 insertions(+), 22 deletions(-)` 及 2 个新增文件）当前尚未提交 Git。
+
 ## See Also
 
 - [AI 辅助读书：重度读者做法与认知实证边界](ai-assisted-book-reading-practices-and-evidence.md) — 支撑本技能各项规则的重度读者案例与四项认知实证
-- [AI 时代软件工程基本功书单（全量 95 本重排）](ai-era-fundamentals-book-list.md) — 待消化的 95 本选书池
+- [软件工程基本功选材全量分类索引（224 条主记录，覆盖全部 222 项）](classified-master-reading-index.md) — `render_shelf.py` 的唯一数据源
+- [读书选材分类方案：浅目录、分面与按需视图](reading-list-classification-scheme.md) — 8 个浅主题目录、分面口径与默认四象限定义
+- [AI 时代软件工程基本功书单（全量 95 本重排）](ai-era-fundamentals-book-list.md) — 原 95 本选书池
 - [读书类 agent skill 与 NotebookLM 生态对照](../agent-tooling/book-reading-skills-and-notebooklm-landscape.md) — 社区 skill 审计与 NotebookLM 借鉴/拒绝清单
