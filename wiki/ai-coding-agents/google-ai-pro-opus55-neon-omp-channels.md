@@ -1,8 +1,8 @@
 # Google AI Pro 下 Claude Opus 5.5 与 Gemini 4 Neon 的渠道及 OMP 接入
 
-> Sources: Google Antigravity 模型、ACP、FAQ 与条款文档；Google 官方论坛员工回复（2026-11-12、2026-11-20）；Google AI Studio 套餐文档；Gemini 套餐页与 Google One 帮助页；Google Developer Program 权益页；Google Cloud 与 Anthropic 的 Claude 托管文档；can1357/oh-my-pi 官方文档与源码；相关 GitHub 项目的 README 与源码元数据；本机 OMP 19.3.0 静态读取，2026-11-29 采集；GitHub Copilot 官方计费文档、Cursor 与 Kiro 官方模型页，2026-11-30 采集; Google AI Studio 账单与领取文档、Cloud Billing spend cap 文档、本机 OMP 与 Gemini API 实测，2026-12-02 采集
-> Raw: [Google AI Pro 的 Opus 5.5 与 Neon 渠道及 OMP 接入证据](../../raw/ai-coding-agents/2026-11-29-google-ai-pro-opus55-neon-channels-omp.md); [Neon 订阅与非订阅渠道](../../raw/ai-coding-agents/2026-11-30-gemini-4-neon-subscription-channels.md); [AI Studio Prepay、Spend Cap 与 OMP Google Provider 摘录](../../raw/ai-coding-agents/2026-12-02-ai-studio-prepay-billing-spend-cap-and-omp-google.md)
-> Updated: 2026-12-02
+> Sources: Google Antigravity 模型、ACP、FAQ 与条款文档；Google 官方论坛员工回复（2026-11-12、2026-11-20）；Google AI Studio 套餐文档；Gemini 套餐页与 Google One 帮助页；Google Developer Program 权益页；Google Cloud 与 Anthropic 的 Claude 托管文档；can1357/oh-my-pi 官方文档与源码；相关 GitHub 项目的 README 与源码元数据；本机 OMP 19.3.0 静态读取，2026-11-29 采集；GitHub Copilot 官方计费文档、Cursor 与 Kiro 官方模型页，2026-11-30 采集; Google AI Studio 账单与领取文档、Cloud Billing spend cap 文档、本机 OMP 与 Gemini API 实测，2026-12-02 采集; 本机 OMP 19.8.6 agent.db 元数据与三通道生图冒烟, 2026-12-21
+> Raw: [Google AI Pro 的 Opus 5.5 与 Neon 渠道及 OMP 接入证据](../../raw/ai-coding-agents/2026-11-29-google-ai-pro-opus55-neon-channels-omp.md); [Neon 订阅与非订阅渠道](../../raw/ai-coding-agents/2026-11-30-gemini-4-neon-subscription-channels.md); [AI Studio Prepay、Spend Cap 与 OMP Google Provider 摘录](../../raw/ai-coding-agents/2026-12-02-ai-studio-prepay-billing-spend-cap-and-omp-google.md); [本机 OMP 19.8.6 接入 Nano Banana 3 三通道与 gemini-web MCP 实测记录](../../raw/ai-coding-agents/2026-12-21-omp-nano-banana-3-channels-and-gemini-web-mcp.md)
+> Updated: 2026-12-21
 
 ## Overview
 
@@ -51,6 +51,8 @@ Developer Program 权益页把 credits 适用范围写到 Gemini API、AI Studio
 
 2026-12-02 本机已登录 Google AI Studio API key 并启用 `google` provider：`~/.omp/agent/config.yml` 的 `enabledModels` 加入 `google/*`，`omp models refresh` 列出 66 个模型（含 `gemini-4-neon`）。实测 `google/gemini-4-neon` 返回 402 `Your prepayment credits are depleted.`，同日稍后 `google/gemini-4-hydrogen` 正常生成。API key 模式的运行期端点只有 `generativelanguage.googleapis.com`：列表 `GET /v1beta/models`，生成 `POST /v1beta/models/<model>:streamGenerateContent?alt=sse` 或 `:generateContent`；`aiplatform.googleapis.com` 只属于 `google-vertex`，`oauth2.googleapis.com` 只用于 Antigravity 凭据与 Vertex ADC。
 
+2026-12-21 复查与生图实测：OMP 实际凭据库是 `/home/cpf/.omp/agent/agent.db`（`auth_credentials` 11 行，`id=11` 为 `provider=google`、`credential_type=api_key`、`disabled=None`），同目录 `auth.db` 的 `auth_credentials` 为 0 行空库；`~/.bashrc` 与 `~/.zshrc` 中导出的 5 位同名 `GEMINI_API_KEY`（非 `AIza` 开头，请求 `models/gemini-nano-banana-3` 返回 HTTP `400 API_KEY_INVALID`）与 OMP `agent.db` 无关。使用 `agent.db` 现有凭据调用 `generate_image --model google/gemini-nano-banana-3 --aspect-ratio 1:1` 成功出图（耗时 `8.26s`，产物 `174.3K` jpg / `271.4K` png）。同日在 `models.yml` 的 `aistudio-local` 下新增 `gemini-nano-banana-3`（`kind: image`、`input: [text, image]`），`omp models --kind image` 识别为 `131K / 66K / images: yes`，实测出图耗时 `16.96s`（`1.9M` jpg / `4.2M` png）；本机已设 `modelRoles.image` 为 `aistudio-local/gemini-nano-banana-3`、`retry.fallbackChains.image` 为 `["google/gemini-nano-banana-3"]`。
+
 本机目录只是静态候选，不是服务端资格检查。
 
 ### 官方对 ACP 的政策分界
@@ -91,3 +93,4 @@ Developer Program 权益页把 credits 适用范围写到 Gemini API、AI Studio
 - [Google AI 套餐权益目录：Pro 相对免费与 Plus 解锁什么](google-ai-pro-plan-benefits.md) — Pro 权益全清单
 - [OMP `antigravity-cli`：Antigravity CLI 的 ACP provider](../omp-auth/antigravity-cli-acp-provider.md) — 内置 ACP provider 的接入机制
 - [Google AI Studio Prepay 账单、月度 Credits 与 Spend Cap 边界](google-ai-studio-prepay-billing-and-spend-cap.md) — 赠金激活条件、spend cap 口径分歧与命令行查询边界
+- [Nano Banana 3 与 noslop 提示词规则（minimaxir 实测笔记）](nano-banana-3-and-noslop-prompting.md) — 模型底座、定价、系统提示词越狱与 noslop 规则

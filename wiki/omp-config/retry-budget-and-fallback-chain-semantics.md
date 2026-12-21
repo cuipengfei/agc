@@ -1,8 +1,8 @@
 # OMP retry 预算与 fallback 链语义
 
-> Sources: 本机安装包 `@oh-my-pi/pi-coding-agent` 19.4.0 源码直读, 2026-12-01; `can1357/oh-my-pi` 本地 checkout `docs/non-compaction-retry-policy.md`, 2026-12-01; 本机 `cfg://retry`、`cfg://modelRoles`、`cfg://retry/fallbackChains` 与 `~/.omp/agent/config.yml`, 2026-12-01; 本机 19.4.11 `src/config/model-resolver.ts`、`src/session/side-request.ts`、`src/step-summary/step-summarizer.ts` 直读, 2026-12-10; 本机 `cfg://retry/fallbackChains/save` 写入回显, 2026-12-15；本机 19.7.0 冷却分类实测与 2026-12-16 日志, 2026-12-16
-> Raw: [OMP retry 预算与 fallback 链语义源码摘录](../../raw/omp-config/2026-12-01-omp-retry-budget-and-fallback-chain.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md); [OMP advisor 回退链加入 gemini-4-hydrogen 的本机改动与取证记录](../../raw/omp-config/2026-12-15-advisor-fallback-chain-gemini-hydrogen.md); [OMP advisor 回退真实触发、提前回切与 TUI 静默成功（2026-12-16）](../../raw/omp-config/2026-12-16-advisor-fallback-premature-revert-and-tui-silent-success.md)
-> Updated: 2026-12-16
+> Sources: 本机安装包 `@oh-my-pi/pi-coding-agent` 19.4.0 源码直读, 2026-12-01; `can1357/oh-my-pi` 本地 checkout `docs/non-compaction-retry-policy.md`, 2026-12-01; 本机 `cfg://retry`、`cfg://modelRoles`、`cfg://retry/fallbackChains` 与 `~/.omp/agent/config.yml`, 2026-12-01; 本机 19.4.11 `src/config/model-resolver.ts`、`src/session/side-request.ts`、`src/step-summary/step-summarizer.ts` 直读, 2026-12-10; 本机 `cfg://retry/fallbackChains/save` 写入回显, 2026-12-15；本机 19.7.0 冷却分类实测与 2026-12-16 日志, 2026-12-16; 本机安装包 19.8.6 dist/cli.js 运行时摘录与 omp config get, 2026-12-21
+> Raw: [OMP retry 预算与 fallback 链语义源码摘录](../../raw/omp-config/2026-12-01-omp-retry-budget-and-fallback-chain.md); [OMP 19.4.9→19.4.11 配置增量、本机应用与基线丢失](../../raw/omp-config/2026-12-10-omp-19-4-9-to-19-4-11-config-delta-and-local-apply.md); [OMP advisor 回退链加入 gemini-4-hydrogen 的本机改动与取证记录](../../raw/omp-config/2026-12-15-advisor-fallback-chain-gemini-hydrogen.md); [OMP advisor 回退真实触发、提前回切与 TUI 静默成功（2026-12-16）](../../raw/omp-config/2026-12-16-advisor-fallback-premature-revert-and-tui-silent-success.md); [OMP 19.8.6 generate_image 回退链、retry.fallbackChains 与 MCP 请求头行为摘录](../../raw/omp-config/2026-12-21-omp-19-8-6-generate-image-fallback-and-mcp-headers.md)
+> Updated: 2026-12-21
 
 ## Overview
 
@@ -53,6 +53,7 @@ fallback 链的查询在预算判断之前，条件里没有 `retryBudgetExhaust
 - advisor：`planAdvisorUsageLimitWait` 读取 `enabled`、`maxRetries`、`baseDelayMs`、`maxDelayMs`；`session-advisors.ts` 还读 `modelFallback` 和 `fallbackOn`；拒绝恢复走 host 的 `onTurnError` fallback 钩子。
 - tiny（step summary）：`display.stepSummaries` 的摘要走 `completeSideRequest`，按 `resolveRoleChain("tiny")` 取候选。未配置 `retry.fallbackChains.tiny` 时用 `rolePriorityDefaults("tiny")`（`claude-haiku-5-5`、`gemini-3.8-flash`…`gpt-5.3-codex-spark`），不继承 `modelRoles.smol`；`ROLE_PRIORITY_ALIAS` 的 `tiny: "smol"` 只影响别名解析。整条链共用 step summary 的 15 秒 `AbortSignal.timeout`，超时中止后不切下一个候选，只有候选明确报错才继续。
 - widget（job widget 与 caption）：`side-request.ts` 头注释写明这两类 side request 用 `widget` 角色，`tiny` 只服务 step summary。所有 side request 都由 `completeSideRequest` 固定传 `disableReasoning: true`；跳过被 `providers.maxInFlightRequests` 限流的 provider 只在调用方设 `avoidCappedProviders: true` 时生效（`side-request.ts:112-113`），step summary 设了它，job widget/caption 是否设置本次未核对。15 秒预算只来自 step summary 调用方。
+- `generate_image`（OMP 19.8.6）：`retry.fallbackChains` 定义（`Fg`，偏移 `5439693`）与校验器 `x7n`（偏移 `9763356`）本身支持角色键、`"provider/model-id"` 模型级键和 `"provider/*"` 通配键，聊天/会话链路 `k7n`/`ZRa`/`eEa` 会读模型级键；但 `generate_image.execute`（偏移 `18111114`）不调用它们。未传 `--model` 时只走 `NUf(Gp("image", a, c), r.model, c)`，其中 `Gp`（偏移 `21584928`）只读 `Fg.get(t)["image"]`，`NUf`（偏移 `18108439`）按 `explicit` → 当前模型 `imageModel`/`hostedImage` → 非 `explicit` 排序并按 `provider/id` 去重；传 `--model` 时候选固定为 `[v]`，跳过整条兜底链。`catch` 仅在 `I instanceof Tn`（`ProviderHttpError`，含子类 `KQ`/`ImageApiError`）且未中止时继续尝试下一项；连接被拒等非 HTTP 错误会直接报错停止。
 
 ## 本机快照（2026-12-01）
 
@@ -63,6 +64,8 @@ fallback 链的查询在预算判断之前，条件里没有 `retryBudgetExhaust
 `maxRetries` 在 2026-12-01 从 `10` 改成 `5`；`cfg://retry/maxRetries` 已返回 `5`。AGC 仓库镜像 `omp/agent/config.yml` 第 215 行在 `./pull.sh` 前仍是 `10`。
 
 2026-12-15 起 `fallbackChains.advisor` 为 `gemini-web-local/gemini-4-hydrogen`、`aistudio-local/gemini-4-hydrogen`、`copilot-api/gpt-6.1-terra` 三项（此前为单项），经 `cfg://retry/fallbackChains/save` 写入，细节与未核对项见 [advisor 链页](advisor-web-fallback-chain.md)。
+
+2026-12-21 本机已启用 `generate_image.enabled: true`，`modelRoles.image` 设为 `aistudio-local/gemini-nano-banana-3`，`retry.fallbackChains.image` 设为 `["google/gemini-nano-banana-3"]`（AI Studio 反代优先、失败回退官方 `$10` 赠金通道），经 `omp config get` 复查确认；尚未模拟 HTTP 402/429 或停服实测自动切换。
 
 ## 证据边界
 
@@ -76,3 +79,4 @@ fallback 链的查询在预算判断之前，条件里没有 `retryBudgetExhaust
 - [judge 角色链与 Jev latest 400](../omp/judge-role-chain-and-jev-latest-400.md)
 - [judge 路由与 eval judge 实测](../omp/judgment-provider-and-eval-judge.md)
 - [OMP per-call model 与许可机制](per-call-model-and-allowlist.md)
+- [Nano Banana 3 与 noslop 提示词规则（minimaxir 实测笔记）](../ai-coding-agents/nano-banana-3-and-noslop-prompting.md)

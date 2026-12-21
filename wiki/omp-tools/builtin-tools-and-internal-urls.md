@@ -2,7 +2,7 @@
 
 > Sources: omp docs (Tools index), 2026-10-11; 本机 OMP 源码 + 本会话 harness 实测, 2026-10-11; pi-natives 第三方组件清单, 2026-11-04; 本机 xd:// 协议与 ChangeJournal 源码核验, 2026-11-15; 本机 out:// 协议源码核验, 2026-11-21; 本机 OMP 19.1.1 工具命令变更记录, 2026-11-23; 本机 OMP 19.6.0 内部协议抽取与内嵌文档计数, 2026-12-13; 本机 OMP 19.6.1 out:// 移除源码与配置核查, 2026-12-14
 > Raw: [omp.sh/docs/tools](../../raw/omp-tools/2026-10-11-omp-sh-docs-tools.md); [源码与会话实测](../../raw/omp-tools/2026-10-11-omp-builtin-tools-source-and-session.md); [APM、ast-grep、Beads 的 harness 接入面](../../raw/agent-tooling/2026-11-04-apm-ast-grep-beads-harness-paths.md); [OMP xd:// 虚拟协议与 ChangeJournal 源码摘录](../../raw/omp-tools/2026-11-15-xd-protocol-and-change-journal-source.md); [OMP out:// 协议与 memory:// ID 获取路径](../../raw/omp-turn/2026-11-21-omp-out-protocol-and-memory-id.md); [OMP 19.1.1–19.0.1 配置项增量](../../raw/omp-config/2026-11-23-omp-19-1-release-config-inventory.md); [OMP 19.6.0 命令语义与等价关系源码取证](../../raw/omp-tips/2026-12-13-omp-command-semantics-source-audit.md); [OMP 19.6.0 七面交互清单实际抽取](../../raw/omp-config/2026-12-13-omp-interaction-surfaces-inventory.md); [OMP 19.6.0 → 19.6.1 配置增量、`modelPreset` 消费方与 `out://` 移除源码取证](../../raw/omp-config/2026-12-14-omp-19-6-1-config-delta-and-modelpreset.md)
-> Updated: 2026-12-14
+> Updated: 2026-12-21
 
 ## Overview
 
@@ -47,7 +47,7 @@ OMP 的内建工具由两处权威定义：源码常量 `BUILTIN_TOOL_NAMES`（3
 | `browser` | 交互或重 JS 的网页 | ✗ | Exec |
 | `computer` | 桌面应用/屏幕 | ✗ | Mixed |
 | `security_scan` | 代码仓库 | ✓ | Exec |
-| `generate_image` | 图像 | ✗ | Write |
+| `generate_image` | 图像（回退语义见 [retry-budget-and-fallback-chain-semantics.md](../omp-config/retry-budget-and-fallback-chain-semantics.md)，Nano Banana 3 与 `noslop` 见 [nano-banana-3-and-noslop-prompting.md](../ai-coding-agents/nano-banana-3-and-noslop-prompting.md)） | ✗ | Write |
 | `tts` | 文本→音频 | ✗ | Write |
 | `ida` | 二进制数据库（IDA） | ✗ | — |
 

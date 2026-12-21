@@ -4409,3 +4409,23 @@
 - 写入 2 份新 raw、新建 2 篇 wiki、级联更新 4 篇旧 wiki 与 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 744 项 suspect（上一基线 742，新增 2 项均为新文章里 `1.25x` / `0.05x` 被检查器截成 `1.2` / `0.0` 的误报，两个原值均逐字存在于对应 raw），0 evidence error，0 unreferenced raw。
 - 限定 6 篇文章复查：13 项 suspect；除上述 2 项外均为旧文既有内容（Sources 日期、旧结论引文）。
 - 凭据与格式：对 10 个新建及修改文件逐文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描），全部 no leaks found；`git diff --check -- raw wiki` 无输出（退出码 0）；`raw/` 与 `wiki/` 下无 symlink。
+
+## [2026-12-21] ingest | Nano Banana 3 与 noslop 提示词规则（minimaxir 实测笔记）
+- Disposition: New
+- Raw: raw/ai-coding-agents/2026-12-20-minimaxir-nano-banana-3-and-noslop.md
+- Created: wiki/ai-coding-agents/nano-banana-3-and-noslop-prompting.md
+
+## [2026-12-21] ingest | 本机 OMP 19.8.6 接入 Nano Banana 3 三通道与 gemini-web MCP 实测记录
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-21-omp-nano-banana-3-channels-and-gemini-web-mcp.md
+- Updated: Google AI Pro 下 Claude Opus 5.5 与 Gemini 4 Neon 的渠道及 OMP 接入; OMP 中 Gemini Web 模型的双通道机制与平台原生能力边界; OMP 内建工具全集、会话暴露边界与内部地址空间
+
+## [2026-12-21] ingest | OMP 19.8.6 generate_image 回退链、retry.fallbackChains 与 MCP 请求头行为摘录
+- Disposition: Update
+- Raw: raw/omp-config/2026-12-21-omp-19-8-6-generate-image-fallback-and-mcp-headers.md
+- Updated: OMP retry 预算与 fallback 链语义; OMP 中 Gemini Web 模型的双通道机制与平台原生能力边界
+
+## [2026-12-21] lint | 748 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 3 份新 raw、新建 1 篇 wiki（`nano-banana-3-and-noslop-prompting.md`）、更新 4 篇旧 wiki 与 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `748 fidelity suspect(s)`（上一基线 `744`，新增 4 项均在 5 篇涉及文章的 scoped 检查中核实：分别为 `2026-12-20`、`2026-12-21` 元数据日期与 `19.8.6` 产品版本号假阳性，原值均存于对应 raw 的标题/元数据头），`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 限定 5 篇涉及文章复查：5 项 suspect（含旧文既有 1 条 2026-11-29 引文）、0 evidence error、0 unreferenced raw。
+- 凭据与格式：对 8 个新建及修改文件逐文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`git diff --check -- raw wiki` 无输出（clean）；`raw/` 与 `wiki/` 下无 symlink。

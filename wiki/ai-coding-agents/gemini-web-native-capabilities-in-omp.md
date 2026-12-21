@@ -1,8 +1,8 @@
 # OMP 中 Gemini Web 模型的双通道机制与平台原生能力边界
 
-> Sources: 本机 OMP（`gemini-web-local/gemini-4-neon`，经 `gemini-web2api-go` 接入）2026-12-10 实测记录与 `~/.omp/agent/managed-skills/gemini-web/SKILL.md` 重构摘要
-> Raw: [OMP 中 Gemini Web 模型的双通道机制与平台原生能力冒烟记录](../../raw/ai-coding-agents/2026-12-10-gemini-web-native-capabilities-in-omp.md)
-> Updated: 2026-12-10
+> Sources: 本机 OMP（`gemini-web-local/gemini-4-neon`，经 `gemini-web2api-go` 接入）2026-12-10 实测记录与 `~/.omp/agent/managed-skills/gemini-web/SKILL.md` 重构摘要; 本机 gemini-web2api-go v4.37.0 /mcp 探测、OMP 19.8.6 cli.js 摘录与生图冒烟, 2026-12-21
+> Raw: [OMP 中 Gemini Web 模型的双通道机制与平台原生能力冒烟记录](../../raw/ai-coding-agents/2026-12-10-gemini-web-native-capabilities-in-omp.md); [本机 OMP 19.8.6 接入 Nano Banana 3 三通道与 gemini-web MCP 实测记录](../../raw/ai-coding-agents/2026-12-21-omp-nano-banana-3-channels-and-gemini-web-mcp.md); [OMP 19.8.6 generate_image 回退链、retry.fallbackChains 与 MCP 请求头行为摘录](../../raw/omp-config/2026-12-21-omp-19-8-6-generate-image-fallback-and-mcp-headers.md)
+> Updated: 2026-12-21
 
 ## Overview
 
@@ -50,6 +50,20 @@
 - **触发条件**：仅当会话附带包含 `[System instruction]`、`Available tools` 与 `tool_call` JSON 协议的 `message.txt`，且当前运行的是 OMP 中的 Gemini Web 模型（如 `gemini-web-local/...`）时同时生效。
 - **默认选用原生能力**：不需要碰宿主机资源的只读联网检索、公开网页正文读取、公开数据集、汇率与地图、YouTube 检索和 NotebookLM 读取，可直接走平台原生能力以减少客户端工具往返。
 - **必须切回 OMP 工具**：涉及宿主机文件、命令、代码编辑、git 与本机服务时必须走 `tool_call`；当用户要求 OMP 界面展示明确的工具调用卡片、要求按 `search-routing` 走指定检索源，或需要本机扩展拦截与日志留痕时，改走 OMP 的 `web_search` / `agy_web_search`。
+
+## 同端口 `/mcp`（`gemini-search-mcp` 4.37.0）独立通道
+
+2026-12-21 实测本机 `gemini-web2api-go` v4.37.0 在 `http://127.0.0.1:8083/mcp` 暴露 Streamable HTTP MCP 服务（`serverInfo: gemini-search-mcp 4.37.0`，协议 `2025-03-26`，`capabilities: {"tools": {}}`，无 `resources`/`prompts`）。无头请求返回 HTTP `401 invalid_api_key`；实测同时接受 `Authorization: Bearer`、`x-api-key`、`x-goog-api-key` 三种请求头（均返回 HTTP `200`）。
+
+`tools/list` 暴露 5 个工具：
+
+- `web_search`（必填 `query`）：通过 Google Gemini 联网检索并返回带来源链接的综合回答。
+- `generate_image`（必填 `prompt`，可选 `image_urls`）：用 Nano Banana 生图或编辑，图片直接附在结果里；已在 OMP 会话中经 `gemini_web.generate_image` 实测出图（`local://mcp/gemini_web.generate_image-15fcf9ec235ad040.jpg`）并内联显示。
+- `generate_music`（必填 `prompt`）：用 Lyria 生成约 30 秒音乐片段并附带音频。
+- `create_video_task`（必填 `prompt`，可选 `input_reference`、`size`：`1280x720` 或 `720x1280`）：发起 Veo 视频任务（说明注明 `Needs a paid account.`）。
+- `get_video_status`（必填 `id`，可选 `include_video`）：查询视频任务并在完成后附带 MP4。
+
+OMP 19.8.6 挂载边界：`V2t` 对 `http`/`sse` MCP 的 `headers` 不做 `${VAR}` 环境变量替换，须写字面值（AGC 仓库依赖 `policy.py` 的 `redact()` 脱敏为 `Bearer <REDACTED>`，实测 `redacted_count: 4`）；配置 `headerPolicy: "origin-locked"` 后，`fet` 对非 `GET` 请求（如 `POST`）遇到 `301`/`302`/`303` 直接报错拒绝跟随，遇到 `307`/`308` 才会跟随并在跨 origin 时剥离配置请求头。本轮未实测 `web_search`、`generate_music`、`create_video_task` 与 `get_video_status` 四个工具。
 
 ## 证据边界与未实测范围
 
