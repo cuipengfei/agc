@@ -275,7 +275,7 @@ retry:
   usageReservePolicy: confirm
   fallbackChains:
     advisor:
-      - aistudio-local/gemini-4-hydrogen
+      - aistudio-local/gemini-helium
       - copilot-api/gpt-6.1-terra
     web:
       - web/parallel
