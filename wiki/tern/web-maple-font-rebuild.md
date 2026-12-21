@@ -1,8 +1,8 @@
 # Tern 网页客户端：Maple 中文与 Nerd Font 修改及版本迁移
 
-> Sources: Tern 0.8.3 网页客户端实测与用户验收，2026-10-13；会话材料复核与源码补全，2026-10-14；Tern 0.9.3 本地升级与补丁，2026-10-18；Tern 0.9.5 升级与补丁流程复盘，2026-10-20；Tern 确定性构建与迁移验收，2026-10-21；Tern 0.9.7 仅字体部署实测，2026-10-29；Tern 0.9.8 与 0.9.9 仅字体部署与 CI 作用域，2026-11-02；Tern 0.9.10 仅字体部署，2026-11-03；Tern 0.9.12 仅字体部署与 Geist 字体观察，2026-11-05；Tern 0.9.18 仅字体部署，2026-11-12；Tern 0.9.21 仅字体部署，2026-11-14；Tern 0.9.23 无补丁部署与网页字体设置，2026-11-16；Tern 0.9.26 无补丁部署与服务端 `/fonts` 投递确认，2026-11-18；WASM 光栅化与 `/fonts` 通道，2026-11-18；Tern 0.9.30 原生名称登记与正式部署，2026-11-22；Tern 0.9.32 登记复用与正式部署，2026-11-23
-> Raw: [字体修改证据](../../raw/omp-tips/2026-10-13-tern-web-maple-font-patch-evidence.md); [完整源码与重建记录](../../raw/omp-tips/2026-10-13-tern-web-maple-client-source.md); [运行时与下载](../../raw/omp-tips/2026-10-13-tern-web-runtime-and-download-access.md); [0.9.3 升级、补丁与部署](../../raw/tern/2026-10-18-tern-0.9.3-upgrade-and-patches.md); [0.9.5 升级证据](../../raw/tern/2026-10-20-tern-0.9.5-upgrade-and-patches.md); [流程复盘与要求](../../raw/tern/2026-10-20-tern-patching-workflow-retro.md); [确定性构建与迁移验收](../../raw/tern/2026-10-21-deterministic-build-and-portability.md); [0.9.7 仅字体部署](../../raw/tern/2026-10-29-tern-0.9.7-font-only-deploy.md); [0.9.8 与 0.9.9 部署与 CI 作用域](../../raw/tern/2026-11-02-tern-0.9.8-0.9.9-font-only-and-ci-scope.md); [0.9.10 部署](../../raw/tern/2026-11-03-tern-0.9.10-font-only-deploy.md); [0.9.12 部署](../../raw/tern/2026-11-05-tern-0.9.12-font-only-deploy.md); [0.9.18 部署](../../raw/tern/2026-11-12-tern-0.9.18-font-only-deploy.md); [0.9.21 部署](../../raw/tern/2026-11-14-tern-0.9.21-font-only-deploy.md); [0.9.23 无补丁部署](../../raw/tern/2026-11-16-tern-0.9.23-raw-deploy.md); [网页字体渲染与设置](../../raw/tern/2026-11-16-web-font-rendering-and-settings.md); [0.9.26 服务端字体投递](../../raw/tern/2026-11-18-tern-0.9.26-fonts-server-delivery.md); [WASM 渲染链路](../../raw/tern/2026-11-18-tern-web-font-wasm-rendering-path.md); [token 轮换排障](../../raw/tern/2026-11-18-web-daemon-token-rotation.md); [0.9.30 原生登记与部署](../../raw/tern/2026-11-22-tern-0-9-30-native-registration-deploy.md); [0.9.32 登记复用、正式部署与版本清理](../../raw/tern/2026-11-23-tern-0-9-32-registration-deploy-and-pruning.md)
-> Updated: 2026-11-23
+> Sources: Tern 0.8.3 网页客户端实测与用户验收，2026-10-13；会话材料复核与源码补全，2026-10-14；Tern 0.9.3 本地升级与补丁，2026-10-18；Tern 0.9.5 升级与补丁流程复盘，2026-10-20；Tern 确定性构建与迁移验收，2026-10-21；Tern 0.9.7 仅字体部署实测，2026-10-29；Tern 0.9.8 与 0.9.9 仅字体部署与 CI 作用域，2026-11-02；Tern 0.9.10 仅字体部署，2026-11-03；Tern 0.9.12 仅字体部署与 Geist 字体观察，2026-11-05；Tern 0.9.18 仅字体部署，2026-11-12；Tern 0.9.21 仅字体部署，2026-11-14；Tern 0.9.23 无补丁部署与网页字体设置，2026-11-16；Tern 0.9.26 无补丁部署与服务端 `/fonts` 投递确认，2026-11-18；WASM 光栅化与 `/fonts` 通道，2026-11-18；Tern 0.9.30 原生名称登记与正式部署，2026-11-22；Tern 0.9.32 登记复用与正式部署，2026-11-23；Tern 1.0.1 开源、原版热切与工具退役，2026-12-21；Tern Web 1.0.1 字体渲染体验、origin 隔离与 CI 验收，2026-12-21
+> Raw: [字体修改证据](../../raw/omp-tips/2026-10-13-tern-web-maple-font-patch-evidence.md); [完整源码与重建记录](../../raw/omp-tips/2026-10-13-tern-web-maple-client-source.md); [运行时与下载](../../raw/omp-tips/2026-10-13-tern-web-runtime-and-download-access.md); [0.9.3 升级、补丁与部署](../../raw/tern/2026-10-18-tern-0.9.3-upgrade-and-patches.md); [0.9.5 升级证据](../../raw/tern/2026-10-20-tern-0.9.5-upgrade-and-patches.md); [流程复盘与要求](../../raw/tern/2026-10-20-tern-patching-workflow-retro.md); [确定性构建与迁移验收](../../raw/tern/2026-10-21-deterministic-build-and-portability.md); [0.9.7 仅字体部署](../../raw/tern/2026-10-29-tern-0.9.7-font-only-deploy.md); [0.9.8 与 0.9.9 部署与 CI 作用域](../../raw/tern/2026-11-02-tern-0.9.8-0.9.9-font-only-and-ci-scope.md); [0.9.10 部署](../../raw/tern/2026-11-03-tern-0.9.10-font-only-deploy.md); [0.9.12 部署](../../raw/tern/2026-11-05-tern-0.9.12-font-only-deploy.md); [0.9.18 部署](../../raw/tern/2026-11-12-tern-0.9.18-font-only-deploy.md); [0.9.21 部署](../../raw/tern/2026-11-14-tern-0.9.21-font-only-deploy.md); [0.9.23 无补丁部署](../../raw/tern/2026-11-16-tern-0.9.23-raw-deploy.md); [网页字体渲染与设置](../../raw/tern/2026-11-16-web-font-rendering-and-settings.md); [0.9.26 服务端字体投递](../../raw/tern/2026-11-18-tern-0.9.26-fonts-server-delivery.md); [WASM 渲染链路](../../raw/tern/2026-11-18-tern-web-font-wasm-rendering-path.md); [token 轮换排障](../../raw/tern/2026-11-18-web-daemon-token-rotation.md); [0.9.30 原生登记与部署](../../raw/tern/2026-11-22-tern-0-9-30-native-registration-deploy.md); [0.9.32 登记复用、正式部署与版本清理](../../raw/tern/2026-11-23-tern-0-9-32-registration-deploy-and-pruning.md); [1.0.1 开源、原版热切与工具退役](../../raw/tern/2026-12-21-tern-1-0-1-open-source-and-toolkit-retirement.md); [1.0.1 字体渲染、origin 隔离与 CI 验收](../../raw/tern/2026-12-21-tern-web-font-ux-origin-and-ci-results.md)
+> Updated: 2026-12-21
 
 ## 适用范围与完成标准
 
@@ -191,6 +191,8 @@ WASM SHA-256 为 `c1f7c57518ea1afb1ef020e9a4fab78a7d1b6ea3aed4527a4db7783a6815ce
 
 浏览器侧的实际请求与缓存路径未观测到：在新建隔离 profile 中打开页面、输入中文，Playwright 的 `page.on('request')` 未捕获任何 `/fonts` 请求，`caches.keys()` 未列出 `tern-fonts`。因此「浏览器向服务端请求 `/fonts` 并缓存字体」是服务端接口行为与 WASM 字符串字面量支持的推断，不是浏览器侧直接观测到的事实。中文在 canvas 上正常显示，但具体渲染路径（内嵌字体、缓存字体或系统字体）未经浏览器侧请求记录确认。
 
+**补充观测（2026-12-21，Tern 1.0.1）** — 上述“浏览器侧 `/fonts` 请求与 `tern-fonts` 缓存未观测到”对应 2026-11-18 的 0.9.23/0.9.26 测试条件。在 Tern 1.0.1（Windows `HeadlessChrome/158.0.0.0`，独立临时 profile）中已直接观测到浏览器发起 `/fonts` 请求并写入 `tern-fonts` Cache API：默认未设 `font_family` 时请求 `/fonts?chars=539f,751f,59cb` 拉回 `NotoSansCJK-Regular.ttc`（`19484784` 字节）；预设 `Maple Mono NF CN` 时附带 `families="Maple Mono NF CN"` 并拉回 `MapleMono-NF-CN-Regular.ttf`（`20561696` 字节）。
+
 0.9.26（版本串 `6a1aeb9`，binary SHA-256 `1691d23905417bc338e04a6db199210bbc9e5651c792a6d1a27ee67b78e79218`）按同一无补丁方式部署后，`/fonts` 通道行为与 0.9.23 实测一致。0.9.26 安装包内只有 `tern/tern`（`207215912` 字节），WASM 由 `build.stencil.so` CDN 提供，`/fonts` 结论以运行中服务的 HTTP 实测为准。
 
 改 `--tv-font`／`--mono` CSS 变量、加 `!important`、写 `tern-settings` 都不改变 canvas 内容；`getComputedStyle(canvas).fontFamily` 只反映 canvas 元素自身 CSS，不能用来判断 WASM 绘制结果。只要运行 `tern web serve` 的服务端宿主机已安装 `Maple Mono NF CN`，且浏览器 `localStorage['settings.json']` 配置了 `font_family`，无需再执行 WASM 字体装配。
@@ -210,6 +212,22 @@ WASM SHA-256 为 `c1f7c57518ea1afb1ef020e9a4fab78a7d1b6ea3aed4527a4db7783a6815ce
 登记过程与 0.9.30 形状相同，编号换新：selector `14507`、downloaded `5345`、append `32497`、normalize `30148`、string `1320`、parse `16066`、family `22474`、builtin `7853`；`FontSystem + 536`、frame local `2`、frame size `3920` 不变。候选 WASM 为 `20ea825faf71d681657690142411ea3bb8b360920b6b359bf0589626308e0f24`，原版为 `046f39a1a2a611353545b22a581524a63a424f6b9e542e7a55ab0313a66b5663`。
 
 0.9.32 的下载调用方不能靠形状相似度识别：`function-analysis` 给 `5056` 的最佳候选相似度只有 `0.2579028773759763`，最终按 append 的调用方集合定为 `5345`。字形观感与字符宽度仍由用户目视判断。
+
+## 1.0.1 开源后的源码对照与渲染差异
+
+Tern 于 2026-12-20 公开开源（MIT License，`v1.0.1` commit `5803524438263d8d76024bfbcf373c4b27eaf4f1`），此前在 0.9.30/0.9.32 WASM 中逆向定位的两条路径已在源码中确认：
+
+- `app/tern/src/web/fonts.rs` 的 `land()` 调用 `app.ui.fonts.add_fallback_data(&face.id, face.bytes, face.index)`。
+- `lib/text/src/fonts.rs` 的 `add_fallback_data` 按设计只写入 `cascade_faces` 参与缺字 fallback，不写入 `self.families` 名称表；只有 `add_indexed_face` 会做 `normalize_family` 并写入 `self.families`。
+- `app/tern/src/view/prefs/appearance.rs` 的 `Face::resolve` 查询 `families` 命名表，`lib/text/src/backend/portable/system.rs` 注明 Web 无文件系统，启动日志为 `font database loaded count=0`；`app/tern/src/view/prefs/user_fonts.rs` 的本地字体上传入口通过 `#[cfg(target_os = "android")]` 仅限 Android 端。
+
+因此，在原版 Tern Web `1.0.1` 中将 `Maple Mono NF CN` 填入 Settings 后仍提示 `not installed`，且渲染不如本机 `sip + herdr + omp` 圆润：
+
+- `sip` 启动参数含 `--font-family 'sip-ignore,x', 'Maple Mono NFM', 'Maple Mono NF CN', monospace`，由浏览器原生渲染整屏英文与中文。
+- Tern Web `1.0.1` 仅中文等缺字回落到 WSL 送来的 `MapleMono-NF-CN-Regular.ttf`，ASCII/英文仍由内置 `Ioskeley Mono Term` 绘制；同时 `lib/text/src/raster.rs` 的 `portable` 后端采用 A8 灰度抗锯齿，不走 Windows ClearType 亚像素平滑，`Thicken text` 仅限 macOS。
+- 若需自编 Web 客户端，可使用仓库 `justfile` 的 `just tern-web`（`wasm-pack build app/tern-web --profile wasm-player --target web`）。上游功能建议已提交至 `https://github.com/stencil-hq/tern/issues/278`。
+
+后端备注：`lib/text/src/backend/portable/system.rs` 写明 Windows 走 `fontdb` 扫系统字体目录（只有 Apple 走 CoreText）；`DirectWrite` 未在 `lib/text/src/backend/` 中核实。
 
 ## See Also
 

@@ -4476,3 +4476,8 @@
 - 写入 5 份新 raw、新建 1 篇 wiki（`google-colab-cli-mcp-and-omp-integration.md`）、更新 9 篇旧 wiki 与 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `747 fidelity suspect(s)`（较上一基线 `748` 净减 `1`，新增 `0` 项）、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 限定 10 篇涉及文章复查：共 `18` 项既有历史 suspect（`0` 项新增）、`0` evidence error、`0` unreferenced raw。
 - 凭据与格式：对 17 个新建及修改文件逐文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖 gitleaks 默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`git diff --check -- raw wiki` 无输出（退出码 `0`）；`raw/` 与 `wiki/` 下无 symlink。
+
+## [2026-12-21] ingest | Tern Web 1.0.1 字体渲染体验、origin 隔离与 CI 验收
+- Disposition: Update
+- Raw: raw/tern/2026-12-21-tern-web-font-ux-origin-and-ci-results.md
+- Updated: Tern 网页字体修改与版本迁移; Tern 设置存储位置; Tern 升级辅助工具与验收边界
