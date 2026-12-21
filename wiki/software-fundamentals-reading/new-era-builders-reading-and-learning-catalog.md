@@ -161,6 +161,9 @@
 
 ## See Also
 
+- [软件工程基本功选材全量分类索引（224 条主记录，覆盖全部 222 项）](classified-master-reading-index.md) — 跨全部三批书单与非书载体的统一主题、技术层次与年份总索引
+- [中文原创技术书与 Thoughtworks 相关书目全量清单](cn-native-and-thoughtworks-book-catalog.md) — 中文原创与 Thoughtworks 相关新增 55 项
+- [Thoughtworks 与中文社区的非书学习载体及 AI 时代立场](non-book-materials-and-thoughtworks-ai-era-stances.md) — 另 16 项非书条目（P1–P16）
 - [AI 时代新锐人物的基本功立场：63 位样本双轴对照、反方实证与归因纠正](new-era-builders-fundamentals-stances-and-counterevidence.md) — 本文对应的 63 位人物完整名单、双轴 MECE 分类、无人审码与 vibe coding 复盘及数据源纠正
 - [AI 时代软件工程基本功书单（全量 95 本重排）](ai-era-fundamentals-book-list.md) — 前 AI 时代资深权威基线的 95 本全量选书池
 - [基本功重排的实证依据、核心矛盾与边界](evidence-contradictions-and-limits.md) — 8 篇旧基线实证论文、Ousterhout vs. Uncle Bob 辩论与商业激励审计

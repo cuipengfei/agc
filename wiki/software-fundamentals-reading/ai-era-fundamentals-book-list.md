@@ -154,7 +154,10 @@
 
 ## See Also
 
+- [软件工程基本功选材全量分类索引（224 条主记录，覆盖全部 222 项）](classified-master-reading-index.md) — 跨全部三批书单与非书载体的统一主题、技术层次与年份总索引
 - [基本功重排的实证依据、核心矛盾与边界](evidence-contradictions-and-limits.md) — 8 篇实证论文数据、Ousterhout vs. Uncle Bob 辩论、三组核心分歧与 15 轮本机小样本复盘
+- [中文原创技术书与 Thoughtworks 相关书目全量清单](cn-native-and-thoughtworks-book-catalog.md) — 新增 55 项（中文原创 33、Thoughtworks 中国社区 7、读书雷达点名 11、Thoughtworks 全球 4），含作者、出版社与出版日期，以及与本书单重合 15 项的中文版信息；#22《Architecture as Code》的出版状态更正见该文第五节
+- [读书选材分类方案：浅目录、分面与按需视图](reading-list-classification-scheme.md) — 四象限、雷达与分面的对照
 - [System Design 与 Software Architecture 的界线及代表流派](../software-architecture/system-design-vs-software-architecture.md) — 架构边界及本仓既有对 APOSD、DDIA、Fundamentals 2e、Team Topologies、The Architect Elevator、Clean Architecture 的引用
 - [交付提速的组织上限：认知债、3X 错配与文化天花板](../software-architecture/delivery-velocity-vs-cognitive-debt-and-culture.md) — Fowler & Beck 认知债与 3X 模型、DX 企业遥测与组织文化天花板
 - [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](../software-factory/software-factory-slop-and-verification-limits.md) — SlopCodeBench、CodeScene 健康度门槛与大厂工程防线

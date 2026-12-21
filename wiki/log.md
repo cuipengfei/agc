@@ -4374,3 +4374,21 @@
 - 写入 2 份新 raw、新建 1 篇新 wiki、级联更新 4 篇旧 wiki 与 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `742 fidelity suspect(s)`（与上一基线 `742` 持平，零新增）、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 单独运行检查 5 篇涉及文章：新建 `wiki/software-factory/poteto-pyramid-and-software-factory-loop.md` 为 `0 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；其余 4 篇共 `8` 项 suspect（`TASK: weekly client report...`、`2026-12`/`2026-12-12`、`2026-11-23`/`humans are the bottleneck...`/`2026-12-19`、`0.15.43`/`0.15.51`），均为旧文既有内容。
 - 凭据与格式：对全部 9 个新建及修改文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描覆盖 gitleaks 默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`git diff --check -- raw wiki` 无输出（退出码 `0`）；`raw/` 与 `wiki/` 下无 symlink。
+
+## [2026-12-21] ingest | 中文原创技术书与 Thoughtworks 相关书目全量清单
+- Disposition: New; Update
+- Raw: raw/software-fundamentals-reading/2026-12-21-cn-native-tech-books-bibliography.md; raw/software-fundamentals-reading/2026-12-21-thoughtworks-reading-radar-and-global-books.md; raw/software-fundamentals-reading/2026-12-21-reading-taxonomy-design-and-ai-era-commentary.md
+- Created: wiki/software-fundamentals-reading/cn-native-and-thoughtworks-book-catalog.md; wiki/software-fundamentals-reading/thoughtworks-reading-radar-history-and-books.md; wiki/software-fundamentals-reading/reading-list-classification-scheme.md; wiki/software-fundamentals-reading/non-book-materials-and-thoughtworks-ai-era-stances.md; wiki/software-fundamentals-reading/classified-master-reading-index.md
+- Updated: AI 时代软件工程基本功书单（全量 95 本重排）; AI 时代新锐人物全量书单与非书学习载体清单
+- 要点：新增 55 个书目条目（中文原创 33、Thoughtworks 中国社区作者 7、读书雷达点名新增 11、Thoughtworks 全球新增 4），书池合计 133 + 55 = 188 项；与既有书池重合 15 项仅补充中文版与核验日期；非书条目 P1–P16 共 16 项（累计 34 项）；《Architecture as Code》仍是 Early Release、计划 2027-03；读书雷达主线四期、未找到 5.0；采纳 8 个浅主题目录加 5 个分面（含技术层次 bottom/middle/top/不适用）加年份元数据与“时间×技术层次”默认挑书四象限，并新建全量分类索引 `classified-master-reading-index.md` 一次性归类全部 222 个原编目项（按独立作品展开 `C5` 与 `C28` 后共 224 条主记录）。
+
+## [2026-12-21] lint | 742 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 3 份新 raw、新建 5 篇新 wiki（含全量分类索引 `classified-master-reading-index.md`）、级联更新 2 篇旧 wiki 与 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `742 fidelity suspect(s)`（与上一基线 `742` 持平，零新增）、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 单独运行检查 7 篇涉及文章（5 篇新建 + 2 篇更新）：全部为 `0 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 凭据与格式：对全部 12 个新建及修改文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描覆盖 gitleaks 默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`git diff --check -- raw wiki` 无输出（退出码 `0`）；`raw/` 与 `wiki/` 下无 symlink。
+
+## [2026-12-21] ingest | 分类索引可读性整改与全量归类核对
+- Disposition: Update
+- Raw: raw/software-fundamentals-reading/2026-12-21-classification-landing-and-readability-rule.md
+- Updated: 软件工程基本功选材全量分类索引（224 条主记录，覆盖全部 222 项）
+- 要点：用户要求不用自造简称、一格不堆多条、书名写完整。全量索引的来源名称改为完整写法，代表样例改为每行一条，`#40` *AI Engineering* 补上副标题 *Building Applications with Foundation Models*。最终核对：222 个原编目项展开为 224 条主记录；技术层次底层 41、底层与中层 32、中层 48、中层与上层 25、上层 45、不适用 33；年份区间 2014 及以前 79、2015–2022 77、2023–2026 66、Early Release 1、未单列 1，合计 224。2015–2022 年为 77 条（《云原生模式》按中译 2020 计入；先前口径单列它得出 76 条）。年份待核说明实为 14 条，补充 `#28` 初版年份待版权页消歧。仍有打包计项未分开：新时代非书 #1、#3、#6、#9、#10、#12、#16、#18 与新时代跨界 #17；分开会使总数超过 224，待用户决定。
