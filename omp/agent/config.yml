@@ -101,7 +101,7 @@ modelRoles:
   designer: opencode-go/glm-5.3:max
   balanced: copilot-api/gpt-6.1-terra:high
   dictation: local/fluid-speech-pro
-  image: google/gemini-nano-banana-3
+  image: aistudio-local/gemini-nano-banana-3
 modelTags: {}
 modelProviderOrder: []
 cycleOrder:
@@ -290,6 +290,8 @@ retry:
       - "@default"
     tiny:
       - copilot-api/gpt-6.1-terra
+    image:
+      - google/gemini-nano-banana-3
   fallbackRevertPolicy: cooldown-expiry
 steeringMode: all
 followUpMode: all
