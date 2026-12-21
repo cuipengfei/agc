@@ -130,14 +130,14 @@
       "updatedAt": "2026-12-13T04:49:19.233Z"
     },
     "book-to-skill": {
-      "commit": "b5e41347341942cc8e6529946599e226271838d6",
+      "commit": "9baabdea8d47218fd7041d11df57949bd5da656e",
       "installedAt": "2026-08-17T13:12:19.212Z",
-      "skillFolderHash": "b5e41347341942cc8e6529946599e226271838d6",
+      "skillFolderHash": "9baabdea8d47218fd7041d11df57949bd5da656e",
       "skillPath": "SKILL.md",
       "source": "virgiliojr94/book-to-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/virgiliojr94/book-to-skill.git",
-      "updatedAt": "2026-12-20T13:17:30.846Z"
+      "updatedAt": "2026-12-21T02:38:53.307Z"
     },
     "bro": {
       "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
@@ -354,14 +354,14 @@
       "updatedAt": "2026-12-13T04:49:19.249Z"
     },
     "find-skills": {
-      "commit": "589a5553fa12fdb489a2b551c3a289f4db7ad4c4",
+      "commit": "fc7f47a439e808f8323568e087a320782e0cdf88",
       "installedAt": "2026-04-29T15:53:34.901Z",
-      "skillFolderHash": "58cfe75d8ea41708ad2d4b8e8985e1c6358b3c68",
+      "skillFolderHash": "0608b9862f6392aae590a5c5fc936dd76c7206ad",
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/skills.git",
-      "updatedAt": "2026-12-15T11:36:53.433Z"
+      "updatedAt": "2026-12-21T02:30:52.147Z"
     },
     "fuck": {
       "installedAt": "2026-07-25T10:29:35.657Z",
