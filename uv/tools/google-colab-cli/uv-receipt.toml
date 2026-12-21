@@ -1,0 +1,5 @@
+[tool]
+requirements = [{ name = "google-colab-cli" }]
+entrypoints = [
+    { name = "colab", install-path = "/home/cpf/.local/bin/colab", from = "google-colab-cli" },
+]

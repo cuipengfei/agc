@@ -199,6 +199,16 @@
       "sourceUrl": "https://github.com/affaan-m/ecc.git",
       "updatedAt": "2026-09-02T15:14:34.693Z"
     },
+    "colab-operator": {
+      "commit": "8ba63ff1702dc15a7ac47bf68d187ca826f1d9b7",
+      "installedAt": "2026-12-21T10:42:13.600Z",
+      "skillFolderHash": "356addedfebc5f08fa5add4a2e2d77bc173718e7",
+      "skillPath": "skills/colab-operator/SKILL.md",
+      "source": "googlecolab/google-colab-cli",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/googlecolab/google-colab-cli.git",
+      "updatedAt": "2026-12-21T10:42:13.600Z"
+    },
     "concentrate-forces": {
       "installedAt": "2026-08-15T06:30:38.409Z",
       "skillFolderHash": "190b1051663674597149e404b3b5b211efb0adf9",
