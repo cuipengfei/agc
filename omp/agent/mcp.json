@@ -84,6 +84,14 @@
     "graphify": {
       "type": "stdio",
       "command": "/home/cpf/.local/bin/graphify-mcp"
+    },
+    "gemini-web": {
+      "type": "http",
+      "url": "http://127.0.0.1:8083/mcp",
+      "headers": {
+        "Authorization": "Bearer <REDACTED>"
+      },
+      "headerPolicy": "origin-locked"
     }
   }
 }

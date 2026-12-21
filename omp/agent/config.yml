@@ -101,6 +101,7 @@ modelRoles:
   designer: opencode-go/glm-5.3:max
   balanced: copilot-api/gpt-6.1-terra:high
   dictation: local/fluid-speech-pro
+  image: google/gemini-nano-banana-3
 modelTags: {}
 modelProviderOrder: []
 cycleOrder:
@@ -274,7 +275,6 @@ retry:
   usageReservePolicy: confirm
   fallbackChains:
     advisor:
-      - gemini-web-local/gemini-4-hydrogen
       - aistudio-local/gemini-4-hydrogen
       - copilot-api/gpt-6.1-terra
     web:
@@ -549,7 +549,7 @@ launch:
 speechgen:
   enabled: false
 generate_image:
-  enabled: false
+  enabled: true
 computer:
   enabled: false
   display: all

@@ -430,6 +430,12 @@ providers:
           - image
         contextWindow: 1048576
         maxTokens: 65536
+      - id: gemini-nano-banana-3
+        name: Gemini Nano Banana 3 (AI Studio)
+        kind: image
+        input:
+          - text
+          - image
   gemini-web-local:
     baseUrl: http://127.0.0.1:8083/v1
     api: openai-completions
