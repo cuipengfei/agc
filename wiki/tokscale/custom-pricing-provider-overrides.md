@@ -1,8 +1,8 @@
 # tokscale provider_overrides 补价与未上架模型口径
 
-> Sources: 本会话实证调查（`tokscale 4.26.0`、`models.dev`、`https://opencode.ai/inference/go/v1/models`、`https://opencode.ai/zen/go/v1/models`，2026-12-14）；本机 Antigravity CLI 1.5.31 与 tokscale 4.26.0 实测（Antigravity responseModel 路由后缀），2026-12-15
-> Raw: [2026-12-14-provider-overrides-and-unlisted-fast-pricing](../../raw/tokscale/2026-12-14-provider-overrides-and-unlisted-fast-pricing.md); [Antigravity 后端 response_model 与路由后缀调查](../../raw/ai-coding-agents/2026-12-15-antigravity-response-model-and-routing-suffixes.md)
-> Updated: 2026-12-15
+> Sources: 本会话实证调查（`tokscale 4.26.0`、`models.dev`、`https://opencode.ai/inference/go/v1/models`、`https://opencode.ai/zen/go/v1/models`，2026-12-14）；本机 Antigravity CLI 1.5.31 与 tokscale 4.26.0 实测（Antigravity responseModel 路由后缀），2026-12-15；本机 `tokscale 4.26.1`、`gemini-web2api-go` 与 `antigravity-cli` 210 库核账，2026-12-21
+> Raw: [2026-12-14-provider-overrides-and-unlisted-fast-pricing](../../raw/tokscale/2026-12-14-provider-overrides-and-unlisted-fast-pricing.md); [Antigravity 后端 response_model 与路由后缀调查](../../raw/ai-coding-agents/2026-12-15-antigravity-response-model-and-routing-suffixes.md); [2026-12-21-gemini-4-neon-cost-audit-and-web-proxy-usage](../../raw/tokscale/2026-12-21-gemini-4-neon-cost-audit-and-web-proxy-usage.md)
+> Updated: 2026-12-21
 
 ## Overview
 
@@ -40,8 +40,15 @@
 
 Antigravity CLI 会在 `gen_metadata` 的 `response_model` 中保存服务端返回的模型字符串，除公开模型名外还可能带路由后缀，例如 `gemini-4-neon-b`。这类名称不是独立模型，也不是上文的未上架模型缺口：tokscale 会原样显示该字符串，但计价时会剥离后缀并匹配到 `google/gemini-4-neon`（`matchedKey` 为 `google/gemini-4-neon`、`resolution.stripped` 为 `true`），按 `$3/$15/$0.15` 每百万 tokens 估算；页面上的 `43.4K · $0.16` 是按公开 API 单价估算，不是 Antigravity 订阅实际扣费。详见 [Antigravity 后端 responseModel 与路由后缀](../ai-coding-agents/antigravity-response-model-suffixes.md)。
 
+## `gemini-web-local` 等效输入折算与 `google` 归属缺口（2026-12-21）
+
+- **本地无按 `provider` 排除开关**：`tokscale 4.26.1` 的 `/home/cpf/.config/tokscale/settings.json` 与 `tokscale config list`（仅 `timezone`）不支持排除单个 `provider`，`submit` 仅提供 `-c / --client` 过滤。
+- **`gemini-web-local` 的 `gemini-4-neon` 输入折算**：上游 `/home/cpf/code-inside/gemini-web2api-go` 不返回 Google 真实用量或 `cached_tokens`（`cacheRead` 恒为 `0`），原 `3.0` 输入单价将 `1770` 条 `223730717` input 估为 `$681.29`（占全部 neon 费用的大头）。已将 `/home/cpf/.config/tokscale/custom-pricing.json:582` 的 `input_cost_per_million_tokens` 改为 `0.36`（按 `aistudio-local` 与 `antigravity-cli/google` 实测 `92.7%` 命中率折算：`0.073 * 3.0 + 0.927 * 0.15`），`output` 保持 `15.0`、`cache_read` 保持 `0.15`；改后验证 `valid: true`（`count: 77`）、`source: "Custom"`、`submissionSafe: true`，该行费用降至 `$90.6377`（全部 `7` 条 neon 总计 `$423.3086`）。同渠道 `gemini-4-hydrogen` 与 `gemini-4-carbon` 尚未调整；服务端按日取 `GREATEST`，已上传的历史高估值不会随本地降价重投下调。
+- **`google` 渠道归属未绑定**：`google` 未写入 `provider_overrides`，查询 `billing-provider=google` 时 `tokscale pricing` 返回 `OpenRouter`、`submissionSafe: false`，`tokscale pricing explain` 返回 `LiteLLM`、`scope: "upstream"`、`matchedProviderId: null`。单价同为 `3.0 / 15.0 / 0.15`，不影响金额。
+
 ## See Also
 
 - [tokscale 采集 omo native 用量](senpi-omo-native-collection.md)
+- [tokscale 中 gemini-4-neon 跨渠道核账与网页反代用量边界](gemini-4-neon-cost-audit.md) — 7 条 neon 记录核对、`antigravity-cli` protobuf 验证与 `gemini-web2api-go` 证据
 - [Antigravity 后端 responseModel 与路由后缀](../ai-coding-agents/antigravity-response-model-suffixes.md) — 服务端路由后缀与 tokscale 计价
 - 全局 `models` 的众数 shadow pricing 流程与服务端去重语义见 `~/.omp/agent/managed-skills/gateway/references/tokscale.md`

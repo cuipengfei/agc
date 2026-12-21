@@ -764,7 +764,8 @@ OMP judgment 子系统、TypeSafe/Jev 集成与 eval 求值 helper，输入预�
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [tokscale 采集 omo native 用量](tokscale/senpi-omo-native-collection.md) | SENPI_CODING_AGENT_DIR 缺失时 senpi 被静默丢弃的根因、软链修复与跨根目录去重实证、~/.senpi 目录沿革、OMP mirror 退役 | 2026-09-27 |
-| [tokscale provider_overrides 补价与未上架模型口径](tokscale/custom-pricing-provider-overrides.md) | provider_overrides 与全局 models 分工、pricing explain 核验、aistudio-local 补价依据，以及 opencode-go 未上架 fast 模型的来源追踪与保守参考口径；2026-12-15 补 Antigravity responseModel 路由后缀计价说明（gemini-4-neon-b 剥离后缀匹配 google/gemini-4-neon） | 2026-12-15 |
+| [tokscale provider_overrides 补价与未上架模型口径](tokscale/custom-pricing-provider-overrides.md) | provider_overrides 与全局 models 分工、pricing explain 核验、aistudio-local 补价依据，以及 opencode-go 未上架 fast 模型的来源追踪与保守参考口径；2026-12-15 补 Antigravity responseModel 路由后缀计价说明（gemini-4-neon-b 剥离后缀匹配 google/gemini-4-neon）；2026-12-21 补 gemini-web-local gemini-4-neon 0.36 等效输入折算、本地无 provider 排除开关与 google 渠道 submissionSafe: false 现状 | 2026-12-21 |
+| [tokscale 中 gemini-4-neon 跨渠道核账与网页反代用量边界](tokscale/gemini-4-neon-cost-audit.md) | 7 条 neon 记录核对与单价核验（3/15/0.15）；antigravity-cli 210 库 protobuf f9+f10=f3 零误差、--gemini-dir 隔离零双计与多步 turn 累加；gemini-web2api-go 无 usage/cached_tokens 与漏算 tool_calls/reasoning_tokens 的源码及 46 帧抓包证据；消费级网页端与 API/Cloud 隐式缓存公开边界及 0.36 折算验证 | 2026-12-21 |
 
 ## nvidia-build
 

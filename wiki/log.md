@@ -4481,3 +4481,8 @@
 - Disposition: Update
 - Raw: raw/tern/2026-12-21-tern-web-font-ux-origin-and-ci-results.md
 - Updated: Tern 网页字体修改与版本迁移; Tern 设置存储位置; Tern 升级辅助工具与验收边界
+
+## [2026-12-21] ingest | tokscale 中 gemini-4-neon 跨渠道核账与网页反代用量边界
+- Disposition: New; Update
+- Raw: raw/tokscale/2026-12-21-gemini-4-neon-cost-audit-and-web-proxy-usage.md
+- Updated: tokscale provider_overrides 补价与未上架模型口径
