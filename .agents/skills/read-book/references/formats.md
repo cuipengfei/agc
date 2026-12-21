@@ -9,6 +9,7 @@
 ```markdown
 # <Book Title> — Reading Map
 
+- **Catalog ID**: `<全量分类索引原编号，如 #28；非选书池内书留空>`
 - **Author / Edition**: <作者 / 版次与出版年>
 - **Source**: `<source_file>` (`<source_format>`, sha256: `<first-12-hex>`)
 - **Re-split command**: `python3 .agents/skills/read-book/scripts/split_book.py local/reading/<book-slug>/source/<source_file> --slug <book-slug> --overwrite`

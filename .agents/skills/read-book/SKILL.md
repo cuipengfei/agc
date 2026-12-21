@@ -1,24 +1,19 @@
 ---
 name: read-book
-description: 人机分工精读技术书：按章切书、验货砍页、Plannotator 批注裸读、反讨好对线、按需代码对照与 3 条手写产出。
+description: 人机分工读技术书：全量书架可视化筛选与队列管理、按章切书、验货砍页、Plannotator 批注裸读、反讨好对线、按需代码对照与 3 条手写产出。
 disable-model-invocation: true
 ---
-
-本 skill 编排一本技术书的端到端精读流程。AI 负责切章、摊出章节验货表、提供反讨好（disconfirming）对线与按需代码对照（anchor）；人负责给筛选标尺（ruler）、决定跳过哪些章、独立读完核心章并手写 3 条产出（takeaway）。
 
 编写或更新 `map.md`、`ai-index.md`、`memo.md`、`takeaways.md`，以及执行阶段 2 反讨好对线前，先读取 [`references/formats.md`](references/formats.md)。
 
 ## 存储位置与边界
 
-- **本机工作区（已被 `.gitignore` 忽略）**：`local/reading/<book-slug>/`
-  - `source/`：原始无 DRM 书籍文件（EPUB / PDF）
-  - `chapters/`：按章切好的 Markdown 正文（`01-<slug>.md` …）
-  - `toc.json`：切章元数据与篇幅占比清单
-  - `ai-index.md`：只给 AI 当全书背景的每章 2–3 句索引，放在 `local/` 避免用户审 `map.md` 时被剧透
-- **Git 追踪区**：`reading/<book-slug>/`
-  - `map.md`：源文件指纹、章节清单、用户标尺与 4 列章节验货表（A 精读 / B 备查 / C 跳过 + 完成状态）
-  - `memo.md`：每章收尾压缩的 5–10 行争论备忘，用于跨章与跨会话接力
-  - `takeaways.md`：用户亲手写的每章 3 条极简产出
+- **本机工作区（`.gitignore` 忽略）**：`local/reading/`
+  - `shelf.html`：全量交互书架页，由 `render_shelf.py render` 生成
+  - `<book-slug>/`：`split_book.py` 切章产物，以及只给 AI 当全书背景的 `ai-index.md`（留在 `local/` 防止审 `map.md` 时剧透）
+- **Git 追踪区**：`reading/`
+  - `queue.md`：个人读书状态与队列，只经 `render_shelf.py set/remove` 校验读写，不往 `wiki/` 索引加个人进度列
+  - `<book-slug>/`：`map.md`、`memo.md`、`takeaways.md`
 - **检索 `local/reading/` 必须绕开 `.gitignore`**：按具体路径直接 `read`，或在 `grep`/`glob` 中显式传 `gitignore: false`。
 - **进 Git 文本的版权与隐私规矩**：`map.md`、`memo.md`、`takeaways.md` 一律用归纳语言和章节标题定位；引用原书文字单处控制在 1–2 句短语以内。Plannotator 回传的批注往往附带整段原句，写进 `memo.md` 或 `takeaways.md` 前先压缩转述。对照外部私有仓库代码时，只写抽象后的设计教训，去掉真实源码块、内部主机名、IP 与专有业务标识。
 
@@ -26,21 +21,26 @@ disable-model-invocation: true
 
 根据用户参数与磁盘状态直接进入对应阶段：
 
-1. **传入新书文件路径（EPUB / PDF / Markdown 目录）** → 进入**阶段 0**。
-2. **传入已有 `<book-slug>` 或未带参数** → 检查 `reading/` 下已有的 `map.md`（若有多本且未指定，让用户选一本）：
+1. **看书架、挑下一本或更新读书队列**（用户明确要选书／看书架／改队列，或未传参数且 `reading/` 下尚无在读书）→ 进入**选书分支**。
+2. **传入新书文件路径（EPUB / PDF / Markdown 目录）** → 进入**阶段 0**。
+3. **传入已有 `<book-slug>` 或未带参数且 `reading/` 下已有在读书** → 检查 `reading/*/map.md`（多本时让用户选一本）：
    - `map.md` 尚未经用户确认 → 回到阶段 0 打开 `map.md` 确认档位；
    - `local/reading/<slug>/chapters/` 缺失（例如换机后首次续读）→ 提示用户把 `map.md` 头部记录的同版源文件放入 `local/reading/<slug>/source/` 并重跑切章脚本对齐路径；
    - 正常续读 → 读取 `reading/<slug>/map.md`、`reading/<slug>/memo.md` 与 `local/reading/<slug>/ai-index.md`，定位用户指定章节或下一未完成的 **A 级章**，进入**阶段 1**（若用户已离线读完并直接带来问题，跳到**阶段 2**）。
-3. **用户要求把全书或某主题沉淀进 `wiki/`** → 直接转交仓库现有的 `.agents/skills/wiki-session-extract/SKILL.md` 产出入库提案，不在本 skill 内另写 `raw/` 或 `wiki/`。
+4. **用户要求把全书或某主题沉淀进 `wiki/`** → 直接转交仓库现有的 `.agents/skills/wiki-session-extract/SKILL.md` 产出入库提案，不在本 skill 内另写 `raw/` 或 `wiki/`。
+
+## 选书分支（Shelf）
+
+全量筛选、队列校验与页面生成均由 `python3 .agents/skills/read-book/scripts/render_shelf.py` 完成（子命令与参数见 `--help`）。
+
+1. **全量书架与筛选**：跑 `render` 生成 `local/reading/shelf.html` 供浏览器打开交互筛选与看四象限；终端筛查跑 `query`。
+2. **候选对比拍板（10–15 条 → 1 本）**：用户带回候选清单要求按当前目标对比权衡时，委托 `plannotator-visual-explainer` 生成对比页并用 `plannotator annotate` 交付。
+3. **同步队列**：用 `set` / `remove` 读写 `reading/queue.md` 后重跑 `render`。
+- **完成条件**：书架已刷新、队列已同步或下一本已定即交还控制权，不顺手推进到阶段 0。
 
 ## 阶段 0：切章与验货砍页（Triage）
 
-1. **执行切章**：运行本 skill 自带的切章脚本：
-   ```bash
-   python3 .agents/skills/read-book/scripts/split_book.py <input-path> --slug <book-slug>
-   ```
-   - 复杂双栏、公式或表格密集的 PDF 改加 `--pdf-engine docling`（通过 `uv run --with docling` 按需转换）。
-   - 需要覆盖已有切章时显式加 `--overwrite`。
+1. **执行切章**：运行 `python3 .agents/skills/read-book/scripts/split_book.py <input-path> --slug <book-slug>`（PDF 引擎与覆盖选项见 `--help`）。
    - **完成条件**：脚本返回码 0，输出 `toc.json` 且 `local/reading/<slug>/chapters/` 存在全部章节文件。
 2. **收集筛选标尺（ruler）**：若用户调用时未提供，用一条简短消息问齐 3 项——已熟领域、读这本书想解决的具体问题、愿意投入的时间预算。已提供则直接跳过。
 3. **逐章验货（不只看标题）**：读取 `toc.json` 获取准确篇幅占比（`share_pct`），并逐章抽读小节标题与正文中段，按 [`references/formats.md`](references/formats.md) 生成：
@@ -86,7 +86,7 @@ plannotator annotate --target local/reading/<book-slug>/chapters/<chapter-file>.
 2. **只挑刺不代写**：用户发出 3 条草稿后，对照本章原文检查逻辑跳步、偷换概念或漏掉的前提条件并指出；保留用户自己的表达，不替用户重写成公文。用户确认定稿后再写入文件。
 3. **同步三个 Git 文件**（按 [`references/formats.md`](references/formats.md) 的模板与版权/隐私边界写入）：
    - 将定稿 3 条追加到 `reading/<slug>/takeaways.md`；
-   - 将本轮核心争论与已澄清问题压成 5–10 行追加到 `reading/<slug>/memo.md`（先压缩 Plannotator 原句摘录，抽象化外部私有代码）；
+   - 将本轮核心争论与已澄清问题压成 5–10 行追加到 `reading/<slug>/memo.md`；
    - 将 `reading/<slug>/map.md` 中本章状态更新为已完成（`done`）。
 4. **交还节奏控制权**：简短报告本章已同步的文件路径与下一未读 A 级章，由用户自主决定继续下一章、`/compact`、`/handoff` 或结束本次会话。
    - **完成条件**：`map.md`、`memo.md`（及未跳过时的 `takeaways.md`）均已更新完毕，且未触碰 `raw/` 或 `wiki/`。
