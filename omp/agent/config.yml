@@ -284,6 +284,7 @@ retry:
       - web/tavily
     judge:
       - copilot-api/gpt-6-luna-decisions
+      - google/gemini-decision-1
       - typesafe-zen/jev-1.13-free
       - "@tiny"
       - "@smol"
