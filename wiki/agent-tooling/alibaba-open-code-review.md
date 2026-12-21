@@ -1,8 +1,8 @@
 # Alibaba Open Code Review（ocr）：六阶段审查管线、双模式边界与本机接入
 
-> Sources: alibaba/open-code-review v1.14.3 (commit f6379f71) 源码与本机接入实测, 2026-11-25; v1.14.14 (commit 9cb5ae13) 本机实测与超时配置, 2026-12-16; v1.14.14 CLI 帮助与本地 skill 核查, 2026-12-16
-> Raw: [Alibaba Open Code Review (v1.14.3) 源码摘录与本机接入实测](../../raw/agent-tooling/2026-11-25-alibaba-open-code-review-source-and-local-setup.md); [Open Code Review 经 8787/4140 Copilot 网关 Responses 跨实例 401 与 {ocr_session_key} 修复证据](../../raw/copilot-gateway/2026-11-25-ocr-responses-cross-instance-401-and-session-key.md); [Open Code Review v1.14.14 本机实测、超时配置与 2026-12-16 审查记录](../../raw/agent-tooling/2026-12-16-ocr-v1-14-14-local-run-and-timeout-config.md); [Open Code Review v1.14.14 CLI 运行模式与旗标实测（2026-12-16）](../../raw/agent-tooling/2026-12-16-ocr-cli-run-modes-and-flags.md)
-> Updated: 2026-12-16
+> Sources: alibaba/open-code-review v1.14.3 (commit f6379f71) 源码与本机接入实测, 2026-11-25; v1.14.14 (commit 9cb5ae13) 本机实测与超时配置, 2026-12-16; v1.14.14 CLI 帮助与本地 skill 核查, 2026-12-16; alibaba/open-code-review commit b3d51d1260 (PR #2379) SKILL.md 上游 diff 核对, 2026-12-21
+> Raw: [Alibaba Open Code Review (v1.14.3) 源码摘录与本机接入实测](../../raw/agent-tooling/2026-11-25-alibaba-open-code-review-source-and-local-setup.md); [Open Code Review 经 8787/4140 Copilot 网关 Responses 跨实例 401 与 {ocr_session_key} 修复证据](../../raw/copilot-gateway/2026-11-25-ocr-responses-cross-instance-401-and-session-key.md); [Open Code Review v1.14.14 本机实测、超时配置与 2026-12-16 审查记录](../../raw/agent-tooling/2026-12-16-ocr-v1-14-14-local-run-and-timeout-config.md); [Open Code Review v1.14.14 CLI 运行模式与旗标实测（2026-12-16）](../../raw/agent-tooling/2026-12-16-ocr-cli-run-modes-and-flags.md); [alibaba/open-code-review --plan 改为显式开启与 Compare API 截断核验记录](../../raw/agent-tooling/2026-12-21-open-code-review-plan-optin-and-compare-api-truncation.md)
+> Updated: 2026-12-21
 
 ## Overview
 
@@ -39,6 +39,7 @@
 - **规则只认四层优先级**：`internal/config/rules/system_rules.go:270-353` 的 `composedResolver` 与 `NewResolver` 注释写明：① `--rule` 指定文件；② 项目 `.opencodereview/rule.json`；③ 全局 `~/.opencodereview/rule.json`；④ 内置系统规则。业务背景只由 `--background` / `--background-file` 传入。
 - **不自动读取 `CLAUDE.md` / `AGENTS.md`**：对 `9cb5ae13` 的 Go 源码检索与阅读未发现读全局 `/home/cpf/.claude/CLAUDE.md` 或仓库 `AGENTS.md` 的加载逻辑。唯一观测到的是模型在主循环里主动调用仓库内只读 `file_read` 查阅了 `AGENTS.md` 第 110–140 行（`gpt-6.1-terra` 跑 `9a9a538` 时），属于按需工具调用而非配置驱动加载。
 - **Plan 阶段没有跳过开关**：`ocr review --help` 的 Flags 中没有 `--no-plan`；只有 `ocr scan --help` 提供 `--no-plan`（`skip the per-file PLAN_TASK pre-pass`）。因此想保留 `ocr review` 完整审前规划时，只能通过模型请求体参数或单次超时调整解决 Plan 拖延。
+> **Status: Outdated** (2026-12-21) — 上游 `alibaba/open-code-review` commit `b3d51d1260`（`2026-12-21`，`perf(review): make review planning opt-in (#2379)`）将 `skills/open-code-review/SKILL.md` 中的审前规划改为默认关闭、按需传 `--plan` 开启（`allow review planning for this run only. Planning is off by default. OCR decides whether each group needs a plan.`），并移除了原先 `PLAN_MODE_LINE_THRESHOLD`（`50`）与 `PLAN_MODE_GROUP_LINE_THRESHOLD`（`100`）自动触发门禁的提示。
 
 ## 本机真实提交上的原型实测边界
 
@@ -139,6 +140,7 @@ ocr config set custom_providers.cop.extra_headers 'x-session-id={ocr_session_key
 - `ocr review` 的 `--timeout` 是整组任务总预算（默认 15 分钟），会按 `--effort` 的轮数乘以 `low/medium/high = 1/2/3`，即默认 15/30/45 分钟；它与单次 HTTP `timeout_sec` 是两个不同旋钮。
 - 本机 `4140` 侧 `router/sticky-router.ts:68-69` 与 `src/start.ts:276-277` 的 Bun 服务均设 `idleTimeout: 0`，不会提前掐断本地连接；远端 Copilot 上游仍可能自行超时。
 - `ocr review --help` 无 `--no-plan`，不能靠参数跳过 Plan 阶段；`--effort low` 控制审查轮数，模型思考深度由 `extra_body.reasoning.effort` 控制，两者配合。
+> **Status: Outdated** (2026-12-21) — 上游 `b3d51d1260`（`perf(review): make review planning opt-in (#2379)`）已将审前规划改为默认关闭、显式传 `--plan` 启用，详见上文 `SKILL.md` 变更注记。
 
 ### 5. 2026-12-16 正式配置实跑记录
 

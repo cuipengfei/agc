@@ -1,8 +1,8 @@
 # OMP judge 角色链解析与 jev-latest 400 根因
 
-> Sources: 本会话取证（本机 oh-my-pi 源码 `/home/cpf/code-inside/oh-my-pi`，upstream/main `d49918fab2` 直读）, 2026-09-22; 本会话实测（zen 网关日志、eval judge、unexpected-stop nudge、会话 JSONL 全量扫描）, 2026-09-22
-> Raw: [jev-latest-400-root-cause](../../raw/omp/2026-09-22-jev-latest-400-root-cause.md); [systemone 路由与重启流程](../../raw/copilot-gateway/2026-11-26-systemone-route-and-restart-procedure.md)
-> Updated: 2026-11-26
+> Sources: 本会话取证（本机 oh-my-pi 源码 `/home/cpf/code-inside/oh-my-pi`，upstream/main `d49918fab2` 直读）, 2026-09-22; 本会话实测（zen 网关日志、eval judge、unexpected-stop nudge、会话 JSONL 全量扫描）, 2026-09-22; OMP 19.8.6 cli.js 摘录与隔离 E2E 回退验证, 2026-12-21
+> Raw: [jev-latest-400-root-cause](../../raw/omp/2026-09-22-jev-latest-400-root-cause.md); [systemone 路由与重启流程](../../raw/copilot-gateway/2026-11-26-systemone-route-and-restart-procedure.md); [Google Decisions API 实测与 OMP 19.8.6 judge 回退链接入记录](../../raw/ai-coding-agents/2026-12-21-google-decisions-api-live-probe-and-omp-judge.md)
+> Updated: 2026-12-21
 
 ## Overview
 
@@ -52,6 +52,13 @@ retry:
 
 `modelRoles.judge` = `c8787/microsoft-decision-1-1`；`retry.fallbackChains.judge` = `c8787/gpt-6-luna-decisions` → `typesafe-zen/jev-1.13-free` → `@tiny` → `@smol` → `@default`（2026-09-22 的显式链首 `typesafe-zen/jev-1.13` 已退役为 luna-decisions 让位）。`c8787/microsoft-decision-1-1` 在 models.yml 注册为 `api: typesafe`、`baseUrl: http://localhost:8787`（不带 `/v1`，typesafeWire 自己拼）、`input: ["text"]`、cost 全 0，经本机 8787 网关直达 Copilot `/v1/systemone`；它只接文本题型，图片判定由 `imageJudgeRoleChain` 改派 `c8787/gpt-6-luna-decisions`，见 [OMP judgment /v1/systemone 协议面](judgment-systemone-protocol.md)。2026-11-26 jevify 冒烟：manifest 52 条预过滤剩 3 条（`omp-config` / `omp-models` / `omp-env`），3/3 判定，session `model_usage`（`purpose=judge_batch`、`provider=c8787`）与 4140 网关 history 三方证实命中。
 
+## 2026-12-21 主备链更新与 `yjt` 过滤规则
+
+- **正式配置更新**：`/home/cpf/.omp/agent/config.yml`（已通过 `./pull.sh` 同步至 `/home/cpf/code-inside/agc/omp/agent/config.yml`）将 `modelRoles.judge` 设为 `copilot-api/microsoft-decision-1-1`，`retry.fallbackChains.judge` 设为 `copilot-api/gpt-6-luna-decisions` → `google/gemini-decision-1` → `typesafe-zen/jev-1.13-free` → `@tiny` → `@smol` → `@default`。
+- **`yjt` 过滤逻辑（OMP 19.8.6 `cli.js`）**：只要 `judge` 链中存在任意 `native` 决策模型，`yjt` 会滤掉首个 `native` 项之后的非 `native` 项（`@tiny`、`@smol`、`@default`），只保留位于首个 `native` 之前的项以及全部 `native` 项。
+- **隔离 E2E 回退验证**：在临时 `PI_CODING_AGENT_DIR` 中以本地 HTTP `503` 桩拦截 `copilot-api` 与 `typesafe-zen`，验证 `judge_batch` 自动回退至 `google/gemini-decision-1`（`done: 1`、`failed: 0`、`cost: 9.6e-06`）。
+- **费用优先级与未重测边界**：调序后 `google/gemini-decision-1` 排在免费 `typesafe-zen/jev-1.13-free` 之前，两个 `copilot-api` judge 均失败时会优先消耗每月 `$10` Google API 赠金；调序后未重跑隔离 E2E。
+
 ## 回溯解释：18.2.7 时期的 zen 400 潮
 
 18.2.7 时 config 无 `modelRoles.judge`、无 `typesafe-zen` provider；judge 链 = priority.json 默认、链首即 `typesafe/jev-latest`，且已被 `TYPESAFE_BASE_URL` 指向 zen。2026-09-21 jevify 22 文件分类实际模型 `kimi-claw/k2d8-preview`（22 条 `judge_batch` usage，`2026-09-21T11:38:43.371Z` 至 `11:38:49.568Z`）与 zen 日志中的 jev-latest 400 可由该候选链解释：候选解析会先尝试 jev-latest，这些尝试与日志中的 400 未逐条绑定；判定本体由 k2d8-preview 完成。2026-09-21 配 `modelRoles.judge`、2026-09-22 配显式 fallback 链后，链首为 Zen jev-1.13。
@@ -69,3 +76,4 @@ retry:
 - [OMP TypeSafe env 变量边界、.env 加载链与 zen 免费 jev 接入](judgment-typesafe-env-config.md)
 - [OMP judgment /v1/systemone 协议面：题型 schema、传输参数、观测点与兼容端点](judgment-systemone-protocol.md)
 - [Jev 七渠道定价与 OMP systemone 兼容性判定](../ai-coding-agents/jev-omp-systemone-channel-compatibility.md)
+- [Gemini Decisions API：身份、与 OpenAI Decisions 的报文差异、生态接入与 Copilot 支持状态](../ai-coding-agents/gemini-decisions-api.md)

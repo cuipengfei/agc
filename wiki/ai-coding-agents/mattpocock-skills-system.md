@@ -1,8 +1,8 @@
 # mattpocock/skills：两轴分类的工程 skill 集
 
-> Sources: mattpocock/skills README 与 repo_view, 2026-10-05; ask-matt SKILL.md（本地安装副本）, 2026-10-05; mattpocock/skills README 与本机目录清点，2026-11-15; mattpocock/skills grilling SKILL.md 与 docs/productivity/grilling.md, 2026-12-15
-> Raw: [mattpocock-skills-readme](../../raw/ai-coding-agents/2026-10-05-mattpocock-skills-readme.md); [三仓安装与本机清点](../../raw/ai-coding-agents/pstack-matt-ub-installation-and-inventory.md); [grilling 分轮决策树协议与 Home Repo Prompt 对照](../../raw/ai-coding-agents/2026-12-15-mattpocock-grilling-skill-and-frontier-protocol.md)
-> Updated: 2026-12-15
+> Sources: mattpocock/skills README 与 repo_view, 2026-10-05; ask-matt SKILL.md（本地安装副本）, 2026-10-05; mattpocock/skills README 与本机目录清点，2026-11-15; mattpocock/skills grilling SKILL.md 与 docs/productivity/grilling.md, 2026-12-15; mattpocock/skills PR #1304 / #1363 / #1612、skills/in-progress/README.md 与本机 ea/chief-of-staff SKILL.md 对照, 2026-12-21
+> Raw: [mattpocock-skills-readme](../../raw/ai-coding-agents/2026-10-05-mattpocock-skills-readme.md); [三仓安装与本机清点](../../raw/ai-coding-agents/pstack-matt-ub-installation-and-inventory.md); [grilling 分轮决策树协议与 Home Repo Prompt 对照](../../raw/ai-coding-agents/2026-12-15-mattpocock-grilling-skill-and-frontier-protocol.md); [mattpocock/skills ea 技能演进、与 chief-of-staff 差异及编排边界摘录](../../raw/ai-coding-agents/2026-12-21-mattpocock-ea-skill-history-and-mechanics.md)
+> Updated: 2026-12-21
 
 ## Overview
 
@@ -52,6 +52,13 @@ ask-matt 的流程图把多数工作归到一条主线：
 ## 设计哲学
 
 README 点名批评 GSD、BMAD、Spec-Kit 这类「拥有整个流程」的框架夺走用户控制、让流程中的 bug 难以解决；对应的立场是 skill 要小、可组合、与模型无关。上下文管理有显式规则：grilling 到 to-tickets 保持一个不断裂的上下文窗口，超过 smart zone（约 150k tokens）就在阶段边界 `/compact`；phase boundary 五选项按序为 Continue、`/clear`、`/handoff`、Subagent、`/compact`（默认）。
+
+## 2026-12-21 补：`ea`（原 `chief-of-staff`）演进、托管机制与编排边界
+
+- **上游演进与更名**：原 `chief-of-staff` 经 `2026-10-19` PR `#1304`（`5beb35b040`，改用 dated、commit-cited wiki，保留 `raw`/`wiki`/`index.md` 与 `Ingest`/`Query`/`Lint`，去掉 `log.md`，旧条目置为 superseded）及 `2026-10-31` PR `#1363`（`5ae481693d`，优先复用已有共享 wiki，并以相对路径直读 `../retro/SKILL.md`、`../to-spec/SKILL.md`、`../to-tickets/SKILL.md`、`../implement-spec/SKILL.md`），于 `2026-12-15` PR `#1612`（`4cf254eb8a`）更名为 `ea`（目录由 `skills/in-progress/chief-of-staff/` 改为 `skills/in-progress/ea/`）。PR `#1612` 记录 Sonnet 5.5 各 3 次对照：常规任务（读 `src/` 写并提交 README）新旧均 3/3 派给 subagent；单一问题（查单文件行数）新版 3/3 直接答，旧版委派了 1 次。上游 `skills/in-progress/README.md`（commit `6634aff341`）注明 `ea` 仍在 beta 测试目录，排除在 plugin 与顶层 README 之外，可无预警变动或移除，同目录已无 `chief-of-staff`。
+- **本机对照（2026-12-21）**：`/home/cpf/.agents/skills/ea/SKILL.md`（lock commit `6634aff3416b6cd9cc6ac825ab68349096ff35eb`，`disable-model-invocation: true`；`agents/openai.yaml` 中 `display_name: "EA"`、`allow_implicit_invocation: false`）与本机遗留的 `/home/cpf/.agents/skills/chief-of-staff/SKILL.md`（commit `d65391149dbb5fe76478e76fa8d5122b2aa5a70e`）的 unified diff 仅在前 10 行（`name`、`description` 与开场段），其余 `Delegate`、`Remember`、`After friction` 章节完全一致；四个相对路径下游 `SKILL.md` 在本机均存在。
+- **与 `ask-matt` 的并行关系及上下文减负**：`ea` 本身是加载进对话的提示词，不阻止上下文窗口上限或自动压缩，通过把重活派给全新 context window 的后台 subagent（仅传 context pointers）与将事实沉淀到本地 dated wiki，降低手动 `/clear`、`/compact`、`/handoff` 频次。`/ask-matt` 面向单次主线与手工管理 `smart zone`（约 150k tokens），`ea` 面向跨全生命周期的托管总控模式，两套并行、无需混用。
+- **两处操作注意点**：一是文本内部口径冲突——`After friction` 要求所有环境改动都先向用户提议、同意后再派工，`Procedures -> Retro` 则要求约每 5 次 subagent 会话抽 1 次（优先出问题的）跑 `retro` 并由 `ea` 自行决定哪些候选值得做后直接执行；二是 OMP 默认 `task.maxRecursionDepth` 为 `1`，`implement-spec` 内部本身并发拉起 implementer 与 merger subagent，再套一层 subagent 调度会触顶，应由 `/ea` 主会话直接驱动 `implement-spec`。
 
 ## See Also
 

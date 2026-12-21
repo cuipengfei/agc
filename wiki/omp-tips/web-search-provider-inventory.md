@@ -1,8 +1,8 @@
 # OMP web search: provider 清单、fallback 与凭证来源
 
-> Sources: OMP pi-coding-agent dist/cli.js + types (installed, 2026-09-19); OMP pi-coding-agent source (installed, 2026-09-29); 本机 OMP 19.5.0 源码与 WebSearchTool 实测, 2026-12-11
-> Raw: [web-search-provider-inventory](../../raw/omp-tips/2026-09-19-web-search-provider-inventory.md); [OMP Tavily 原生搜索与本地登录源码摘录](../../raw/omp-tips/2026-09-29-omp-web-search-tavily-source.md); [OMP Tavily 凭据设置的会话摘录](../../raw/omp-tips/2026-09-29-tavily-auth-storage-session.md); [OMP web_search 20 引擎冒烟、4 引擎质量对照与本机链调整摘录](../../raw/omp-tips/2026-12-11-omp-web-search-provider-smoke-and-quality-bench.md)
-> Updated: 2026-12-11
+> Sources: OMP pi-coding-agent dist/cli.js + types (installed, 2026-09-19); OMP pi-coding-agent source (installed, 2026-09-29); 本机 OMP 19.5.0 源码与 WebSearchTool 实测, 2026-12-11; OMP 19.8.6 cli.js、dist/types/ 与本地 gemini-web MCP web_search 实测, 2026-12-21
+> Raw: [web-search-provider-inventory](../../raw/omp-tips/2026-09-19-web-search-provider-inventory.md); [OMP Tavily 原生搜索与本地登录源码摘录](../../raw/omp-tips/2026-09-29-omp-web-search-tavily-source.md); [OMP Tavily 凭据设置的会话摘录](../../raw/omp-tips/2026-09-29-tavily-auth-storage-session.md); [OMP web_search 20 引擎冒烟、4 引擎质量对照与本机链调整摘录](../../raw/omp-tips/2026-12-11-omp-web-search-provider-smoke-and-quality-bench.md); [gemini-web MCP web_search 实测与 OMP 19.8.6 搜索回退链边界摘录](../../raw/ai-coding-agents/2026-12-21-gemini-web-mcp-web-search-probe-and-omp-fallback-boundary.md)
+> Updated: 2026-12-21
 
 ## Provider 清单
 
@@ -77,7 +77,14 @@ OMP 解析 query 中的 `site:`、`before:`/`after:`、`intitle:`、`inurl:`、`
 
 `web/parallel` 相反：`isAvailable()` 恒为 `true`，无凭据时走公开 MCP（只发查询与目标，不带会话或模型标识），已配置凭据但解析失败则直接报错、不降级到匿名。
 
+## 2026-12-21 核查：自定义 HTTP MCP 接入 `retry.fallbackChains.web` 的边界（OMP 19.8.6）
+
+- **固定内置目录与当前配置链**：`omp models --kind search` 固定列出 25 个内置引擎（`brave`、`deepseek`、`duckduckgo`、`ecosia`、`exa`、`firecrawl`、`google`、`hackernews`、`hosted`、`jina`、`kagi`、`keenable`、`kimi`、`mojeek`、`ollama`、`parallel`、`perplexity`、`public`、`searxng`、`sofya`、`startpage`、`synthetic`、`tavily`、`tinyfish`、`zai`）。本机 `/home/cpf/.omp/agent/config.yml` 当前配置为 `webSearchProviderChoice: true`、`modelRoles.web: web/exa`，`retry.fallbackChains.web` 为 `web/parallel` → `web/firecrawl` → `copilot-api/gpt-6.1-terra` → `web/tavily`（完整链：`web/exa` → `web/parallel` → `web/firecrawl` → `copilot-api/gpt-6.1-terra` → `web/tavily`）。
+- **不可直挂自定义 HTTP MCP 及显式选路边界**：OMP 19.8.6 `cli.js` 中 `tpi()` 经 `Hu("web", s, a)` 与 `rVl(e)` 解析 `web` 角色链（`Ci(e)==="search"?e.id:e.webSearch`），只识别内置 `search` 引擎或具备 `webSearch` 能力的模型，不支持将本地 `http://127.0.0.1:8083/mcp` 的 `web_search` 直接配进 `retry.fallbackChains.web`。当 `webSearchProviderChoice` 开启且调用方显式指定非 `"auto"` 的 `provider` 时，`tpi()` 通过 `f = f.filter((P) => rVl(P.model) === d)` 仅保留匹配项（为空直接报错），不会按整条配置链回退；显式指定 `n.model` 时同样只走该单模型。
+- **两条扩展候选路径（均未实测或安装）**：`ExtensionAPI` 无独立 `registerSearchProvider` 钩子，但源码提供两条可能路径：① `registerProvider` 的 `webSearch` 回调（`dist/types/config/model-registry.d.ts` 与 `dist/types/extensibility/extensions/types.d.ts` 定义 `ProviderConfigInput.webSearch?(params: SearchParams): Promise<SearchResponse>`，`cli.js` 的 `tpi()` 经 `getProviderWebSearch(B.provider)` 在 `B.webSearch` 与 `isAvailable` 检查后调用 `Q(X)` 替代 `N.search(X)`），该方案尚未实测，端到端可行性未知，不能排除；② `registerTool` 同名重注册 built-in 工具并委托原实现（先走当前配置链 `web/exa` → `web/parallel` → `web/firecrawl` → `copilot-api/gpt-6.1-terra` → `web/tavily`，失败后再回退至 `http://127.0.0.1:8083/mcp` `web_search`）。该 MCP 工具仅接收 `query`（无 `recency`/`limit`/`site` 且无 `structuredContent`），两条扩展路径当前均未编写或安装。
+
 ## See Also
 
 - [自定义 Responses API 端点接入](web-search-custom-responses-provider.md)
 - [OMP 19.5.0：按使用行为看变化](../omp/release-19-5-0.md)
+- [OMP 中 Gemini Web 模型的双通道机制与平台原生能力边界](../ai-coding-agents/gemini-web-native-capabilities-in-omp.md)

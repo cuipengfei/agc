@@ -1,8 +1,8 @@
 # skills CLI 性能模型：目录发现比安装数量更关键
 
-> Sources: 本机 `skills` CLI 源码检查与命令实测, 2026-09-03; 批量卸载与锁定文件匹配实测, 2026-10-08; 全局 skill 更新与 lock 核对, 2026-10-24; 安装模式与同名换源实测, 2026-11-07; OMP skills 文档、skills CLI agent 定义与本机会话观察，2026-11-15；skill-lock hash 记法核对与上游 blob 比对，2026-12-20
-> Raw: [skills CLI 性能模型调查](../../raw/agent-tooling/2026-09-03-skills-cli-performance-model.md); [skill 清理与锁定匹配实录](../../raw/skills-cli/2026-10-08-skill-cleanup-and-lock-matching.md); [空格名锁条目清理实录](../../raw/skills-cli/2026-10-08-lock-space-name-cleanup.md); [全局 skill 更新与 lock 核对](../../raw/skills-cli/2026-10-25-global-skill-update-and-lock-audit.md); [tdd 与 teach 四份 SKILL.md 全文与换源记录](../../raw/ai-coding-agents/2026-11-07-tdd-teach-dual-repo-versions.md); [OMP 共享 skill 目录发现证据](../../raw/agent-tooling/omp-agent-skills-discovery-evidence.md); [skill-lock hash 记法与内容变化取证](../../raw/agent-tooling/2026-12-20-skill-lock-hash-notation-vs-content-change.md)
-> Updated: 2026-12-20
+> Sources: 本机 `skills` CLI 源码检查与命令实测, 2026-09-03; 批量卸载与锁定文件匹配实测, 2026-10-08; 全局 skill 更新与 lock 核对, 2026-10-24; 安装模式与同名换源实测, 2026-11-07; OMP skills 文档、skills CLI agent 定义与本机会话观察，2026-11-15；skill-lock hash 记法核对与上游 blob 比对，2026-12-20；GitHub Compare API 截断核验与双提交 contents 比对，2026-12-21
+> Raw: [skills CLI 性能模型调查](../../raw/agent-tooling/2026-09-03-skills-cli-performance-model.md); [skill 清理与锁定匹配实录](../../raw/skills-cli/2026-10-08-skill-cleanup-and-lock-matching.md); [空格名锁条目清理实录](../../raw/skills-cli/2026-10-08-lock-space-name-cleanup.md); [全局 skill 更新与 lock 核对](../../raw/skills-cli/2026-10-25-global-skill-update-and-lock-audit.md); [tdd 与 teach 四份 SKILL.md 全文与换源记录](../../raw/ai-coding-agents/2026-11-07-tdd-teach-dual-repo-versions.md); [OMP 共享 skill 目录发现证据](../../raw/agent-tooling/omp-agent-skills-discovery-evidence.md); [skill-lock hash 记法与内容变化取证](../../raw/agent-tooling/2026-12-20-skill-lock-hash-notation-vs-content-change.md); [alibaba/open-code-review --plan 改为显式开启与 Compare API 截断核验记录](../../raw/agent-tooling/2026-12-21-open-code-review-plan-optin-and-compare-api-truncation.md)
+> Updated: 2026-12-21
 
 ## Overview
 
@@ -63,6 +63,8 @@ CLI 在源码中静态列出多个 agent skill 目录，例如 `.agents/skills`�
 ## skillFolderHash 的记法不固定
 
 2026-12-20 核对 `~/.agents/.skill-lock.json` 时发现，`skillFolderHash` 既可能是 skill 目录的 Git tree SHA，也可能是 commit SHA 本身，所以单个 hash 变化不能当作「技能已更新」的证据。例如 `karpathy-llm-wiki` 的旧值 `305d3c1974158554a9019f99303fd83f29f7fc34` 正是其 commit `eafcc77001e496cc43499e4923b663aec722c813` 的 tree SHA，新值就是 commit SHA；`mao-zedong-perspective` 同样由 tree SHA `7da35ba15cfa2045e9cdfffb3a82f7aef7625b31` 归一为 commit `4376a65020b1fd96af65052ccd30accaddedc3f1`。这两项本机 `SKILL.md` 的 blob 与上游 commit 一致，内容并没有变化。同期真正变了的只有 `ultrawork`（commit `79a0efa5…` → `23afabd6…`，`ref: dev`），其 `SKILL.md` 的实际改动是：跨文件架构分析与外部调研统一改为后台并行 `explore` 任务并去掉 `librarian` 选项。核验顺序应该是先看 `commit` 是否变化；未变时比对 tree/commit SHA；最后用本机文件 blob 与上游 blob 对照内容。
+
+2026-12-21 核验 `alibaba/open-code-review`（`c1786c228e...b3d51d1260`，`skillFolderHash` 由 `ed5a262e1b95f559c5287da34949a1cfa5aeef40` 变为 `70e7a984b21ada51a031529171018bfda4110107`）时发现另一处接口陷阱：直接调 GitHub Compare API（`gh api repos/alibaba/open-code-review/compare/c1786c228e...b3d51d1260`）因大响应体截断，将 `skills/open-code-review/SKILL.md` 报告成 `modified +0/-0` 且无 patch；改调 `repos/alibaba/open-code-review/contents/skills/open-code-review/SKILL.md?ref=<sha>` 拉取双提交原始文件并在本地执行 `difflib.unified_diff` 后，才还原出实际的 `+1/-1` 变更（`scripts/` 目录 tree SHA `9bc7583286965bc858643d08b61eea2365ae9ae1` 未变）。
 
 ## 安装模式与共享存储
 

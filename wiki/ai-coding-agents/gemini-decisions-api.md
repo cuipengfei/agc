@@ -1,8 +1,8 @@
 # Gemini Decisions API：身份、与 OpenAI Decisions 的报文差异、生态接入与 Copilot 支持状态
 
-> Sources: Google Decisions API 规范与模型页, 2026-11-11; Google 官方发布公告, 2026-11-11; OpenRouter 模型页与 Decisions 参考, 2026-11-11; OpenAI Decisions 官方文档与 GA changelog, 2026-10-22; 本机 Copilot 上游实测, 2026-11-13; GitHub 全局检索与 can1357/oh-my-pi PR #19060, 2026-11-12
-> Raw: [gemini-decisions-api-and-copilot-support](../../raw/ai-coding-agents/2026-11-13-gemini-decisions-api-and-copilot-support.md); [openai-decisions-api-ga](../../raw/ai-coding-agents/2026-10-25-openai-decisions-api-ga.md)
-> Updated: 2026-11-13
+> Sources: Google Decisions API 规范与模型页, 2026-11-11; Google 官方发布公告, 2026-11-11; OpenRouter 模型页与 Decisions 参考, 2026-11-11; OpenAI Decisions 官方文档与 GA changelog, 2026-10-22; 本机 Copilot 上游实测, 2026-11-13; GitHub 全局检索与 can1357/oh-my-pi PR #19060, 2026-11-12; Google Decisions API 文档（gemini-decision-2）, 2026-12-15; 本机直连冒烟与 OMP 19.8.6 源码核查, 2026-12-21
+> Raw: [gemini-decisions-api-and-copilot-support](../../raw/ai-coding-agents/2026-11-13-gemini-decisions-api-and-copilot-support.md); [openai-decisions-api-ga](../../raw/ai-coding-agents/2026-10-25-openai-decisions-api-ga.md); [Google Decisions API 实测与 OMP 19.8.6 judge 回退链接入记录](../../raw/ai-coding-agents/2026-12-21-google-decisions-api-live-probe-and-omp-judge.md)
+> Updated: 2026-12-21
 
 ## Overview
 
@@ -88,9 +88,16 @@ LangChain4j（issue #7089 请求在 google-genai 中支持）、Arize Phoenix（
 4. 用该条目的 `id` 原样发送，不做名称映射。
 5. 以上都确认后才怀疑端点本身。
 
+## 2026-12-15 `gemini-decision-2` 规格与 2026-12-21 本机直连实测
+
+- **`gemini-decision-2` 公开规格（2026-12-15 发布）**：沿用 `POST https://generativelanguage.googleapis.com/v1beta/decisions` 与 `x-goog-api-key`，单次请求最多评估 1,000 个 typed questions，共享输入上限 262,144 input tokens（支持 text、image、audio、video、PDF），0 output tokens。Paid Tier 输入定价 `$0.10` / 1M tokens（无输出 token 费用、无 context caching、无 Batch API）；Free Tier 免费但输入用于改进产品。题型变更：`noul` 概率范围由 `gemini-decision-1` 的 `0.01–0.99` 扩展为完整 `0 to 1`；`choice`（2–255 无序选项）返回 top option、各选项概率与 confidence；`score`（2–255 有序 rubric）改用 spread-aware confidence（取代 `max(probabilities)`）。
+- **2026-12-21 本机直连冒烟**：仅在内存中读取 Google API Key，以 3 题 `zbs` 报文测试直连端点——`gemini-decision-1` 返回 HTTP `200`（`1.69s`，`233` input tokens / `0` output tokens；单题 `noul` `1.01s`），`gemini-decision-2` 返回 HTTP `200`（`0.89s`，`208` input tokens / `0` output tokens；单题 `noul` `0.98s`）。
+- **OMP 19.8.6 目录边界**：`omp models --kind judge` 下 Gemini API key 仅内置 `gemini-decision-1`（262K context / 236K max-out / images: yes），尚未收录 `gemini-decision-2`。在 `models.yml` 为内置 provider 定义自定义模型时会触发 `e_s` 校验，要求同时显式给出 `baseUrl` 与 `apiKey`（除非 `auth` 为 `"none"` 或 `"oauth"`）。
+
 ## 证据边界
 
 - 未持有 `GEMINI_API_KEY`，Google 直连端点未实测；Google 侧结论来自官方文档与第三方实现源码。
+  > **Status: Outdated** (2026-12-21) — 本机已于 2026-12-21 经 Google API Key 完成 `gemini-decision-1` 与 `gemini-decision-2` 直连冒烟（均返回 HTTP `200`），详见上节与本机实测记录。
 - Copilot 侧只覆盖本次 business 认证与本次上游；不推广为其他账号类型、其他主机或其他区域。
 - 未做两套 API 的逐字段 schema 对照测试，报文差异表来自双方文档与实际实现源码。
 - `/v1beta/decisions` 的 404 只说明 Copilot base 没有该路径。
@@ -101,3 +108,4 @@ LangChain4j（issue #7089 请求在 google-genai 中支持）、Arize Phoenix（
 - [同一模型名跨两个协议面时的模型 ID 分叉](copilot-decisions-model-identity.md)
 - [Copilot 的决策路由端点与 Auto／HydraFusion 边界](copilot-decision-routing.md)
 - [OMP judgmentProvider、TypeSafe Judgment 与 eval judge() 的行为边界](../omp/judgment-provider-and-eval-judge.md)
+- [OMP judge 角色链解析与 jev-latest 400 根因](../omp/judge-role-chain-and-jev-latest-400.md)

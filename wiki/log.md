@@ -4446,3 +4446,33 @@
 - Raw: raw/tern/2026-12-21-tern-1-0-1-open-source-and-toolkit-retirement.md
 - Updated: Tern 升级辅助工具与验收边界; Tern 跨机器补丁手册
 - 要点：记录 `https://github.com/stencil-hq/tern` 2026-12-20 MIT 开源（`v1.0.1` commit `5803524438263d8d76024bfbcf373c4b27eaf4f1`）、`web/fonts.rs` 仅走 `add_fallback_data` 的源码核实与上游 `#278`；记录本机从 `0.9.42` 原版热切至 `1.0.1` 与 Windows Chrome 实测；退役 `tools/tern-maintain/`（152 文件）、`.agents/skills/tern-font-only-deploy/`（16 文件）与 `.github/workflows/tern-maintain.yml`（旧文件固定查阅 commit `5128f5e4105e4d87f39015283e63af887383bb3d`），并将 Wiki 证据检查与根目录 `tests/` unittest 抽离至 `tools/wiki-check/check.sh` 与 `.github/workflows/repo-checks.yml`；未跟踪的 `artifacts/`（约 `103M`）移至 `/home/cpf/.local/share/tern-maintain/archived-artifacts-2026-12-21`。
+
+## [2026-12-21] ingest | Google Decisions API 实测与 OMP 19.8.6 judge 回退链接入
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-21-google-decisions-api-live-probe-and-omp-judge.md
+- Updated: Gemini Decisions API：身份、与 OpenAI Decisions 的报文差异、生态接入与 Copilot 支持状态; OMP judge 角色链解析与 jev-latest 400 根因
+
+## [2026-12-21] ingest | Google Colab 无头 CLI 与 MCP 接入 OMP：4-scope ADC、运行时规格与计费防漏
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-21-google-colab-cli-adc-mcp-and-omp-setup.md
+- Updated: Google AI Pro 权益的 Coding Agent 集成与通用 LLM Provider 边界
+
+## [2026-12-21] ingest | gemini-web MCP web_search 实测与 OMP 19.8.6 搜索回退链边界
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-21-gemini-web-mcp-web-search-probe-and-omp-fallback-boundary.md
+- Updated: OMP 中 Gemini Web 模型的双通道机制与平台原生能力边界; OMP web search: provider 清单、fallback 与凭证来源
+
+## [2026-12-21] ingest | mattpocock/skills ea 技能演进、托管机制与编排边界
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-21-mattpocock-ea-skill-history-and-mechanics.md
+- Updated: mattpocock/skills：两轴分类的工程 skill 集; pstack 与 matt 的同场景选型
+
+## [2026-12-21] ingest | alibaba/open-code-review --plan 改为显式开启与 Compare API 截断核验
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-21-open-code-review-plan-optin-and-compare-api-truncation.md
+- Updated: Alibaba Open Code Review（ocr）：六阶段审查管线、双模式边界与本机接入; skills CLI 性能模型：目录发现比安装数量更关键
+
+## [2026-12-21] lint | 747 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 5 份新 raw、新建 1 篇 wiki（`google-colab-cli-mcp-and-omp-integration.md`）、更新 9 篇旧 wiki 与 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `747 fidelity suspect(s)`（较上一基线 `748` 净减 `1`，新增 `0` 项）、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 限定 10 篇涉及文章复查：共 `18` 项既有历史 suspect（`0` 项新增）、`0` evidence error、`0` unreferenced raw。
+- 凭据与格式：对 17 个新建及修改文件逐文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖 gitleaks 默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`git diff --check -- raw wiki` 无输出（退出码 `0`）；`raw/` 与 `wiki/` 下无 symlink。

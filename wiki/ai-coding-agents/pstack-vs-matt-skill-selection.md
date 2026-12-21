@@ -1,8 +1,8 @@
 # pstack 与 matt 的同场景选型
 
-> Sources: 本机 skills lock 计数与 SKILL.md frontmatter 逐字读取, 2026-11-20; 本机 `.skill-lock.json` 计数更新与事后复盘类 Skill 分层盘点, 2026-12-13
-> Raw: [同场景配对 frontmatter 摘录](../../raw/ai-coding-agents/2026-11-20-pstack-matt-same-scenario-pairs.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [Lauren Tan、Matt Pocock 与 Nightshift：长跑和过夜审查工作流摘录](../../raw/ai-coding-agents/2026-12-12-poteto-matt-nightshift-review-workflows.md); [pstack 与 mattpocock/skills 事后复盘与持续改进类 Skill 分层盘点](../../raw/ai-coding-agents/2026-12-13-pstack-matt-retrospective-skills.md)
-> Updated: 2026-12-13
+> Sources: 本机 skills lock 计数与 SKILL.md frontmatter 逐字读取, 2026-11-20; 本机 `.skill-lock.json` 计数更新与事后复盘类 Skill 分层盘点, 2026-12-13; mattpocock/skills PR #1612 与本机 ea/chief-of-staff SKILL.md 对照, 2026-12-21
+> Raw: [同场景配对 frontmatter 摘录](../../raw/ai-coding-agents/2026-11-20-pstack-matt-same-scenario-pairs.md); [本机 22 本 playbook 逐本调用链](../../raw/ai-coding-agents/2026-11-20-pstack-playbook-call-chains.md); [Lauren Tan、Matt Pocock 与 Nightshift：长跑和过夜审查工作流摘录](../../raw/ai-coding-agents/2026-12-12-poteto-matt-nightshift-review-workflows.md); [pstack 与 mattpocock/skills 事后复盘与持续改进类 Skill 分层盘点](../../raw/ai-coding-agents/2026-12-13-pstack-matt-retrospective-skills.md); [mattpocock/skills ea 技能演进、与 chief-of-staff 差异及编排边界摘录](../../raw/ai-coding-agents/2026-12-21-mattpocock-ea-skill-history-and-mechanics.md)
+> Updated: 2026-12-21
 
 ## Overview
 
@@ -62,6 +62,8 @@ Lauren 的路线以 `autopilot-full` 驱动更重装的自主推进，配合 `/s
 2. **跨会话模式固化（同类问题反复出现）**：`automate-me`（pstack）多切片挖掘近 2–4 周历史会话，生成或更新个人 `-mode` skill；`correct`（pstack）按「架构 → 类型/lint → 测试 → 文档」的层级封口重复出现两次以上的错误，并用历史失误证明检查有效；底层原则 `principle-encode-lessons-in-structure`（pstack）主张把教训优先编码进结构与自动检查，而非只往提示词里堆文字。
 3. **规则与文档瘦身（积累变臃肿时）**：`no-prose`（pstack）自上而下清理 agent 文本，先把可检查项编码化，再对残余判断类文字做三组盲测消融，验证删掉后是否真的变差。
 4. **地基与验收保鲜（防结构与验证漂移）**：`improve-codebase-architecture`（mattpocock）按 `git log` 热点扫描浅模块并输出 HTML 报告，联动 `GLOSSARY.md` 与 ADR；`maintain-verification-skill`（pstack）校准端到端验证地图；`maintain-formal-verification-skill`（pstack）校准 TLA+/Lean 4 形式化模型。
+
+注（2026-12-21）：上游 `mattpocock/skills` 已于 `2026-12-15`（PR `#1612`，commit `4cf254eb8a`）将 `chief-of-staff` 更名为 `ea`（目录迁至 `skills/in-progress/ea/`），正文除前 10 行外与旧版一致；更名与托管边界详见 [mattpocock/skills：两轴分类的工程 skill 集](mattpocock-skills-system.md)。
 
 ## See Also
 

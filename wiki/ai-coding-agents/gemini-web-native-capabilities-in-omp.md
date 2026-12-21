@@ -1,7 +1,7 @@
 # OMP 中 Gemini Web 模型的双通道机制与平台原生能力边界
 
-> Sources: 本机 OMP（`gemini-web-local/gemini-4-neon`，经 `gemini-web2api-go` 接入）2026-12-10 实测记录与 `~/.omp/agent/managed-skills/gemini-web/SKILL.md` 重构摘要; 本机 gemini-web2api-go v4.37.0 /mcp 探测、OMP 19.8.6 cli.js 摘录与生图冒烟, 2026-12-21
-> Raw: [OMP 中 Gemini Web 模型的双通道机制与平台原生能力冒烟记录](../../raw/ai-coding-agents/2026-12-10-gemini-web-native-capabilities-in-omp.md); [本机 OMP 19.8.6 接入 Nano Banana 3 三通道与 gemini-web MCP 实测记录](../../raw/ai-coding-agents/2026-12-21-omp-nano-banana-3-channels-and-gemini-web-mcp.md); [OMP 19.8.6 generate_image 回退链、retry.fallbackChains 与 MCP 请求头行为摘录](../../raw/omp-config/2026-12-21-omp-19-8-6-generate-image-fallback-and-mcp-headers.md)
+> Sources: 本机 OMP（`gemini-web-local/gemini-4-neon`，经 `gemini-web2api-go` 接入）2026-12-10 实测记录与 `~/.omp/agent/managed-skills/gemini-web/SKILL.md` 重构摘要; 本机 gemini-web2api-go v4.37.0 /mcp 探测、OMP 19.8.6 cli.js 摘录与生图冒烟, 2026-12-21; 本机 /mcp web_search 冒烟与 8 条来源 URL 检查, 2026-12-21
+> Raw: [OMP 中 Gemini Web 模型的双通道机制与平台原生能力冒烟记录](../../raw/ai-coding-agents/2026-12-10-gemini-web-native-capabilities-in-omp.md); [本机 OMP 19.8.6 接入 Nano Banana 3 三通道与 gemini-web MCP 实测记录](../../raw/ai-coding-agents/2026-12-21-omp-nano-banana-3-channels-and-gemini-web-mcp.md); [OMP 19.8.6 generate_image 回退链、retry.fallbackChains 与 MCP 请求头行为摘录](../../raw/omp-config/2026-12-21-omp-19-8-6-generate-image-fallback-and-mcp-headers.md); [gemini-web MCP web_search 实测与 OMP 19.8.6 搜索回退链边界摘录](../../raw/ai-coding-agents/2026-12-21-gemini-web-mcp-web-search-probe-and-omp-fallback-boundary.md)
 > Updated: 2026-12-21
 
 ## Overview
@@ -63,7 +63,12 @@
 - `create_video_task`（必填 `prompt`，可选 `input_reference`、`size`：`1280x720` 或 `720x1280`）：发起 Veo 视频任务（说明注明 `Needs a paid account.`）。
 - `get_video_status`（必填 `id`，可选 `include_video`）：查询视频任务并在完成后附带 MP4。
 
-OMP 19.8.6 挂载边界：`V2t` 对 `http`/`sse` MCP 的 `headers` 不做 `${VAR}` 环境变量替换，须写字面值（AGC 仓库依赖 `policy.py` 的 `redact()` 脱敏为 `Bearer <REDACTED>`，实测 `redacted_count: 4`）；配置 `headerPolicy: "origin-locked"` 后，`fet` 对非 `GET` 请求（如 `POST`）遇到 `301`/`302`/`303` 直接报错拒绝跟随，遇到 `307`/`308` 才会跟随并在跨 origin 时剥离配置请求头。本轮未实测 `web_search`、`generate_music`、`create_video_task` 与 `get_video_status` 四个工具。
+OMP 19.8.6 挂载边界：`V2t` 对 `http`/`sse` MCP 的 `headers` 不做 `${VAR}` 环境变量替换，须写字面值（AGC 仓库依赖 `policy.py` 的 `redact()` 脱敏为 `Bearer <REDACTED>`，实测 `redacted_count: 4`）；配置 `headerPolicy: "origin-locked"` 后，`fet` 对非 `GET` 请求（如 `POST`）遇到 `301`/`302`/`303` 直接报错拒绝跟随，遇到 `307`/`308` 才会跟随并在跨 origin 时剥离配置请求头。同日后续补测了 `web_search`，目前仅余 `generate_music`、`create_video_task` 与 `get_video_status` 三个工具未实测。
+
+2026-12-21 `web_search` 实测要点：
+
+- **接口与返回形态**：不带认证头调用 `initialize` 返回 `HTTP Error 401: Unauthorized`；带认证头后 `initialize`、`tools/list`、`tools/call` 均返回 HTTP `200`（`Content-Type: application/json`，无 `mcp-session-id`）。工具仅收单个必填参数 `query`（string），无 `recency`、`limit`、`site` 等过滤参数；返回单个 `text` block（含 Markdown 综合回答与末尾 `Sources:` 列表），无 `structuredContent`。
+- **两轮冒烟与 8 条来源 URL 检查**：检索 1（`Google Gemini Decisions API gemini-decision-2 pricing and question types`）耗时 `13.69s`（`raw_len=2419`、`block 0 len=2317`），内容与官方文档一致，4 条 URL 全返回 `OK 200`（含官方 `https://aistudio.google.com/docs/models/gemini-decision-2`）。检索 2（`fal Stencil Labs acquisition December 2026`）耗时 `15.37s`（`raw_len=2191`、`block 0 len=2100`），命中 `2026-12-17` 收购与主要实体，但将 `omp pass` Core 季付折合价（`$29.67` 每 3 个月即 `$9.89`/月，月付 `$14.99`/月）压成一句 `starting at $9.89/month`；4 条来源均为二手聚合站（未给 `fal.ai` / Stencil 官博或 `https://pass.omp.sh/`），3 条 `OK 200`，`i10x.ai` 报 `ERR URLError`（`SSL: UNEXPECTED_EOF_WHILE_READING`）。
 
 ## 证据边界与未实测范围
 
@@ -75,3 +80,4 @@ OMP 19.8.6 挂载边界：`V2t` 对 `http`/`sse` MCP 的 `headers` 不做 `${VAR
 
 - [Gemini 网页池反代项目对照与工具调用机制](gemini-web-reverse-proxy-ecosystem.md) — 聊天池反代架构、提示词级 `tool_call` 与 `gemini-web2api-go` 选型
 - [Google Gemini API CLI 与 AI Pro 四池 Neon 渠道](google-gemini-api-cli-and-neon-channels.md) — AI Pro 四个额度池归属与协议链路
+- [OMP web search: provider 清单、fallback 与凭证来源](../omp-tips/web-search-provider-inventory.md) — OMP 内置 25 引擎与自定义 HTTP MCP 回退边界
