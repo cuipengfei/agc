@@ -6,9 +6,9 @@ repos:
         stages: [pre-commit, pre-push]
   - repo: local
     hooks:
-      - id: tern-ci-checks
-        name: Tern quick checks
-        entry: bash tools/tern-maintain/ci/check.sh --staged
+      - id: wiki-evidence-check
+        name: Wiki evidence check
+        entry: bash tools/wiki-check/check.sh --staged
         language: system
         stages: [pre-commit]
         always_run: true

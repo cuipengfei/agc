@@ -1,4 +1,0 @@
-        i32.const 9032548
-        i32.load
-        i32.const 9032552
-        i32.load

@@ -58,7 +58,6 @@ pull.sh / sync.py pull
 | `prime/`        | Prime Agent 配置（settings、models）             |
 | `agy/`、`herdr/`、`tuios/`、`dsh/`、`plannotator/`、`starship/`、`yazi/`、`headroom/` | 其他工具配置副本 |
 | `agents/`、`bun/`、`uv/` | 技能锁、`vsc` 命令副本、Bun 全局包清单与指定的 `uv-receipt.toml` 文件 |
-| `tools/tern-maintain/` | 独立 Tern 维护工具与验收入口 |
 | `tools/wiki-check/` | Wiki 字面证据检查器 |
 | `raw/`          | 学习记录原始材料（repo-owned，不同步）           |
 | `experiments/`  | 结构化实验记录（repo-owned，不同步）             |
@@ -110,18 +109,17 @@ python3 -c "import json;e=json.load(open('manifest.json'))['entries'];print(len(
 | `tests/test_sync.py`        | 同步行为回归测试     |
 | `wiki/index.md`             | 学习记录全局索引     |
 | `wiki/log.md`               | 学习记录操作日志     |
-| `tools/tern-maintain/README.md` | Tern 命令、依赖与验收手册 |
+| `tools/wiki-check/check.sh` | Wiki 证据检查入口（含 `--staged` 快照检查） |
 | `tools/wiki-check/check_evidence.py` | Wiki 字面证据报告 |
-| `.github/workflows/tern-maintain.yml` | CI 触发范围与检查命令 |
+| `.github/workflows/repo-checks.yml` | CI 触发范围与全仓公共检查命令 |
 
 ## 运行时与工具规则
 
 - 同步运行时为 Python 3；入口脚本明确调用 `python3`。
 - 根目录没有 pyproject/setup/Makefile 构建系统；不要凭空添加依赖或命令。
-- `.github/workflows/tern-maintain.yml` 在 `paths` 命中时执行 Tern 的 `bun run check`、Bun 行为测试、uv/FontTools 测试，以及根目录的 Wiki 证据检查和同步 unittest。Tern 命令工作目录为 `tools/tern-maintain/`；是否触发由 workflow 的 `paths` 决定，修改同步代码后仍需在本地运行根目录 unittest。
-- Tern 分层验收：结构报告的 `deployable` 始终为 `false`；`verify-page` 检查无 token 页面初始化、字体注入、模块身份和 WebSocket 缺席，mount 与完整 GPU 交互仍记为 `not_run`；`inspect-runtime` 与 `verify-service` 检查实际进程、资源和认证行为。
-- `upgrade` 会停止、替换并重启指定服务，只有明确授权时才运行，并核对进程、HTTP、认证与 pane 保留。`markdown-windows` 是独立的 Windows Chrome 复现检查，不作为部署条件；CI 不执行真实页面或服务验收。
-- 各工具目录的 package/workspace 文件只服务对应工具，根目录不因此采用 Node/npm。`tools/tern-maintain/` 有独立 Bun 依赖、`typecheck/` 子包、uv 管理的 Python 依赖和固定 WABT 构建要求；完整命令以 `tools/tern-maintain/README.md` 为准。
+- `.github/workflows/repo-checks.yml` 在 `paths` 命中时执行 Wiki 证据检查（`bash tools/wiki-check/check.sh`）和根目录全量 Python unittest；仅依赖 Python 3 与 `uv`。
+- 旧闭源 Tern 维护工具 `tools/tern-maintain/` 与 `.agents/skills/tern-font-only-deploy/` 已于 2026-12-21 退役，历史证据与源码可通过 `git show 5128f5e4105e4d87f39015283e63af887383bb3d:tools/tern-maintain/...` 查阅。
+- 各工具目录的 package/workspace 文件只服务对应工具，根目录不因此采用 Node/npm。
 - 不主动创建 symlink；来源条目是 symlink 时，先评估目标副作用。
 
 ## 测试与 QA
@@ -137,16 +135,6 @@ python3 -m py_compile src/agc_sync/*.py sync.py
 git diff --check
 find . -path './.git' -prune -o -type l -print
 ```
-
-Tern 的 CI 对应检查从 `tools/tern-maintain/` 执行：
-
-```bash
-bun run check
-bun test
-uv run --with-requirements requirements.txt python -m unittest discover -s python_tests -v
-```
-
-构建 fixture 需要 WABT `1.0.42`；依赖安装与 `WABT_DIR` 设置见 `.github/workflows/tern-maintain.yml` 和 `tools/tern-maintain/README.md`。
 
 `tests/test_sync.py` 使用手工构造的 `Entry`，覆盖 protected 内容脱敏（含 URL 内嵌凭据、已知 token、环境变量名与安全对象值）、原子写入、pull/status/diff 基本行为、sync_plan、目录来源缺失或为空，以及 manifest 文件枚举和 include/exclude。
 

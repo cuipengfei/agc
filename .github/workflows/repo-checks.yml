@@ -1,0 +1,39 @@
+name: Repo checks
+
+on:
+  push:
+    paths:
+      - 'src/agc_sync/**'
+      - 'sync.py'
+      - 'agents/vsc.py'
+      - 'tests/**'
+      - 'tools/wiki-check/**'
+      - 'wiki/**'
+      - 'raw/**'
+      - '.pre-commit-config.yaml'
+      - '.github/workflows/repo-checks.yml'
+  pull_request:
+    paths:
+      - 'src/agc_sync/**'
+      - 'sync.py'
+      - 'agents/vsc.py'
+      - 'tests/**'
+      - 'tools/wiki-check/**'
+      - 'wiki/**'
+      - 'raw/**'
+      - '.pre-commit-config.yaml'
+      - '.github/workflows/repo-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Wiki evidence check
+        run: bash tools/wiki-check/check.sh
+      - name: Repository unit tests
+        run: uv run --with-requirements .agents/skills/info-tracker/requirements.txt python -m unittest discover -s tests -v

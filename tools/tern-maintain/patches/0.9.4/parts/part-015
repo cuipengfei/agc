@@ -1,8 +1,0 @@
-    local.get 5
-    i32.const 88
-    i32.add
-    local.get 5
-    i64.load offset=48
-    local.get 5
-    i32.load offset=56
-    call 32183

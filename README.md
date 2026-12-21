@@ -119,7 +119,3 @@ bun tools/agy-acp-diagnose/cli.ts schema --live --server SERVER_NAME --config "$
 ```bash
 bun test omp/agent/extension-tests/antigravity-prompt-adapter.test.ts omp/agent/extension-tests/antigravity-web-search.test.ts omp/agent/extension-tests/antigravity-schema-adapter.test.ts omp/agent/extension-tests/agy-sensitive-guard.test.ts tools/agy-acp-diagnose/*.test.ts
 ```
-
-## Tern 升级辅助工具
-
-[`tools/tern-maintain`](tools/tern-maintain/README.md) 提供官方资源校验、WASM 结构与字体定位、人工修改清单、字体清单生成、结构报告和无界面检查。它独立于配置同步，不自动改写 WASM 指令，不接触现有 pane。行为测试由 `.github/workflows/tern-maintain.yml` 执行。
