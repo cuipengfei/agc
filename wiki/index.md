@@ -646,7 +646,7 @@ AI software factory 的概念判据、部署形态、真工厂短名单与机械
 
 Tern 终端、Web 客户端、插件架构、设置存储与维护工具。
 
-| [Tern 升级辅助工具与验收边界](tern/maintenance-toolkit.md) | 官方资源校验、确定性构建、写流失败取消输入、真实 Windows Chrome 复现与重绘判据、checkJs 机械检查、CI 测试作用域、test:receipt、字体结构波动与 WSL headless GPU 边界、Bun 钩子预算、进程身份与托管服务、systemd 持久化、服务端 `/fonts` 字体投递、WASM 光栅化链路、web-daemon 与 token 轮换排障、0.9.28 名称登记缺失根因、登记构建与真实 Chrome 三分类、仓库技能脚本化入口、统一隔离字体检查、函数分析与失败实验留证据、0.9.30 原生名称登记和正式部署、原窗格与认证保持、0.9.32 按版本记录 `normalize` 与字体检查的可见字符前置条件、只留最新三版时 `artifacts/` 不可由 Git 恢复；2026-12-03 补 0.9.42 原版热切换升级、cgroup 风险与 `/proc/<pid>/exe` 身份核对 | 2026-12-03 |
+| [Tern 升级辅助工具与验收边界](tern/maintenance-toolkit.md) | 官方资源校验、确定性构建、写流失败取消输入、真实 Windows Chrome 复现与重绘判据、checkJs 机械检查、CI 测试作用域、test:receipt、字体结构波动与 WSL headless GPU 边界、Bun 钩子预算、进程身份与托管服务、systemd 持久化、服务端 `/fonts` 字体投递、WASM 光栅化链路、web-daemon 与 token 轮换排障、0.9.28 名称登记缺失根因、登记构建与真实 Chrome 三分类、仓库技能脚本化入口、统一隔离字体检查、函数分析与失败实验留证据、0.9.30 原生名称登记和正式部署、原窗格与认证保持、0.9.32 按版本记录 `normalize` 与字体检查的可见字符前置条件、只留最新三版时 `artifacts/` 不可由 Git 恢复；2026-12-03 补 0.9.42 原版热切换升级、cgroup 风险与 `/proc/<pid>/exe` 身份核对；2026-12-21 标明工具与技能已退役（固定 commit `5128f5e4105e4d87f39015283e63af887383bb3d`）、公共检查抽离至 `repo-checks.yml`，并补 Tern 1.0.1 开源、原版热切与 `#278` | 2026-12-21 |
 | [Tern 官方文档地图](tern/official-docs-map.md) | 官方文档站 82 页结构、获取方式、九分区页数、七个示例插件与概念导航 | 2026-10-20 |
 | [Tern 对象模型：包含关系、数量与生命周期](tern/object-model.md) | 核心对象定义、数量与包含关系、所有权、生命周期、进程拓扑实测与术语冲突记录 | 2026-10-20 |
 | [Tern 设置项全集](tern/settings-schema.md) | 本机 0.9.4 二进制内嵌设置结构体全字段、提取方法与分组整理 | 2026-10-20 |
@@ -656,7 +656,7 @@ Tern 终端、Web 客户端、插件架构、设置存储与维护工具。
 | [Tern 脚本与自动化面](tern/scripting-surface.md) | 控制端点、脚本三路径、命令域、状态导出与块类型脚本能力 | 2026-10-20 |
 | [Tern 网页字体修改与版本迁移](tern/web-maple-font-rebuild.md) | 原版字体验收、descriptor 注入、0.8.3–0.9.26 版本证据、字体族更换与描述符结构波动、合并分配、`--bundle` 与 `--official` 资产装配、无 `--assets` 时 `/fonts` 按需投递与 WASM 光栅化、`settings.json` `font_family` 生效、历史字体替换流程退出当前部署、0.9.30 `FontSystem + 536` 查询与原生 `7844` 名称登记序列复用、0.9.32 同一序列换号复用（selector `14507`、append `32497`、normalize `30148`）与下载调用方按调用关系而非形状定位、真实 Chrome 冷暖验收和正式中文图标页面 | 2026-11-23 |
 | [Tern 时间 API 补丁与验收](tern/time-api-patch-and-verification.md) | calendar、Instant、elapsed 语义与 ABI；按版本静态证据；0.9.7–0.9.21 的 `panicFunctions` 总数与时间调用数；Markdown 冻结及字体注入的独立验收边界 | 2026-11-14 |
-| [Tern 跨机器补丁手册](tern/portable-patching-runbook.md) | 本机原版获取、固定 recipe 重建、完整包迁移、仅字体装配、真实页面检查、重启后的启动路径、site 目录核对、0.9.18 验收形态与 GPU adapter 实测、跨版本 pane 只陈述观测不推断丢失原因、0.9.21 验收形态与独立进程托管、0.9.23 无补丁部署分支与替代验收口径、0.9.26 无补丁部署实例与 `/fonts` 验收点，以及未知版本和平台限制 | 2026-11-18 |
+| [Tern 跨机器补丁手册](tern/portable-patching-runbook.md) | 本机原版获取、固定 recipe 重建、完整包迁移、仅字体装配、真实页面检查、重启后的启动路径、site 目录核对、0.9.18 验收形态与 GPU adapter 实测、跨版本 pane 只陈述观测不推断丢失原因、0.9.21 验收形态与独立进程托管、0.9.23 无补丁部署分支与替代验收口径、0.9.26 无补丁部署实例与 `/fonts` 验收点，以及未知版本和平台限制；2026-12-21 已归档（工具退役，旧路径见 commit `5128f5e4105e4d87f39015283e63af887383bb3d`） | 2026-12-21 |
 | [Tern 设置存储位置](tern/settings-storage.md) | 原生配置目录与 Web localStorage 的区别、origin 隔离和主机插件开关范围；Web 端键名 `settings.json` 与 `font_family` 实测、`/fonts` 投递的字体 ID 对照、`localStorage.setItem` 整键替换风险、Chrome LevelDB 键编码 `_<origin><key>` 与旧值可恢复性、0.9.28 已投递 Maple 但名称选择失败的登记缺失判定与当前补丁状态 | 2026-11-20 |
 | [Tern 插件架构与平台边界](tern/plugin-architecture.md) | 插件包、host/window 分工、平台能力矩阵、Web tab 与 tern plugin 行为、生命周期与预算；Web `Vertical tabs` 按 tab 成行、双 pane 仍一条记录；与 Herdr 侧栏的差别见专文 | 2026-11-22 |
 | [Tern：TSP 与 browser 后端](tern/tsp-and-browser-backend.md) | TSP 原生渲染、browser 后端、wire 协议、CLI 帮助参数的副作用边界与官方协议章要点；2026-11-12 补 ABKit 引擎与 Tern 网页视图 | 2026-11-12 |

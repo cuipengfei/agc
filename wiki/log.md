@@ -4440,3 +4440,9 @@
 - 写入 1 份新 raw（`2026-12-21-read-book-shelf-skill-and-browser-verification.md`）、更新 2 篇 wiki（`read-book-skill-design-rationale.md`、`reading-list-classification-scheme.md`）与 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `748 fidelity suspect(s)`（与上一基线 `748` 持平，零新增）、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 限定 2 篇涉及文章复查：`0 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 凭据与格式：对 5 个新建及修改文件逐文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖 gitleaks 默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`git diff --check -- raw wiki` 无输出（退出码 `0`）；`raw/` 与 `wiki/` 下无 symlink。
+
+## [2026-12-21] ingest | Tern 1.0.1 开源、原版热切升级与维护工具退役
+- Disposition: Update
+- Raw: raw/tern/2026-12-21-tern-1-0-1-open-source-and-toolkit-retirement.md
+- Updated: Tern 升级辅助工具与验收边界; Tern 跨机器补丁手册
+- 要点：记录 `https://github.com/stencil-hq/tern` 2026-12-20 MIT 开源（`v1.0.1` commit `5803524438263d8d76024bfbcf373c4b27eaf4f1`）、`web/fonts.rs` 仅走 `add_fallback_data` 的源码核实与上游 `#278`；记录本机从 `0.9.42` 原版热切至 `1.0.1` 与 Windows Chrome 实测；退役 `tools/tern-maintain/`（152 文件）、`.agents/skills/tern-font-only-deploy/`（16 文件）与 `.github/workflows/tern-maintain.yml`（旧文件固定查阅 commit `5128f5e4105e4d87f39015283e63af887383bb3d`），并将 Wiki 证据检查与根目录 `tests/` unittest 抽离至 `tools/wiki-check/check.sh` 与 `.github/workflows/repo-checks.yml`；未跟踪的 `artifacts/`（约 `103M`）移至 `/home/cpf/.local/share/tern-maintain/archived-artifacts-2026-12-21`。
