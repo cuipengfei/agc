@@ -11,12 +11,14 @@
     "fx",
     "gemini-cli",
     "github-copilot",
+    "goose",
     "kilo",
     "kimi-code-cli",
     "opencode",
     "pi",
     "warp",
     "zed",
+    "zencoder",
     "claude-code"
   ],
   "skills": {
@@ -41,24 +43,24 @@
       "updatedAt": "2026-12-19T03:41:09.249Z"
     },
     "architect": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.277Z",
       "skillFolderHash": "700394675a0c50da60596e2d7e02c58a1957136b",
       "skillPath": "skills/architect/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.220Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "arena": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.280Z",
       "skillFolderHash": "b648345ae455ef39fda228d59836d34c2ec59927",
       "skillPath": "skills/arena/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.225Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "arming-thought": {
       "installedAt": "2026-08-15T06:30:38.408Z",
@@ -80,7 +82,7 @@
       "updatedAt": "2026-12-20T03:37:06.841Z"
     },
     "ask-matt": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-06-18T23:46:40.466Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "5335e4c6f4d929dbc85083247dab246859da1f8b",
@@ -88,7 +90,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.291Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "auto-extract": {
       "installedAt": "2026-04-29T16:01:06.642Z",
@@ -100,34 +102,34 @@
       "updatedAt": "2026-08-31T16:23:06.755Z"
     },
     "automate-me": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.291Z",
       "skillFolderHash": "d4446b0cf353baf20557aad39b22781bb229d99b",
       "skillPath": "skills/automate-me/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.228Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "benchmark-checklist": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.293Z",
       "skillFolderHash": "e0ee8ddd36334b1301d5d0e299dd353210616f4e",
       "skillPath": "skills/benchmark-checklist/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.230Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "blast-radius": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.296Z",
       "skillFolderHash": "ed977cfdea6515c6fa16e9dd4247f6d4d53943a9",
       "skillPath": "skills/blast-radius/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.233Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "book-to-skill": {
       "commit": "9baabdea8d47218fd7041d11df57949bd5da656e",
@@ -140,14 +142,14 @@
       "updatedAt": "2026-12-21T02:38:53.307Z"
     },
     "bro": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.297Z",
       "skillFolderHash": "45d1f4c1ec27d28c7b5525f72026ad1b7326b416",
       "skillPath": "skills/bro/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.235Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "build-iterated-agentic-loop": {
       "installedAt": "2026-09-05T12:18:45.962Z",
@@ -169,7 +171,7 @@
       "updatedAt": "2026-11-24T16:01:48.480Z"
     },
     "code-review": {
-      "commit": "295a2de07ad67c3a37665d2784377a030dcffac4",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-07-05T14:33:58.670Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "a9a6c457e738cf5761263878fb5a85c80b464b62",
@@ -177,10 +179,10 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-15T11:36:53.395Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "codebase-design": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-06-18T23:46:40.481Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "4cbe1c131e1ea54109cb1e4e5f3c505810db6606",
@@ -188,7 +190,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.297Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "codebase-onboarding": {
       "installedAt": "2026-09-02T15:14:34.693Z",
@@ -228,34 +230,34 @@
       "updatedAt": "2026-09-06T09:50:16.581Z"
     },
     "correct": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.299Z",
       "skillFolderHash": "4f2fd1667d100f48da1d9a6a4bd37c56a71853cc",
       "skillPath": "skills/correct/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.239Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "create-formal-verification-skill": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-27T13:33:47.584Z",
       "skillFolderHash": "4e7454c598aac315f806ac37c078fc1e9d9ad4d9",
       "skillPath": "skills/create-formal-verification-skill/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.243Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "create-verification-skill": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.301Z",
       "skillFolderHash": "764e15418d818e1bf4e9805dbed3d5bb7a9d83f7",
       "skillPath": "skills/create-verification-skill/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.247Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "criticism-self-criticism": {
       "installedAt": "2026-08-15T06:30:38.412Z",
@@ -285,7 +287,7 @@
       "updatedAt": "2026-09-05T12:18:45.965Z"
     },
     "diagnosing-bugs": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-06-18T23:46:40.481Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "5fdd6cc53385395441910b026c72d71768e993d4",
@@ -293,7 +295,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.300Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "diagram-design": {
       "commit": "ff5f21a83c6d9376c111024d0fa8f375c01627fd",
@@ -306,7 +308,7 @@
       "updatedAt": "2026-12-19T03:41:09.472Z"
     },
     "domain-modeling": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-06-18T23:46:40.482Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "6e2e1a485c9806f700102f7da1a5b0fa8a851dda",
@@ -314,7 +316,17 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.302Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
+    },
+    "ea": {
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "installedAt": "2026-12-21T09:54:53.581Z",
+      "skillFolderHash": "6185e16a60cd53a02a95c4fc1e7b9347f812803d",
+      "skillPath": "skills/in-progress/ea/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "eli5": {
       "installedAt": "2026-09-03T14:44:44.992Z",
@@ -354,14 +366,14 @@
       "updatedAt": "2026-10-25T10:39:09.891Z"
     },
     "figure-it-out": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.302Z",
       "skillFolderHash": "3fcc3c8e7dc6d98ed60982a6a734dac0dffcbf99",
       "skillPath": "skills/figure-it-out/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.249Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "find-skills": {
       "commit": "fc7f47a439e808f8323568e087a320782e0cdf88",
@@ -392,7 +404,7 @@
       "updatedAt": "2026-10-25T10:39:16.009Z"
     },
     "grill-me": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-04-29T15:36:05.276Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "3df14e2d3a89459bf300614be9247e3ce74798f8",
@@ -400,10 +412,10 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.304Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "grill-with-docs": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-05-12T15:43:09.384Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "eedaf2562c83155115e9c649fa3ecaac2e10e81d",
@@ -411,10 +423,10 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.307Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "grilling": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-06-18T23:46:40.484Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "0c1baffd5df8c711b6cb2c68948d671fbfa745fb",
@@ -422,10 +434,10 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.310Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "handoff": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-05-17T05:49:15.500Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "44fecd2acde867438e5373f50921487af6313a83",
@@ -433,7 +445,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.312Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "help-me-read": {
       "installedAt": "2026-05-04T12:48:23.091Z",
@@ -454,14 +466,14 @@
       "updatedAt": "2026-10-13T16:16:39.295Z"
     },
     "how": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.303Z",
       "skillFolderHash": "c0233e8d7feff6a9617ca56c47b9f310324e9391",
       "skillPath": "skills/how/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.251Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "humanizer": {
       "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
@@ -485,7 +497,7 @@
       "updatedAt": "2026-12-06T09:53:34.845Z"
     },
     "implement": {
-      "commit": "295a2de07ad67c3a37665d2784377a030dcffac4",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-07-05T14:33:58.681Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "13f634ff0bde6f39cc7dc02bd775e9b685b70178",
@@ -493,10 +505,10 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-15T11:36:53.403Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "implement-spec": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-10-06T14:14:17.615Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "6f66ee87766755135eb224aa763bfdd1ab8d6474",
@@ -504,7 +516,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.316Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "improve-claude-md": {
       "installedAt": "2026-09-05T12:18:45.967Z",
@@ -516,7 +528,7 @@
       "updatedAt": "2026-09-05T12:18:45.967Z"
     },
     "improve-codebase-architecture": {
-      "commit": "295a2de07ad67c3a37665d2784377a030dcffac4",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-05-01T10:27:26.472Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "613f044467ff738b3478f4bf1cdd876f34db7f74",
@@ -524,7 +536,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-15T11:36:53.426Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "improve-prompt": {
       "installedAt": "2026-05-04T12:45:51.092Z",
@@ -545,24 +557,24 @@
       "updatedAt": "2026-10-24T16:05:21.037Z"
     },
     "in-your-own-words": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-27T13:33:47.587Z",
       "skillFolderHash": "3945a8a650f29c4d0d77e03732ce7a21c6726f1b",
       "skillPath": "skills/in-your-own-words/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.254Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "interrogate": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.305Z",
       "skillFolderHash": "9e5a88f12a1c5b0b1636f05b547e008a4bab52f0",
       "skillPath": "skills/interrogate/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.258Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "investigation-first": {
       "installedAt": "2026-08-15T06:30:38.413Z",
@@ -621,24 +633,24 @@
       "updatedAt": "2026-12-20T13:17:30.865Z"
     },
     "ketchup": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-27T13:33:47.590Z",
       "skillFolderHash": "8fcb3fd17abefe7a6d7c858a0f8898576a9a83b6",
       "skillPath": "skills/ketchup/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.261Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "ketchup-video": {
-      "commit": "078ec1c5ded3cb9cf14923e2353443af352ba733",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-27T13:33:47.591Z",
       "skillFolderHash": "ac4280ab5a7c00fc7ac3dc0ed66e195cf74f10a9",
       "skillPath": "skills/ketchup-video/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-05T16:48:04.825Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "knowledge-fetch": {
       "installedAt": "2026-04-29T16:01:30.173Z",
@@ -660,34 +672,34 @@
       "updatedAt": "2026-12-13T04:50:14.349Z"
     },
     "maintain-formal-verification-skill": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-27T13:33:47.592Z",
       "skillFolderHash": "0d662c23552fc4f674fc320a6fdd1c5780b6ca06",
       "skillPath": "skills/maintain-formal-verification-skill/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.263Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "maintain-verification-skill": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.306Z",
       "skillFolderHash": "b66fed47446295e2048902c7d0526feb378a7376",
       "skillPath": "skills/maintain-verification-skill/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.266Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "make-bot-ui": {
-      "commit": "078ec1c5ded3cb9cf14923e2353443af352ba733",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-12-05T16:48:04.833Z",
       "skillFolderHash": "31e22a34dbd14088789e2a1e7cb8a3924d4cc6f5",
       "skillPath": "skills/make-bot-ui/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-05T16:48:04.833Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "mao-zedong-perspective": {
       "commit": "4376a65020b1fd96af65052ccd30accaddedc3f1",
@@ -746,24 +758,24 @@
       "updatedAt": "2026-12-18T16:13:09.966Z"
     },
     "no-comments": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.307Z",
       "skillFolderHash": "eb54d1d6eb3a38cb0e95ec1b2fb2fcf1258b6532",
       "skillPath": "skills/no-comments/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.269Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "no-prose": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-12-05T16:48:04.837Z",
       "skillFolderHash": "fc1169f78330154374dfe9411e1097a2c94205a2",
       "skillPath": "skills/no-prose/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.271Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "note": {
       "installedAt": "2026-10-13T15:14:23.157Z",
@@ -775,14 +787,14 @@
       "updatedAt": "2026-11-12T13:45:59.494Z"
     },
     "open-code-review": {
-      "commit": "c1786c228e66477ab8dad8a6731b1491686b5c05",
+      "commit": "b3d51d1260798705a67a6e771b5d2c1b35d1bc79",
       "installedAt": "2026-11-24T15:45:26.830Z",
-      "skillFolderHash": "ed5a262e1b95f559c5287da34949a1cfa5aeef40",
+      "skillFolderHash": "70e7a984b21ada51a031529171018bfda4110107",
       "skillPath": "skills/open-code-review/SKILL.md",
       "source": "alibaba/open-code-review",
       "sourceType": "github",
       "sourceUrl": "https://github.com/alibaba/open-code-review.git",
-      "updatedAt": "2026-12-14T12:26:15.452Z"
+      "updatedAt": "2026-12-21T09:53:49.945Z"
     },
     "open-code-review-delegate": {
       "commit": "959f8f5bb6fca717d4af05996103ad960a77cc99",
@@ -889,27 +901,27 @@
       "updatedAt": "2026-12-12T03:35:41.651Z"
     },
     "poteto-help": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-27T13:33:47.595Z",
       "skillFolderHash": "f547e992f39401b6300d79ad5e807fbd6f86aad6",
       "skillPath": "skills/poteto-help/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.274Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "poteto-mode": {
-      "commit": "a86b33b6e47eeadebc3d9b3f75716734679e821e",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-08T15:21:21.094Z",
       "skillFolderHash": "337367a558b40c74bbb25d966cfb9b2b6cba567d",
       "skillPath": "skills/poteto-mode/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-19T13:58:47.183Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "pr": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-10-06T14:14:17.617Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "00b896d811adffad747c7ca30078d909d60c7f93",
@@ -917,7 +929,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.321Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "practice-cognition": {
       "installedAt": "2026-08-15T06:30:38.417Z",
@@ -929,247 +941,247 @@
       "updatedAt": "2026-09-06T09:50:26.504Z"
     },
     "principle-attack-the-premise": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.311Z",
       "skillFolderHash": "b5042111923c99c03c87b637ce3609a0a286533d",
       "skillPath": "skills/principle-attack-the-premise/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.279Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-boundary-discipline": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.312Z",
       "skillFolderHash": "16b7256de8b61fcf14be0714a839ada0643cb2cd",
       "skillPath": "skills/principle-boundary-discipline/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.281Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-build-the-lever": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.314Z",
       "skillFolderHash": "c62d36fdbe15ac0dbcf080cc7815c563ec086374",
       "skillPath": "skills/principle-build-the-lever/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.283Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-encode-lessons-in-structure": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.316Z",
       "skillFolderHash": "c97857d798ca494da70f42754be5ae9e31e57b55",
       "skillPath": "skills/principle-encode-lessons-in-structure/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.286Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-exhaust-the-design-space": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.317Z",
       "skillFolderHash": "73f88b9b4afb429dabdedff632d31de052ec44dd",
       "skillPath": "skills/principle-exhaust-the-design-space/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.288Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-experience-first": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.318Z",
       "skillFolderHash": "b57a7f38b2903269dee763845941a91cf9ad1c8c",
       "skillPath": "skills/principle-experience-first/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.291Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-explain-the-number": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.319Z",
       "skillFolderHash": "1bfca997f148efbfaebb39bcc9dd7812c0a98aa8",
       "skillPath": "skills/principle-explain-the-number/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.294Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-fix-root-causes": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.321Z",
       "skillFolderHash": "3a13d0aab06b5cc7ca2d7441cec86eebfa1e9e03",
       "skillPath": "skills/principle-fix-root-causes/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.296Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-foundational-thinking": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.322Z",
       "skillFolderHash": "cb8442b924dbd2b52f5d50cbb653f446381a1e1f",
       "skillPath": "skills/principle-foundational-thinking/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.298Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-guard-the-context-window": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.324Z",
       "skillFolderHash": "69fe38f2970127d4662889bc3604ba47e2706b3f",
       "skillPath": "skills/principle-guard-the-context-window/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.300Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-laziness-protocol": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.325Z",
       "skillFolderHash": "789b74122b2dec4699842286ef420f0fd48de45e",
       "skillPath": "skills/principle-laziness-protocol/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.302Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-make-operations-idempotent": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.326Z",
       "skillFolderHash": "d8d2f98731d266a605977d7184e68ac14acd265c",
       "skillPath": "skills/principle-make-operations-idempotent/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.305Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-migrate-callers-then-delete-legacy-apis": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.329Z",
       "skillFolderHash": "f96b6e5fea87c302c9123becefa010dfdac96193",
       "skillPath": "skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.307Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-minimize-reader-load": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.331Z",
       "skillFolderHash": "76e386c9ad6eeacd45f57018caac1e3651c041ae",
       "skillPath": "skills/principle-minimize-reader-load/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.310Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-model-the-domain": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.332Z",
       "skillFolderHash": "a8339c5cbdd438030413acbd97f139db11b35810",
       "skillPath": "skills/principle-model-the-domain/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.312Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-never-block-on-the-human": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.333Z",
       "skillFolderHash": "68e562e4bdd9cb3f4ad7126610c2eb0be615dab2",
       "skillPath": "skills/principle-never-block-on-the-human/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.314Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-outcome-oriented-execution": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.335Z",
       "skillFolderHash": "9bd3c3540208e666e4ffe7b460192efab95b5da9",
       "skillPath": "skills/principle-outcome-oriented-execution/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.317Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-prove-it-works": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.336Z",
       "skillFolderHash": "29778cecbbc8de028ee101bacd5e436dd919613d",
       "skillPath": "skills/principle-prove-it-works/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.320Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-redesign-from-first-principles": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.337Z",
       "skillFolderHash": "ee1b1bb11c85f262d9eb7ff5bda63fbc98991828",
       "skillPath": "skills/principle-redesign-from-first-principles/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.322Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-separate-before-serializing-shared-state": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.339Z",
       "skillFolderHash": "11e74b2199f19caff832d044f3c0ac875071b0ea",
       "skillPath": "skills/principle-separate-before-serializing-shared-state/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.325Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-sequence-verifiable-units": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.340Z",
       "skillFolderHash": "c0af1bec4d17b0da9b3c3ed23479415606dc904a",
       "skillPath": "skills/principle-sequence-verifiable-units/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.327Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-subtract-before-you-add": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.342Z",
       "skillFolderHash": "bb66733ed5c41f5597811df433c0095d06a69dff",
       "skillPath": "skills/principle-subtract-before-you-add/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.328Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-test-behavior-not-implementation": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.344Z",
       "skillFolderHash": "e836b43c35cbffcd5a4f0311a98e64a273f965f4",
       "skillPath": "skills/principle-test-behavior-not-implementation/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.330Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "principle-type-system-discipline": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.345Z",
       "skillFolderHash": "933c20ab8ae81046c95912c44b9631fc3e9c7d87",
       "skillPath": "skills/principle-type-system-discipline/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.332Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "prototype": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-07-05T14:33:58.683Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "8772a89f74943327faafd692747b6cd778af7cca",
@@ -1177,7 +1189,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.322Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "protracted-strategy": {
       "installedAt": "2026-08-15T06:30:38.418Z",
@@ -1189,37 +1201,37 @@
       "updatedAt": "2026-09-06T09:50:28.907Z"
     },
     "recall": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.347Z",
       "skillFolderHash": "89129b0ab6ba7196666a8d4beb9bd89f3ae7ca24",
       "skillPath": "skills/recall/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.334Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "reflect": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.348Z",
       "skillFolderHash": "e8fe87830549379a4ea06d0cea8634d3c10b1168",
       "skillPath": "skills/reflect/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.336Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "reframe": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-12-05T16:48:04.907Z",
       "skillFolderHash": "cb2ff404aeb6ca55214da24cc4f2b0c28d805c73",
       "skillPath": "skills/reframe/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.338Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "research": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-07-05T14:33:58.684Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "2f8f36af48796faed5c687c75bb650071631a984",
@@ -1227,7 +1239,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.324Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "restating-complete-answers": {
       "installedAt": "2026-10-24T14:42:37.999Z",
@@ -1239,7 +1251,7 @@
       "updatedAt": "2026-10-24T16:06:05.355Z"
     },
     "retro": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-10-06T14:14:17.620Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "b7bdff12ff1cf78179978ea0d316cff643b0cbc7",
@@ -1247,7 +1259,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.326Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "setup-matt-pocock-skills": {
       "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
@@ -1258,7 +1270,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-19T13:58:47.198Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "setup-pre-commit": {
       "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
@@ -1271,24 +1283,24 @@
       "updatedAt": "2026-11-23T16:37:12.732Z"
     },
     "setup-pstack": {
-      "commit": "1f97edcf43e2d2543275c28e09700e85f2a3a941",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.349Z",
       "skillFolderHash": "1805179920434baad7415f301709dadce205b36e",
       "skillPath": "skills/setup-pstack/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-18T11:31:15.960Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "sharpen": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-27T13:33:47.622Z",
       "skillFolderHash": "ac315e8dcc8f49833d95c2105c95a60803363d34",
       "skillPath": "skills/sharpen/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.342Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "show-me": {
       "installedAt": "2026-09-05T12:18:45.970Z",
@@ -1300,14 +1312,14 @@
       "updatedAt": "2026-09-17T12:23:43.526Z"
     },
     "show-me-your-work": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.351Z",
       "skillFolderHash": "df6c6f089da420504ec48a98910cf586baaede3b",
       "skillPath": "skills/show-me-your-work/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.344Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "skill-development": {
       "installedAt": "2026-10-07T15:54:30.905Z",
@@ -1348,24 +1360,24 @@
       "updatedAt": "2026-09-06T09:50:30.829Z"
     },
     "statechart": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-27T13:33:47.624Z",
       "skillFolderHash": "e5eb6baff30a90dd48da786ad3005a7f74fe9b86",
       "skillPath": "skills/statechart/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.346Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "swarm": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.352Z",
       "skillFolderHash": "2465664492e3ca747c8aa6fb59a1a92e0fcda4fc",
       "skillPath": "skills/swarm/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.347Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "talk-behavior": {
       "installedAt": "2026-10-01T16:50:26.236Z",
@@ -1377,7 +1389,7 @@
       "updatedAt": "2026-10-25T10:39:23.417Z"
     },
     "tdd": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-12-06T14:52:07.797Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "c1721392e602fd19c205036c1e79a375ffca7690",
@@ -1385,30 +1397,30 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.330Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "teach": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-11-07T04:00:18.193Z",
       "skillFolderHash": "e7b69b36fc70b560aac35ad7f90b56ac0dc5b040",
       "skillPath": "skills/teach/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.349Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "technical-writing": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.356Z",
       "skillFolderHash": "d7f4332af644ace8031db558b7a6be90a22a4d55",
       "skillPath": "skills/technical-writing/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.351Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "to-questionnaire": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-08-05T13:34:32.063Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "46dfbeeba12a9e52eef446676f42e7551023d9a9",
@@ -1416,10 +1428,10 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.332Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "to-spec": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-08-05T13:34:32.063Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "136b9651747cfccbfbb7c50a6b0dfb757e7547d2",
@@ -1427,10 +1439,10 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.334Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "to-tickets": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-08-05T13:34:32.064Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "bf9012dd0781987ec693a52e3820f0dffc954824",
@@ -1438,10 +1450,10 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.337Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "triage": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-06-18T23:46:40.487Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "4cb951d62ecccaed601cdc5f9a1b7b3d8a799635",
@@ -1449,17 +1461,17 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.338Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "typescript-best-practices": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.358Z",
       "skillFolderHash": "23f8582b80a61a67a906e6db77aab8934e98f18d",
       "skillPath": "skills/typescript-best-practices/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.353Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "ub-mode": {
       "installedAt": "2026-10-27T14:26:16.135Z",
@@ -1491,14 +1503,14 @@
       "updatedAt": "2026-10-25T10:39:20.496Z"
     },
     "unslop": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.359Z",
       "skillFolderHash": "e1711c7243f1754cf500b697dd55b5151bc9fd06",
       "skillPath": "skills/unslop/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.355Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "visual-explainer": {
       "commit": "916b21212eac7ed002d00ef5dd12695099775521",
@@ -1521,7 +1533,7 @@
       "updatedAt": "2026-12-13T13:21:53.913Z"
     },
     "wait-what": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-08-05T13:34:32.065Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "c8b050e6b8c711be1a9008ceacb2126914f0763e",
@@ -1529,10 +1541,10 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.341Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "wayfinder": {
-      "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-08-05T13:34:32.066Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "d1a09107256c675ba10ad0947ca14f348e68accd",
@@ -1540,20 +1552,20 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-17T12:10:21.653Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "why": {
-      "commit": "94ebba6275c36a116d99b2057deb94ae8123bcd4",
+      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.361Z",
       "skillFolderHash": "6d3bb5eaeb80eb7fcc788f38da777094d63d53b6",
       "skillPath": "skills/why/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-13T04:49:19.356Z"
+      "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "wizard": {
-      "commit": "349eb107553f051004ac8fb48323ba4e0e804193",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-08-05T13:34:32.067Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "911dd23e736b0e9446790281d29c69e4413c7113",
@@ -1561,7 +1573,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-18T16:13:09.951Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "workflows": {
       "installedAt": "2026-08-15T06:30:38.420Z",
@@ -1573,17 +1585,17 @@
       "updatedAt": "2026-09-06T09:50:32.965Z"
     },
     "writing-beats": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-08-05T13:34:32.072Z",
       "skillFolderHash": "3a28fb076fdaaec0927080718abb98fc0f340011",
       "skillPath": "skills/in-progress/writing-beats/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.353Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "writing-for-agents": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-08-05T13:34:32.068Z",
       "pluginName": "mattpocock-skills",
       "skillFolderHash": "ad2925850efb8973a72d2e666f7a975f9a2d4a9b",
@@ -1591,27 +1603,27 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.347Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "writing-fragments": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-08-05T13:34:32.071Z",
       "skillFolderHash": "98e500e0097ec80f52f6a024c5a2ff6d15235bdb",
       "skillPath": "skills/in-progress/writing-fragments/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.355Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "writing-shape": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-08-05T13:34:32.070Z",
       "skillFolderHash": "ac92229646fccf7315ae139c37b479b3790617f2",
       "skillPath": "skills/in-progress/writing-shape/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-13T04:50:14.358Z"
+      "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "writing-skills": {
       "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
