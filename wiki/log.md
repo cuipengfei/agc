@@ -4392,3 +4392,20 @@
 - Raw: raw/software-fundamentals-reading/2026-12-21-classification-landing-and-readability-rule.md
 - Updated: 软件工程基本功选材全量分类索引（224 条主记录，覆盖全部 222 项）
 - 要点：用户要求不用自造简称、一格不堆多条、书名写完整。全量索引的来源名称改为完整写法，代表样例改为每行一条，`#40` *AI Engineering* 补上副标题 *Building Applications with Foundation Models*。最终核对：222 个原编目项展开为 224 条主记录；技术层次底层 41、底层与中层 32、中层 48、中层与上层 25、上层 45、不适用 33；年份区间 2014 及以前 79、2015–2022 77、2023–2026 66、Early Release 1、未单列 1，合计 224。2015–2022 年为 77 条（《云原生模式》按中译 2020 计入；先前口径单列它得出 76 条）。年份待核说明实为 14 条，补充 `#28` 初版年份待版权页消歧。仍有打包计项未分开：新时代非书 #1、#3、#6、#9、#10、#12、#16、#18 与新时代跨界 #17；分开会使总数超过 224，待用户决定。
+
+## [2026-12-21] ingest | Gemini 4 隐式缓存：官方规则与四模型实测现状
+- Disposition: New; Update; Disputed
+- Raw: raw/prompt-caching/2026-12-21-gemini-4-implicit-cache-status-and-rules.md
+- Created: wiki/prompt-caching/gemini-4-implicit-caching-status-and-rules.md
+- Updated: Gemini 4 Argon 上下文缓存：隐式缓存的掉点现象与社区反馈; Prompt Cache：前缀匹配与 cache key 的真实分工; Gemini 3.8 Flash 经 Copilot 的缓存归零与恢复
+
+## [2026-12-21] ingest | CodeHealth MCP：CodeScene 的代码健康度检查接进 Agent
+- Disposition: New; Update
+- Raw: raw/agent-tooling/2026-12-21-codehealth-mcp-vs-ub-mode-tools.md
+- Created: wiki/agent-tooling/code-health-mcp.md
+- Updated: ub-mode 配套工具：安装、升级与项目运行方式
+
+## [2026-12-21] lint | 744 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 2 份新 raw、新建 2 篇 wiki、级联更新 4 篇旧 wiki 与 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 744 项 suspect（上一基线 742，新增 2 项均为新文章里 `1.25x` / `0.05x` 被检查器截成 `1.2` / `0.0` 的误报，两个原值均逐字存在于对应 raw），0 evidence error，0 unreferenced raw。
+- 限定 6 篇文章复查：13 项 suspect；除上述 2 项外均为旧文既有内容（Sources 日期、旧结论引文）。
+- 凭据与格式：对 10 个新建及修改文件逐文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描），全部 no leaks found；`git diff --check -- raw wiki` 无输出（退出码 0）；`raw/` 与 `wiki/` 下无 symlink。

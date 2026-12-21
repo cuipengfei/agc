@@ -1,8 +1,8 @@
 # Gemini 4 Argon 上下文缓存：隐式缓存的掉点现象与社区反馈
 
 > Sources: Google 官方论坛, 2026-10-14; Google Cloud 官方文档, 2026-10-13; googleapis/python-genai issues, 2025-12 至 2026-09; OpenCode issues, 2026-08 至 2026-10; 本机 copilot-api 源码与真实请求实测, 2026-10-31; 本机 8787 完整消息录制与受控对照, 2026-11-28
-> Raw: [Argon 社区报告与官方回应](../../raw/prompt-caching/2026-10-20-gemini-4-argon-cache-community-and-official.md); [三种缓存模式官方文档](../../raw/prompt-caching/2026-10-20-gemini-caching-modes-official-docs.md); [Copilot Gemini 缓存标记注入与实测要点](../../raw/prompt-caching/2026-11-01-copilot-gemini-cache-control-and-hash-probe.md); [账号绑定与交互标识对照](../../raw/prompt-caching/2026-11-28-argon-account-binding-and-interaction-id.md); [掉点字节级取证](../../raw/prompt-caching/2026-11-28-argon-cache-drop-byte-forensics.md); [四标记实现与官方边界](../../raw/prompt-caching/2026-11-28-gemini-chat-four-marker-implementation.md)
-> Updated: 2026-11-28
+> Raw: [Argon 社区报告与官方回应](../../raw/prompt-caching/2026-10-20-gemini-4-argon-cache-community-and-official.md); [三种缓存模式官方文档](../../raw/prompt-caching/2026-10-20-gemini-caching-modes-official-docs.md); [Copilot Gemini 缓存标记注入与实测要点](../../raw/prompt-caching/2026-11-01-copilot-gemini-cache-control-and-hash-probe.md); [账号绑定与交互标识对照](../../raw/prompt-caching/2026-11-28-argon-account-binding-and-interaction-id.md); [掉点字节级取证](../../raw/prompt-caching/2026-11-28-argon-cache-drop-byte-forensics.md); [四标记实现与官方边界](../../raw/prompt-caching/2026-11-28-gemini-chat-four-marker-implementation.md); [Gemini 4 隐式缓存现状与规则](../../raw/prompt-caching/2026-12-21-gemini-4-implicit-cache-status-and-rules.md)
+> Updated: 2026-12-21
 
 ## Overview
 
@@ -17,6 +17,9 @@ Google 官方文档对 Gemini 上下文缓存三种模式的定义：
 | **Implicit caching**（隐式缓存） | 不传缓存 ID，服务端自动匹配公共前缀并打折。最低 6,144 tokens，best-effort 不保证命中。 | 唯一支持的模式 | 命中部分按缓存读取价（标准输入价的 10%），未命中部分按标准输入价 |
 | **Explicit caching**（显式缓存） | 手动创建缓存对象并指定 TTL，后续请求带缓存 ID 保证命中。 | 不支持（报错 400） | 按时长收存储费 + 按缓存读取价收读取费 |
 | **Durable caching**（持久化缓存） | 隐式缓存原本只放内存，开启后异步转存到持久存储层（最长 24 小时）。内存缓存被淘汰或请求切到其他机器时，仍可从持久层命中较早前缀。 | 默认开启 | 不额外收费，仍按 implicit caching 规则计费 |
+
+> **Status: Outdated** (2026-12-21)
+> 表中「最低 6,144 tokens」与「Argon 是唯一支持的模式」已过时：官方现行 Gemini 4 隐式缓存门槛为 4,096 tokens；`gemini-4-argon` 已于 2026-12-15 弃用，旧项目请求自动路由到 `gemini-4-carbon`。当前现状见 [Gemini 4 隐式缓存：官方规则与四模型实测现状](gemini-4-implicit-caching-status-and-rules.md)。
 
 **关键推论**：Argon 不支持显式缓存，意味着开发者无法通过手动创建缓存来保底命中；只能依赖 best-effort 的隐式缓存 + 默认开启的持久化缓存。社区报告的零命中与命中率波动现象，与隐式缓存的 best-effort 特性一致。
 
@@ -60,12 +63,13 @@ Google 官方文档对 Gemini 上下文缓存三种模式的定义：
 
 ## 账号绑定与受控对照（2026-11-28）
 
-五端口 4142–4146 各绑一个不同账号，轮换时五次全部 0 命中，复访时 4146 命中 3,181 tokens、4142 命中 2,833 tokens，复访量均比首轮输入少 2,049 tokens；同账号更换 token 与会话标识仍命中 3,268 tokens，换账号归零。`x-interaction-id` 固定与轮换各 20 次追加请求，两臂都是 1 次严重掉点、1 次归零，命中比例 0.8931 至 0.8934，未观察到固定标识的优势。
+五端口 4142–4146 各绑一个不同账号，轮换时五次全部 0 命中，复访时 4146 命中 3,181 tokens、4142 命中 2,833 tokens，复访量均比首轮输入少 2,049 tokens（对应官方 2026 年 12 月公开的 2,050 尾窗重算规则）；同账号更换 token 与会话标识仍命中 3,268 tokens，换账号归零。`x-interaction-id` 固定与轮换各 20 次追加请求，两臂都是 1 次严重掉点、1 次归零，命中比例 0.8931 至 0.8934，未观察到固定标识的优势。
 
 字节级取证覆盖 115 条请求、110 组配对，其中 4 次严重掉点、105 组保持完整前缀。四次掉点中三次的首个不一致下标分别为 346、241、559，角色都是 tool、字段都是 `$.content`；`238,770 → 0` 那次的 451 条历史消息逐字节相同。`102,728 → 51,527` 那次的前缀在第 241 条下标之前完全一致，该条工具内容被 `/shake` 替换为占位符，字节从 294 变为 133，5 秒后恢复到 105,800。
 
 ## See Also
 
+- [Gemini 4 隐式缓存：官方规则与四模型实测现状](gemini-4-implicit-caching-status-and-rules.md)
 - [Gemini 3.8 Flash 经 Copilot 的缓存归零与恢复](gemini-38-flash-copilot-cache-drop.md)
 - [Prompt Cache：前缀匹配与 cache key 的真实分工](cache-key-and-prefix-matching.md)
 - [Copilot 网关 cache retention 字段实测与 warming 不触发根因](copilot-gateway-cache-retention-forensics.md)

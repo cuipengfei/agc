@@ -1,8 +1,8 @@
 # ub-mode 配套工具：安装、升级与项目运行方式
 
 > Sources: unclebob/ub-mode 与四个配套仓库文档和包配置，2026-11-12 采集；uv 官方文档与本次会话安装日志，2026-11-12；edn-format/edn 规范及提交历史，2026-11-12 采集；crapper `c757ec7`、dryer `66ff6d2`、mutator `830ec7e` 的源码与提交说明，2026-11-13 采集；dryer PR #16、issue #17、PR #19，2026-11-13；本机 agc 仓库的 crapper 与 mutator 实测输出，2026-11-13；Clojure 官方安装页与 Ubuntu 软件包页面，2026-11-17 采集；Azul Zulu CA 文档，2026-11-17 采集；本机 uml-viewer 安装与图形验证，2026-11-17；crapper `fdd0c01`、dryer `ad371d4`、mutator `264dc96` 在 `tree-sitter-language-pack 2.2.0` 下的 `ImportError` 排查与重装实测，2026-12-14
-> Raw: [配套工具文档与配置](../../raw/agent-tooling/2026-11-12-ub-mode-companion-tools.md); [uv Git 安装与升级证据](../../raw/agent-tooling/2026-11-12-uv-git-tools-install-and-upgrade.md); [EDN 规范与作者记录](../../raw/agent-tooling/2026-11-12-edn-specification-and-authorship.md); [语言支持与上游缺口](../../raw/agent-tooling/2026-11-13-ub-mode-tools-language-matrix.md); [作者自用证据](../../raw/agent-tooling/2026-11-13-ub-mode-tools-self-run-evidence.md); [修复前后实测](../../raw/agent-tooling/2026-11-13-ub-mode-metrics-before-after.md); [Clojure CLI 安装与启动器差别](../../raw/agent-tooling/2026-11-17-clojure-cli-install-and-launcher-delta.md); [uml-viewer 图形界面与启动面](../../raw/agent-tooling/2026-11-17-uml-viewer-gui-and-launch-surfaces.md); [Azul Zulu CA 与 headless AWT](../../raw/agent-tooling/2026-11-17-zulu-ca-and-headless-awt.md); [本机安装与验证日志](../../raw/agent-tooling/2026-11-17-clojure-viewer-local-install-log.md); [tree-sitter-language-pack 2.2.0 依赖断层与 mutator 符号链接穿透实测](../../raw/agent-tooling/2026-12-14-ub-mode-tools-tslp-v2-break-and-mutator-symlink.md)
-> Updated: 2026-12-14
+> Raw: [配套工具文档与配置](../../raw/agent-tooling/2026-11-12-ub-mode-companion-tools.md); [uv Git 安装与升级证据](../../raw/agent-tooling/2026-11-12-uv-git-tools-install-and-upgrade.md); [EDN 规范与作者记录](../../raw/agent-tooling/2026-11-12-edn-specification-and-authorship.md); [语言支持与上游缺口](../../raw/agent-tooling/2026-11-13-ub-mode-tools-language-matrix.md); [作者自用证据](../../raw/agent-tooling/2026-11-13-ub-mode-tools-self-run-evidence.md); [修复前后实测](../../raw/agent-tooling/2026-11-13-ub-mode-metrics-before-after.md); [Clojure CLI 安装与启动器差别](../../raw/agent-tooling/2026-11-17-clojure-cli-install-and-launcher-delta.md); [uml-viewer 图形界面与启动面](../../raw/agent-tooling/2026-11-17-uml-viewer-gui-and-launch-surfaces.md); [Azul Zulu CA 与 headless AWT](../../raw/agent-tooling/2026-11-17-zulu-ca-and-headless-awt.md); [本机安装与验证日志](../../raw/agent-tooling/2026-11-17-clojure-viewer-local-install-log.md); [tree-sitter-language-pack 2.2.0 依赖断层与 mutator 符号链接穿透实测](../../raw/agent-tooling/2026-12-14-ub-mode-tools-tslp-v2-break-and-mutator-symlink.md); [CodeHealth MCP 与 ub-mode 工具摘录](../../raw/agent-tooling/2026-12-21-codehealth-mcp-vs-ub-mode-tools.md)
+> Updated: 2026-12-21
 
 ## Overview
 
@@ -132,6 +132,10 @@ Java 默认使用最近 `pom.xml` 对应的 `mvn -q test -DexcludeTags=no-mutate
 
 mutator 自己实现源码变异规则；README 没有将 PIT、Stryker、mutmut 列为其引擎。ub-mode 当前明确指定 mutator，其他框架可以承担相同质量目标，但未记录读取它们报告并替代 mutator 快照的接口。统一 CLI、共享 namespace 和快照格式可以解释这套组合的便利性，这是基于结构的推断；本次没有得到作者完整的选型动机，也未进行同项目性能或规则覆盖比较。
 
+## mutator 的选择范围与快照复用（2026-12-21 补）
+
+本机 `mutator/cli.py` 显示两处容易误判的默认行为。`--changed` 只保留 git 改动中的生产源码（`_changed_sources` 过滤 `is_mutable_source`），只改测试文件时选不出文件并输出 `No source files to mutate.`；项目里已有快照时，默认的 `--since-last-run` 只跑幸存变异体和新增/重写函数，会沿用旧的 killed 记录。防「AI 删改测试」时应显式指定受影响的生产源码并加 `--mutate-all`（它与 `--since-last-run` 互斥），同时查看 `uncovered` 项与测试文件的 diff；幸存变异体仍需人工判断是缺断言、无用代码还是等价变异。
+
 ## 指标怎么读
 
 CRAP 把圈复杂度与覆盖率合成一个数：
@@ -201,6 +205,7 @@ EDN 规范仓库的初始提交日期为 2012-09-06，提交作者是 Rich Hicke
 
 ## See Also
 
+- [CodeHealth MCP：CodeScene 的代码健康度检查接进 Agent](code-health-mcp.md)
 - [pstack 与 ub-mode 的作者归属及原则来源](../ai-coding-agents/pstack-ub-mode-authorship-and-principle-origins.md)
 - [uv 工具发现机制与 uv-receipt.toml](uv-tool-discovery-and-receipts.md)
 - [Mutation testing、test oracle 与 invariant](../software-testing/mutation-testing-oracles-and-invariants.md)

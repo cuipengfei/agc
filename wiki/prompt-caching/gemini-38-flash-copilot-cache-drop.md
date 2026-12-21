@@ -73,3 +73,4 @@ GitHub 官方文档确认 Copilot 的 Gemini 托管于 Google Cloud Platform 并
 - [Prompt Cache：前缀匹配与 cache key 的真实分工](cache-key-and-prefix-matching.md)
 - [Gemini 4 Argon 上下文缓存：隐式缓存的掉点现象与社区反馈](gemini-4-argon-copilot-cache-drop.md)
 - [Copilot 延迟调查：社区报告、本机用量与 OMP 计时](../copilot-gateway/copilot-latency-evidence-boundaries.md)
+- [Gemini 4 隐式缓存：官方规则与四模型实测现状](gemini-4-implicit-caching-status-and-rules.md)

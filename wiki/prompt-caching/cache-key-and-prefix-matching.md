@@ -81,3 +81,4 @@ OMP `19.8.6` 对命中 `sharesPromptCacheHead`（`openai-responses` + `supportsP
 - [Gemini 3.8 Flash 经 Copilot 的缓存归零与恢复](gemini-38-flash-copilot-cache-drop.md)
 - [AI Coding Agent 对比：真正独特优势（19 家）](../ai-coding-agents/4-agent-comparison.md) — 这两个开关的独有性裁定与反向核查过程
 - [OMP 动态 Session Identity 与 Sticky Routing](../omp-config/dynamic-session-identity-sticky-routing.md) — OMP 侧 prompt_cache_key 的归一化规则与注入条件
+- [Gemini 4 隐式缓存：官方规则与四模型实测现状](gemini-4-implicit-caching-status-and-rules.md) — Gemini 4 四段序列化顺序、尾窗重算与常见 cache breaker
