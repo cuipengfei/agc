@@ -11,7 +11,7 @@
     "@oh-my-pi/pi-coding-agent": "^19.8.9",
     "@openai/codex": "0.179.0",
     "@opencode/cli": "2.6.7",
-    "@upstash/context7-mcp": "4.9.17",
+    "@upstash/context7-mcp": "4.9.19",
     "acpx": "0.27.2",
     "backpass": "0.1.47",
     "bash-language-server": "^5.8.1",
@@ -39,7 +39,7 @@
     "tweakcc": "4.5.0",
     "typescript-language-server": "6.1.0",
     "vscode-langservers-extracted": "^4.10.0",
-    "wrangler": "4.176.2",
+    "wrangler": "4.177.0",
     "yaml-language-server": "2.0.0"
   },
   "trustedDependencies": [
