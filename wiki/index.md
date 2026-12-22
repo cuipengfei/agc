@@ -579,7 +579,7 @@ Provider prompt cache 的命中条件、cache key 路由语义、TTL 与隔离�
 
 ## software-factory
 
-AI software factory 的概念判据、部署形态、真工厂短名单与机械关卡参照。
+AI software factory 的概念判据、部署形态、真工厂短名单、机械关卡参照与一线实战案例。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
@@ -594,6 +594,8 @@ AI software factory 的概念判据、部署形态、真工厂短名单与机械
 | [AI 网络攻击与传统企业的灾备工程护城河](software-factory/ai-cyberattacks-and-disaster-recovery-moat.md) | Sean Goedecke（2026-12-13）：16 世纪火炮类比（700% 防御预算）、Woolworths $150M 损失与 Terraform 4 天宕机、大英图书馆三年未恢复、$1,000 攻击集群推测与常备灾备工程团队护城河；2026-12-19 补 Linux 内核日均 33 CVE/-7 天攻击窗/Mythos 79 报实审（24/14/3/15）与代理脚手架 PITAX 分类 | 2026-12-19 |
 | [Claude Code 团队验证体系与 39 项可靠性核对表边界](software-factory/claude-code-team-verification.md) | Addy Osmani（2026-11-16）：约 90% 代码由 Claude 编写与审查、结构化文件生成独立 grader 最高 +10 points；E2E（verify skill + Feature Map）/属性/差异三类测试；3 轮自修升级、`REVIEW.md` base 分支隔离、commit gate 三态与 2 次拦截逃生阀、三阶段召回评测与漏网 bug 转规则双通道；39 项可靠性核对表仅公开 `--resume` 1 条例证与多渠道核查边界 | 2026-12-17 |
 | [Poteto Pyramid（v1→v2）与软件工厂高信任循环](software-factory/poteto-pyramid-and-software-factory-loop.md) | Lauren Tan 概念框架与白板图（非官方 skill，区分两个第三方同名仓库）：2026-10-16 四层 → 2026-11 五层（formal, empirical）→ 2026-12-10 直播 v2（五层、成本红箭头、formal, runtime）；Dune/Bombadil/TLA+/Lean 例证、底部两层上下文与 eval/薪资成本、trigger+loop 与 buyhards 顺序；含二手转录与无对照实测数字边界 | 2026-12-20 |
+| [The Pragmatic Engineer 2026 征文合集：82 篇一线 AI 工程实践全景](software-factory/pragmatic-engineer-2026-essay-challenge.md) | Part 1（2026-11-24，43 篇）与 Part 2（2026-12-22，39 篇）共 27 国 82 篇人类撰写投稿全景：六大分类冠军（HoneyBook review 崩塌、Cmdr 1.4M LoC 独狼、Granola 核心技能转移、Twill 1/3 guardrail、Bluesky 组织体感与推测、CodeScene 放弃 TDD 与决策疲劳）、Meta 事故数据（+220%/+36%/+40%/+70%）、Framer/Broadwise/Dolby 反例、7 条共性总结与样本自选择边界 | 2026-12-23 |
+| [Blend Supply 与 Twill 软件工厂深度剖析：Dark Factory 边界、四步除根防线与存量改造](software-factory/blend-supply-and-twill-software-factories.md) | 两座实战软件工厂对照：Blend Supply 基于 `omp` + GitHub Actions 的三条闭环、Gherkin `work packet`、Slack judge 与 Codex 套娃烧额教训、6 仓/10 万+ SKU/四套件底座与 Dan Shapiro Level 5 Dark Factory 及 Creatuity 外包事实边界；Twill 2 人 4 月逃离无代码、三终端编排、1 周复刻清单、四步除根法（ID 类型化、`Cents`、`sqlc`）、变异测试、9 月 779 PR/1 次热修复与存量团队 4 项改造抓手 | 2026-12-23 |
 
 ## software-testing
 

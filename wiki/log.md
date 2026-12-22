@@ -4574,3 +4574,13 @@
 - New: wiki/gateway-maintenance/gemini-web2api-tool-fence-trailing-text-and-guard-bypass.md
 - Updated: wiki/gateway-maintenance/gemini-web2api-request-timeout-and-triage.md (See Also 互链与 Updated 刷新)
 - Updated: wiki/ai-coding-agents/gemini-web-reverse-proxy-ecosystem.md (代码块派工具调用风险交叉引用、Raw/Sources 补充、See Also 与 Updated 刷新)
+
+## [2026-12-23] ingest | The Pragmatic Engineer 2026 征文合集：82 篇一线 AI 工程实践全景
+- Disposition: New
+- Raw: raw/software-factory/2026-12-22-pragmatic-engineer-essay-challenge-part1-and-part2.md
+- Updated: wiki/software-factory/ai-software-factory-landscape.md (See Also 互链); wiki/software-factory/software-factory-slop-and-verification-limits.md (See Also 互链)
+
+## [2026-12-23] ingest | Blend Supply 与 Twill 软件工厂深度剖析：Dark Factory 边界、四步除根防线与存量改造
+- Disposition: New
+- Raw: raw/software-factory/2026-10-03-joshua-warren-blend-supply-omp-factory-and-factcheck.md; raw/software-factory/2026-10-27-cate-huston-twill-software-factory.md
+- Updated: wiki/software-factory/ai-software-factory-landscape.md (See Also 互链); wiki/software-factory/software-factory-slop-and-verification-limits.md (See Also 互链)

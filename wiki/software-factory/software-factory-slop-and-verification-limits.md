@@ -77,3 +77,5 @@ Steve Yegge 在 AI Engineer CODE 2026 以自建工厂 Gas Town 与 Wheelhouse（
 - [长跑 Agent 审查策略](../harness-engineering/long-running-agent-review-strategies.md) — 大批量 diff 审查顺序与语义降噪工具
 - [OMP Mnemopi Consolidation 生命周期](../omp-mnemopi/consolidation-lifecycle.md) — 本机记忆系统自动降级与清理边界实测
 - [Poteto Pyramid（v1→v2）与软件工厂高信任循环](poteto-pyramid-and-software-factory-loop.md) — Lauren Tan 的五层倒金字塔、底部成本账与高信任循环前提
+- [The Pragmatic Engineer 2026 征文合集：82 篇一线 AI 工程实践全景](pragmatic-engineer-2026-essay-challenge.md) — 82 篇一线投稿的六大分类对照、反例样本与共性总结
+- [Blend Supply 与 Twill 软件工厂深度剖析：Dark Factory 边界、四步除根防线与存量改造](blend-supply-and-twill-software-factories.md) — Twill 四步除根防线/变异测试与 Blend Supply `omp` 工厂边界
