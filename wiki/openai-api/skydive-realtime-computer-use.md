@@ -2,7 +2,7 @@
 
 > Sources: OpenAI, 2026-12-14; OpenAI Deployment Safety, 2026-10-26; TechCrunch, 2026-12-14; jarvis-arc, Unknown; freefall, Unknown; Approximate Labs, Unknown; GitHub, 2026-12-15; Microsoft VS Code, 2026-10-15; Microsoft VS Code 源码与 falcon-caas 实测, 2026-12-19
 > Raw: [OpenAI Skydive 发布页、系统卡与媒体引述](../../raw/openai-api/2026-12-19-skydive-official-launch-and-system-card.md); [Skydive WebRTC 逆向与第三方分析摘录](../../raw/openai-api/2026-12-19-skydive-webrtc-reverse-engineering.md); [GitHub Copilot computer use 与 VS Code Voice Mode 摘录](../../raw/ai-coding-agents/2026-12-19-copilot-computer-use-and-voice-mode.md); [Skydive WebRTC 载荷、事件与无回传音频观测](../../raw/openai-api/2026-12-19-skydive-webrtc-payload-and-events.md); [GitHub Copilot 语音模型目录、VS Code MAI 源码链路与 falcon-caas 实测摘录](../../raw/copilot-gateway/2026-12-19-vscode-mai-voice-source-and-live-probe.md)
-> Updated: 2026-12-19
+> Updated: 2026-12-22
 
 ## Overview
 
@@ -79,3 +79,4 @@ Skydive 是 OpenAI 于 2026-12-14 推出的桌面 computer use 功能，官方�
 - [OpenAI Responses API 原生 `computer` Tool、Codex `@Computer` 与客户端生态](responses-native-computer-tool-and-clients.md)
 - [Responses API WebSocket 模式](responses-websocket-mode.md)
 - [WebRTC 分层、WebAssembly 与 Zoom 网页端案例](../realtime-transport/webrtc-layers-and-zoom-case.md)
+- [NVIDIA NOCA：安全隔离多机 Computer Use 及与 OMP、Skydive 对照](../agent-tooling/nvidia-noca-vs-omp-and-skydive.md)

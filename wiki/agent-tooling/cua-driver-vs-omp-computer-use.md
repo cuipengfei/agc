@@ -2,7 +2,7 @@
 
 > Sources: Cua 官方文档与 trycua/cua README, 2026-12-16; cxuanAI 公众号, 2026-12-15; OMP 本机安装包与源码记录, 2026-11-23; OMP 19.5.0 发布记录, 2026-12-11
 > Raw: [cxuanAI 公众号文章与内嵌图摘录](../../raw/agent-tooling/2026-12-15-cua-driver-cxuan-wechat.md); [Cua Driver 官方文档与平台材料摘录](../../raw/agent-tooling/2026-12-16-cua-driver-docs-and-platform.md); [OMP computer prelude 与桌面后端摘录](../../raw/omp-tools/2026-10-26-omp-computer-prelude-and-desktop-backends.md); [OMP computer use 文档摘录](../../raw/omp-tools/2026-11-20-omp-computer-use-doc-boundary-and-control.md); [OMP 19.1.1–19.0.1 配置项增量](../../raw/omp-config/2026-11-23-omp-19-1-release-config-inventory.md); [OMP 19.5.0 发布记录](../../raw/omp/2026-12-11-omp-19-5-0-release-notes.md); [WSL 回环与桌面能力实测](../../raw/wsl-windows/2026-10-26-wsl-mirrored-loopback-and-desktop-capability-probe.md); [OMP 批准与投递源码摘录](../../raw/omp-tools/2026-11-09-omp-computer-approval-and-delivery-source.md)
-> Updated: 2026-12-16
+> Updated: 2026-12-22
 
 ## Overview
 
@@ -62,3 +62,4 @@ Cua Driver 在运行时内对 CLI、MCP、SDK 与 daemon 调用做同一套鉴�
 - [OMP computer use 与 agent-desktop 对照](omp-computer-use-vs-agent-desktop.md)
 - [OMP computer prelude 与桌面自动化](../omp-tools/computer-prelude-desktop-automation.md)
 - [OMP browser prelude 与 relay 架构](../omp-tools/browser-prelude-and-relay-architecture.md)
+- [NVIDIA NOCA：安全隔离多机 Computer Use 及与 OMP、Skydive 对照](nvidia-noca-vs-omp-and-skydive.md)

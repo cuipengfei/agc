@@ -4513,6 +4513,32 @@
 - 限定 6 篇涉及文章复查：`19` 项 suspect（经对照 raw 为日期元数据、派生倍率或既有内容，无新增事实偏差）、`0` evidence error、`0` unreferenced raw。
 - 凭据与格式：对 11 个新建及正文修改文件逐文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖 gitleaks 默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（邮件收件邮箱已脱敏为 `<EMAIL>`）；`git diff --check -- raw wiki` 与 `find raw wiki -type l -print` 均无输出；补丁后对 3 个修改文件复跑 gitleaks 均无泄漏
 
+## [2026-12-22] ingest | Apache Asyncband：执行器无关的 Async Rust 并发原语库
+- Disposition: New
+- Raw: raw/apache-ecosystem/2026-12-22-apache-asyncband-docs-and-graduation.md
+
+## [2026-12-22] ingest | Apache 基金会在 Agentic 时代的动向、项目与采用现状
+- Disposition: New
+- Raw: raw/apache-ecosystem/2026-12-22-asf-agentic-projects-governance-and-adoption.md
+
+## [2026-12-22] ingest | Sean Goedecke：2026 复盘、大厂工程动力学与十篇代表作精要
+- Disposition: New
+- Raw: raw/software-architecture/2026-12-22-seangoedecke-2026-wrapup-top10-and-profile.md
+
+## [2026-12-22] ingest | Anomaly Rune：面向 Agent 验收的 Rust GPU 跨平台原生 UI 框架
+- Disposition: New; Update
+- Raw: raw/opencode/2026-12-22-anomalyco-rune-framework-and-electron-cutover.md
+- Updated: OpenCode V2 迁移：发布、破坏变更与本机兼容性
+
+## [2026-12-22] ingest | Transitions.dev：面向 Coding Agent 的 Web UI 动效配方库与工具套件
+- Disposition: New
+- Raw: raw/agent-tooling/2026-12-22-transitions-dev-motion-library-and-agent-suite.md
+
+## [2026-12-22] ingest | NVIDIA NOCA：安全隔离多机 Computer Use 及与 OMP、Skydive 对照
+- Disposition: New; Update
+- Raw: raw/agent-tooling/2026-12-22-nvidia-noca-architecture-and-benchmarks.md
+- Updated: OMP computer prelude 与桌面自动化; Skydive：实时计算机使用的模型、WebRTC 链路与 Copilot 边界; Cua Driver 与 OMP computer use 对照
+
 ## [2026-12-22] ingest | OMP 19.8.7–19.8.9 版本综述：Claude 5.6、Grok Voice 3.0、Model Instructions 与多路修复
 - Disposition: New
 - Raw: raw/omp/2026-12-22-omp-release-19-8-7-to-19-8-9.md

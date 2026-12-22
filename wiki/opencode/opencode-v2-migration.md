@@ -1,8 +1,8 @@
 # OpenCode V2 迁移：发布、破坏变更与本机兼容性
 
-> Sources: OpenCode docs, 2026-09-29; Local investigation, 2026-09-29; 本机 2.5.1 provider、decision 与 MCP 实测, 2026-12-13; OpenCode GitHub Releases / opencode-rune / Anomaly 公开资料与本机核对, 2026-12-14
-> Raw: [从 V1 迁移（官方）](../../raw/opencode/2026-09-29-opencode-v2-migrate-v1-official.md); [本地迁移调查](../../raw/opencode/2026-09-29-opencode-v2-local-migration-audit.md); [OpenCode V2 2.5.1：provider、decision 模型与 MCP 的实测结构](../../raw/opencode/2026-12-13-opencode-v2-provider-decision-and-mcp-schema.md); [OpenCode Rust 客户端过渡与 Anomaly/Blood 背景](../../raw/opencode/2026-12-14-opencode-rust-clients-rune-and-native.md)
-> Updated: 2026-12-14
+> Sources: OpenCode docs, 2026-09-29; Local investigation, 2026-09-29; 本机 2.5.1 provider、decision 与 MCP 实测, 2026-12-13; OpenCode GitHub Releases / opencode-rune / Anomaly 公开资料与本机核对, 2026-12-14; `anomalyco/rune` 与 `anomalyco/opencode#70567`, 2026-12-22
+> Raw: [从 V1 迁移（官方）](../../raw/opencode/2026-09-29-opencode-v2-migrate-v1-official.md); [本地迁移调查](../../raw/opencode/2026-09-29-opencode-v2-local-migration-audit.md); [OpenCode V2 2.5.1：provider、decision 模型与 MCP 的实测结构](../../raw/opencode/2026-12-13-opencode-v2-provider-decision-and-mcp-schema.md); [OpenCode Rust 客户端过渡与 Anomaly/Blood 背景](../../raw/opencode/2026-12-14-opencode-rust-clients-rune-and-native.md); [Anomaly Rune: Native GPU Rust UI Framework, Headless Agent Verification, and OpenCode Electron Cutover](../../raw/opencode/2026-12-22-anomalyco-rune-framework-and-electron-cutover.md)
+> Updated: 2026-12-22
 
 ## 概览
 
@@ -89,7 +89,7 @@ OpenCode V2 以新的 npm 包 `@opencode/cli` 发布（latest `2.0.18`，最近�
 
 OpenCode 核心后台服务仍为 TypeScript（最早用 Go，后为接入 Vercel AI SDK 改写为 TS），但 2026 年 11 月至 12 月 Anomaly（`anomalyco`，OpenCode / SST / `models.dev` 背后公司）加速将客户端与周边工具迁向 Rust：
 
-- **桌面客户端 `anomalyco/opencode-rune`**：用 Rust 加自研 GPU 界面框架 `Rune` 从头重写，覆盖 macOS / Windows / Linux 与浏览器 WebGPU（含 Windfoil GPU 文本、按需加载 CEF sidecar、Ghostty-VT 终端标签与 `--plugin-hot` 热重载 Psychoscript 插件）。
+- **桌面客户端 `anomalyco/opencode-rune`**：用 Rust 加自研 GPU 界面框架 `Rune` 从头重写，覆盖 macOS / Windows / Linux 与浏览器 WebGPU（含 Windfoil GPU 文本、按需加载 CEF sidecar、Ghostty-VT 终端标签与 `--plugin-hot` 热重载 Psychoscript 插件）；`2026-12-13` `anomalyco/opencode#70567` 合并删除 Electron，正式切换至基于 Rune 的桌面端。
 - **终端 TUI 预览版 `opencode-native`**：以独立预览版形式发布在 `anomalyco/opencode/releases`（如 `cli-rs-v0.1.0-preview.3`，2026-12-09 至 2026-12-12）。压缩包同时包含 `opencode-native`（Rust 客户端）与配套 `opencode`（`2.5.1` 服务端）；发布说明要求两者留在同一解压目录、只将 `opencode-native` 链接到 PATH、不覆盖已有 `opencode`，前置条件是先将现有 `opencode` 升至 `v2.5.1` 及以上，之后可与旧 TUI 并存共用会话、配置和后台服务。
 - **周边工具**：2026-11-16 报道 Dax Raad 已将浏览器自动化工具 `Browse` 改写为 Rust。
 
@@ -102,3 +102,4 @@ OpenCode 核心后台服务仍为 TypeScript（最早用 Go，后为接入 Verce
 - [OMO Native vs plugin](../ai-coding-agents/omo-native-vs-plugin.md)
 - [OpenCode v2 下的 OMO 替代方案与生态热度](opencode-v2-omo-alternatives.md)
 - [面向 Agent 的语言演化与人类代码审美分裂](../software-factory/agent-native-languages-and-human-code-schism.md)
+- [Anomaly Rune：面向 Agent 验收的 Rust GPU 跨平台原生 UI 框架](anomaly-rune-native-ui-framework.md)
