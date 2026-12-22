@@ -597,6 +597,65 @@
         "task/settings.ts:797-805",
         "sdk.ts:3103"
       ]
+    },
+    "images.evictionStep": {
+      "version": "19.8.9",
+      "paths": [
+        "modes/settings.ts:398-416",
+        "sdk.ts:5497-5499,5533,5542,5568,5660",
+        "session/context-usage-runtime.ts:57",
+        "session/provider-image-budget.ts:400,543",
+        "session/provider-audio-budget.ts:209,322",
+        "session/snapcompact-inline.ts:381,461"
+      ]
+    },
+    "live.model": {
+      "version": "19.8.9",
+      "paths": [
+        "live/settings.ts:45-67",
+        "live/controller.ts:1024-1026",
+        "modes/controllers/live-command-controller.ts:384-386"
+      ]
+    },
+    "live.voice": {
+      "version": "19.8.9",
+      "paths": [
+        "live/settings.ts:70-80,259-261"
+      ]
+    },
+    "modelRoleStorage": {
+      "version": "19.8.9",
+      "paths": [
+        "config/model-settings.ts:168-181",
+        "config/model-presets.ts:418",
+        "config/settings.ts:2361-2365",
+        "modes/model-browser-source.ts:63-64",
+        "modes/setup.ts:145",
+        "session/agent-session.ts:15364-15366"
+      ]
+    },
+    "task.capEffortAtParent": {
+      "version": "19.8.9",
+      "paths": [
+        "task/settings.ts:728-739",
+        "task/executor.ts:5893-5896",
+        "task/persisted-revive.ts:471-476"
+      ]
+    },
+    "thinkingTitles": {
+      "version": "19.8.9",
+      "paths": [
+        "session/settings.ts:360-369",
+        "session/settings-stream-fn.ts:241"
+      ]
+    },
+    "tools.agentCursorStyle": {
+      "version": "19.8.9",
+      "paths": [
+        "tools/settings.ts:1065-1076",
+        "tools/computer.ts:411-413",
+        "tools/browser/tab-supervisor.ts:1409-1410"
+      ]
     }
   }
 }

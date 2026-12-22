@@ -29,7 +29,7 @@
  },
  "modelRoleStorage": {
   "label": "模型角色存储",
-  "desc": "模型选择器中角色分配项的保存位置"
+  "desc": "模型角色修改的应用范围，以及切换预设时是否同时改动启动预设"
  },
  "modelRoles": {
   "label": null,
@@ -819,9 +819,13 @@
   "label": "OpenRouter 路由",
   "desc": "追加到 OpenRouter 模型 ID 的默认路由变体后缀（当选择器已指定变体时被覆盖）"
  },
+ "live.model": {
+  "label": "实时语音模型",
+  "desc": "Stencil Cloud 上实时语音通话使用的模型；Codex 与自定义 live 端点各自使用自身模型"
+ },
  "live.voice": {
   "label": "实时语音",
-  "desc": "实时语音会话使用的音色（可填 ID 或名称）；留空时使用 ChatGPT 账号选择的语音（Stencil Cloud 默认为 marin）。Stencil Cloud 与自定义 live 端点可在配置中填写其他名称"
+  "desc": "实时语音会话使用的音色（可填 ID 或名称）；留空时使用 ChatGPT 账号选择的语音（Stencil Cloud 默认为 marin，Grok Voice 默认为 eve）。Stencil Cloud 与自定义 live 端点可在配置中填写其他名称；Grok Voice 遇到不支持的名称时会以 eve 发声"
  },
  "live.autoGain": {
   "label": "实时语音自动增益",
@@ -2135,6 +2139,10 @@
   "label": "单次 Spawn 最大 Effort",
   "desc": "task 工具的单次 spawn effort 提示或按调用指定模型允许的最大推理 effort；即使设为 max 也会排除 persistent 持续推理模式。"
  },
+ "task.capEffortAtParent": {
+  "label": "用父会话封顶子 agent Effort",
+  "desc": "限制子 agent 的思考强度不超过发起它的父会话：父会话的 thinking 等级会同时封顶子 agent 自身配置、effort 提示及后续调整（含 revive 恢复），父会话设为 off 时子 agent 也关闭思考；关闭此项则按子 agent 各自配置运行。用户显式传入的 `^model:level` 标签不受限制。"
+ },
  "task.disabledAgents": {
   "label": null,
   "desc": "按名称禁用的 subagent 列表。禁用后 task 工具描述中不再列出该 agent，spawn 前置校验会直接报错并提示可用列表，scout 的可用性检查（isScoutSpawnable）同样受控。可通过 /agents hub 管理。"
@@ -2728,8 +2736,8 @@
   "desc": "启用、禁用或连接工具与 MCP 服务器时是否立即刷新给模型（默认 false）。开启后每次变更都会改写已缓存的提示词前缀并导致下次请求破一次缓存；关闭则在提示词缓存仍热时暂缓变更并告知模型变动内容，待下次刷新、压缩或执行 /reload 时生效（提示词缓存不过期的模型始终立即生效）。"
  },
  "images.evictionStep": {
-  "label": "图片驱逐步长",
-  "desc": "当对话中的图片数量或总字节数超过 provider 上限时，按上限的该百分比批量丢弃最早的图片（默认 25）。步长越大越少改写已缓存前缀；设为 0 则仅删除超出部分，达到上限后每加一张新图都会破坏提示词缓存。"
+  "label": "图片与音频驱逐步长",
+  "desc": "当对话中的图片数量、图片总字节数或解码音频超过 provider 上限时，按上限的该百分比批量丢弃最早条目（默认 25）。步长越大越少改写已缓存前缀；设为 0 则仅删除超出部分，达到上限后每新加一张图片或一段录音都会破坏提示词缓存。"
  },
  "dev.perfSampling": {
   "label": "后台 CPU 采样",
@@ -2852,6 +2860,10 @@
   "label": "显示进度说明代替思考摘要",
   "desc": "显示模型在工具调用之间输出的简短进度说明，取代思考摘要（适用于 Claude Fable 5、Mythos 5.1+、Opus 5.5、Sonnet 5.5）。"
  },
+ "thinkingTitles": {
+  "label": "显示实时标题代替思考摘要",
+  "desc": "显示模型当前工作的简短实时标题，取代思考摘要（适用于 Anthropic API 上的 Claude 4 及以上模型；beta 功能，启用 HIPAA 的组织不可用）"
+ },
  "providers.anthropic.dumpRefusals": {
   "label": "保存被拒请求",
   "desc": "当 Claude 拒绝请求时，将该请求和拒绝前已流式输出的回复保存到 ~/.omp/logs/http-400-requests/（保留 7 天、总上限 64 MB），错误信息中会列出文件名；默认关闭。"
@@ -2883,6 +2895,10 @@
  "tools.approvalKeys": {
   "label": "审批快捷键",
   "desc": "用于响应审批弹窗的按键模式。strict 模式忽略 Enter 并将方向键留给编辑器，防止习惯性回车误批准、误拒绝或发出未写完的草稿；需用点击或批准键（Ctrl+Enter）批准，按 Esc 拒绝。"
+ },
+ "tools.agentCursorStyle": {
+  "label": "Agent 指针样式",
+  "desc": "Computer Use 与 Chrome Relay 操作时使用的指针箭头样式，独立于终端主题（可选 raster 或 umbra）"
  },
  "launch.ownerNotifications": {
   "label": null,
@@ -3232,6 +3248,9 @@
    },
    "app.ask.note": {
     "desc": "为高亮的 ask 选项添加或编辑备注"
+   },
+   "app.btw.fold": {
+    "desc": "折叠或展开最新一条 aside 插话或 /btw 笔记"
    },
    "app.btw.inject": {
     "desc": "把 /btw 答案的转向提示发送到主会话"
