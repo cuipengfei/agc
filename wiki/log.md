@@ -4563,3 +4563,7 @@
 - 写入 5 份新 raw、新建 4 篇 wiki、更新 `wiki/copilot-gateway/copilot-changelog-2026-12.md`（及两篇互链 `See Also`）与 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `772 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 限定 7 篇涉及文章复查：`8` 项 suspect（6 项为本次新建文章中的版本号 `See Also` 互链、自带引号术语或机制推断边界声明，2 项为 `frontier-coding-models-2026-12-comparison.md` 既有内容）、`0` evidence error、`0` unreferenced raw。
 - 凭据与格式：对 14 个新建及修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认与 `.gitleaks.toml` 规则），全部 `no leaks found`；`git diff --check -- raw wiki` 与 `raw`/`wiki` symlink 检查均无异常。
+
+## [2026-12-22] ingest | Agentic Awesome Skills（AAS）与上游溯源链
+- Disposition: New
+- Raw: raw/agent-tooling/2026-12-22-aas-and-antigravity-skills-audit.md
