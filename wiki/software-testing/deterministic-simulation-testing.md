@@ -181,3 +181,4 @@ assertTrue(ConsistencyChecker.check(history, LINEARIZABILITY, REGISTER));
 ## See Also
 
 - [Mutation testing、test oracle 与 invariant](mutation-testing-oracles-and-invariants.md)
+- [手造袖珍系统与实战工作坊清单（Building the Miniature）](../software-fundamentals-reading/build-your-own-miniature-systems.md) — 同出 Unmesh Joshi 之手的 ds-patterns-workshop 8 个袖珍系统与同类实战项目

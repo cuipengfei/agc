@@ -1,8 +1,8 @@
 # Gemini 4 隐式缓存：官方规则与四模型实测现状
 
-> Sources: Google AI Studio 文档, 2026-12-21; Google Cloud Documentation, 2026-12-18; Google Antigravity issue #1533, 2026-12-19; #1720, 2026-11-21; #2712, 2026-12-20; OMP issue #21722, 2026-12-04; OpenCode issue #73787, 2026-12-20; Google AI Developers Forum #201474, 2026-11-17; Sulat AI & Tech News, 2026-12-06; 本机 copilot-api 用量库, 2026-12-21
-> Raw: [Gemini 4 隐式缓存：官方规则、社区实测与本机观测摘录](../../raw/prompt-caching/2026-12-21-gemini-4-implicit-cache-status-and-rules.md)
-> Updated: 2026-12-21
+> Sources: Google AI Studio 文档, 2026-12-21; Google Cloud Documentation, 2026-12-18; Google Antigravity issue #1533, 2026-12-19; #1720, 2026-11-21; #2712, 2026-12-20; OMP issue #21722, 2026-12-04; OpenCode issue #73787, 2026-12-20; Google AI Developers Forum #201474, 2026-11-17; Sulat AI & Tech News, 2026-12-06; 本机 copilot-api 用量库, 2026-12-21; Google AI Studio 通知邮件（0.1x TPM）, 2026-12-22 采集; Google AI Studio rate-limits.md / gemini-4-neon.md, 2026-12-22
+> Raw: [Gemini 4 隐式缓存：官方规则、社区实测与本机观测摘录](../../raw/prompt-caching/2026-12-21-gemini-4-implicit-cache-status-and-rules.md); [Gemini 4 Neon 付费档隐式缓存 0.1x TPM 通知邮件与官方文档口径对照](../../raw/prompt-caching/2026-12-22-gemini-4-neon-0-1x-tpm-cache-limit.md)
+> Updated: 2026-12-22
 
 ## Overview
 
@@ -64,6 +64,19 @@ flowchart TD
 ## 本机观测
 
 本机 `copilot-api` 用量库里 `gemini-4-neon` 共 32 条记录（2026-12-18 至 2026-12-21），输入合计 689,552 tokens，缓存读取合计 3,474,621 tokens。首轮之后没有暖态归零；12 月 18 日是三处回退到早期前缀边界（42,129、43,977），随后一轮恢复；12 月 21 日的连续工具循环从 44,771 递增到 237,589，无掉零。样本很小，且未做请求前缀的字节级比对，只作为本机 Copilot 路径的观察。
+
+## Neon 付费档 0.1x TPM 限流变更（2026-12-22）
+
+Google AI Studio 通知邮件（主题 `Fewer 429s on Gemini 4 Neon: cached tokens now 0.1x TPM`）宣布：Gemini 4 Neon paid tiers 下，缓存命中输入 token 按 `0.1x` 计入 TPM，无需改代码，token 单价不变，标准价仍为输入 `$3.00`、缓存命中 `$0.15`、输出 `$15.00` / 1M tokens：`Effective TPM = Uncached input tokens + (0.1 × Cached input tokens)`。
+
+结合 Gemini 4 固定按未缓存重算末尾 `2,050` tokens 的尾窗规则，实际省下的 TPM 倍率随总上下文增大而上升。邮件示例中 90% 命中时约省 5x：`10 + 0.1 × 90 = 19`，即 100/19 ≈ 5.26x。按尾窗 `2,050` tokens 估算，总输入 10K 时未缓存 2,050、命中 7,950，等效 `2,845`，约省 3.5x；总输入 50K 时等效 `6,845`，约省 7.3x；总输入 100K 时等效 `11,845`，约省 8.4x。
+
+> **Status: Disputed**
+> 邮件正文称 `0.1x` 已在 Gemini API 自动生效，但 2026-12-22 直读官方 https://aistudio.google.com/docs/rate-limits.md（第 70–71 行）仍写明 `standard tokens per minute (TPM) limits count cached input tokens at a 1:1 ratio toward total input tokens.`，文档尚未同步。
+
+- 只放宽 TPM，不改 RPM、滚动 10 分钟 spend-based rate limit（Tier 1 `$10`、Tier 2 `$200`、Tier 3 `$200`，缓存命中已按折扣价计入）或月度账单上限（Tier 1 `$250`）。
+- 适用于 Gemini Developer API paid tier，含绑定付费账单后用 AI Pro 每月 `$10` credits 抵扣的 paid API key；仅放宽每分钟并发上限，不增加可用金额。不适用于 AI Studio 网页每日池、Gemini 应用池或 `agy`（Antigravity 容量队列）。
+- 若发生前文所述的隐式缓存掉零，该轮仍按 100% 未缓存输入扣 TPM，调高并发时需留余量。
 
 ## 实用建议
 

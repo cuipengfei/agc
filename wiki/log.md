@@ -4486,3 +4486,29 @@
 - Disposition: New; Update
 - Raw: raw/tokscale/2026-12-21-gemini-4-neon-cost-audit-and-web-proxy-usage.md
 - Updated: tokscale provider_overrides 补价与未上架模型口径
+
+## [2026-12-22] ingest | 手造袖珍系统与实战工作坊清单（Building the Miniature）
+- Disposition: New; Update
+- Raw: raw/software-fundamentals-reading/2026-12-22-build-your-own-miniature-systems-and-workshops.md
+- Updated: Deterministic Simulation Testing（确定性模拟测试）：单线程 Tick 驱动与故障重放
+
+## [2026-12-22] ingest | Gemini 4 隐式缓存：官方规则与四模型实测现状
+- Disposition: Update; Disputed
+- Raw: raw/prompt-caching/2026-12-22-gemini-4-neon-0-1x-tpm-cache-limit.md
+
+## [2026-12-22] ingest | Fowler Rishikesh 闭门会笔记：Agentic Engineering 的工程争议与小样本观察
+- Disposition: New
+- Raw: raw/harness-engineering/2026-12-22-fowler-fragments-2026-12-21-and-expert-generalists.md
+
+## [2026-12-22] ingest | 信息质量、压缩力与 AI 时代的阅读训练
+- Disposition: New
+- Raw: raw/software-fundamentals-reading/2026-12-22-gurwinder-most-enlightening-words-babel.md
+
+## [2026-12-22] ingest | Elad Gil《AI 10X in 2027》：指数加速、鸿沟与投资视角
+- Disposition: New
+- Raw: raw/ai-coding-agents/2026-12-22-elad-gil-ai-10x-in-2027.md
+
+## [2026-12-22] lint | 766 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 5 份新 raw（其中 `2026-12-22-gemini-4-neon-0-1x-tpm-cached-tokens.md` 因命中 `.gitignore` `*token*` 规则改名为 `2026-12-22-gemini-4-neon-0-1x-tpm-cache-limit.md` 并同步更新链接）、新建 4 篇 wiki、更新 2 篇旧 wiki 与 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `766 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；随后补齐 MIT 6.1810 (xv6) 与 OSTEP 摘录并重跑检查
+- 限定 6 篇涉及文章复查：`19` 项 suspect（经对照 raw 为日期元数据、派生倍率或既有内容，无新增事实偏差）、`0` evidence error、`0` unreferenced raw。
+- 凭据与格式：对 11 个新建及正文修改文件逐文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖 gitleaks 默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（邮件收件邮箱已脱敏为 `<EMAIL>`）；`git diff --check -- raw wiki` 与 `find raw wiki -type l -print` 均无输出；补丁后对 3 个修改文件复跑 gitleaks 均无泄漏
