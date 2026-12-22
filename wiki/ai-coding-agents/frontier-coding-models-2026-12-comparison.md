@@ -59,3 +59,4 @@
 - [GPT-6 Luna 与 Sol 三宿主接入记录](../copilot-gateway/gpt-6-luna-sol-config.md)
 - [面向 Agent 的语言演化与人类代码审美分裂](../software-factory/agent-native-languages-and-human-code-schism.md)
 - [Gemini Helium：代际定位、性能权衡与本机 OMP 渠道状态](gemini-helium-positioning-and-channels.md)
+- [GPT-Ada：OpenAI Voyager 邀测模型定位、6.x 代际归属与安全权衡](gpt-ada-voyager-profile-and-safety-tradeoffs.md)

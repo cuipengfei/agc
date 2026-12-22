@@ -4512,3 +4512,28 @@
 - 写入 5 份新 raw（其中 `2026-12-22-gemini-4-neon-0-1x-tpm-cached-tokens.md` 因命中 `.gitignore` `*token*` 规则改名为 `2026-12-22-gemini-4-neon-0-1x-tpm-cache-limit.md` 并同步更新链接）、新建 4 篇 wiki、更新 2 篇旧 wiki 与 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `766 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；随后补齐 MIT 6.1810 (xv6) 与 OSTEP 摘录并重跑检查
 - 限定 6 篇涉及文章复查：`19` 项 suspect（经对照 raw 为日期元数据、派生倍率或既有内容，无新增事实偏差）、`0` evidence error、`0` unreferenced raw。
 - 凭据与格式：对 11 个新建及正文修改文件逐文件运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖 gitleaks 默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（邮件收件邮箱已脱敏为 `<EMAIL>`）；`git diff --check -- raw wiki` 与 `find raw wiki -type l -print` 均无输出；补丁后对 3 个修改文件复跑 gitleaks 均无泄漏
+
+## [2026-12-22] ingest | OMP 19.8.7–19.8.9 版本综述：Claude 5.6、Grok Voice 3.0、Model Instructions 与多路修复
+- Disposition: New
+- Raw: raw/omp/2026-12-22-omp-release-19-8-7-to-19-8-9.md
+
+## [2026-12-22] ingest | OMP 19.8.9 配置与交互面变化（相对 19.8.6）
+- Disposition: New
+- Raw: raw/omp-config/2026-12-22-omp-19-8-9-config-delta-and-consumers.md
+
+## [2026-12-22] ingest | GitHub Copilot 2026 年 12 月 Changelog 与周边定价动态
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-22-info-tracker-run-and-copilot-changelog.md
+
+## [2026-12-22] ingest | GPT-Ada：OpenAI Voyager 邀测模型定位、6.x 代际归属与安全权衡
+- Disposition: New
+- Raw: raw/ai-coding-agents/2026-12-22-gpt-ada-voyager-and-system-card.md
+
+## [2026-12-22] ingest | LLM 外部生产护栏（AI Guardrails）：机制分界与主流平台工具对照
+- Disposition: New
+- Raw: raw/agent-tooling/2026-12-22-llm-guardrails-platforms-and-production-safeguards.md
+
+## [2026-12-22] lint | 772 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 5 份新 raw、新建 4 篇 wiki、更新 `wiki/copilot-gateway/copilot-changelog-2026-12.md`（及两篇互链 `See Also`）与 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `772 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 限定 7 篇涉及文章复查：`8` 项 suspect（6 项为本次新建文章中的版本号 `See Also` 互链、自带引号术语或机制推断边界声明，2 项为 `frontier-coding-models-2026-12-comparison.md` 既有内容）、`0` evidence error、`0` unreferenced raw。
+- 凭据与格式：对 14 个新建及修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认与 `.gitleaks.toml` 规则），全部 `no leaks found`；`git diff --check -- raw wiki` 与 `raw`/`wiki` symlink 检查均无异常。
