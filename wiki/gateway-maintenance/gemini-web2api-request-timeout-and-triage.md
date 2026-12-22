@@ -2,7 +2,7 @@
 
 > Sources: 本机 `gemini-web2api-go` 请求数据库、journal、OMP 日志、Windows 电源事件与 `gemini-web2api-go` `v4.37.0` 源码只读核验，2026-12-20；`bogdanfinn/tls-client@v1.14.0` 与 `bogdanfinn/fhttp@v0.6.8` 源码直读，2026-12-20
 > Raw: [Gemini Web2API：180 秒总超时、跨重试累计耗时与两类 context deadline exceeded 分诊实测（2026-12-20）](../../raw/ai-coding-agents/2026-12-20-gemini-web2api-request-timeout-and-long-tail-audit.md)
-> Updated: 2026-12-20
+> Updated: 2026-12-22
 
 ## Overview
 
@@ -95,3 +95,4 @@ journal 起止时间逐条印证：#1981 从 19:43:15 到 19:46:45、#1959 从 0
 - [OMP HTTP 首事件与首输出的计时边界](../omp-config/http-first-output-deadline.md) — `streamFirstEventTimeoutSeconds` 的通用语义
 - [本机链路的超时预算：OMP、Headroom 与 copilot-api](../copilot-gateway/local-hop-timeout-budget.md) — 其他链路层的超时取值与分界
 - [Gemini Web2API 本地 IP Slot 限流与 RPH 80 依据](gemini-web2api-rate-limit-and-ip-slots.md) — 排除本地 429 限流后的 502 归因
+- [Gemini Web2API：tool_call 围栏外尾随杂字、服务端续接自污染与 502/修复重试双守卫绕过](gemini-web2api-tool-fence-trailing-text-and-guard-bypass.md) — 同套 v4.37.0 代理在提示词级 tool_call 围栏与服务端续接下的尾随杂字放大及双守卫绕过机制

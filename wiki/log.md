@@ -4567,3 +4567,10 @@
 ## [2026-12-22] ingest | Agentic Awesome Skills（AAS）与上游溯源链
 - Disposition: New
 - Raw: raw/agent-tooling/2026-12-22-aas-and-antigravity-skills-audit.md
+
+## [2026-12-22] ingest | Gemini Web2API：tool_call 围栏外尾随杂字、服务端续接自污染与 502/修复重试双守卫绕过
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-22-gemini-web2api-tool-fence-trailing-text-and-guard-bypass.md
+- New: wiki/gateway-maintenance/gemini-web2api-tool-fence-trailing-text-and-guard-bypass.md
+- Updated: wiki/gateway-maintenance/gemini-web2api-request-timeout-and-triage.md (See Also 互链与 Updated 刷新)
+- Updated: wiki/ai-coding-agents/gemini-web-reverse-proxy-ecosystem.md (代码块派工具调用风险交叉引用、Raw/Sources 补充、See Also 与 Updated 刷新)
