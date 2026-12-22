@@ -298,14 +298,14 @@
       "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "diagram-design": {
-      "commit": "ff5f21a83c6d9376c111024d0fa8f375c01627fd",
+      "commit": "70eafe3b5ab4637a3a6fb6a18b5dc1d4f961c3bc",
       "installedAt": "2026-09-07T13:20:44.395Z",
-      "skillFolderHash": "777bc461ae5ca0162dd9e59c18132eef073acb95",
+      "skillFolderHash": "0a7d62674bc6039c58fe6ab7c8f51df0d7ae6677",
       "skillPath": "skills/diagram-design/SKILL.md",
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "updatedAt": "2026-12-19T03:41:09.472Z"
+      "updatedAt": "2026-12-22T14:05:18.215Z"
     },
     "domain-modeling": {
       "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
@@ -376,14 +376,14 @@
       "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "find-skills": {
-      "commit": "fc7f47a439e808f8323568e087a320782e0cdf88",
+      "commit": "248fea646fa7fdc2ebee05b7c083550047bc884b",
       "installedAt": "2026-04-29T15:53:34.901Z",
-      "skillFolderHash": "0608b9862f6392aae590a5c5fc936dd76c7206ad",
+      "skillFolderHash": "6cb366873ddff7901347c9518a34e9c0a828eaa0",
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/skills.git",
-      "updatedAt": "2026-12-21T02:30:52.147Z"
+      "updatedAt": "2026-12-22T14:05:18.251Z"
     },
     "fuck": {
       "installedAt": "2026-07-25T10:29:35.657Z",
