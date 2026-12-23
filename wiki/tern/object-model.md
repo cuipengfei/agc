@@ -1,8 +1,8 @@
 # Tern 对象模型：包含关系、数量与生命周期
 
-> Sources: Stencil official Tern documentation, 2026-10-20; Tern 0.9.4 (b9ef74c) binary strings and local process inspection, 2026-10-20
-> Raw: [Concepts、Guides、Reference、Examples 官方摘录](../../raw/tern/2026-10-20-official-docs-concepts-guides-reference.md); [Surface Protocol 章节官方摘录](../../raw/tern/2026-10-20-official-docs-protocol-chapter.md); [Scripts、Elements、Styles 官方摘录](../../raw/tern/2026-10-20-official-docs-scripts-elements-styles.md); [设置 Schema 二进制字符串摘录](../../raw/tern/2026-10-20-settings-schema-from-binary-strings.md)
-> Updated: 2026-10-20
+> Sources: Stencil official Tern documentation, 2026-10-20; Tern 0.9.4 (b9ef74c) binary strings and local process inspection, 2026-10-20; https://github.com/stencil-hq/tern (main commit 8055aad39be577abc82a0d5f1499d32e30988629) 与本机 tern 1.0.2 (2d7f515) 核实, 2026-12-23
+> Raw: [Concepts、Guides、Reference、Examples 官方摘录](../../raw/tern/2026-10-20-official-docs-concepts-guides-reference.md); [Surface Protocol 章节官方摘录](../../raw/tern/2026-10-20-official-docs-protocol-chapter.md); [Scripts、Elements、Styles 官方摘录](../../raw/tern/2026-10-20-official-docs-scripts-elements-styles.md); [设置 Schema 二进制字符串摘录](../../raw/tern/2026-10-20-settings-schema-from-binary-strings.md); [Tern 开源仓库（main 8055aad / 1.0.3）功能、配置、概念与 UI 布局源码摘录](../../raw/tern/2026-12-23-tern-open-source-features-configs-concepts-layouts.md); [uv-bun 接入 Tern 自动热切更新器与 1.0.2 真实 Dogfood 验收](../../raw/tern/2026-12-23-uv-bun-tern-updater-and-1-0-2-dogfood.md)
+> Updated: 2026-12-23
 
 ## Overview
 
@@ -107,7 +107,23 @@ session 存在双重表述。官方 glossary 定义为窗口内的命名 tab 组
 
 另一处待验证：本地 strings 中 Layout 枚举尾部出现 "Whether its tab bar shows each tab's Deck icon: Rail and Studio do, Float and Tiles name tabs in text alone"，说明 Deck icon 是标签栏上的图标且随布局开关；同时脚本章节 pip 状态里有 `deck` is `whole`, `peek` or `hidden`。字符串表中的 "Deck tile" 未能在任何 raw 中逐字检到，Deck icon/Deck tile 与 pip 页的 deck 是否为同一概念，标注未验证。
 
+> **Status: Outdated** (2026-12-23)
+> 上述 `Deck icon` 未验证项已由开源源码 `app/tern/src/view/deck.rs:1-40` 核实结案：`Deck icon` 是 Tab 图标组件，将当前 Tab 内最多 3 个 pane 的程序图标（聚焦叶节点在前，后方最多再露 2 张卡）按顶层分屏方向（横分 `.row` 向右露、纵分 `.col` 向上露）叠成小卡组，每张卡独立携带对应 pane 的状态角标 `Mark`；纯文字标签页则在标题前以扁平单色图标列示各块。
+
+## 四层用户心智框架与术语对照（2026-12-23 开源源码补充）
+
+从使用者认知出发，Tern 的概念按四层依次递进：
+
+1. **进程归属层**：`Host` 与每用户单进程 `Session Daemon` 持有全部 pane 进程与权威屏幕；桌面窗口、手机与 Web 浏览器标签页都是附着其上的 `Window / Replica`（各自以 `Window key` `""`、`"2"`… 标识，本地持有焦点、滚动、折叠与界面布局）。
+2. **空间层级层**：`Window -> Session（源码内部结构为 app.session.spaces，即 Space） -> Tab（持分屏树与 Deck icon） -> Block（Pane）`。Shell 与 Agent chat、File、Git、Browser 等 13 种以上内置块及插件块均属平级 `Block`。
+3. **画面增强与双半部层**：支持 TSP 的程序在 pane 中绘制 `Surface`（`main`/`dock`/`layer` 三区）；被命令 glob 认领的 shell 命令输出成为 `Lens block`。Luau 插件按状态归属分为跑在 daemon worker 的 `host.luau` 与跑在窗口 UI 线程的 `window.luau`（Web 端不运行 Lua，只消费 host Catalog）。
+4. **动态调度层**：`Stage` 为当前 Tab 主分屏区；`Park pile`（`⌃⇧↓` 停放、`⌃⇧↑` 按 `needs you`/`done`/`failed`/`working`/`idle` 五列摊牌）收起暂不查看但继续运行的块（本机 `tern 1.0.2 (2d7f515)` 的 `tern ls --json` 已在 session 级输出 `['id', 'name', 'shown', 'tabs', 'parked']`）；`PiP`（`⌃⌘P`）浮置任意块；`Peek at tabs`（`⌃⌥↓`）与 `Mission Control`（`⌃⌥↑`）提供临时总览；`Attention / Inbox / Summon` 统一承接审批、提问与失败通知。
+
+与 Herdr 的术语辨析：Herdr 侧栏的 `Workspace` 在 Tern 中对应 **`Session`（`Space`）**；Tern 官方文档（`docs/src/reference/glossary.md`、`docs/src/guides/layout.md`）中的 **`Workspace`** 专指插件用 `cx.layout:tab(spec)` 声明式打开的一整套预设分屏标签页模板。
+
 ## See Also
 
+- [Tern 开源版功能全景与界面布局图谱](open-source-features-and-ui-layouts.md)
+- [Tern 设置项全集](settings-schema.md)
 - [Tern 官方文档地图](official-docs-map.md)
 - [Tern 插件架构与平台边界](plugin-architecture.md)

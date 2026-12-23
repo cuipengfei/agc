@@ -1,12 +1,15 @@
 # Tern 设置项全集
 
-> Sources: 本机 tern 0.9.4 (b9ef74c) 二进制 strings 提取， 2026-10-20
-> Raw: [Tern 设置 Schema：二进制内嵌结构体源码摘录](../../raw/tern/2026-10-20-settings-schema-from-binary-strings.md)
-> Updated: 2026-10-20
+> Sources: 本机 tern 0.9.4 (b9ef74c) 二进制 strings 提取，2026-10-20；`https://github.com/stencil-hq/tern`（`main` 分支 commit `8055aad39be577abc82a0d5f1499d32e30988629`，`CHANGELOG.md` 含 `1.0.3`）源码直读，2026-12-23
+> Raw: [Tern 设置 Schema：二进制内嵌结构体源码摘录](../../raw/tern/2026-10-20-settings-schema-from-binary-strings.md); [Tern 开源仓库（main 8055aad / 1.0.3）功能、配置、概念与 UI 布局源码摘录](../../raw/tern/2026-12-23-tern-open-source-features-configs-concepts-layouts.md)
+> Updated: 2026-12-23
 
 ## 存储机制与本机状态
 
 原生实现把设置写入配置目录下的 `settings.json`（Linux 默认 `~/.config/tern`，`TERN_CONFIG_DIR` 可改），文件只保存与默认值有差异的项。Web 端设置在浏览器 localStorage，键名同为 `settings.json`，按 origin 隔离；存储细节与排查方法见 [Tern 设置存储位置](settings-storage.md)。本机 2026-10-20 时 `~/.config/tern/` 下无 `settings.json`，即全部默认。以下字段全集来自本机二进制 `tern 0.9.4 (b9ef74c)`（`tern --version` 实测）。
+
+> **Status: Outdated** (2026-12-23)
+> 上述 `0.9.4` 二进制 `strings` 基线已被开源源码（`main` commit `8055aad` / `1.0.3`）更新取代：新增设备本地瞬态状态文件 `state.json`、`access.toml` 远程策略与 `Viewer`/`Host`/`Both` 远程归属机制，`Layout` 增至五种（新增 `Dock`），原 `status_bar`/`dim_unfocused`/`surface_fold`/`expand_thoughts` 等 8 个旧根键进入 `RETIRED` 迁移退役清单，并新增 `widgets`、`background`（`1.0.3`）、`command_blocks`（`1.0.3`）、`agent_inspector`（`1.0.3`）、`lsp`、`disasm`（`main`）与 `hibernate`（`main`）等配置项。下文保留 `0.9.4` 历史记录，并在末尾补充开源 `main`/`1.0.3` 全量分层与增量对照。
 
 ## 提取方法
 
@@ -213,7 +216,38 @@
 
 secure 系列里 `auto_secure_input` 与 `secure_keyboard_entry` 标注 macOS，`secure_input_indication` 未附注释。`clawdi` 是桌面宠物，默认关闭。
 
+## 开源版配置分层与增量全集（2026-12-23，`main` `8055aad` / `1.0.3`）
+
+### 配置文件分层与环境变量
+
+- **`settings.json`**：位于 `$TERN_CONFIG_DIR` 或平台配置目录（Linux 默认 `~/.config/tern/settings.json`；Web 端在 `localStorage["settings.json"]`），只存不同于默认值的字段（`Settings::changes`）。
+- **`state.json`**（`app/tern/src/settings/ui_state.rs`）：设备本地 UI 瞬态状态（Linux `$XDG_STATE_HOME/tern/state.json` 即 `~/.local/state/tern/state.json`，macOS `~/Library/Application Support/Tern/state.json`，Windows `%LOCALAPPDATA%\Tern\state.json`；设置 `TERN_CONFIG_DIR` 时与 `settings.json` 同目录）。首次加载时自动从旧 `settings.json` 迁出顶层 `tabs_width`、`widgets_hidden`、`prefs_width`、`inspector_width`、`park_pile`、`park_pile_size`，以及 `file_tree`（`open`/`width`/`sort`/`descending`）、`git`（11 个栏宽与 diff 视图状态键）、`sqlite`（7 个目录/最近/分屏/绘图状态键），避免拖动栏宽污染 dotfiles。
+- **`access.toml`**（`app/tern/src/daemon/remote/access.rs`、`lib/net/src/policy.rs`）：远程服务访问策略（系统级 `/etc/tern/access.toml`），含 `pam`（`required` 默认 / `optional`）与远程 browser 块转发策略 `forward`（`any` 默认 / `private` / `local` / `off`），未知键即报错。
+- **扩展目录与环境变量**：`<config>/plugins/`、`themes/`、`syntaxes/`；环境变量含 `TERN_CONFIG_DIR`、`TERN_DAEMON_SOCKET`、`TERN_AUTH_URL`（默认 `https://auth.stencil.so`）、`TERN_BUILD_URL`（默认 `https://build.stencil.so`）、`STENCIL_GPU_API`、`STENCIL_TRACE=1`、`STENCIL_PERF`、`TERN_TSP=0`、`TERN_CRASH_REPORTS=0|1`、`TERN_BACKGROUND_PROFILING=0|1`。
+
+### 远程双端归属（`app/tern/src/settings/side.rs`）
+
+- **`Side::VIEWER`（默认，无 `#[side]` 标注）**：随当前查看窗口生效（外观、主题、字体、布局、键位、聊天样式、提示符与表面外观等）。
+- **`Side::HOST`（`#[side(host)]`）**：随运行程序的宿主机生效，包括 `shell`、`start_folder`、`share_sessions`、`tray_icon`、`private_hosts`、`agents.auto_acp`/`keep_tui`/`custom`/`mcp`/`show_claude_thinking`/`whats_new`/`own_tools`，以及 `hibernate.enabled`/`idle_minutes`/`visible_idle_minutes`/`min_rss_mb`/`lazy_restore`。
+- **`Side::BOTH`（`#[side(host | viewer)]`）**：每台机器各自生效，包括 `plugins`、`plugins_disabled`、`plugin_grants`、`auto_update`、`update_tools`、`crash_reports`、`background_profiling`。
+
+### 相对 `0.9.4` 的主要变更与新增子结构
+
+- **退役旧键（`RETIRED`）**：`status_bar`（由可编排的 `widgets` + `widget_look` 替代）、`dim_unfocused`（由 `unfocused_dim` 默认 `20` 替代）、`surface_fold`、`surface_fold_reasoning`、`expand_thoughts`（由 `surface_fold_work = true`、`surface_fold_finished = false`、`surface_fold_thinking = false`、`surface_thought_lines = 1` 替代）、`chat_work`、`chat_thinking`、`bell_ripple`（由 `ripples = Subtle` 替代）。
+- **五大 `Layout` 枚举（`app/tern/src/settings/layout.rs`）**：在 `Rail`、`Float`、`Tiles`（默认）、`Studio` 之外新增 `Dock`（底部居中胶囊容纳 session、tabs 与命令输入框，命令面板向上展开）。`Layout::tab_icons` 仅 `Rail` 与 `Studio` 显示 Deck icon。
+- **新增顶层键代表**：`language`（`Auto`，43 语种）、`tab_slide`（`true`）、`tabs_resizable`、`tabs_width`（竖向默认 `236` px、Rail 默认 `212` px，范围 `212`–`560` px）、`wheel_tabs`、`global_tab_numbers`、`tab_activity`、`focus_edge`（`stop`/`tab`/`wrap`）、`focus_enters_files`（`true`）、`focus_follows_mouse`、`program_icons`、`widgets`、`widget_look`（`plain`/`pills`/`outline`/`divided`）、`balance_splits`、`pane_opacity`、`glass_frost`（`50`）、`pane_gap`/`edge_gap`（上限 `20` px）、`adjust_cell_width`、`font_thicken`、`font_thicken_strength`、`padding_x`/`padding_y`（`10`）、`lenses_disabled`、`command_blocks`（`1.0.3`，`false`）、`fold_output_lines`、`plugin_grants`、`chat_autocorrect`（`true`）、`surface_md_colors`、`surface_wrap`（`true`）、`context_bar`（`true`）、`agents_tray`（`true`）、`agent_inspector`（`1.0.3`，`false`）、`keep_composer_open`、`chat_width`、`welcome_intro`、`program_settings`（`Window`/`Sheet`）、`new_splits`（`auto`/`right`/`below`）、`close_empty_sessions`（`true`）、`tray_icon`（`true`）、`host_notices`（`true`）、`quiet_hosts`、`private_hosts`、`update_tools`（`true`）、`whats_new`（`true`）、`crash_reports`（`true`）、`background_profiling`（`false`）、`frame_rate`（`display`/`120`/`60`/`30`）、`opengl`（`false`）、`frames_queued` 上限明确为 `MAX_FRAMES_QUEUED = 3`、`browser_data`/`browser_agent_data`/`browser_profiles`/`browser_close_on_open`/`remote_localhost`/`github_links`、`middle_paste`、`right_click`（`1.0.3`）、`pinch_zoom`（`true`）、`scrollbar`、`crt_power_off`、`live_input`/`live_output`/`live_echo_cancellation`/`live_noise_suppression`/`live_auto_gain`、`omp_dir`、`push_gateway`、`key_row`/`extra_keys`、`quick_hotkey`/`quick_style`（`drop`/`summon`）/`quick_autohide`（`true`）。
+- **新增或扩展子结构**：
+  - `color_adjustments`：7 项窗口级调色（`brightness`、`luminance`、`contrast`、`gamma = 100`、`saturation`、`vibrance`、`warmth`）。
+  - `background`（`1.0.3`）：桌面终端背景图片/GIF/视频或目录轮播（`source`、`opacity = 20`、`interval = 15`、`shuffle = true`、`crossfade = true`、`fade_ms = 1400`）。
+  - `lsp`：`enabled = true`、`inlay_hints`/`semantic_tokens`/`hover`/`completion`/`diagnostics`/`signature_help`（默认全开）、`idle_timeout_secs = 60`（上限 `3600`）、`custom_commands`、`servers`。
+  - `files` 扩展：独立 `font_size = 13`、`line_height = 150`、`font_thicken = 105`、`math_input` 与 5 项公式分隔符、`line_number_mode = absolute`、`sticky_scroll = true`、`font_ligatures = true`、`minimap`、`rulers`、`render_whitespace = selection`、`git_blame_inline`/`gutter`、`languages` 按语言覆盖、`structured`/`online`、`format_on_save`/`formatters`、`edit_predictions*`、`vim_mode`。
+  - `disasm`（`main`）：`open_executables = true`、`backend = auto`、IDA/Ghidra/Binary Ninja 路径配置、`auto_provision_ghidra = true`、`share_agent_store = true`、`default_view = linear`/`graph`、`split_pseudocode = true`、`show_bytes = true`、`demangle_names = true`。
+  - `hibernate`（`main` 实验性）：`enabled = false`、`idle_minutes = 15`、`visible_idle_minutes = 45`、`min_rss_mb = 100`、`wake_on_type = true`、`lazy_restore = true`。
+  - `agents` 新增：`whats_new = true`、`notify_needs_attention = true`、`summon_needs_attention = false`、`notify_turn_finished = false`、`live_activity = true`。
+  - `file_tree` 新增：`sort = name`、`descending`、`view_tabs = true`（默认宽度 `256` px，范围 `180`–`560` px）。
+
 ## See Also
 
+- [Tern 开源版功能全景与界面布局图谱](open-source-features-and-ui-layouts.md)
 - [Tern 设置存储位置](settings-storage.md)
 - [Tern 对象模型](object-model.md)

@@ -1,8 +1,8 @@
 # Herdr 与 Tern：agent 侧栏与对象层级
 
-> Sources: Herdr 0.9.5 官方 Concepts/CLI 文档与本机 CLI/config, 2026-11-22; Tern 官方 SDK 文档与 0.9.30 Web 观察, 2026-11-22
-> Raw: [Herdr 0.9.5 与 Tern 0.9.30：对象层级与 agent 侧栏](../../raw/terminal-multiplexers/2026-11-22-herdr-tern-agent-sidebar.md); [跨虚拟桌面的 agent 状态浮窗](../../raw/wsl-windows/2026-11-30-cross-desktop-agent-status-overlay.md)
-> Updated: 2026-11-30
+> Sources: Herdr 0.9.5 官方 Concepts/CLI 文档与本机 CLI/config, 2026-11-22; Tern 官方 SDK 文档与 0.9.30 Web 观察, 2026-11-22; https://github.com/stencil-hq/tern (main commit 8055aad39be577abc82a0d5f1499d32e30988629) 与仓内 herdr/config.toml 布局源码核实, 2026-12-23
+> Raw: [Herdr 0.9.5 与 Tern 0.9.30：对象层级与 agent 侧栏](../../raw/terminal-multiplexers/2026-11-22-herdr-tern-agent-sidebar.md); [跨虚拟桌面的 agent 状态浮窗](../../raw/wsl-windows/2026-11-30-cross-desktop-agent-status-overlay.md); [Tern 开源仓库（main 8055aad / 1.0.3）功能、配置、概念与 UI 布局源码摘录](../../raw/tern/2026-12-23-tern-open-source-features-configs-concepts-layouts.md)
+> Updated: 2026-12-23
 
 ## Overview
 
@@ -70,8 +70,21 @@ attention inbox 收集需要处理的提醒，可以跳到对应条目。它只�
 | 保留分屏，使用 Peek、Mission Control 或 attention inbox | 不改变现有布局；临时查看总览，或集中处理等待与完成事项 | 临时总览不会常驻；inbox 只包含提醒，没有全部 agent 列表 |
 | 修改 Tern Web 增加 Agents 侧栏 | 可以实现逐 agent 列表、状态与点击定位 | 需要 Tern Web 界面源码；Web 不运行 Lua 窗口插件 |
 
+## 双导航栏互斥机制（2026-12-23 开源源码核实）
+
+除上述侧栏浏览单位差异（Herdr 另有逐 agent 列表）外，两者在工作区与横向 tab 栏的组合能力上也存在结构差异：
+
+- **Herdr**：左侧常驻 `Spaces`（workspace）与 `Agents` 面板，同时在顶部或底部保留独立横向 tab 栏（本仓 `herdr/config.toml` 为 `tab_bar_position = "bottom"`、`hide_tab_bar_when_single_tab = false`），左选 workspace、上/下切横向 tab 两套导航正交并存。
+- **Tern**：数据模型同样有 `Session（app.session.spaces） -> Tab -> Block` 三层，并具备 `Tiles`、`Rail`、`Float`、`Studio`、`Dock` 五大外框布局，但横向 tab 栏与左侧 session/tab 竖栏在源码中互斥：
+  - `app/tern/styles/tabs-layout.css:35-51`：切到 `Vertical`（`html.tabs-v`，`⇧⌘S`）启用左侧 `#sidebar` 展示跨主机/跨 session 两级 tab 树时，直接执行 `.tb-tabs { display: none; }` 隐藏横向 tab 列表；`app/tern/src/view/vtabs.rs:3-26` 确认 `Float`、`Tiles`、`Studio`、`Dock` 均只保留原栏工具按钮。
+  - `app/tern/src/view/sidebar.rs:5`：`#sidebar` 仅在 `html.tabs-v` 下显示。
+  - `app/tern/src/view/sessions.rs:101-106`：横向模式下没有常驻左栏，只在 tab 栏首部放单个 Session 按钮 `#tn-session-tab`（点开或按 `⌃⌘K` 进切换弹窗），且单 session 时（`app.session.spaces.len() == 1 && !super::vtabs::vertical(app)`）该按钮自动隐藏；`Rail` 布局本身即为左侧单 session 竖列、无顶栏。
+
+因此原版 Tern 无法单靠配置或插件同时呈现「左侧常驻 Workspace 列表 + 顶/底部横向 Tab 条」，详细五布局与四维 UI 选项见 [Tern 开源版功能全景与界面布局图谱](../tern/open-source-features-and-ui-layouts.md)。
+
 ## See Also
 
+- [Tern 开源版功能全景与界面布局图谱](../tern/open-source-features-and-ui-layouts.md)
 - [跨虚拟桌面的 agent 状态浮窗](../wsl-windows/cross-desktop-agent-status-overlay.md)
 - [Tern 对象模型：包含关系、数量与生命周期](../tern/object-model.md)
 - [Tern 插件架构与平台边界](../tern/plugin-architecture.md)

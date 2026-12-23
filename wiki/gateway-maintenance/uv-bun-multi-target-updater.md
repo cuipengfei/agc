@@ -76,6 +76,7 @@ systemd `Type=simple` 会在进程完成 exec 前就报 active，此时 `/proc/<
 
 ## See Also
 
+- [Tern 升级辅助工具与验收边界](../tern/maintenance-toolkit.md) — `uv-bun` 接入 Tern 官方签名校验与 `tern restart --json` 原地热切更新路径
 - [Gemini Web2API：WSL2 休眠唤醒后的半开 HTTP/2 连续 502 与上游 Issue #182](gemini-web2api-sleep-wake-stale-http2-502.md) — 在 v4.37.0 上排查半开 HTTP/2 连接超时并发现二进制与源码树版本分叉的现场记录
 - [Gemini Web2API：Windows Chrome Cookie 自动同步与恢复](gemini-web2api-chrome-cookie-sync.md) — 8083 服务的 Cookie 同步扩展与 v4.37.0 上游扩展对照
 - [AIStudio2API 的账户状态与 Windows 远程续签](../ai-coding-agents/aistudio2api-account-state-and-pairing.md) — Windows 客户端的职责边界

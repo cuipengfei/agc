@@ -4626,3 +4626,19 @@
 ## [2026-12-23] lint | 773 fidelity suspect(s), 0 evidence error(s), 1 unreferenced raw file(s)（并发会话 raw 未引用）
 - 本次入库 6 份新 `raw/`、新建 2 篇 `wiki/` 并更新 6 篇既有 `wiki/` 与 `wiki/index.md`、`wiki/log.md` 后，运行 `bash tools/wiki-check/check.sh`：全库 `773 fidelity suspect(s)`、`0 evidence error(s)`、`1 unreferenced raw file(s)`。其中唯一的 `unreferenced raw` 为并发会话新写入的 `raw/tern/2026-12-23-uv-bun-tern-updater-and-1-0-2-dogfood.md`（非本次会话产物，未代为处理）；本次 6 份新 `raw/` 均被本次文章 `Raw` 字段引用。对本次涉及的 8 篇 `wiki/` 文章定向运行 `check_evidence.py` 为 `0 evidence error(s)`、`0 unreferenced raw file(s)`，剩余 9 项 `fidelity suspect` 均属已知假阳性类别（`5.6`/`19.8.7` 等模型与版本号、See Also 链接标题版本号、旧段落中落在旧 raw fenced code 里的日期、旧段落加粗短语），新写正文无未解释 suspect。
 - 凭据、格式与 Git 边界：对本次 6 份新 `raw/` 与 8 篇涉及 `wiki/`（共 14 个文件）运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>` 模式扫描（覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部返回 `0` 泄漏；未对大段旧文逐行人工通读，新写正文由本次写入且不含凭据。`git diff --check` 针对上述文件无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，新建/修改文章 H1 后 `Sources`/`Raw`/`Updated` 连续三行完整且全文无 `<br>`。未提交 Git（仓库规则要求用户明确要求才提交），并发会话在 `wiki/index.md`、`wiki/log.md` 中的未提交改动原样保留。
+
+## [2026-12-23] ingest | uv-bun 接入 Tern 自动热切更新器与 1.0.2 真实 Dogfood 验收
+- Disposition: Update
+- Raw: raw/tern/2026-12-23-uv-bun-tern-updater-and-1-0-2-dogfood.md
+- Updated: wiki/tern/maintenance-toolkit.md; wiki/gateway-maintenance/uv-bun-multi-target-updater.md (See Also 互链)
+
+## [2026-12-23] ingest | Tern 开源版功能全景、配置分层、用户心智与 UI 布局互斥核实
+- Disposition: New; Update
+- Raw: raw/tern/2026-12-23-tern-open-source-features-configs-concepts-layouts.md
+- New: wiki/tern/open-source-features-and-ui-layouts.md
+- Updated: wiki/tern/settings-schema.md; wiki/tern/object-model.md; wiki/terminal-multiplexers/herdr-tern-agent-sidebar.md
+
+## [2026-12-23] lint | 771 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 2 份新 `raw/tern/`、新建 `wiki/tern/open-source-features-and-ui-layouts.md`、更新 5 篇既有 wiki 文章（含 1 处纯 `See Also` 互链）并更新 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `771 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 定向运行 `python3 tools/wiki-check/check_evidence.py` 核对本次涉及的 6 篇 wiki 文章：`open-source-features-and-ui-layouts.md`、`herdr-tern-agent-sidebar.md`、`uv-bun-multi-target-updater.md` 均为 `0` suspect；其余 3 篇共 `18` 项 suspect 均属 2026-10/11 旧正文的既有项，本次新增内容 `0` suspect、`0` evidence error、`0` unreferenced raw。
+- 凭据与格式：对全部 10 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（未对大段旧文逐行通读，新写内容均已脱敏不含明文凭据）；`git diff --check` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，新建与修改正文不含 `<br>`。
