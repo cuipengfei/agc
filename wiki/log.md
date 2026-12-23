@@ -4652,3 +4652,14 @@
 - 凭据与格式：对新建与修改的 5 个文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描），全部 `no leaks found`（未逐行人工通读全部旧文）；`git diff --check` 无输出。本轮未改动 raw/wiki 的 symlink；未提交 Git。
 
 ## [2026-12-24] lint | 771 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+
+## [2026-12-24] ingest | openINTJ 架构剖析与工具输出原文验真横向对照
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-24-openintj-wechat-article-and-repo-source.md; raw/ai-coding-agents/2026-12-24-tool-output-grounding-and-stance-check-survey.md
+- New: wiki/ai-coding-agents/openintj-and-tool-output-grounding.md
+- Updated: AI Coding Agent 对比：真正独特优势（19 家）
+
+## [2026-12-24] lint | 771 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 2 份新 `raw/ai-coding-agents/`、新建 `wiki/ai-coding-agents/openintj-and-tool-output-grounding.md`、更新 `wiki/ai-coding-agents/4-agent-comparison.md` 与 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `771 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/ai-coding-agents/openintj-and-tool-output-grounding.md wiki/ai-coding-agents/4-agent-comparison.md`：`openintj-and-tool-output-grounding.md` 为 `0` suspect；`4-agent-comparison.md` 剩余 `3` 项 suspect 均为 2026-09 旧段落既有项，本次新增正文 `0` suspect、`0` evidence error、`0` unreferenced raw。
+- 凭据与格式：对本次涉及的 6 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（未对大段旧文逐行通读，新写内容均已脱敏不含明文凭据）；`git diff --check` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，本次新增与修改正文不含 `<br>`（`wiki/index.md` 原有历史行含 2 处 `<br>`）。未提交 Git，并发会话在 `wiki/terminal-multiplexers/herdr-tern-agent-sidebar.md`、`wiki/tern/open-source-features-and-ui-layouts.md`、`raw/tern/2026-12-24-tern-dual-axis-navigation-plugin-experiment.md`、`wiki/index.md` 与 `wiki/log.md` 中的未提交改动原样保留。
