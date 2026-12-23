@@ -1,8 +1,8 @@
 # Antigravity 第三方客户端与 ACP 桥接对照
 
-> Sources: Google Antigravity FAQ 与 Other editors (ACP) 文档，2026-12-03 抓取；Google AI Developers Forum `204308/22`（2026-12-02）与 `204969`；GitHub 仓库 `pingdotgg/t3code`、`stablyai/orca`、`getpaseo/paseo`、`patlux/pi-antigravity-thin-client`、`JoseGalRe/opencode-plugin-antigravity-acp`、`system1970/opencode-antigravity-acp`、`simplybychris/antigravity-plugin-cc`、`Besty0728/sub-agy`、`aaif-goose/goose`、`OpenHands/OpenHands`、`NoeFabris/opencode-antigravity-auth`、`cortexkit/antigravity-auth`，2026-12-03/04 抓取；Magpie 官方 X 公告（2026-11-15）、订阅文档、`magpie-community/plugins` README 与 Issues `#1563`、`#1800`、`#1824`、`#1943`，2026-12-03 抓取；GitHub API 仓库元数据与 README/SECURITY/Issue（`SenCha930511/omp-antigravity-acp-provider`、`alphastorm/omp-antigravity`、`zacbemis/pi-antigravity-acp-provider`、`jiridanek/agy-acp`）及 Pi Packages 目录，2026-12-04 采集；`SenCha930511`、`trozzelle/omp-antigravity-bridge`、`alphastorm`、`zacbemis` 的 GitHub API 快照与 `tool-routing.ts`、`prompt-cloak.ts`、`runtime.ts`、`src/omp/context.ts` 源码直读，2026-12-07 至 12-08; Google 官方论坛 `209953`（`Devin Desktop` `3.16.16`）、`nightly-labs/openbot` 与 `trozzelle/omp-antigravity-bridge`（`ede47e0`）源码直读，2026-12-07 至 12-08
-> Raw: [官方 FAQ、ACP 文档与第三方客户端机制](../../raw/ai-coding-agents/2026-12-03-antigravity-faq-acp-docs-and-third-party-clients.md); [Magpie agy-cli 桥接与停用报告](../../raw/ai-coding-agents/2026-12-03-magpie-agy-cli-bridge-and-ban-reports.md); [条款改写：允许跨 harness 调用 AGY](../../raw/ai-coding-agents/2026-12-01-antigravity-terms-harness-update.md); [OMP 社区 Antigravity ACP Provider 扩展机制与仓库记录](../../raw/ai-coding-agents/2026-12-05-omp-antigravity-acp-provider-extensions.md); [Antigravity ACP 适配器星标快照与封号报告汇总](../../raw/ai-coding-agents/2026-12-05-antigravity-acp-adapter-stars-and-ban-reports.md); [Pi 与 IDE 侧 Antigravity ACP 适配项目摘录](../../raw/ai-coding-agents/2026-12-05-pi-and-ide-antigravity-acp-projects.md); [同架构 ACP 桥接项目源码对照与取舍](../../raw/ai-coding-agents/2026-12-08-antigravity-acp-bridges-audit-and-adoption.md); [12-07 上游状态与 429 A/B 复测](../../raw/omp-auth/2026-12-08-omp-antigravity-dec7-state-and-429-ab-probe.md); [`agy 1.5.25` Agent 发现路径与 Hook 实测](../../raw/ai-coding-agents/2026-12-08-agy-1-5-25-agent-hooks-and-bridge-safety.md); [OMP 19.4.8 `antigravity-cli` Host 机制与社区对照](../../raw/omp-auth/2026-12-08-omp-19-4-8-antigravity-host-and-schema-gaps.md)
-> Updated: 2026-12-08
+> Sources: Google Antigravity FAQ 与 Other editors (ACP) 文档，2026-12-03 抓取；Google AI Developers Forum `204308/22`（2026-12-02）与 `204969`；GitHub 仓库 `pingdotgg/t3code`、`stablyai/orca`、`getpaseo/paseo`、`patlux/pi-antigravity-thin-client`、`JoseGalRe/opencode-plugin-antigravity-acp`、`system1970/opencode-antigravity-acp`、`simplybychris/antigravity-plugin-cc`、`Besty0728/sub-agy`、`aaif-goose/goose`、`OpenHands/OpenHands`、`NoeFabris/opencode-antigravity-auth`、`cortexkit/antigravity-auth`，2026-12-03/04 抓取；Magpie 官方 X 公告（2026-11-15）、订阅文档、`magpie-community/plugins` README 与 Issues `#1563`、`#1800`、`#1824`、`#1943`，2026-12-03 抓取；GitHub API 仓库元数据与 README/SECURITY/Issue（`SenCha930511/omp-antigravity-acp-provider`、`alphastorm/omp-antigravity`、`zacbemis/pi-antigravity-acp-provider`、`jiridanek/agy-acp`）及 Pi Packages 目录，2026-12-04 采集；`SenCha930511`、`trozzelle/omp-antigravity-bridge`、`alphastorm`、`zacbemis` 的 GitHub API 快照与 `tool-routing.ts`、`prompt-cloak.ts`、`runtime.ts`、`src/omp/context.ts` 源码直读，2026-12-07 至 12-08; Google 官方论坛 `209953`（`Devin Desktop` `3.16.16`）、`nightly-labs/openbot` 与 `trozzelle/omp-antigravity-bridge`（`ede47e0`）源码直读，2026-12-07 至 12-08；GitHub 源码与 API（DeprecatedLuke/pi-native-agy、can1357/oh-my-pi PR/Issue）及 Pi Packages 页面（pi-acp-antigravity、@estebanforge/pi-antigravity-bridge、agy-acp-pi），2026-12-23 直读
+> Raw: [官方 FAQ、ACP 文档与第三方客户端机制](../../raw/ai-coding-agents/2026-12-03-antigravity-faq-acp-docs-and-third-party-clients.md); [Magpie agy-cli 桥接与停用报告](../../raw/ai-coding-agents/2026-12-03-magpie-agy-cli-bridge-and-ban-reports.md); [条款改写：允许跨 harness 调用 AGY](../../raw/ai-coding-agents/2026-12-01-antigravity-terms-harness-update.md); [OMP 社区 Antigravity ACP Provider 扩展机制与仓库记录](../../raw/ai-coding-agents/2026-12-05-omp-antigravity-acp-provider-extensions.md); [Antigravity ACP 适配器星标快照与封号报告汇总](../../raw/ai-coding-agents/2026-12-05-antigravity-acp-adapter-stars-and-ban-reports.md); [Pi 与 IDE 侧 Antigravity ACP 适配项目摘录](../../raw/ai-coding-agents/2026-12-05-pi-and-ide-antigravity-acp-projects.md); [同架构 ACP 桥接项目源码对照与取舍](../../raw/ai-coding-agents/2026-12-08-antigravity-acp-bridges-audit-and-adoption.md); [12-07 上游状态与 429 A/B 复测](../../raw/omp-auth/2026-12-08-omp-antigravity-dec7-state-and-429-ab-probe.md); [`agy 1.5.25` Agent 发现路径与 Hook 实测](../../raw/ai-coding-agents/2026-12-08-agy-1-5-25-agent-hooks-and-bridge-safety.md); [OMP 19.4.8 `antigravity-cli` Host 机制与社区对照](../../raw/omp-auth/2026-12-08-omp-19-4-8-antigravity-host-and-schema-gaps.md); [pi-native-agy 与 Hybrid ACP 桥源码及 Pi 包摘录](../../raw/ai-coding-agents/2026-12-23-pi-native-agy-and-hybrid-acp-bridges.md)
+> Updated: 2026-12-23
 
 ## Overview
 
@@ -36,7 +36,10 @@ Google 在 2026-12-01 改写 Antigravity 条款第 6 条并同步更新官方 FA
 | OMP 社区 Provider 扩展 | `SenCha930511/omp-antigravity-acp-provider`（12 星，月下载 `6,848/mo`） | stdio ACP + `127.0.0.1` HTTP MCP 桥接 `omp_*`，默认关闭原生工具 | 建于 2026-10-19；条款未决；含 `CLOAK_RULES` 改写拒收提示词，论坛 `199753` 曾于 2026-11-12 点名否定，仓库无封号报告 |
 | OMP 社区 Provider 扩展 | `alphastorm/omp-antigravity`（11 星，`0.1.0`） | 受限 profile 启动 `agy acp` + `ToolBridge` 回环 MCP，OMP 掌循环 | 建于 2026-11-10（11-11 停更）；条款未决；注册 `antigravity-acp` 与 OMP 保留名冲突（`#5`），仓库无封号报告 |
 | Pi 社区 Provider 扩展 | `zacbemis/pi-antigravity-acp-provider`（134 星，月下载约 4,552） | 官方 ACP v1 + Ed25519 校验 `agy_acp_server.par` + 回环 MCP 桥 | 条款未决；Pi 主导外部循环，支持 `default`/`auto-edit`/`yolo` 模式 |
-| Pi 社区 Provider 扩展 | `@estebanforge/pi-antigravity-bridge`（月下载约 10.6k–11.7k） | 官方 ACP server 或 `agy` `stream-json` 双后端执行 Pi 工具 | 条款未决；未查到对应 GitHub 仓库星数 |
+| Pi ACP 桥（含委派） | `@estebanforge/pi-antigravity-bridge`（`1.24.1`） | 默认 `acp` 保留 `agy` 循环与工具，另有 `AskAntigravity` | 作者自评默认 `Grey area`；`acp.leanAgentOptIn` 风险自负 |
+| OMP 替代插件与原生引擎 | `DeprecatedLuke/pi-native-agy`（`0` 星、`1` fork） | Node-API 原生加载 Rust 引擎，拉空壳 `agy acp` + stdio MCP | 同属 §6(b) 灰区；`2026-12-22` 建仓，无公开风控样本 |
+| Pi Hybrid ACP 桥 | `ShrimpSoftware/pi-acp-antigravity`（`0.2.8`，月下载约 `3K`） | 保留 `agy` 循环与内置工具，`toolMode: "pi"` 优先用桥接工具 | 作者自称 ToS-compliant（自述非官方背书）；OMP 加载需移植 |
+| Pi 任务委派包 | `ke4989/agy-acp-pi`（`0.1.3`，月下载 `769`） | `/agy` 面板 + `agy_delegate` 工具，走官方 `agy acp` 委派 | 符合 §6 委派范围（`agy` 自跑循环）；OMP 加载需移植 |
 | OAuth 抽取与反代 | `NoeFabris/opencode-antigravity-auth` / `cortexkit/antigravity-auth` / CLIProxyAPI | 抽取 OAuth token 或模拟客户端直连后端 | 违反 6(a)/(b)；NoeFabris 已于 Aug 27, 2026 归档 |
 
 ### 交互式薄客户端与 ADE 控制面的合规边界改造
@@ -55,6 +58,48 @@ OMP 与 Pi 的 ACP provider 扩展由插件在本机 `127.0.0.1` 启动带 beare
 2. **推理请求**：OMP 将自身系统提示词（经 `_meta.antigravity.systemPrompt.append`）、对话历史与用户输入通过 ACP `session/prompt` 发给 `agy acp`，由 `agy` 转发至 Google 后端。
 3. **工具回流与审批**：模型请求调用 `omp_*` 工具时，`agy` 通过 `127.0.0.1` MCP 发回插件，插件将其转为 OMP 工具调用并绑定会话、轮次与调用标识，由 OMP 按自身审批策略询问用户并在本机执行，随后将结果经 MCP 返回 `agy` 继续推理。长耗时或大体积结果在 `SenCha930511` 中通过独立 MCP 控制工具 `omp_await_result` 中继绕过超时，在 `alphastorm` 中作为下一轮 prompt 完整送回。
 4. **越界与重放**：若 `agy` 尝试调用自带工具，`alphastorm` 直接判该轮失败并按 OMP 记录重建会话；当 OMP 发生分支、回退、压缩或切换模型、思考等级、指令、工具导致历史与 `agy` 已见状态不一致时，插件重开 `agy` 会话并重放 OMP 历史（如 `[OMP history]`）。
+
+## 2026-12-23 增量：pi-native-agy、Pi Hybrid 桥与命名分层
+
+### 命名对照：`antigravity-cli`、`antigravity-acp` 与 `pi-native-agy`
+
+| 名称 | 归属 | 所在层 | 实际运行链路 |
+| --- | --- | --- | --- |
+| `antigravity-cli` | OMP 内置 | Provider（供应商）名 | OMP → 本地 `agy acp`（`bridge` agent）+ TCP MCP 桥 |
+| `antigravity-acp` | OMP 内置 | API / 协议名（`seed api`） | 同上，供 KDL 兼容规则（如 `side-turn-cache`）匹配 |
+| `pi-native-agy` | 第三方开源项目 | 替代插件 + Rust 原生引擎 | OMP 插件 → Rust 引擎 → `agy acp` + stdio MCP 辅助进程 |
+
+### `pi-native-agy`：同属 §6(b) 灰区的替代实现
+
+`DeprecatedLuke/pi-native-agy` 建仓于 `2026-12-22T00:09:59Z`，2026-12-23 抓取时快照为 `0` 星、`1` fork。截至 `pushed_at` 为 `2026-12-23T15:14:33Z` 的 README，它现在的默认架构是 OMP 插件通过 Node-API 原生扩展（`native/`）直接把 Rust 引擎加载进 Bun（README 原话 `No gateway process, HTTP listener or gateway token is required`，同时保留 `PI_NATIVE_AGY_URL` 可选远程/HTTP 模式，仅限 `127.0.0.1`），经 `omp plugin link ./plugin` 安装后复用 `antigravity-cli/<model>` 选择器。
+
+源码直读确认它与 OMP 内置版在核心模型后端结构上完全一致：
+
+- **同样清空 `agy` 默认能力**：`src/mcp.rs:104` 生成的 agent 定义包含 `tools: []`、`excludeDefaultComponents: true`、`inheritCustomizations: false`；`src/acp.rs:144-154` 启动 `agy acp --include-default-customizations=false`，有工具桥时追加 `--agent pi-native-agy`。
+- **同样由外部循环接管工具与提示词**：`src/acp.rs:280` 把收到的 `instructions` 原样放进 `_meta.antigravity.systemPrompt.append`（不删改提示词内容）；工具在 OMP 侧校验与执行，模型看到的是 `mcp_ide-tools_` 名称并映射为 `agy` 习惯名（如 `read_file` → `read`、`run_command` → `bash`）。
+- **工程层差异（不改变条款归类）**：支持可选 Linux `bubblewrap`（`bwrap`）沙箱；不传 `--dangerously-skip-permissions` 而是靠暂扣 ACP 权限请求把带作用域会话的工具等待上限拉长到 30 分钟（已完成对话 10 分钟过期、最多保留 24 个空闲 worker）；对照 `agy` 本地 `transcript_full.jsonl` 核对并过滤被 `agy` 丢弃尝试产出的文本；默认沿用本机已登录的单一账号，不做多账号池轮换。
+
+结论：它属于未修改二进制外壳下的「空壳 agent + 外部循环模型后端」，仍处条款 §6(b) 灰区；当前没有任何公开封号率样本（也无本机安装实测）。
+
+### 不扒光 `agy` 的 Hybrid ACP 桥与任务委派（Pi 生态）
+
+12 月中下旬 Pi 包目录新增活跃的两类不同思路方案（均未在 OMP 安装实测；README 声明依赖 Pi 宿主模块、`@earendil-works/pi-coding-agent` 或 Pi 专属 API，判断 `[likely]` 不能免改直接装进 OMP，需要移植适配）：
+
+- **`ShrimpSoftware/pi-acp-antigravity`（`0.2.8`）**：主打保留 `agy` 自己的 agent 循环和内置工具。默认 `toolMode: "pi"` 把 Pi 工具经每会话回环 Streamable HTTP MCP 提供给 `agy`（`agy` 优先调桥接工具、原生工具留作兜底，另有 `hybrid` / `native` 模式）；明确不用 `--agent` 和 `excludeDefaultComponents`，不重放 Pi 系统提示词与对话历史（仅可选提取分隔的 persona/记忆块作为普通用户消息发送一次），工具引导走 `_meta.antigravity.systemPrompt.append`。压缩摘要指定一个非 Antigravity 模型来写，不让 `agy` 跑无状态摘要。页面自述 `ToS-compliant`，但这属于作者自述合规判断，官方条款对白名单之外的 Hybrid 桥没有逐案背书。
+- **`@estebanforge/pi-antigravity-bridge`（`1.24.1`）**：默认 `engine: "acp"` 走 `agy acp` 并让 `agy` 运行自己的封闭工具循环（只读步骤在 Pi 重跑用于渲染卡片，另有可选 MCP tool bridge 与 `AskAntigravity` 委派工具；委派固定单独启动一次性 `agy -p`）。作者在 Terms of Service notice 中把默认模式的风险描述为 `practical risk is low, near zero. But not zero ... Grey area. Safe for now.`；同时提供配置文件专用的 `acp.leanAgentOptIn`（默认 `false`，无 UI 开关）——开启后用 `excludeDefaultComponents: true` 的 lean agent 清空 `agy` 默认组件只走桥接 MCP，作者专门标注小节为 `Lean agent mode (opt-in, at your own risk)` 并承认这是更窄的灰区。
+- **`ke4989/agy-acp-pi`（`0.1.3`）**：属于干净的**任务级委派**形态（提供 `/agy` 面板与 `agy_delegate`、`agy_usage` 工具），走官方未修改的 `agy acp` 让 `agy` 自带上下文跑完整任务并返回结果。默认权限模式为 `Preauthorize + Agent`（先做白名单再由 Approval Agent 审未覆盖操作），支持 `strict`、`sandbox` 等模式。同类的 OMP 可用方案是任务委派 skill（如本机已装的 `agy-delegate`）或 `agy_web_search` 这类独立工具（详见 [在任意 coding agent 里调用完整 agy](agy-harness-delegation-tools.md)）。
+
+### 高频修改 `antigravity-cli` 的贡献者公开使用方式
+
+按公开仓库、PR 与 Issue 记录核对（个人私有配置无法从公开仓库直接证实）：
+
+- **`@nszceta`**：使用 `pi-native-agy` 接 OMP。他的 fork `nszceta/pi-native-agy` 相对上游 `ahead_by=0`（本次 API 对比 `behind_by=6`，即无自有提交），并在 OMP `#23932` 贴出自己 `2026-12-13` 至 `2026-12-22` 期间基于 `agy 1.6.2` 的 84 次分叉会话缓存统计。他早先写的直连 OAuth 扩展 [nszceta/omp-antigravity](https://github.com/nszceta/omp-antigravity) 仓库简介明确写着 `Likely to get the Google account banned; prefer omp's official antigravity-cli (agy over ACP).`。
+- **`@eggpeat`**：重度使用 OMP 内置 `antigravity-cli`，公开 PR 包括 `#23782`（已合入，压缩工具结果后保活）、`#23796`（open，工具循环中途侧请求分叉）与 `#23802`（open，切模型前检查重放上限）。
+- **`@itskaism`**：既给内置 `antigravity-cli` 提交修复（如已合入的 `#22573`、`#23008` 与 open 的 `#22615`、`#22689`），也在 12-20 另提了基于 `stream-json` 的独立 provider PR `#23629`（代码同样使用 `tools: []` 的 `print-chat` profile）。
+- **`@koeria`**：使用 OMP 内置 `antigravity-cli`（相关 PR 如已合入的 `#21784` 空闲 ACP 子进程回收、`#23238` steering 超时；另有未合入关闭的 `#20409` 钥匙串隔离），公开 fork 列表还包含多账号管理工具 `Antigravity-Manager`。
+- **`@H4vC`**：OMP 核心协作者，负责合入与实现 `antigravity-cli` 底层能力（如 `#23932` 的 `16477072716`）；其个人日常主用哪条通道没有公开记录。
+
+在「是否像本机提示词改写扩展一样 strip 系统指令」这一点上，核查结论与证据边界见 [OMP `antigravity-cli`](../omp-auth/antigravity-cli-acp-provider.md) 的假 429 对照小节。
 
 ## Magpie 与 `agy-cli` 专题分析
 

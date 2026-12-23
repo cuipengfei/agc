@@ -4594,3 +4594,35 @@
 ## [2026-12-23] lint | 771 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 1 份新 raw、新建 1 篇 wiki、更新 4 篇 wiki（含 1 处纯 `See Also` 互链）并更新 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `771 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；限定本次涉及的 5 篇 wiki 文章复查为 `0 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 凭据与格式：对 8 个新建及修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描），全部 `no leaks found`；`git diff --check -- raw wiki` 与 `raw`/`wiki` symlink 检查均无异常。
+
+## [2026-12-23] ingest | Antigravity 第三方客户端政策、执行范围与计费边界（12-23 合规演进与白名单细则）
+- Disposition: Update
+- Raw: raw/omp-auth/2026-12-23-omp-antigravity-cli-tos-timeline-and-19-8-11.md
+- Updated: Antigravity 第三方客户端政策、执行范围与计费边界; OMP `antigravity-cli`：Antigravity CLI 的 ACP provider
+
+## [2026-12-23] ingest | Antigravity 第三方客户端与 ACP 桥接对照（pi-native-agy 与 Hybrid 桥）
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-23-pi-native-agy-and-hybrid-acp-bridges.md
+- Updated: Antigravity 第三方客户端与 ACP 桥接对照; 在任意 coding agent 里调用完整 agy：三种通用委派方案
+
+## [2026-12-23] ingest | antigravity-cli 假 429 与提示词 cloak 核查（12-23）
+- Disposition: Update
+- Raw: raw/omp-auth/2026-12-23-antigravity-prompt-cloak-and-429-audit.md
+- Updated: OMP `antigravity-cli`：Antigravity CLI 的 ACP provider
+
+## [2026-12-23] ingest | OMP 19.8.10–19.8.11：Fireworks Nexus 与 Kimi K3.2 Flash、`/btw` 主动建议与 Prompt Cache 保护
+- Disposition: New
+- Raw: raw/omp/2026-12-23-omp-release-19-8-10-and-19-8-11.md
+
+## [2026-12-23] ingest | OMP 19.8.11 配置与交互面变化（相对 19.8.9）及本机核对
+- Disposition: New
+- Raw: raw/omp-config/2026-12-23-omp-19-8-11-config-delta-and-local-audit.md
+
+## [2026-12-23] ingest | info-tracker 2026-12-23 周边发布与 OpenCode Go 模型调整
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-23-info-tracker-run-and-opencode-go-models.md
+- Updated: GitHub Copilot 2026 年 12 月 Changelog 与周边定价动态; OpenCode Go 套餐、共享额度与跨客户端规则
+
+## [2026-12-23] lint | 773 fidelity suspect(s), 0 evidence error(s), 1 unreferenced raw file(s)（并发会话 raw 未引用）
+- 本次入库 6 份新 `raw/`、新建 2 篇 `wiki/` 并更新 6 篇既有 `wiki/` 与 `wiki/index.md`、`wiki/log.md` 后，运行 `bash tools/wiki-check/check.sh`：全库 `773 fidelity suspect(s)`、`0 evidence error(s)`、`1 unreferenced raw file(s)`。其中唯一的 `unreferenced raw` 为并发会话新写入的 `raw/tern/2026-12-23-uv-bun-tern-updater-and-1-0-2-dogfood.md`（非本次会话产物，未代为处理）；本次 6 份新 `raw/` 均被本次文章 `Raw` 字段引用。对本次涉及的 8 篇 `wiki/` 文章定向运行 `check_evidence.py` 为 `0 evidence error(s)`、`0 unreferenced raw file(s)`，剩余 9 项 `fidelity suspect` 均属已知假阳性类别（`5.6`/`19.8.7` 等模型与版本号、See Also 链接标题版本号、旧段落中落在旧 raw fenced code 里的日期、旧段落加粗短语），新写正文无未解释 suspect。
+- 凭据、格式与 Git 边界：对本次 6 份新 `raw/` 与 8 篇涉及 `wiki/`（共 14 个文件）运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>` 模式扫描（覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部返回 `0` 泄漏；未对大段旧文逐行人工通读，新写正文由本次写入且不含凭据。`git diff --check` 针对上述文件无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，新建/修改文章 H1 后 `Sources`/`Raw`/`Updated` 连续三行完整且全文无 `<br>`。未提交 Git（仓库规则要求用户明确要求才提交），并发会话在 `wiki/index.md`、`wiki/log.md` 中的未提交改动原样保留。

@@ -1,8 +1,8 @@
 # OpenCode Go 套餐、共享额度与跨客户端规则
 
-> Sources: OpenCode Go 官方文档与 Console 页, 2026-12-18; GitHub `anomalyco/opencode` issues #60311/#54875 与 PR #61406, 2026-12-18；SubQ Savant 1.4 官方文档与基准表, 2026-12-20
-> Raw: [OpenCode Go 套餐、共享额度与跨客户端规则摘录](../../raw/opencode/2026-12-18-opencode-go-plans-and-quota-rules.md); [SubQ Savant 1.4 模型档案与基准定位](../../raw/opencode/2026-12-20-subq-savant-1-4-model-profile.md)
-> Updated: 2026-12-20
+> Sources: OpenCode Go 官方文档与 Console 页, 2026-12-18; GitHub `anomalyco/opencode` issues #60311/#54875 与 PR #61406, 2026-12-18；SubQ Savant 1.4 官方文档与基准表, 2026-12-20；OpenCode Go 额度页（via info-tracker 2026-12-23 采集 diff）
+> Raw: [OpenCode Go 套餐、共享额度与跨客户端规则摘录](../../raw/opencode/2026-12-18-opencode-go-plans-and-quota-rules.md); [SubQ Savant 1.4 模型档案与基准定位](../../raw/opencode/2026-12-20-subq-savant-1-4-model-profile.md); [info-tracker 2026-12-23 运行记录与 OpenCode Go 模型调整摘录](../../raw/agent-tooling/2026-12-23-info-tracker-run-and-opencode-go-models.md)
+> Updated: 2026-12-23
 
 ## Overview
 
@@ -45,6 +45,22 @@ Console 页当前列出 `31 models`，所有 Go 模型共享同一限额。与�
 
 - 列表里没有 Opus 5.5、Astra 6.3、Gemini 4 Neon 这类前沿闭源旗舰；Anthropic/OpenAI/Google 行是 Claude Haiku 5.5、GPT-5.6 Luna、GPT-6 Luna、Gemini 4 Argon 等。
 - 免费模型兜底包括 Beam Contributor、Iceman Contributor、SubQ Savant 1.4 Free（标 `∞`，部分有地区与限时限制），其 4M 上下文长文本模型定位见 [SubQ Savant 1.4 模型档案](../ai-coding-agents/subq-savant-1-4-long-context-model-profile.md)。
+
+### 2026-12-22 至 12-23 模型与额度表增量
+
+上文「31 models」为 2026-12-18 时点记录；页面模型清单会随上下架调整，实时总数以 Console 页面为准。2026-12-22 至 12-23 两次 `opencode.ai/go/` 采集变化如下：
+
+- **`Step 5`**：12-22 去掉限时标签并把额度从 `1,700`（Go）/ `5,110`（Go Plus）降至 `426` / `1,700` 每 5 小时预估请求、月度限额从 `$60` / `$180` 降至 `$15` / `$60`；12-23 进一步去掉 `New` 标签，上述额度数值不再变动。
+- **12-23 新增 4 款模型**（下表第三、四列均为额度而非套餐售价）：
+
+| 模型 | Est. requests / 5 hr (Go; Go Plus) | Monthly limit (Go; Go Plus) | 抓取时标签 |
+| --- | --- | --- | --- |
+| GLM-5.3 Fast | 105; 418 | $20; $80 | New |
+| Kimi K3.1 Pro Fast | 117; 468 | $20; $80 | New |
+| Kimi K3.2 Flash | 2,650; 10,600 | $15; $60 | New |
+| DeepSeek V4.1 Flash 1214 Fast | 4,300; 17,200 | $20; $80 | New |
+
+- **12-23 移除与标签调整**：移除 `Muse Spark 1.2 Contributor` 和 `Muse Spark 1.3 Contributor`；`Grok 4.7` 新增 `Limited regions` 标记；`GLM-5.4`、`MiniMax M4`、`Beam Contributor`、`SubQ Savant 1.4 Free` 去掉 `New` 标记（额度不变）。
 
 ## 共享额度机制
 

@@ -1,8 +1,8 @@
 # GitHub Copilot 2026 年 12 月 Changelog 与周边定价动态
 
-> Sources: GitHub Blog Copilot Changelog（2026-11-30 至 2026-12-04）、github/docs 定价文件、OpenCode Go 定价页（via `info-tracker` `20261208T121059.296530Z.json`）, 2026-12-08; GitHub Blog Copilot Changelog 2026-12-09 至 2026-12-11 列表页直查、OpenCode Go 定价 diff 与 7 条 release 核对, 2026-12-12; GitHub Blog Copilot Changelog（2026-12-12）与 `info-tracker` `20261213T034050.533703Z.json` 抓取, 2026-12-13; 本机 :4140 决策模型计费字段与额度探针, 2026-12-13; GitHub Blog Copilot Changelog、github/docs 定价文件、OpenCode Go 定价页与 14 仓 releases（via `info-tracker` `20261217T124556.582647Z.json` 与 `20261217T124906.439054Z.json`）, 2026-12-17; GitHub Blog Copilot Changelog、github/docs 定价文件、OpenCode Go 定价页与 9 仓 releases（via `info-tracker` `20261220T132157.277783Z.json` 与 `20261220T132242.895096Z.json`）, 2026-12-20; GitHub Blog Copilot Changelog、github/docs 定价文件、OpenCode Go 额度页与 9 仓 releases（via `info-tracker` `20261222T152723.898934Z.json`、`20261222T152804.210561Z.json` 与 `20261222T153332.244750Z.json`）, 2026-12-22
-> Raw: [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md); [info-tracker 上游版本与定价增量摘录（2026-12-11T14:40Z 至 2026-12-12T04:32Z）](../../raw/agent-tooling/2026-12-12-info-tracker-upstream-release-and-pricing-delta.md); [GitHub Copilot 决策模型公开预览、本机实测与 OpenCode Go 价格变更](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-ga-preview-and-live-check.md); [计费信号与额度实测](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-billing-signals-and-quota-probe.md); [info-tracker 2026-12-17 运行记录：上游发布、Copilot/OpenCode Go 定价与 Changelog 摘录](../../raw/agent-tooling/2026-12-17-info-tracker-run-and-pricing-changelog.md); [info-tracker 2026-12-20 运行记录、Copilot 定价与公告、Plannotator v0.29.41–v0.29.47 及本机 Gemini Helium 渠道复测](../../raw/agent-tooling/2026-12-20-info-tracker-run-copilot-and-plannotator.md); [info-tracker 2026-12-22 运行记录：Copilot 5.6/GPT-Ada、OpenCode Go 限额调整与上游发布](../../raw/agent-tooling/2026-12-22-info-tracker-run-and-copilot-changelog.md)
-> Updated: 2026-12-22
+> Sources: GitHub Blog Copilot Changelog（2026-11-30 至 2026-12-04）、github/docs 定价文件、OpenCode Go 定价页（via `info-tracker` `20261208T121059.296530Z.json`）, 2026-12-08; GitHub Blog Copilot Changelog 2026-12-09 至 2026-12-11 列表页直查、OpenCode Go 定价 diff 与 7 条 release 核对, 2026-12-12; GitHub Blog Copilot Changelog（2026-12-12）与 `info-tracker` `20261213T034050.533703Z.json` 抓取, 2026-12-13; 本机 :4140 决策模型计费字段与额度探针, 2026-12-13; GitHub Blog Copilot Changelog、github/docs 定价文件、OpenCode Go 定价页与 14 仓 releases（via `info-tracker` `20261217T124556.582647Z.json` 与 `20261217T124906.439054Z.json`）, 2026-12-17; GitHub Blog Copilot Changelog、github/docs 定价文件、OpenCode Go 定价页与 9 仓 releases（via `info-tracker` `20261220T132157.277783Z.json` 与 `20261220T132242.895096Z.json`）, 2026-12-20; GitHub Blog Copilot Changelog、github/docs 定价文件、OpenCode Go 额度页与 9 仓 releases（via `info-tracker` `20261222T152723.898934Z.json`、`20261222T152804.210561Z.json` 与 `20261222T153332.244750Z.json`）, 2026-12-22; GitHub Releases、OpenCode Go 额度页与 GitHub Copilot 定价源（via info-tracker 20261223T143628.799863Z.json）, 2026-12-23
+> Raw: [info-tracker 2026-12-08 运行记录与 Copilot Changelog 摘录](../../raw/agent-tooling/2026-12-08-info-tracker-run-and-copilot-changelog.md); [info-tracker 上游版本与定价增量摘录（2026-12-11T14:40Z 至 2026-12-12T04:32Z）](../../raw/agent-tooling/2026-12-12-info-tracker-upstream-release-and-pricing-delta.md); [GitHub Copilot 决策模型公开预览、本机实测与 OpenCode Go 价格变更](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-ga-preview-and-live-check.md); [计费信号与额度实测](../../raw/copilot-gateway/2026-12-13-copilot-decision-models-billing-signals-and-quota-probe.md); [info-tracker 2026-12-17 运行记录：上游发布、Copilot/OpenCode Go 定价与 Changelog 摘录](../../raw/agent-tooling/2026-12-17-info-tracker-run-and-pricing-changelog.md); [info-tracker 2026-12-20 运行记录、Copilot 定价与公告、Plannotator v0.29.41–v0.29.47 及本机 Gemini Helium 渠道复测](../../raw/agent-tooling/2026-12-20-info-tracker-run-copilot-and-plannotator.md); [info-tracker 2026-12-22 运行记录：Copilot 5.6/GPT-Ada、OpenCode Go 限额调整与上游发布](../../raw/agent-tooling/2026-12-22-info-tracker-run-and-copilot-changelog.md); [info-tracker 2026-12-23 运行记录、周边 Releases 与 OpenCode Go 模型调整摘录](../../raw/agent-tooling/2026-12-23-info-tracker-run-and-opencode-go-models.md); [OMP v19.8.10 与 v19.8.11 发布说明摘录](../../raw/omp/2026-12-23-omp-release-19-8-10-and-19-8-11.md)
+> Updated: 2026-12-23
 
 ## Overview
 
@@ -93,6 +93,32 @@
   - `GPT-Ada is now in private preview for GitHub Copilot`：面向部分 Copilot Business 与 Enterprise 客户开放私有预览，定位长耗时复杂编码与多 agent 协同排障，需联系 GitHub 客户团队按场景审核开通（专文见 [GPT-Ada：OpenAI Voyager 邀测模型定位、6.x 代际归属与安全权衡](../ai-coding-agents/gpt-ada-voyager-profile-and-safety-tradeoffs.md)）。
 - **OpenCode Go 页面额度调整（`https://opencode.ai/go/`）**：`Step 5` 移除 `Limited time` 标签，`Est. requests / 5 hr` 从 `1,700`（Go）/ `5,110`（Go Plus）降至 `426` / `1,700`，`Monthly limit` 从 `$60` / `$180` 降至 `$15` / `$60`（两列均为使用额度上限，非订阅价格）。
 - **上游 Releases（9 仓有新增，其余 5 仓 0 变化）**：`can1357/oh-my-pi` `v19.8.7`–`v19.8.9`（见 [OMP 19.8.7–19.8.9 版本综述](../omp/release-19-8-7-to-19-8-9.md)）、`anthropics/claude-code` `v2.1.354`–`v2.1.355`（上线 Opus/Sonnet 5.6，1M context）、`earendil-works/pi` `v1.11.0`（`models.json` 支持 `classifier`/`image` 类型及 Opus/Sonnet 5.6/Gemini Helium）、`code-yeongyu/oh-my-openagent` `v5.1.168`–`v5.1.182`（Senpi `2026.12.22-5` 适配 Opus 5.6、reflection 写隔离）、`Yeachan-Heo/oh-my-claudecode` `v5.26.0`–`v5.29.0`（`omc term`/`ssh`/`skill-curator`、共享 LSP daemon、opt-in `codegraph`/`archive_read`）、`Yeachan-Heo/oh-my-codex` `v0.27.2`–`v0.27.7`（HUD 对齐表格与 resume 指向 leader session）、`sst/opencode` `v2.6.7` + `cli-rs-v0.1.0-preview.7`–`8`、`openai/codex` `rust-v0.180.0-alpha.12`–`alpha.27`（15 个 alpha，缺 `alpha.17`）、`backnotprop/plannotator` `v0.29.48`–`v0.29.51`。
+
+## 2026-12-22 至 2026-12-23：OpenCode Go Fast 模型扩容与周边正式发布（2026-12-23 采集）
+
+`20261223T143628.799863Z.json`（全量，4 个来源 `status` 均为 `ok`、`errors` 均为空）录得以下增量：
+
+- **GitHub Copilot 定价与 Changelog**：`github_copilot_pricing` 与 `github_copilot_changelog` 本次 `changes_count` 均为 `0`（无变化）。
+- **OpenCode Go 额度表变化（`https://opencode.ai/go/`）**：
+  - 新增 4 个模型（每行数值对应 Go / Go Plus，第 3 列为每 5 小时预估请求次数，第 4 列为月度使用金额上限，非售价）：
+
+    | 模型 | Est. requests / 5 hr（Go / Go Plus） | Monthly limit（Go / Go Plus） |
+    | --- | --- | --- |
+    | `GLM-5.3 Fast` | `105` / `418` | `$20` / `$80` |
+    | `Kimi K3.1 Pro Fast` | `117` / `468` | `$20` / `$80` |
+    | `Kimi K3.2 Flash` | `2,650` / `10,600` | `$15` / `$60` |
+    | `DeepSeek V4.1 Flash 1214 Fast` | `4,300` / `17,200` | `$20` / `$80` |
+
+  - 移除 2 个模型：`Muse Spark 1.2 Contributor` 与 `Muse Spark 1.3 Contributor`（移除前行均为 `45,300` / `90,600` 次与 `$60` / `$120`）。
+  - 标签变动：`Grok 4.7` 加上 `Limited regions`；`GLM-5.4`、`Step 5`（去 `New` 标签，`426` / `1,700` 次与 `$15` / `$60` 额度不变）、`MiniMax M4`、`Beam Contributor`、`SubQ Savant 1.4 Free` 去掉 `New` 标签。
+- **上游 Releases（`14` 个监控仓库中 `8` 仓有更新、共 `30` 个 release，其余 `6` 仓无变化）**：
+  - `openai/codex`：13 个 tag，含正式版 `rust-v0.180.0`（`codex exec` / `codex review` 新增 `--effort` 与本地 `--verbosity` / `--reasoning-summary`，本地 `codex exec` 可控制 service tier、审批复核、联网与记忆读取，符合条件的 `workspace-write` 默认启用自动审批复核，支持跟踪长耗时 MCP 任务进度并在轮次运行中开新会话/恢复/改设置）及 `0.180.0`/`0.181.0` 系列共 12 个 alpha。
+  - `can1357/oh-my-pi`：`v19.8.10`–`v19.8.11`（2 条，详见 [OMP 19.8.10–19.8.11](../omp/release-19-8-10-to-19-8-11.md)）。
+  - `Yeachan-Heo/oh-my-codex`：`v0.27.8`、`v0.27.9`、`v0.28.0`–`v0.28.2`（5 条；`v0.28.0` 移除默认 `-c model_instructions_file` 注入，改由原生 `SessionStart` hook 统一投递主会话上下文）。
+  - `code-yeongyu/oh-my-openagent`：本次记录到 `v5.1.183`、`v5.1.184`、`v5.1.187`、`v5.1.188`（4 个 tag；`v5.1.188` 把 160 MB 记忆库下会话驻留内存从约 1 GB 降到约一半，Senpi `2026.12.23-4` 增加默认 5 分钟的 `retry.maxSameModelWaitMs` 并支持脱离 Git Bash 在 Windows 跑命令，独立安装渠道绕过 `omo-ai` npm 包审核暂停）。
+  - `deepseek-ai/deepseek-harness`：`dsh-v0.3.0-rc.5` 与 `dsh-v0.4.0-alpha.1`（2 条；`0.4.0-alpha.1` 新增辅助模型按任务配置与多目录工作区，同时移除 `workflow` 和 `Ralph` 工具、移除子代理结构化输出协议并调整 Cordis 事件参数，含接口破坏性变更）。
+  - 其余更新：`backnotprop/plannotator` `v0.29.52`（1 条：清理旧上传移出事件循环、Inbox 支持 Windows 拉起 Claude Code/Codex/Pi、搜索括号密集消息不再卡死、文件评论附图传至 agent）；`PrimeIntellect-ai/prime-agent` 团队预发布 `bots-dogfood-6`（1 条：含 `v0.10.10` 与 Hosted Bots `C1–C59` 栈、30 分钟自动文件系统 checkpoint 和全局持久化任务 RPC）；`anthropics/claude-code` `v2.1.356`、`v2.1.357`（2 条：例行修复，无明细新功能条目）。
+  - 无新发布的 `6` 仓：`earendil-works/pi`、`sst/opencode`、`headroomlabs-ai/headroom`、`Yeachan-Heo/oh-my-claudecode`、`Gaurav-Gosain/tuios`、`Gaurav-Gosain/sip`。
 
 ## See Also
 
