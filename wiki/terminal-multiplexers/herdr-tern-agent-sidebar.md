@@ -80,7 +80,7 @@ attention inbox 收集需要处理的提醒，可以跳到对应条目。它只�
   - `app/tern/src/view/sidebar.rs:5`：`#sidebar` 仅在 `html.tabs-v` 下显示。
   - `app/tern/src/view/sessions.rs:101-106`：横向模式下没有常驻左栏，只在 tab 栏首部放单个 Session 按钮 `#tn-session-tab`（点开或按 `⌃⌘K` 进切换弹窗），且单 session 时（`app.session.spaces.len() == 1 && !super::vtabs::vertical(app)`）该按钮自动隐藏；`Rail` 布局本身即为左侧单 session 竖列、无顶栏。
 
-因此原版 Tern 无法单靠配置或插件同时呈现「左侧常驻 Workspace 列表 + 顶/底部横向 Tab 条」，详细五布局与四维 UI 选项见 [Tern 开源版功能全景与界面布局图谱](../tern/open-source-features-and-ui-layouts.md)。
+因此原版 Tern 无法单靠配置同时呈现「左侧常驻 Workspace 列表 + 顶/底部横向 Tab 条」；桌面端用 Luau 窗口插件搭配 `sidebar.panel` 与 `cx.sessions` 自绘侧栏的方案尚未实测，Web 端不运行 Lua 窗口插件。详细五布局与四维 UI 选项见 [Tern 开源版功能全景与界面布局图谱](../tern/open-source-features-and-ui-layouts.md)。
 
 2026-12-24 本机 CSS 插件实测中，在 `Tiles` / `Dock` 布局下取消隐藏 `.tb-tabs` 后，左侧与横向栏显示同一组 Tab，点击任一栏会同步另一栏；左侧 workspace 标题只能折叠，`+` 则会切换 workspace 并打开 tab。实验插件已移除。源码路径与上游 issue #591 见[功能全景与界面布局图谱](../tern/open-source-features-and-ui-layouts.md)及[实测原始记录](../../raw/tern/2026-12-24-tern-dual-axis-navigation-plugin-experiment.md)。
 

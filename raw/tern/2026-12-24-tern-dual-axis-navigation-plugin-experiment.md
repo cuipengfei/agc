@@ -207,7 +207,7 @@ let rows = rows_in(app, app.session.space, &app.tabbar.picked);
 ### 4.4 插件 SDK 边界
 
 - `app/tern-plugins/src/replica/slots.rs:12-24` 定义了 `Slot::Sidebar`，序列化名 `sidebar.panel`，说明插件具备侧栏挂载槽位。
-- `app/tern-plugins/types/tern.d.luau:1233-1259, 2847` 定义 `SessionsCx` 并在 `WindowCx` 中暴露为 `cx.sessions`，包含 `list`、`current`、`create`、`switch`、`rename`、`close`、`lock`、`unlock`，标注为 `Window only`。桌面窗口插件可以据此列出 Session 并切换（`cx.sessions.switch`）；Web 端不运行 `window.luau`，无法使用该接口绘制侧栏。
+- `app/tern-plugins/types/tern.d.luau:1233-1259, 2847` 定义 `SessionsCx` 并在 `WindowCx` 中暴露为 `cx.sessions`，包含 `list`、`current`、`create`、`switch`、`rename`、`close`、`lock`、`unlock`，标注为 `Window only`。桌面窗口插件可以据此列出 Session 并切换（`cx.sessions.switch`）；该 API 存在，完整双轴侧栏插件尚未实测。Web 端不运行 `window.luau`，无法使用该接口绘制侧栏。
 - 既有插件架构边界：桌面与 iOS 的 `window.luau` 运行窗口半部，Web 端不运行任何 Lua，只消费 host catalog；因此依赖 `window.luau` 重绘侧栏的方案无法覆盖 `tern web serve`。
 - 插件清单规范：`docs/src/reference/manifest.md` 要求 `schema = 1`，`id` 为小写字母开头、长度 1–32 的 `[a-z0-9-]`，并要求 `host`/`window`/`ui`/`syntaxes` 至少一项；未知键会报错。
 
@@ -220,7 +220,7 @@ let rows = rows_in(app, app.session.space, &app.tabbar.picked);
 3. 保持横向栏只显示当前 Session 的 Tab；`anchor` 与 `focus_tabs` 在双轴模式下指向横向条。
 4. 桌面端与 `tern web serve` 共用同一 Rust 渲染路径，可同时生效。
 
-- 桌面端临时替代：可用 `sidebar.panel` 槽位与 `cx.sessions` 自绘 Session-only 侧栏，但需重做现有侧栏交互，且 Web 端不运行 `window.luau`，无法覆盖 `tern web serve`。
+- 桌面端候选路径（未实测）：可用 `sidebar.panel` 槽位与 `cx.sessions` 自绘 Session-only 侧栏，但需重做现有侧栏交互，且 Web 端不运行 `window.luau`，无法覆盖 `tern web serve`。
 
 ## 6. 上游 Issue 与查重
 

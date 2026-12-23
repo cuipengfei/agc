@@ -94,7 +94,7 @@ Tern 在数据模型上同样具备三层（`Session/Space -> Tab -> Block`）�
 
 1. **开启左侧栏即隐藏横向 tab 条**：`app/tern/styles/tabs-layout.css:35-51` 在 `html.tabs-v` 启用左侧 `#sidebar`（列出全部 host 与 session 的两级 tab 树）时，直接通过 `.tb-tabs { display: none; }` 隐藏横向 tab 列表；`app/tern/src/view/vtabs.rs:3-26` 确认 `Float`、`Tiles`、`Studio`、`Dock` 在该模式下只保留顶/底栏工具按钮，不再显示横向 tab。
 2. **横向模式下无常驻左栏，单 session 时连切换按钮也隐藏**：`app/tern/src/view/sidebar.rs:5` 写明 `#sidebar` 仅在 `html.tabs-v` 下显示；`app/tern/src/view/sessions.rs:101-106` 在横向模式下仅放置单个 Session 按钮 `#tn-session-tab`，且 `app.session.spaces.len() == 1 && !super::vtabs::vertical(app)` 时自动隐藏该按钮，切换或新建 session 需走 `⌃⌘K` / `⇧⌘N`。
-3. **适配边界（机制推断）**：单靠配置或 Luau 窗口插件无法同时启用「左侧仅列 Sessions + 顶/底部横向列 Tabs」（Web 端也不运行 Lua 窗口插件）；多工作区高频切换场景下，现成路径为 `Tiles`/`Studio` + `Vertical tabs` + `global_tab_numbers` + `tab_activity`，若必须保留横向 tab 条则改用 `Horizontal` 配合 `⌃⌘K` / `⌃⌥⌘K`。
+3. **适配边界（机制推断）**：单靠配置无法同时启用「左侧仅列 Sessions + 顶/底部横向列 Tabs」；桌面端用 Luau 窗口插件配合 `sidebar.panel` 与 `cx.sessions` 自绘侧栏的方案尚未实测，Web 端不运行 Lua 窗口插件，无法覆盖 `tern web serve`；多工作区高频切换场景下，现成路径为 `Tiles`/`Studio` + `Vertical tabs` + `global_tab_numbers` + `tab_activity`，若必须保留横向 tab 条则改用 `Horizontal` 配合 `⌃⌘K` / `⌃⌥⌘K`。
 
 ### 2026-12-24：CSS 插件实测（同一份 Tab 菜单的镜像）
 
@@ -102,7 +102,7 @@ Tern 在数据模型上同样具备三层（`Session/Space -> Tab -> Block`）�
 
 点击后的实际表现是两栏一起变化。`app/tern/src/view/tabbar.rs:1143-1177` 的 `sync` 仍按 `app.session.space` 构造当前 Session 的全部 Tab 行，横向栏和左侧树共用同一份 Tab 列表，点击任一边都会更新两边的选中态。`app/tern/src/view/vtabs.rs:785-800` 显示左栏工作区组头点击只触发 `NavGroupAction::Toggle` 折叠/展开；组头 `+` 会先 `switch_space` 再新建 Tab，或点组内 Tab 行才会切换工作区。
 
-Luau 插件并非完全没有 Session 接口：`app/tern-plugins/src/replica/slots.rs:12-24` 有 `sidebar.panel` 挂载槽，`app/tern-plugins/types/tern.d.luau:1233-1259, 2847` 在 window 半部提供 `cx.sessions`（含 `list`、`current`、`create`、`switch`、`rename`、`close`、`lock`、`unlock`），桌面窗口插件可以据此自绘 Session-only 侧栏并切换 Session；限制在于 Web 端不运行 `window.luau`，无法覆盖 `tern web serve`，且需要重做现有侧栏交互。原生改动需要保留横向 `.tb-tabs`、把左栏改成只列 Session 并让点击调用 `switch_space`，同时让 `anchor`/`focus_tabs` 指向横向条。
+Luau 插件并非完全没有 Session 接口：`app/tern-plugins/src/replica/slots.rs:12-24` 有 `sidebar.panel` 挂载槽，`app/tern-plugins/types/tern.d.luau:1233-1259, 2847` 在 window 半部提供 `cx.sessions`（含 `list`、`current`、`create`、`switch`、`rename`、`close`、`lock`、`unlock`），桌面窗口插件可以据此自绘 Session-only 侧栏并切换 Session；该完整方案尚未实测；限制在于 Web 端不运行 `window.luau`，无法覆盖 `tern web serve`，且需要重做现有侧栏交互。原生改动需要保留横向 `.tb-tabs`、把左栏改成只列 Session 并让点击调用 `switch_space`，同时让 `anchor`/`focus_tabs` 指向横向条。
 
 已提交上游 issue：https://github.com/stencil-hq/tern/issues/591。本地验证插件已卸载（`tern plugin list` 为 `no plugins`，插件目录为空），临时截图已删除；点击测试未对选中态做程序化断言。
 
