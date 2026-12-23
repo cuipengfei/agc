@@ -132,14 +132,14 @@
       "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "book-to-skill": {
-      "commit": "9baabdea8d47218fd7041d11df57949bd5da656e",
+      "commit": "43ef077690882592d4065562a1410372484c17e7",
       "installedAt": "2026-08-17T13:12:19.212Z",
-      "skillFolderHash": "9baabdea8d47218fd7041d11df57949bd5da656e",
+      "skillFolderHash": "43ef077690882592d4065562a1410372484c17e7",
       "skillPath": "SKILL.md",
       "source": "virgiliojr94/book-to-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/virgiliojr94/book-to-skill.git",
-      "updatedAt": "2026-12-21T02:38:53.307Z"
+      "updatedAt": "2026-12-23T14:23:22.960Z"
     },
     "bro": {
       "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
@@ -298,25 +298,25 @@
       "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "diagram-design": {
-      "commit": "70eafe3b5ab4637a3a6fb6a18b5dc1d4f961c3bc",
+      "commit": "aadb0331b392a43329d6bae45f5976e22a519a24",
       "installedAt": "2026-09-07T13:20:44.395Z",
-      "skillFolderHash": "0a7d62674bc6039c58fe6ab7c8f51df0d7ae6677",
+      "skillFolderHash": "b32b57aa678c3a2b081fc47b78582cf8e7211333",
       "skillPath": "skills/diagram-design/SKILL.md",
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "updatedAt": "2026-12-22T14:05:18.215Z"
+      "updatedAt": "2026-12-23T14:23:23.030Z"
     },
     "domain-modeling": {
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "commit": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
       "installedAt": "2026-06-18T23:46:40.482Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "6e2e1a485c9806f700102f7da1a5b0fa8a851dda",
+      "skillFolderHash": "90d03a77a5adb39531a69455cbf1f9bf7ef4fcd1",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-21T09:54:53.581Z"
+      "updatedAt": "2026-12-23T14:23:22.870Z"
     },
     "ea": {
       "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
@@ -787,24 +787,24 @@
       "updatedAt": "2026-11-12T13:45:59.494Z"
     },
     "open-code-review": {
-      "commit": "b3d51d1260798705a67a6e771b5d2c1b35d1bc79",
+      "commit": "a5f10efa1469f3e59fde8b6326e674a8eafb448c",
       "installedAt": "2026-11-24T15:45:26.830Z",
-      "skillFolderHash": "70e7a984b21ada51a031529171018bfda4110107",
+      "skillFolderHash": "4193f1663cbd3efb5a67f0ecb0e0efbac48c5c3e",
       "skillPath": "skills/open-code-review/SKILL.md",
       "source": "alibaba/open-code-review",
       "sourceType": "github",
       "sourceUrl": "https://github.com/alibaba/open-code-review.git",
-      "updatedAt": "2026-12-21T09:53:49.945Z"
+      "updatedAt": "2026-12-23T14:25:11.194Z"
     },
     "open-code-review-delegate": {
-      "commit": "959f8f5bb6fca717d4af05996103ad960a77cc99",
+      "commit": "a5f10efa1469f3e59fde8b6326e674a8eafb448c",
       "installedAt": "2026-11-24T15:45:26.832Z",
-      "skillFolderHash": "6c7a9c99a6b37ee032010c5190822662858de0aa",
+      "skillFolderHash": "0af90d1500386c3b0c034baa726147ea45619930",
       "skillPath": "skills/open-code-review-delegate/SKILL.md",
       "source": "alibaba/open-code-review",
       "sourceType": "github",
       "sourceUrl": "https://github.com/alibaba/open-code-review.git",
-      "updatedAt": "2026-11-24T15:45:26.832Z"
+      "updatedAt": "2026-12-23T14:25:11.215Z"
     },
     "overall-planning": {
       "installedAt": "2026-08-15T06:30:38.416Z",
