@@ -4584,3 +4584,13 @@
 - Disposition: New
 - Raw: raw/software-factory/2026-10-03-joshua-warren-blend-supply-omp-factory-and-factcheck.md; raw/software-factory/2026-10-27-cate-huston-twill-software-factory.md
 - Updated: wiki/software-factory/ai-software-factory-landscape.md (See Also 互链); wiki/software-factory/software-factory-slop-and-verification-limits.md (See Also 互链)
+
+## [2026-12-23] ingest | The Pragmatic Engineer 2026 年度全景、实战切片与可执行做法
+- Disposition: New; Update
+- Raw: raw/software-factory/2026-12-23-pragmatic-engineer-2026-roundup-and-11-picks.md
+- New: wiki/software-factory/pragmatic-engineer-2026-landscape-and-actionables.md
+- Updated: wiki/software-factory/pragmatic-engineer-2026-essay-challenge.md (补入总冠军 Neil Kakkar 实战复盘与 See Also); wiki/software-architecture/delivery-velocity-vs-cognitive-debt-and-culture.md (升级 Gergely LDX3 一手全文数据、补 Meta 2026 强制转岗与指标施压反例、Updated 刷新); wiki/harness-engineering/long-running-agent-review-strategies.md (补 Duckbill 分流实测、Uber uReview、Codex 分级 review 与 Updated 刷新); wiki/software-factory/ai-software-factory-landscape.md (See Also 互链)
+
+## [2026-12-23] lint | 771 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 1 份新 raw、新建 1 篇 wiki、更新 4 篇 wiki（含 1 处纯 `See Also` 互链）并更新 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `771 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；限定本次涉及的 5 篇 wiki 文章复查为 `0 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 凭据与格式：对 8 个新建及修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描），全部 `no leaks found`；`git diff --check -- raw wiki` 与 `raw`/`wiki` symlink 检查均无异常。

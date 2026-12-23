@@ -1,7 +1,7 @@
 # The Pragmatic Engineer 2026 征文合集：82 篇一线 AI 工程实践全景
 
-> Sources: Gergely Orosz, Jessica Salmon & Ivan Klaric (The Pragmatic Engineer Part 1), 2026-11-24; Gergely Orosz (The Pragmatic Engineer Part 2), 2026-12-22
-> Raw: [2026-12-22-pragmatic-engineer-essay-challenge-part1-and-part2](../../raw/software-factory/2026-12-22-pragmatic-engineer-essay-challenge-part1-and-part2.md)
+> Sources: Neil Kakkar, Gergely Orosz, Jessica Salmon & Ivan Klaric (The Pragmatic Engineer 总冠军, 2026-11-03; Part 1, 2026-11-24; Part 2, 2026-12-22)
+> Raw: [2026-12-22-pragmatic-engineer-essay-challenge-part1-and-part2](../../raw/software-factory/2026-12-22-pragmatic-engineer-essay-challenge-part1-and-part2.md); [2026-12-23-pragmatic-engineer-2026-roundup-and-11-picks](../../raw/software-factory/2026-12-23-pragmatic-engineer-2026-roundup-and-11-picks.md)
 > Updated: 2026-12-23
 
 ## Overview
@@ -9,6 +9,14 @@
 为庆祝 *The Pragmatic Engineer* 创刊五周年，Gergely Orosz 在 2026 年 9 月发起征文，收集一线软件工程师记录自 2024 年前后起 AI 工具如何改变研发与组织协作。大赛收到近 100 篇投稿，除 Neil Kakkar 的 $10,000 总冠军外，Part 1（2026-11-24，43 篇）与 Part 2（2026-12-22，39 篇）共展示了来自 27 个国家的 82 篇投稿与 6 位分类冠军（各 $2,500），且大赛强制实行 “no AI” writing rule（文章本身须由人类撰写）。
 
 这批一线样本集中指向同一个阶段转移：在 2025 年底 Opus 4.5 与 GPT-5.2 发布后，代码生成本身不再稀缺，新的核心瓶颈移向质量防线（`guardrail`）、验证与审查吞吐、以及工程师的决策疲劳。
+
+## 总冠军实战复盘：Neil Kakkar（Tano）
+
+总冠军篇《How software engineering is changing: a tale of two eras》（2026-11-03，共收到 125 篇投稿，总奖金 $10,000）以 Neil Kakkar 个人在 Bloomberg（约 20,000 人）、PostHog（加入时约 10 人、写作时约 200 人，取 AI agents 普及前基线）与 AI-native 初创 Tano（首位工程师，写作时约 10 人）的亲身记录对照两个工程时代：
+
+- **11 倍 PR 的前提口径**：在 PostHog 每月合并 8–20 个 PR（为 Bloomberg 时期的 2.4 倍），在 Tano 每月合并 200+ 个 PR（为 PostHog 时期的 11 倍）。Neil 思想实验估算，若仅自己带现代 AI 回到仍须同事逐条 review 的旧 PostHog，提速顶多约 1–2 倍，因为等待审批会堵住流水线。他用 Claude Code Desktop 并行推进 3–5 项任务，审阅 agent 生成的 HTML 摘要，完整功能含截图常耗 1–2 小时；熟悉代码库后人工 review 变为可选（本人 3 周、他人最长约 8 周），由 CI 内自建 review agent 检查每个 PR。
+- **提速换来的三次真实线上事故**：① 货币精度事故——agent 未复用已有货币库、统一按 100 倍换算，但 1 巴林第纳尔等于 1,000 fulūs，上线后报表不一致并在 1 小时内修复；② Postgres 锁表事故——约 25 GB、600 万行的 `posts` 表执行阻塞式索引迁移致写入卡住、采集停止与部署超时，事后改为强制并发建索引，并把大表名单与禁阻塞迁移规则写进 review agent；③ 重复打款事故——Tano 两次 agent 架构迁移各耗数周（对比 PostHog 200 亿+ 条事件 person-on-events 耗时 1 年，规模不同），但第二次漏 guardrail 导致部分创作者被重复付款。
+- **Revert 率陷阱与新约束**：Tano 的 PR revert 率低 6 倍，主因之一是团队习惯直接向前修而非 revert，因此不能等同于更少故障。新瓶颈转向 thrashing（顺手交小活给 agent 频繁切换，靠限并行与先干主线缓解）、共享上下文流失与 bus factor = 1（团队日均合并约 30 个 PR，尝试写入 `AGENTS.md` 但文中尚无验证结果）、节奏耗竭（早期 15:00 即精疲力尽，后改为下班留笔记本在办公室让本地 agent 续跑；个人 9:00–11:00 开 PR 占比 Tano 18% vs PostHog 9%），以及 20x Claude Max 订阅按 API 牌价推算其个人月耗超 $8,000（非实际账单）与 neo-brutalist 页面风格趋同。Gergely 文末点评提醒：PR 数量与速度须与 product-market fit、收入和 unit economics 一并衡量。
 
 ## 六大分类冠军全景对照
 
@@ -51,6 +59,7 @@
 
 ## See Also
 
+- [The Pragmatic Engineer 2026 年度全景、实战切片与可执行做法](pragmatic-engineer-2026-landscape-and-actionables.md) — 2026 年度六大行业主线、OpenAI/Codex/Inference/Optiver 切片与 4 组可执行做法
 - [Blend Supply 与 Twill 软件工厂深度剖析：Dark Factory 边界、四步除根防线与存量改造](blend-supply-and-twill-software-factories.md) — 本次征文中最具操作细节的两篇全文精析与外部核查
 - [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](software-factory-slop-and-verification-limits.md) — 演讲视角的防 slop 实践、Uber 6x 成本与 CodeScene 健康分阈值
 - [AI Software Factory 概念与真工厂短名单](ai-software-factory-landscape.md) — 工厂五要素判据与开源/自托管平台短名单

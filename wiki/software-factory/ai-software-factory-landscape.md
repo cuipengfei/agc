@@ -61,6 +61,7 @@
 - [ADE 候选清单](../agent-development-environments/ade-candidate-inventory.md) — 并发 agent 工作台视角的同类候选
 - [sandcastle：把 agent 关进进程围栏的编排库](../agent-tooling/sandcastle.md) — 库形态的编排层，自带分支策略与进程围栏，不提供固定工序与关卡
 - [Phodal 的 Loop 软件工厂](phodal-loop-software-factory.md) — Coding Agent 通用化后的组织问题、Managed Agent、三种上下文与 Spec 生产订单
+- [The Pragmatic Engineer 2026 年度全景、实战切片与可执行做法](pragmatic-engineer-2026-landscape-and-actionables.md) — 软件工厂早期历史脉络、OpenAI 九步闭环、Codex/Inference/Optiver 切片与四组可执行做法
 - [The Pragmatic Engineer 2026 征文合集：82 篇一线 AI 工程实践全景](pragmatic-engineer-2026-essay-challenge.md) — 27 国 82 篇一线投稿的六大分类全景与瓶颈迁移
 - [Blend Supply 与 Twill 软件工厂深度剖析：Dark Factory 边界、四步除根防线与存量改造](blend-supply-and-twill-software-factories.md) — `omp` 全自动闭环、Dark Factory Level 5 边界与四步质量防线实战
 - [Herdr、Orca 与 Multica：定位、用户画像与开箱真实功能差距](../agent-development-environments/herdr-orca-multica-comparison.md) — 三家跨层对照与开箱功能边界

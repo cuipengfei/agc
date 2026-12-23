@@ -1,8 +1,8 @@
 # 长时间自主编码后的审查策略
 
-> Sources: Faros AI, 2026; Anthropic, 2025-11-26/2026-03-24; Cursor, 2026-02-05; Addy Osmani, 2026; Simon Willison, 2025-10-05/2025-12-18; Jesse Vincent, 2025-10-05; Birgitta Böckeler, 2026-04-02; 微软研究院等, 2026-11-23; Lauren Tan 访谈与本机 pstack, 2026-12-12
-> Raw: [长时间自主编码后如何审查：一手来源摘录](../../raw/harness-engineering/2026-12-11-long-running-agent-review-primary-sources.md); [大 AI Diff 审查工具、导览界面与可视化实测摘录](../../raw/harness-engineering/2026-12-11-guided-review-tools-and-diff-ux.md); [轨迹审计、证据包、奖励作弊与理解债：论文与实证摘录](../../raw/harness-engineering/2026-12-11-trajectory-evidence-and-comprehension-debt.md); [Lauren Tan、Matt Pocock 与 Nightshift：长跑和过夜审查工作流摘录](../../raw/ai-coding-agents/2026-12-12-poteto-matt-nightshift-review-workflows.md)
-> Updated: 2026-12-12
+> Sources: Faros AI, 2026; Anthropic, 2025-11-26/2026-03-24; Cursor, 2026-02-05; Addy Osmani, 2026; Simon Willison, 2025-10-05/2025-12-18; Jesse Vincent, 2025-10-05; Birgitta Böckeler, 2026-04-02; 微软研究院等, 2026-11-23; Lauren Tan 访谈与本机 pstack, 2026-12-12; Gergely Orosz (How Codex is built, 2026-02-17; What is happening with code reviews?, 2026-09-08)
+> Raw: [长时间自主编码后如何审查：一手来源摘录](../../raw/harness-engineering/2026-12-11-long-running-agent-review-primary-sources.md); [大 AI Diff 审查工具、导览界面与可视化实测摘录](../../raw/harness-engineering/2026-12-11-guided-review-tools-and-diff-ux.md); [轨迹审计、证据包、奖励作弊与理解债：论文与实证摘录](../../raw/harness-engineering/2026-12-11-trajectory-evidence-and-comprehension-debt.md); [Lauren Tan、Matt Pocock 与 Nightshift：长跑和过夜审查工作流摘录](../../raw/ai-coding-agents/2026-12-12-poteto-matt-nightshift-review-workflows.md); [2026-12-23-pragmatic-engineer-2026-roundup-and-11-picks](../../raw/software-factory/2026-12-23-pragmatic-engineer-2026-roundup-and-11-picks.md)
+> Updated: 2026-12-23
 
 ## Overview
 
@@ -60,14 +60,33 @@ Matt Pocock 走「先人盯一轮 → 再放手挂机」：开工前 `/grill-me`
 
 可落地三招：让新会话出 5 道难度递增的题反过来考你；亲手跑一遍教程式端到端验收；逼 AI 摘要保留没把握的假设、权衡和互相冲突的线索。TypeBack 把这类快测做进编辑器 hook，并在提交信息里留 `Reviewed-by-human`。
 
+## 按风险分流与 AI Review 降噪（2026 年一线案例）
+
+*The Pragmatic Engineer*（2026-09-08，付费文可见至第 4 节标题）引用 GitHub 约三年变化图注称打开的 PR 数量增长 5 倍，且自 2025 年底以来 PR 和 commit 数量接近翻倍。墙前可见的一线应对收敛为三条路径：
+
+- **按影响半径分流审查（Duckbill、OpenAI、Anthropic）**：低风险改动仅走 AI review，高风险改动强制人工 review。Anthropic 的 Jarred Sumner 补充目前哪怕低风险变更仍由人执行 merge（由另一 Claude 实例自动 merge 属未来目标）。15 人公司 Duckbill（CEO Mike Julian）旗下一个 5 人团队因积压 60 个未关闭 PR，用 shell script 给 5 类高危改动（公共 API/MCP、身份认证、design system、非纯新增数据库 schema、agent skills）自动打 GitHub label 强制人工 review，同时强化 E2E、监控、lint、type checking 并将 unit test coverage 下限提至 85%：
+
+| Duckbill 指标（公司自报） | 分流前 | 分流后 |
+|---|---:|---:|
+| 合并 PR 总数 | 353 | 684 |
+| 每周合并 PR 数 | 80 | 154（约 +94%） |
+| 1 小时内合并占比 | 28% | 45% |
+| 24 小时内合并占比 | 76% | 80% |
+
+  同期经人工 review 的 PR 中位合并耗时 26 小时，未经人工 review 的为 1 小时（未隔离两组 PR 的复杂度差异）。OpenAI Codex 团队（2026-02-17）同样采取分级策略：专训低噪声 review 模型在转 in-review 时由 GitHub webhook 触发，负责人 Tibo 自报约 10 条评论中 9 条指向有效问题（评论有效率，非漏报率）；非关键代码 AI review 后当事工程师自决合并，核心 agent 与开源组件仍强制人工 review。
+- **人审 AI review 意见与噪声治理**：Weaviate CTO Etienne Dilocker 采用四步循环（批判型 agent 审 → 人判范围 → agent 实施 → 人定继续或结束，自评约 90% 交 agent）。噪声是主要障碍：WeTravel 因噪声弃用且 6 月重评仍未采纳；Uber 自建 uReview 让多 bot 出意见后打分、剔除低置信度项、合并分类过滤不重要内容，并辅以 Code Review Inbox 突出高影响变更（均未披露准确率与漏报率）。
+- **前置审计划、测试或数据库 schema**：通过 `/grill-me` 等在实现前细化计划（Musixmatch 首席工程师 Andrea Francesco Speziale 投入 3 小时细化计划以求一次生成不再 review）；以测试守住业务逻辑（但不擅长判断 UI 观感）；Sigil CEO Jackie Luo 主张盯紧难改的数据库 schema，Gergely 限定该做法适合找 PMF 的初创公司，有存量客户后仍须用测试保护既有行为。
+
 ## 证据边界
 
 - Faros AI 数据、Salesforce 复盘、Addy Osmani 与 Simon Willison 的经验属厂商遥测或一线自述；导览工具的收益多来自功能声明与自用体验。
 - 微软研究院轨迹论文、TRACE、PBT-Bench、Anthropic 技能形成实验、Karlstad 理解债研究均来自论文摘要或正文直读，本次未在真实仓库复现。
 - 截至检索时，尚未发现独立、受控的实证研究直接量化「面对真实仓库连续自主运行十小时产出的巨型变更，哪一套导览 UI 或证据包组合能把人类审查耗时与线上漏检率具体压低多少」。
+- 2026 年 Duckbill、Uber uReview、Weaviate 与 Codex 分级 review 数据均来自受访负责人自报；两篇 *The Pragmatic Engineer* 原文均在付费墙处截断（分别止于第 4 节标题与 SQ 访谈前），墙后内容未纳入。
 
 ## See Also
 
+- [The Pragmatic Engineer 2026 年度全景、实战切片与可执行做法](../software-factory/pragmatic-engineer-2026-landscape-and-actionables.md) — 2026 年度主线、OpenAI 九步闭环与 4 组可执行做法
 - [文档、测验与 AI 代码库的认知债务](documentation-and-cognitive-debt.md)
 - [Verification Engineering：六级完成度与 maker/checker 工作流](../software-factory/verification-engineering-levels-of-done.md)
 - [专家级 AI 协作、介入规律与问题专用 Harness](expert-ai-collaboration-and-intervention-patterns.md)
