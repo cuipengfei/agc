@@ -2,7 +2,7 @@
 
 > Sources: OpenCode docs, 2026-09-29; Local investigation, 2026-09-29; 本机 2.5.1 provider、decision 与 MCP 实测, 2026-12-13; OpenCode GitHub Releases / opencode-rune / Anomaly 公开资料与本机核对, 2026-12-14; `anomalyco/rune` 与 `anomalyco/opencode#70567`, 2026-12-22
 > Raw: [从 V1 迁移（官方）](../../raw/opencode/2026-09-29-opencode-v2-migrate-v1-official.md); [本地迁移调查](../../raw/opencode/2026-09-29-opencode-v2-local-migration-audit.md); [OpenCode V2 2.5.1：provider、decision 模型与 MCP 的实测结构](../../raw/opencode/2026-12-13-opencode-v2-provider-decision-and-mcp-schema.md); [OpenCode Rust 客户端过渡与 Anomaly/Blood 背景](../../raw/opencode/2026-12-14-opencode-rust-clients-rune-and-native.md); [Anomaly Rune: Native GPU Rust UI Framework, Headless Agent Verification, and OpenCode Electron Cutover](../../raw/opencode/2026-12-22-anomalyco-rune-framework-and-electron-cutover.md)
-> Updated: 2026-12-22
+> Updated: 2026-12-24
 
 ## 概览
 
@@ -103,3 +103,4 @@ OpenCode 核心后台服务仍为 TypeScript（最早用 Go，后为接入 Verce
 - [OpenCode v2 下的 OMO 替代方案与生态热度](opencode-v2-omo-alternatives.md)
 - [面向 Agent 的语言演化与人类代码审美分裂](../software-factory/agent-native-languages-and-human-code-schism.md)
 - [Anomaly Rune：面向 Agent 验收的 Rust GPU 跨平台原生 UI 框架](anomaly-rune-native-ui-framework.md)
+- [OpenCode v2 作为 ACP 客户端：外部桥接与三家 Provider 插件机制对照](opencode-v2-acp-clients-and-provider-plugins.md)

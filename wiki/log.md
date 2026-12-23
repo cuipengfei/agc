@@ -4669,3 +4669,14 @@
 - Raw: raw/agent-tooling/2026-12-24-wsl-browser-code-review-and-file-viewers.md
 - Created: wiki/agent-tooling/wsl-browser-code-review-viewers.md
 - Updated: long-running-agent-review-strategies
+
+## [2026-12-24] ingest | OpenCode v2 ACP 客户端路线对照与 OMP ACP 服务端能力边界
+- Disposition: New; Update
+- Raw: raw/opencode/2026-12-24-opencode-v2-acp-client-ecosystem-and-bridge-audit.md; raw/omp/2026-12-24-omp-acp-server-capabilities-and-slash-commands-audit.md
+- New: wiki/opencode/opencode-v2-acp-clients-and-provider-plugins.md; wiki/omp/omp-acp-server-mode-capabilities-and-limits.md
+- Updated: wiki/omp-slash-commands/builtin-slash-commands.md; wiki/omp-commands/cli-subcommands-reference.md; wiki/opencode/opencode-v2-migration.md; wiki/omp-auth/antigravity-cli-acp-provider.md; wiki/ai-coding-agents/antigravity-third-party-clients-and-acp-bridges.md
+
+## [2026-12-24] lint | 771 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 2 份新 `raw/`（`raw/opencode/` 与 `raw/omp/`）、新建 2 篇 `wiki/` 文章、更新 5 篇既有 `wiki/` 文章（1 处正文小结 + 5 处 `See Also`/表内短指针）并更新 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `771 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 定向运行 `python3 tools/wiki-check/check_evidence.py` 核对本次涉及的 7 篇 `wiki/` 文章：2 篇新建文章及 `cli-subcommands-reference.md`、`antigravity-cli-acp-provider.md` 均为 `0` suspect；`builtin-slash-commands.md`（`7` 项）、`opencode-v2-migration.md`（`3` 项）、`antigravity-third-party-clients-and-acp-bridges.md`（`3` 项）共 `13` 项均属既有旧段落，本次新增与改动内容 `0` suspect、`0` evidence error、`0` unreferenced raw。
+- 凭据与格式：对全部 11 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（未对大段旧文逐行通读，新写内容均不含明文凭据或运行标识）；`git diff --check` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，新建与修改正文不含 `<br>`；未提交 Git。

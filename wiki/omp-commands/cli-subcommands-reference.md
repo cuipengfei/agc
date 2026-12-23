@@ -2,7 +2,7 @@
 
 > Sources: 本机 omp v18.10.1 `omp --help` 输出直采; omp.sh/docs/cli 页面 Tavily advanced extract, 2026-10-12; 本机 OMP 19.6.0 `cli/command-help.ts` 导出抽取（58 条）, 2026-12-13
 > Raw: [CLI help 与文档页参考](../../raw/omp-commands/2026-10-12-cli-help-and-docs-reference.md); [OMP v19.4.0 发布说明摘录](../../raw/omp/2026-11-30-omp-19-4-0-release-notes.md); [OMP 19.6.0 七面交互清单实际抽取](../../raw/omp-config/2026-12-13-omp-interaction-surfaces-inventory.md)
-> Updated: 2026-12-13
+> Updated: 2026-12-24
 
 ## Overview
 
@@ -70,7 +70,7 @@ OMP 的 shell 接口由一个默认命令 `launch`、约 60 个子命令和 50 �
 | `ps` | 管理守护进程监管的后台进程（logs/stop/kill/restart） |
 | `shell` | 交互 shell 控制台 |
 | `browser-relay` | 本地 CDP 中继，让 browser prelude 驱动 Chrome 标签页；端点与安全边界见 [OMP browser prelude 与 relay 架构](../omp-tools/browser-prelude-and-relay-architecture.md) |
-| `acp` | 以 stdio 跑 ACP 服务器 |
+| `acp` | 以 stdio 跑 ACP 服务器（能力留存与命令裁剪见 [OMP ACP Server 模式](../omp/omp-acp-server-mode-capabilities-and-limits.md)） |
 
 ### 认证与 provider 检查
 
@@ -151,3 +151,4 @@ OMP 的 shell 接口由一个默认命令 `launch`、约 60 个子命令和 50 �
 
 - [gc 存储垃圾回收](gc-storage-garbage-collection.md)
 - [OMP Cleanse：动态诊断修复](cleanse.md)
+- [OMP ACP Server 模式（omp acp）：协议边界、能力留存与斜杠命令裁剪](../omp/omp-acp-server-mode-capabilities-and-limits.md)
