@@ -1,8 +1,8 @@
 # 长时间自主编码后的审查策略
 
 > Sources: Faros AI, 2026; Anthropic, 2025-11-26/2026-03-24; Cursor, 2026-02-05; Addy Osmani, 2026; Simon Willison, 2025-10-05/2025-12-18; Jesse Vincent, 2025-10-05; Birgitta Böckeler, 2026-04-02; 微软研究院等, 2026-11-23; Lauren Tan 访谈与本机 pstack, 2026-12-12; Gergely Orosz (How Codex is built, 2026-02-17; What is happening with code reviews?, 2026-09-08)
-> Raw: [长时间自主编码后如何审查：一手来源摘录](../../raw/harness-engineering/2026-12-11-long-running-agent-review-primary-sources.md); [大 AI Diff 审查工具、导览界面与可视化实测摘录](../../raw/harness-engineering/2026-12-11-guided-review-tools-and-diff-ux.md); [轨迹审计、证据包、奖励作弊与理解债：论文与实证摘录](../../raw/harness-engineering/2026-12-11-trajectory-evidence-and-comprehension-debt.md); [Lauren Tan、Matt Pocock 与 Nightshift：长跑和过夜审查工作流摘录](../../raw/ai-coding-agents/2026-12-12-poteto-matt-nightshift-review-workflows.md); [2026-12-23-pragmatic-engineer-2026-roundup-and-11-picks](../../raw/software-factory/2026-12-23-pragmatic-engineer-2026-roundup-and-11-picks.md)
-> Updated: 2026-12-23
+> Raw: [长时间自主编码后如何审查：一手来源摘录](../../raw/harness-engineering/2026-12-11-long-running-agent-review-primary-sources.md); [大 AI Diff 审查工具、导览界面与可视化实测摘录](../../raw/harness-engineering/2026-12-11-guided-review-tools-and-diff-ux.md); [轨迹审计、证据包、奖励作弊与理解债：论文与实证摘录](../../raw/harness-engineering/2026-12-11-trajectory-evidence-and-comprehension-debt.md); [Lauren Tan、Matt Pocock 与 Nightshift：长跑和过夜审查工作流摘录](../../raw/ai-coding-agents/2026-12-12-poteto-matt-nightshift-review-workflows.md); [2026-12-23-pragmatic-engineer-2026-roundup-and-11-picks](../../raw/software-factory/2026-12-23-pragmatic-engineer-2026-roundup-and-11-picks.md); [WSL 浏览器代码审阅与文件查看工具选型（2026-12-24）](../../raw/agent-tooling/2026-12-24-wsl-browser-code-review-and-file-viewers.md)
+> Updated: 2026-12-24
 
 ## Overview
 
@@ -18,7 +18,7 @@ Faros AI 的 2026 年遥测覆盖 22,000 名开发者、4,000 个团队：AI 编
 
 一线复盘收敛出的顺序是：先看 `git status --short` 与 `--stat` 抓范围蔓延、净删除和越界文件；再把依赖、迁移、鉴权、CI、测试配置单独拉出来；然后按「对外接口 → 测试 → 业务实现」阅读；最后用 `git diff -w -M -C` 或语义 diff 工具滤掉搬移与排版噪声。方向整体跑歪时，丢弃分支收紧规格重跑比在旧分支上打补丁更快。
 
-新一代导览界面把跨文件改动按意图分组、排好阅读章节，并让解释紧贴真实代码行。Plannotator Guided Review、Devin Review、Linear Diffs、CodeRabbit Explain、Trail of Bits `review-walkthrough`、Hunk 与 Pyor 是 2025–2026 年出现的代表。它们共同的完整性底线是文件覆盖校验、真实 diff 行锚点和快照过期提示；导览写得流畅与审查完整是两件事。
+新一代导览界面把跨文件改动按意图分组、排好阅读章节，并让解释紧贴真实代码行。Plannotator Guided Review、Devin Review、Linear Diffs、CodeRabbit Explain、Trail of Bits `review-walkthrough`、Hunk 与 Pyor 是 2025–2026 年出现的代表。本机 WSL 的网页替代选型与浏览器模式边界见 [WSL 浏览器代码审阅与文件查看工具选型（2026-12-24）](../agent-tooling/wsl-browser-code-review-viewers.md)。它们共同的完整性底线是文件覆盖校验、真实 diff 行锚点和快照过期提示；导览写得流畅与审查完整是两件事。
 
 语义去噪有两个层次：Difftastic 是基于语法树的结构化 diff 渲染器，支持 30 多种语言，纯本地确定性算法，不用 LLM；Plannotator `sem-jiff` 在语法树比对之上给改动贴 `MOVED`、`RENAMED`、`REFORMATTED`、`EXTRACTED`、`INLINED`、`EDITED` 标签，支持 12 种语言。终端里秒看 Git 改动用 Difftastic；浏览器里按重构类型折叠噪声用 `sem-jiff`。
 
@@ -91,3 +91,4 @@ Matt Pocock 走「先人盯一轮 → 再放手挂机」：开工前 `/grill-me`
 - [Verification Engineering：六级完成度与 maker/checker 工作流](../software-factory/verification-engineering-levels-of-done.md)
 - [专家级 AI 协作、介入规律与问题专用 Harness](expert-ai-collaboration-and-intervention-patterns.md)
 - [Plannotator OMP 长审查实战手册](../herdr-plannotator/plannotator-long-review-playbook.md)
+- [WSL 浏览器代码审阅与文件查看工具选型（2026-12-24）](../agent-tooling/wsl-browser-code-review-viewers.md)

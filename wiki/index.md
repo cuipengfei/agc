@@ -89,6 +89,7 @@ Agent 周边工具、安装配置与工作流 Skill。
 | [NVIDIA NOCA：安全隔离多机 Computer Use 及与 OMP、Skydive 对照](agent-tooling/nvidia-noca-vs-omp-and-skydive.md) | NVIDIA Open Computer Agent（7,747 stars、arXiv:2612.29645）：Go CLI + OpenShell 沙盒 + BYOVM/Multipass + 凭据外置路由 + Planner/Executor/Assessor 三角色 + 三套 HTTPS 控制器（`state_id` 绑定）与 OSWorld 1.0 88.1% / 2.1 44.4% 跑分；与 OMP 原生 `computer`、OpenAI Skydive 的三方同尺对照及选型结论 | 2026-12-22 |
 | [LLM 外部生产护栏（AI Guardrails）：机制分界与主流平台工具对照](agent-tooling/llm-guardrails-mechanisms-and-tools.md) | 外置输入/输出/轨迹安检层分工（模型厂商防误用与蒸馏 vs 企业侧业务规矩与注入防护）；OpenAI 裸模 vs 分类器对照（BioTIER `52.4%` vs `75.6%`）；Model Armor、Bedrock Guardrails、Azure Content Safety（独立 API 仅回 `attackDetected` vs Foundry 托管阻断）与 NeMo Guardrails 对照 | 2026-12-22 |
 | [Agentic Awesome Skills（AAS）与上游溯源链](agent-tooling/agentic-awesome-skills-and-upstream-lineage.md) | 2026-12-22 核验 AAS v22.9.0（54093 stars、3899 条、621 个外部 GitHub 原仓）来源/风险与字段归属语义、与本机 231 条比对（同源 19–20 条）、量星倒挂及 wshobson/agents→rmyndharis/antigravity-skills→AAS 两道搬运链 | 2026-12-22 |
+| [WSL 浏览器代码审阅与文件查看工具选型（2026-12-24）](agent-tooling/wsl-browser-code-review-viewers.md) | WSL 浏览器代码审阅/文件查看替代工具选型：px0、diffle、Hunk 等 16 个活跃候选按星数排序，含停服/归档清单与 Tern/Plannotator 定位 | 2026-12-24 |
 
 ## gateway-maintenance
 
