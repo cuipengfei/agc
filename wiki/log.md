@@ -4642,3 +4642,13 @@
 - 写入 2 份新 `raw/tern/`、新建 `wiki/tern/open-source-features-and-ui-layouts.md`、更新 5 篇既有 wiki 文章（含 1 处纯 `See Also` 互链）并更新 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `771 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 定向运行 `python3 tools/wiki-check/check_evidence.py` 核对本次涉及的 6 篇 wiki 文章：`open-source-features-and-ui-layouts.md`、`herdr-tern-agent-sidebar.md`、`uv-bun-multi-target-updater.md` 均为 `0` suspect；其余 3 篇共 `18` 项 suspect 均属 2026-10/11 旧正文的既有项，本次新增内容 `0` suspect、`0` evidence error、`0` unreferenced raw。
 - 凭据与格式：对全部 10 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（未对大段旧文逐行通读，新写内容均已脱敏不含明文凭据）；`git diff --check` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，新建与修改正文不含 `<br>`。
+
+## [2026-12-24] ingest | Tern CSS 插件双轴导航尝试与上游 Issue
+- Disposition: Update
+- Raw: raw/tern/2026-12-24-tern-dual-axis-navigation-plugin-experiment.md
+- Updated: Tern 开源版功能全景与界面布局图谱; Herdr 与 Tern：agent 侧栏与对象层级
+
+- 写入 1 份新 raw、更新 2 篇 wiki（Tern 开源版功能全景与界面布局图谱、Herdr 与 Tern：agent 侧栏与对象层级）并更新 wiki/index.md、wiki/log.md 后运行 `bash tools/wiki-check/check.sh`：全库 `771 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`；对两篇更新文章定向运行 `check_evidence.py` 为 `0 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 凭据与格式：对新建与修改的 5 个文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描），全部 `no leaks found`（未逐行人工通读全部旧文）；`git diff --check` 无输出。本轮未改动 raw/wiki 的 symlink；未提交 Git。
+
+## [2026-12-24] lint | 771 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
