@@ -1,7 +1,7 @@
 # OMP 环境变量全量参考
-> Sources: omp.sh docs, 2026-10-19; oh-my-pi repo docs/environment-variables.md, 2026-10-17; 本机 `pi-catalog` 18.20.0, 2026-11-14; 本机 OMP 19.1.1 edit.mode 与 Magic Edit 源码及实测, 2026-11-23
-> Raw: [../../raw/omp/2026-10-19-omp-environment-variables-reference.md](../../raw/omp/2026-10-19-omp-environment-variables-reference.md); [../../raw/omp-config/2026-10-24-omp-codex-websocket-transport.md](../../raw/omp-config/2026-10-24-omp-codex-websocket-transport.md); [Antigravity 认证与请求头](../../raw/omp-auth/omp-antigravity-auth-headers-2026-11-14.md); [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md)
-> Updated: 2026-11-23
+> Sources: omp.sh docs, 2026-10-19; oh-my-pi repo docs/environment-variables.md, 2026-10-17; 本机 `pi-catalog` 18.20.0, 2026-11-14; 本机 OMP 19.1.1 edit.mode 与 Magic Edit 源码及实测, 2026-11-23; can1357/oh-my-pi#10840（多进程 OTLP metrics 计数器碰撞与 PR #10842 状态）, 2026-12-24
+> Raw: [../../raw/omp/2026-10-19-omp-environment-variables-reference.md](../../raw/omp/2026-10-19-omp-environment-variables-reference.md); [../../raw/omp-config/2026-10-24-omp-codex-websocket-transport.md](../../raw/omp-config/2026-10-24-omp-codex-websocket-transport.md); [Antigravity 认证与请求头](../../raw/omp-auth/omp-antigravity-auth-headers-2026-11-14.md); [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md); [MLflow 3.x 平台能力、开源边界与 OMP OTLP 衔接摘录](../../raw/agent-tooling/2026-12-24-mlflow-3-platform-and-omp-otel-integration.md)
+> Updated: 2026-12-24
 
 OMP（`@oh-my-pi/pi-coding-agent`，源码版本 oh-my-pi `5d72f5d3f4`，2026-10-19 更新）的全量环境变量参考。官方已维护两份载体：仓库内 `docs/environment-variables.md`（自称 Current Runtime Reference，691 行 11 组，从 `packages/coding-agent`、`packages/ai`、`packages/utils`、`packages/tui` 当前代码路径推导，只记录活跃行为）与官网渲染页 `https://omp.sh/docs/env`（注意路径是 `/docs/env`；`/docs/environment-variables` 实测 404）。本文在其 11 组之上补第 12 组「源码扫描补遗」，并收录三处文档-源码校正。
 
@@ -398,6 +398,8 @@ websocket 参数共 8 个（早期会话版本曾把这两张小表合计说成�
 | `OTEL_EXPORTER_OTLP_PROTOCOL` + 按信号变体（`..._TRACES_PROTOCOL` 等） | 本运行时只启用 `http/protobuf` |
 | `OTEL_SERVICE_NAME` / `OTEL_RESOURCE_ATTRIBUTES` | 资源元数据 |
 | `OTEL_LOG_LEVEL` | 最低导出的 OMP 日志级别 |
+
+**已知多进程 metrics 碰撞提示（`#10840`）**：多个 OMP 进程并行导出到同一 OTLP collector 时，若未配置唯一实例标识，可能出现跨进程 cumulative counter 重置与高基数标签问题（`can1357/oh-my-pi#10840` 于 `2026-09-04` 在 `v18.1.2` 报告，作者 `2026-10-04` 复核 `main` 提交 `6d8552d7` 仍缺少默认 `service.instance.id` 且 `packages/coding-agent/src/telemetry-export-otlp.ts` 含无界 `omp.gen_ai.agent.id` / 早期报告 `pi.gen_ai.agent.id`；对应 PR `#10842` 未合并，该 issue 后因过期由 `roboomp` 关闭为 `not planned`）。若只需 Traces 或日志、或对接 MLflow 等单向 OTLP 后端，建议显式设置 `OTEL_METRICS_EXPORTER=none`（详见 [MLflow 3.x 平台能力、OMP OTLP 接入与 /stats 边界](../agent-tooling/mlflow-3-vs-omp-observability.md)）。
 
 ## 12. 源码扫描补遗（官方文档未收；全部经源码读取点核对）
 
