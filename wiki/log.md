@@ -4773,6 +4773,13 @@
 - 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/agent-tooling/px0-wsl-setup-and-uv-bun-updates.md wiki/agent-tooling/wsl-browser-code-review-viewers.md`：两篇文章均为 `0 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 对 5 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（新写内容经逐行核对不含明文凭据与运行标识；`wiki/index.md` 与 `wiki/log.md` 未改动旧段落未逐行人工通读）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，未提交 Git。
 
+## [2026-12-24] ingest | OMP ACP 模式与 OpenCode v2 桥接：mcp.acpServers 已证伪断言修正与无头冒烟
+- Disposition: Update; Disputed
+- Raw: raw/omp/2026-12-24-omp-acp-mcp-acpservers-and-bridge-smoke.md
+- Updated: wiki/omp/omp-acp-server-mode-capabilities-and-limits.md; wiki/opencode/opencode-v2-acp-clients-and-provider-plugins.md
+- 修正 1: 两篇文章此前基于 main.ts:656 enableMCP: false 与 client.ts mcpServers: [] 推断「联用时本地 MCP 工具全部不可用」；实读本机 omp/19.8.14 src/mcp/settings.ts 与 src/modes/acp/acp-agent.ts:3690-3715 确认存在官方白名单 mcp.acpServers（精确名匹配、受 enabled: false 约束、#23522 支持子代理继承），并实跑验证 omp acp 在 mcpServers: [] 下成功暴露磁盘配置 MCP 工具，两处原句保留并加 Status: Outdated (2026-12-24) 块。
+- 失败模式: 仅追查 main.ts 的 createAcpSessionFactory(enableMCP: false) 而未排查 modes/acp/acp-agent.ts 中的主机 MCP 装配逻辑，导致漏看针对空 mcpServers 客户端专门引入的 mcp.acpServers 白名单（#16783）。
+
 ## [2026-12-24] lint | 778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 1 份新 `raw/`（`raw/omp/2026-12-24-omp-acp-mcp-acpservers-and-bridge-smoke.md`）、更新 2 篇既有 `wiki/` 文章（`wiki/omp/omp-acp-server-mode-capabilities-and-limits.md`、`wiki/opencode/opencode-v2-acp-clients-and-provider-plugins.md`）并同步 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `778 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/omp/omp-acp-server-mode-capabilities-and-limits.md wiki/opencode/opencode-v2-acp-clients-and-provider-plugins.md`：两篇文章均为 `0 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
@@ -4788,3 +4795,9 @@
 - 写入 2 份新 `raw/`（`raw/agent-tooling/2026-12-21-kaifazixun-spannercg-wechat.md`、`raw/agent-tooling/2026-12-24-omp-code-intel-vs-spannercg-check.md`）、新建 1 篇 `wiki/` 文章（`wiki/agent-tooling/spannercg.md`）、更新 1 篇既有 `wiki/` 文章（`wiki/agent-tooling/code-intelligence-tool-landscape.md`）并同步 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `778 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/agent-tooling/spannercg.md wiki/agent-tooling/code-intelligence-tool-landscape.md`：`wiki/agent-tooling/spannercg.md` 为 `0 fidelity suspect(s)`，`wiki/agent-tooling/code-intelligence-tool-landscape.md` 仅余 6 条既往已有 suspect，合计 `0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 对 6 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（新写内容经逐行核对不含明文凭据与运行标识；`wiki/index.md`、`wiki/log.md` 与 `wiki/agent-tooling/code-intelligence-tool-landscape.md` 的未改动旧段落未逐行人工通读）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，未提交 Git。
+
+## [2026-12-25] ingest | OpenCode TUI 外壳 + OMP ACP 内核：main 安装、uv-bun 追踪与插件边界
+- Disposition: New; Update
+- Raw: raw/opencode/2026-12-25-opencode-acp-client-main-install-uv-bun-and-omp-wiring.md
+- New: wiki/opencode/opencode-acp-client-main-install-and-omp-acp-wiring.md
+- Updated: wiki/opencode/opencode-v2-acp-clients-and-provider-plugins.md; wiki/omp/omp-acp-server-mode-capabilities-and-limits.md; wiki/omp-tips/omp-git-plugin-updates.md
