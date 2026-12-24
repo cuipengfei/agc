@@ -56,7 +56,8 @@
     },
     "headroom": {
       "type": "http",
-      "url": "http://127.0.0.1:8788/mcp"
+      "url": "http://127.0.0.1:8788/mcp",
+      "enabled": false
     },
     "context-mode": {
       "type": "stdio",

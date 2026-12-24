@@ -88,11 +88,11 @@ modelRoles:
   slow: copilot-api/gpt-6.1-sol:high
   commit: copilot-api/gpt-6-luna:low
   smol: copilot-api/gpt-6.1-terra:low
-  task: opencode-go/glm-5.3:max
-  vision: opencode-go/deepseek-v4.1-flash:max
-  tiny: sensenova/glm-5.3:max
-  advisor: sensenova/sensenova-6.8-flash-lite:xhigh
-  default: opencode-go/deepseek-v4.1-flash-fast:max
+  task: copilot-api/gpt-6.2-sol:high
+  vision: aistudio-local/gemini-4-hydrogen:medium
+  tiny: aistudio-local/gemini-helium:high
+  advisor: sensenova/deepseek-flash:max
+  default: sensenova/deepseek-flash:max
   web: web/exa
   memory: sensenova/glm-5.3:max
   judge: copilot-api/microsoft-decision-1-1
@@ -595,6 +595,15 @@ mcp:
   renderMarkdownResults: true
   notifications: true
   notificationDebounceMs: 500
+  acpServers:
+    - context7
+    - deep-wiki
+    - search-exa
+    - search-tavily
+    - codegraph
+    - grep-app-github
+    - graphify
+    - gemini-web
 plan:
   enabled: true
   defaultOnStartup: false

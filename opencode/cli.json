@@ -15,7 +15,7 @@
     "view": "auto"
   },
   "session": {
-    "sidebar": "auto",
+    "sidebar": "hide",
     "scrollbar": true,
     "thinking": "show",
     "verbosity": "high",
