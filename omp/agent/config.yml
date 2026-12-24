@@ -91,7 +91,7 @@ modelRoles:
   task: opencode-go/glm-5.3:max
   vision: opencode-go/deepseek-v4.1-flash:max
   tiny: sensenova/glm-5.3:max
-  advisor: sensenova/glm-5.3:max
+  advisor: sensenova/sensenova-6.8-flash-lite:xhigh
   default: opencode-go/deepseek-v4.1-flash-fast:max
   web: web/exa
   memory: sensenova/glm-5.3:max

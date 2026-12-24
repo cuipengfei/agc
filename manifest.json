@@ -258,6 +258,18 @@
       "protected": true
     },
     {
+      "name": "claude-style-eval-cases",
+      "source": "~/.claude/style-eval-cases.md",
+      "repo": "claude/style-eval-cases.md",
+      "protected": true
+    },
+    {
+      "name": "claude-workflow-rules",
+      "source": "~/.claude/workflow-rules.md",
+      "repo": "claude/workflow-rules.md",
+      "protected": true
+    },
+    {
       "name": "dsh-settings",
       "source": "~/.dsh/settings.yaml",
       "repo": "dsh/settings.yaml"
