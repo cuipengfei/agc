@@ -4761,3 +4761,14 @@
 - Disposition: Update
 - Raw: raw/omp-ttsr/2026-12-24-block-cya-regex-fix-and-judge-model-config.md
 - Updated: wiki/omp-ttsr/rule-design-and-false-positive-cases.md; wiki/omp-ttsr/ttsr-and-judge.md; wiki/harness-engineering/watchdog-review-design.md
+
+## [2026-12-24] ingest | px0 在 WSL2 中的安装、自启部署与 uv-bun 维护
+- Disposition: New; Update
+- Raw: raw/agent-tooling/2026-12-24-px0-wsl-deploy-and-uv-bun-integration.md
+- New: wiki/agent-tooling/px0-wsl-setup-and-uv-bun-updates.md
+- Updated: wiki/agent-tooling/wsl-browser-code-review-viewers.md
+
+## [2026-12-24] lint | 778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 1 份新 `raw/`（`raw/agent-tooling/2026-12-24-px0-wsl-deploy-and-uv-bun-integration.md`）、新建 1 篇 `wiki/` 文章（`wiki/agent-tooling/px0-wsl-setup-and-uv-bun-updates.md`）、更新 1 篇既有 `wiki/` 文章（`wiki/agent-tooling/wsl-browser-code-review-viewers.md`）并同步 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `778 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/agent-tooling/px0-wsl-setup-and-uv-bun-updates.md wiki/agent-tooling/wsl-browser-code-review-viewers.md`：两篇文章均为 `0 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 对 5 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（新写内容经逐行核对不含明文凭据与运行标识；`wiki/index.md` 与 `wiki/log.md` 未改动旧段落未逐行人工通读）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，未提交 Git。

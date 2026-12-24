@@ -1,7 +1,7 @@
 # WSL 浏览器代码审阅与文件查看工具选型（2026-12-24）
 
-> Sources: 本次会话 GitHub 仓库、官方 README/docs 与开放 issue 直读（星数快照 2026-12-23 / 2026-12-24）；仓内既有 Tern 与 Plannotator 实测记录，2026-12-23
-> Raw: [2026-12-24-wsl-browser-code-review-and-file-viewers](../../raw/agent-tooling/2026-12-24-wsl-browser-code-review-and-file-viewers.md)
+> Sources: 本次会话 GitHub 仓库、官方 README/docs 与开放 issue 直读（星数快照 2026-12-23 / 2026-12-24）；仓内既有 Tern 与 Plannotator 实测记录，2026-12-23；本机 WSL2 px0 0.1.21 部署与 systemd 实测，2026-12-24
+> Raw: [2026-12-24-wsl-browser-code-review-and-file-viewers](../../raw/agent-tooling/2026-12-24-wsl-browser-code-review-and-file-viewers.md); [2026-12-24-px0-wsl-deploy-and-uv-bun-integration](../../raw/agent-tooling/2026-12-24-px0-wsl-deploy-and-uv-bun-integration.md)
 > Updated: 2026-12-24
 
 ## Overview
@@ -42,6 +42,7 @@
 
 - 官方定位是 review workbench 兼 speed-first IDE，单静态 Go 二进制，无 Electron、无 Node、无 CGO，MIT 协议。
 - 文档声明服务端常驻约 20–30 MB RSS，加上单个浏览器标签页合计约 100–180 MB；空闲 15 秒归还内存。这些数字来自项目方文档，未在本机 WSL 实测。
+- 2026-12-24 本机实装 `v0.1.21`（`linux/amd64`）：单二进制实测 `15.3 MiB`（`16,072,888` 字节，与 `docs/features/remote-workspaces.md` 所写 `~3.5 MB` 不符）；`px0.service` 空载 workbench 启动后 systemd 观测内存为 `7.6M`，并已接入 `uv-bun` 自动更新（详见 [px0 在 WSL2 中的安装、自启部署与 uv-bun 维护](px0-wsl-setup-and-uv-bun-updates.md)）。
 - 侧栏在 `Files` 与 `Changes` 间切换；SSE 监听 `.git/index`、`.git/HEAD` 实时刷新；`Ctrl+D` 切源码与 split/unified diff；支持逐文件暂存、提交、推送、unpushed commits 和 PR 审查。
 - 框选代码按 `Alt+E` 可派发给本地 harness，内置列表含 `claude`、`gemini`、`cursor-agent`、`agy`、`opencode`、`codex`、`aider`、`goose`。
 - 已核查的局限：内置 harness 不含 `omp`（`#200`、`#285` 开放）；不支持任意分支/ref 对比（`#271`）；不支持双文件分屏（`#284`）；嵌套子仓库无 diff（`#282`）；`#268` 报 Settings 与 `/api/settings` 明文返回 forge token，只适合绑在 `127.0.0.1` 本机使用。
@@ -83,12 +84,13 @@
 ## 证据边界
 
 - 所有星数、归档状态、更新日期、README、docs 与开放 issue 均为 2026-12-23 / 2026-12-24 一手直读。
-- px0 的 20–30 MB RSS、ttyd 组合约 15–60 MB、FileBrowser Quantum 最低 512 MB 等内存数字来自官方或社区文档声明，未在本机 WSL 实测。
+- px0 加上浏览器标签页的 100–180 MB 总占用、ttyd 组合约 15–60 MB、FileBrowser Quantum 最低 512 MB 等数字来自官方或社区文档声明；px0 在本机仅测得 `v0.1.21` 空载 workbench 服务端内存 `7.6M`，尚未做打开大仓库及 Windows 浏览器点验。
 - 本机 Tern 与 Plannotator 的能力来自仓内既有实测 wiki 记录，不是本次重新实测。
 - 极早期仓库（`hokaccha/givy`、`tuist/guck`、`PeterKnego/roost`、`arnabk/agentgrove`、`Ucok23/vidian`、`b7r-dev/gerve`、`BackendStack21/codeviewer`、`brainplusplus/9ed`、`Panth977/code-shell`）未纳入主力对比表。
 
 ## See Also
 
+- [px0 在 WSL2 中的安装、自启部署与 uv-bun 维护](px0-wsl-setup-and-uv-bun-updates.md)
 - [长时间自主编码后的审查策略](../harness-engineering/long-running-agent-review-strategies.md)
 - [ADE 候选清单](../agent-development-environments/ade-candidate-inventory.md)
 - [Plannotator OMP 长审查实战手册](../herdr-plannotator/plannotator-long-review-playbook.md)
