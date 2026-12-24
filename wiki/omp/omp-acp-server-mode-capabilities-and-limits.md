@@ -1,7 +1,7 @@
 # OMP ACP Server 模式（omp acp）：协议边界、能力留存与斜杠命令裁剪
 
-> Sources: 本机 @oh-my-pi/pi-coding-agent 19.8.11 源码与 Bun 运行时枚举 BUILTIN_SLASH_COMMANDS_INTERNAL；can1357/oh-my-pi 上游 main（a3ee8733b028，2026-12-23）逐文件 diff 与文档直读（site/src/routes/docs/pages/acp.mdx、docs/tools/ask.md、packages/coding-agent/src/commands/acp.ts、main.ts、modes/acp/*、slash-commands/*）；GitHub code search（ClientSideConnection）；本机 omp --version 输出，2026-12-24 采集；本机 @oh-my-pi/pi-coding-agent 19.8.14 源码直读（src/mcp/settings.ts、src/modes/acp/acp-agent.ts、src/mcp/config.ts、CHANGELOG.md）与 omp acp / oc-acp-client 实跑输出，2026-12-24 补采；2026-12-25 补会话安装接入与插件核对
-> Raw: [OMP ACP 服务端能力与斜杠命令审计](../../raw/omp/2026-12-24-omp-acp-server-capabilities-and-slash-commands-audit.md); [OpenCode v2 ACP 客户端生态与桥接审计](../../raw/opencode/2026-12-24-opencode-v2-acp-client-ecosystem-and-bridge-audit.md); [OMP mcp.acpServers 源码核验与 omp acp 实跑记录](../../raw/omp/2026-12-24-omp-acp-mcp-acpservers-and-bridge-smoke.md); [OpenCode TUI 外壳 + OMP ACP 内核安装与接入记录](../../raw/opencode/2026-12-25-opencode-acp-client-main-install-uv-bun-and-omp-wiring.md)
+> Sources: 本机 @oh-my-pi/pi-coding-agent 19.8.11 源码与 Bun 运行时枚举 BUILTIN_SLASH_COMMANDS_INTERNAL；can1357/oh-my-pi 上游 main（a3ee8733b028，2026-12-23）逐文件 diff 与文档直读（site/src/routes/docs/pages/acp.mdx、docs/tools/ask.md、packages/coding-agent/src/commands/acp.ts、main.ts、modes/acp/*、slash-commands/*）；GitHub code search（ClientSideConnection）；本机 omp --version 输出，2026-12-24 采集；本机 @oh-my-pi/pi-coding-agent 19.8.14 源码直读（src/mcp/settings.ts、src/modes/acp/acp-agent.ts、src/mcp/config.ts、src/modes/acp/acp-event-mapper.ts、src/session/agent-session.ts、CHANGELOG.md）与 omp acp / oc-acp-client 实跑输出，2026-12-24 补采；2026-12-25 补全屏交互实机验证（eval、Plannotator 异步回投、Advisor 三态可见性与幽灵补全边界）
+> Raw: [OMP ACP 服务端能力与斜杠命令审计](../../raw/omp/2026-12-24-omp-acp-server-capabilities-and-slash-commands-audit.md); [OpenCode v2 ACP 客户端生态与桥接审计](../../raw/opencode/2026-12-24-opencode-v2-acp-client-ecosystem-and-bridge-audit.md); [OMP mcp.acpServers 源码核验与 omp acp 实跑记录](../../raw/omp/2026-12-24-omp-acp-mcp-acpservers-and-bridge-smoke.md); [OpenCode TUI 外壳 + OMP ACP 内核安装与接入记录](../../raw/opencode/2026-12-25-opencode-acp-client-main-install-uv-bun-and-omp-wiring.md); [OMP ACP 实机交互边界与 Context7 HTTP 迁移实录](../../raw/omp/2026-12-25-omp-acp-live-boundaries-and-context7-http.md); [OpenCode v2 TUI + OMP ACP 实机运行拓扑、资源账单、轻量裁剪与界面行为实录](../../raw/opencode/2026-12-25-opencode-tui-omp-acp-live-runtime-and-trimming.md)
 > Updated: 2026-12-25
 
 ## 概览与协议角色
@@ -21,6 +21,7 @@ OMP（`can1357/oh-my-pi`，本机 `19.8.11`）通过 `omp acp` 原生提供 **AC
 - **文件、终端与多媒体通道**：客户端支持文件访问时通过编辑器缓冲区读写（可读取未保存修改），否则直接读写磁盘；客户端支持终端时在编辑器终端跑命令，否则由 OMP 自行执行并回报输出；支持附带图片与嵌入上下文文件。
 - **会话历史与终端互通**：支持列出、重新打开、分叉与关闭历史线程。ACP 线程本质上仍是标准 OMP 会话，退出外部客户端后可在终端用 `omp --resume` 直接续接。
 - **动态斜杠命令通道**：用户 skills、自定义命令、文件命令，以及未被内置命令遮蔽的扩展命令均可通过 `available_commands_update` 暴露给客户端的命令菜单。
+- **`eval` 工具与 MCP prelude**：在 `omp acp` 下调用 `mcp_ide-tools_eval`（JS 模式）实测可用，8 个 MCP prelude 命名空间均正常返回 `object`；OMP 在 `acp-event-mapper.ts:174-175,605-607` 将其标为 `kind: "execute"`。
 
 ## 明确缺失或收窄的五处边界
 
@@ -51,6 +52,26 @@ OMP（`can1357/oh-my-pi`，本机 `19.8.11`）通过 `omp acp` 原生提供 **AC
 ### 5. 终端独占界面类交互不可用
 
 依赖 OMP 自身终端渲染层的命令与交互界面（如 `/login`、`/settings`、`/quit`、扩展自定义全屏浮层等）在 ACP 模式下不可用，涉及登录与面板配置时须回到普通终端执行。
+
+## 实机交互验证补出的三处运行边界（2026-12-25）
+
+在全屏 `opencode v2.6.7` + `oc-acp-client`（`main` `b93737b`）+ `omp/19.8.14` 实机交互中，除上述五处静态边界外，还暴露出三处跨 ACP 协议的运行期边界：
+
+### 1. 异步 `pi.sendUserMessage()` 扩展回投失联（以 `/plannotator-last` 为例）
+
+- **实机观察**：在 OpenCode TUI 中执行 `/plannotator-last` 并从浏览器提交 7 条批注后，OMP 会话 JSONL 记录反馈于 `16:16:40`（L69）进入会话并紧接着在后台静默运行了 `7` 轮工具（`16:17:01` 至 `16:18:05`，L70–L141），直到 `16:18:22`（L143）因 TUI 退出送出 `SIGTERM`（`code=143`）中止。期间 OpenCode TUI 没有任何流式进展；用户在界面发出的两次新提问，桥接日志只见两次 `POST /prompt` 返回 HTTP `200` 且未出现 `prompt settled stopReason="end_turn"`，也未写入 OMP JSONL。
+- **源码对照（已核实部分）**：`@plannotator/pi-extension/index.ts:967-970` 打开浏览器后立即返回；`omp acp`（`acp-agent.ts:1607-1618,2557`）见 `agentInvoked === false` 即结算 `end_turn` 并执行 `promptTurn.unsubscribe()`。数分钟后浏览器提交调用 `pi.sendUserMessage(...)`（`index.ts:353`）进入 `AgentSession.prompt()`（`src/session/agent-session.ts:14223`），此时仅剩 `#handleLifetimeEvent`（`acp-agent.ts:2173-2223`）仍在监听，而它只转发 `6` 类元事件（`auto_compaction_start`、`auto_compaction_end`、`auto_retry_start`、`auto_retry_end`、`thinking_level_changed`、`model_changed`），不发 `session/update`，因此后台轮次对客户端完全静音。
+- **后续提问无响应的待验证假说**：按源码路径推演，用户再发 `session/prompt` 时因 `activeTurn.settled` 已为 `true`，`acp-agent.ts:1310` 跳过隐式取消；进入 `AgentSession.prompt()` 后 `#clientPromptInFlightCount`（`agent-session.ts:11380`）叠加到 `2` 跳过 `#waitOutAgentStartedRuns()`（`agent-session.ts:2073`），撞上 `if (this.isStreaming)`（`agent-session.ts:11676`）抛出 `AgentBusyError` 转为 `RequestError.sessionBusy`（`acp-agent.ts:1405-1409`）；`oc-acp-client` 的 `dist/server.js:4464` 仅对 `/already has an active ACP prompt/i` 做自动取消重试，其余错误进 `dist/server.js:4436` 的 `catch` 分支释放 `promptsInFlight` 并调 `translator.endTurn(record, { error: text })` 且不写桥接日志。现场未开启 `OPENCODE_ACP_CLIENT_TRACE=1`，尚未捕获 ACP 原始 `session_busy` 错误帧与运行时计数，也未查清 `translator.endTurn` 的错误为何未在 TUI 画出，此段留作待抓包验证假说。凡在斜杠命令返回后异步调 `pi.sendUserMessage()` 回投的扩展（如 `/plannotator-review`、`/plannotator-annotate`、Plannotator Inbox 异步回复）均处在同一机制边界。
+
+### 2. Advisor 提醒的三态可见性边界
+
+- **轮内提醒（实时不可见）**：OMP `acp-event-mapper.ts:199-203` 把 `display: true` 的 advisor 消息（`customType: "advisor"`）映射成 ACP `user_message_chunk`；`oc-acp-client`（`dist/translate/events.js:21-23,665-667`）为避免重复气泡无条件丢弃实时 `user_message_chunk`，导致轮内提醒在 TUI 不可见。
+- **轮后提醒（不上协议线）**：轮次结算并退订 `promptTurn` 后到达的 advisor 提醒（如 JSONL L68、L159）会被 `#handleLifetimeEvent` 丢弃，不会发给客户端（`concern` 触发的后台改写同理无推送）。
+- **重开会话重放（源码推断伪装为用户气泡）**：`session/load` 重放时，`acp-agent.ts:3380-3382` 原样发出带 `<advisory ...>` 原文的 `user_message_chunk`（`displayedNoteContent` 只剥离 `<system-notice>` 与 `<system-reminder>`），`oc-acp-client` 的 `dist/acp-replay.js:97-102` 会按 `role: 'user'` 组装重放消息（未留终端截图实证）。
+
+### 3. 半词幽灵补全（`spelling.autocomplete`）不跨 ACP
+
+OMP 的半词幽灵补全由独立进程 `__omp_worker_text_predict` 驱动，仅接在原生 OMP TUI 输入框（本机 `composer.predictions` 为 `false`）。`omp acp`（`src/modes/acp/`）与 `oc-acp-client` 均不提供按键级预测协议；在 OpenCode v2 TUI 中只剩 `/`、`@` 下拉与 `cli.json` 的 `prompt.hints`（未反编译 OpenCode 二进制排查未文档化开关）。
 
 ## 内置斜杠命令的 ACP 源码级三分全表
 
@@ -101,11 +122,13 @@ OMP（`can1357/oh-my-pi`，本机 `19.8.11`）通过 `omp acp` 原生提供 **AC
 
 ## 证据边界
 
-本文的内置命令三分清单来自 `2026-12-24` 对本机 `omp/19.8.11` `BUILTIN_SLASH_COMMANDS_INTERNAL` 的 Bun 运行时对象枚举，以及与上游 `can1357/oh-my-pi` `main`（`a3ee8733b028`）全部 15 个 `slash-commands/*.ts` 和 `modes/acp/acp-agent.ts` 的逐文件比对；其余协议边界与文档事实来自 `acp.mdx`、`docs/tools/ask.md`、`main.ts`、`acp-agent.ts` 源码直读。尚未在宿主机启动真实 `omp acp` 进程配外部客户端（如 OpenCode v2 桥接）执行端到端冒烟测试；ACP 客户端对 `elicitation` 表单、工具权限弹窗及各命令回显的实际渲染效果仍待上机验证。随后于 `2026-12-24` 补读本机 `omp/19.8.14` 源码并执行了 `omp acp`（`session/new` 含空 `mcpServers: []`）与 `oc-acp-client serve -- omp acp`（`main` `b93737b`）无头协议冒烟，实证了 `mcp.acpServers` 工具暴露、`/api/info` 对齐 `2.6.7` 与 `/api/command` 返回 `281` 条命令；交互式全屏 OpenCode v2 TUI 的实时渲染、工具卡片、`elicitation` 表单与 Herdr 状态上报仍待实机交互验证。
+本文的内置命令三分清单来自 `2026-12-24` 对本机 `omp/19.8.11` `BUILTIN_SLASH_COMMANDS_INTERNAL` 的 Bun 运行时对象枚举，以及与上游 `can1357/oh-my-pi` `main`（`a3ee8733b028`）全部 15 个 `slash-commands/*.ts` 和 `modes/acp/acp-agent.ts` 的逐文件比对；其余协议边界与文档事实来自 `acp.mdx`、`docs/tools/ask.md`、`main.ts`、`acp-agent.ts`、`acp-event-mapper.ts`、`agent-session.ts` 源码直读。`2026-12-24` 在本机 `omp/19.8.14` 与 `oc-acp-client`（`main` `b93737b`）上完成无头协议冒烟（实证 `mcp.acpServers`、`/api/info` `2.6.7`、`/api/command` `281` 条命令）；`2026-12-25` 进一步完成全屏 OpenCode v2 TUI 实机交互，实证了流式渲染、`eval` 调用与 `shell` 卡片、`/plannotator-last` 异步回投后后台静默执行与前端无响应。仍待验证项：权限弹窗、`elicitation` 表单、Herdr 两侧状态上报覆盖、开启 `OPENCODE_ACP_CLIENT_TRACE=1` 抓包核实 `RequestError.sessionBusy` 与 `translator.endTurn` 报错未显原因，以及 `session/load` 重放 advisor 气泡的终端渲染截图。
 
 ## See Also
 
-- [OpenCode TUI 外壳 + OMP ACP 内核：opencode-acp-client main 安装、uv-bun 追踪与插件边界](../opencode/opencode-acp-client-main-install-and-omp-acp-wiring.md) — 反向操作侧：客户端安装、uv-bun 追踪、service/--standalone 取舍与插件核对
+- [OpenCode TUI 外壳 + OMP ACP 内核：opencode-acp-client main 安装、uv-bun 追踪与插件边界](../opencode/opencode-acp-client-main-install-and-omp-acp-wiring.md) — 反向操作侧：客户端安装、uv-bun 追踪、实机内存账单、路线 A/B 裁剪与界面行为
+- [Plannotator OMP 插件运行机制](../herdr-plannotator/plannotator-omp-plugin-mechanism.md) — `/plannotator-last` 异步回投在 `omp acp` 下的兼容边界
+- [OMP predictive text engine](predictive-text-engine.md) — `spelling.autocomplete` 的 N-gram / SmolLM2 引擎与独立 daemon 机制（仅限原生 TUI）
 - [OpenCode v2 作为 ACP 客户端：外部桥接与三家 Provider 插件机制对照](../opencode/opencode-v2-acp-clients-and-provider-plugins.md) — 用 OpenCode v2 TUI 或插件连接 `omp acp` 的四家社区方案对比
 - [OMP 内置 slash 命令全表](../omp-slash-commands/builtin-slash-commands.md) — 交互式 TUI 全量内置命令清点与版本演进
 - [OMP CLI 子命令全量参考](../omp-commands/cli-subcommands-reference.md) — 包含 `omp acp` 在内的 CLI 子命令总表

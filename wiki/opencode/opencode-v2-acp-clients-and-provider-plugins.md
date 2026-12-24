@@ -1,7 +1,7 @@
 # OpenCode v2 作为 ACP 客户端：外部桥接与三家 Provider 插件机制对照
 
-> Sources: GitHub API 与源码直读（`anomalyco/opencode`、`pi-is314/opencode-acp-client`、`armedi/opencode-acp-provider`、`noonomyen/opencode-acp-provider`、`Jibbarth/opencode-acp-provider`、`spequer/opencode-acp-gui` 及四家同名仓）；npm registry 元数据；本机 `opencode --version` 与 `omp --version` 输出，2026-12-24 采集；本机 @oh-my-pi/pi-coding-agent 19.8.14 源码与 oc-acp-client（main b93737b）实跑冒烟，2026-12-24 补采；2026-12-25 补会话安装接入、uv-bun 追踪与插件加载实测
-> Raw: [OpenCode v2 ACP 客户端生态与桥接审计](../../raw/opencode/2026-12-24-opencode-v2-acp-client-ecosystem-and-bridge-audit.md); [OMP ACP 服务端能力与斜杠命令审计](../../raw/omp/2026-12-24-omp-acp-server-capabilities-and-slash-commands-audit.md); [OMP mcp.acpServers 源码核验与 omp acp 实跑记录](../../raw/omp/2026-12-24-omp-acp-mcp-acpservers-and-bridge-smoke.md); [OpenCode TUI 外壳 + OMP ACP 内核安装与接入记录](../../raw/opencode/2026-12-25-opencode-acp-client-main-install-uv-bun-and-omp-wiring.md)
+> Sources: GitHub API 与源码直读（`anomalyco/opencode`、`pi-is314/opencode-acp-client`、`armedi/opencode-acp-provider`、`noonomyen/opencode-acp-provider`、`Jibbarth/opencode-acp-provider`、`spequer/opencode-acp-gui` 及四家同名仓）；npm registry 元数据；本机 `opencode --version` 与 `omp --version` 输出，2026-12-24 采集；本机 @oh-my-pi/pi-coding-agent 19.8.14 源码与 oc-acp-client（main b93737b）实跑冒烟，2026-12-24 补采；2026-12-25 补会话安装接入、uv-bun 追踪、插件加载与全屏实机进程/内存采样
+> Raw: [OpenCode v2 ACP 客户端生态与桥接审计](../../raw/opencode/2026-12-24-opencode-v2-acp-client-ecosystem-and-bridge-audit.md); [OMP ACP 服务端能力与斜杠命令审计](../../raw/omp/2026-12-24-omp-acp-server-capabilities-and-slash-commands-audit.md); [OMP mcp.acpServers 源码核验与 omp acp 实跑记录](../../raw/omp/2026-12-24-omp-acp-mcp-acpservers-and-bridge-smoke.md); [OpenCode TUI 外壳 + OMP ACP 内核安装与接入记录](../../raw/opencode/2026-12-25-opencode-acp-client-main-install-uv-bun-and-omp-wiring.md); [OpenCode v2 TUI + OMP ACP 实机运行拓扑、资源账单、轻量裁剪与界面行为实录](../../raw/opencode/2026-12-25-opencode-tui-omp-acp-live-runtime-and-trimming.md)
 > Updated: 2026-12-25
 
 ## 概览与核心结论
@@ -38,6 +38,10 @@ OpenCode v2 原生支持 Agent Client Protocol（ACP），但官方只实现了 
 ```
 
 1. **进程分工**：启动器先拉起本地 HTTP/SSE 桥接（支持后台守护服务模式或 `--standalone` 单次模式），再以 `--server <url>` 启动宿主机原版 `opencode` TUI；OpenCode 自身的主服务端与 agent loop 全程不启动，只按需运行一个约 `150 MB` 的辅助 `opencode serve` 处理 TUI 的 `fs/read`、`fs/list`、`fs/find`。后端通过 stdio JSON-RPC 拉起目标 ACP agent，相同 `(command, args)` 复用进程并以 `session/new` 承载多会话。
+
+> **Status: Outdated** (2026-12-25)
+>
+> 本机 `opencode v2.6.7` + `oc-acp-client`（`main` `b93737b`）实测与源码直读（`dist/index.js:3089-3093`、`dist/service-server.js:194-260`）显示：`--standalone` 默认同样会预热本地 `opencode serve` helper，且它共享 `/home/cpf/.config/opencode/` 并自动拉起全部 OpenCode 侧本地 MCP，实际合计 `6` 个进程、PSS `651.0 MiB`（占整条链 `36.6%`，高于文档估算的 `150 MB`）。传 `--opencode-bin /bin/false` 可禁用 helper（降至 `0` 个 `opencode serve`，仅牺牲 `/api/fs/*` 与 `/api/pty/*`），详见 [OpenCode TUI 外壳 + OMP ACP 内核](opencode-acp-client-main-install-and-omp-acp-wiring.md)。
 2. **协议翻译与控制面**：TUI 发出的 `POST /api/session/:id/prompt` 被转成 ACP `session/prompt`，ACP 回传的 `session/update` 翻译成 OpenCode v2 SSE 事件；`request_permission` 转成 TUI 权限确认，`elicitation/create` 表单接入 TUI 弹窗；`GET /api/command` 与 `POST /api/session/:id/command` 将 agent 通过 `available_commands_update` 宣告的斜杠命令接入 `/` 菜单。OpenCode 自带的 `models`、`mcp`、`plugin`、`auth` 与会话导入导出路由被刻意省略，配置和会话全部留给外部 agent。
 3. **`v2.6.0+` 兼容性与安装版本分界**：npm 上 `0.4.0-rc.0` 发布于 `2026-12-15`，早于 OpenCode `v2.6.0+` 的 tab 状态隔离变更。在 `v2.6.0+` 下，若独立状态目录缺少记录桥接 URL 的 `service.json`，OpenCode 的 `ServiceConfig.storageKey` 会退回 `tabs-<sha256(url)>.json`，导致端口变动或 `--standalone` 启动后丢失已打开的标签页。仓库在 `2026-12-22` 合并 PR `#42`（提交 `05c07b7d`、`e15a8fbc`，合并提交 `ac40fc7a`）修复了 `prepareTuiEnv()` 写入 `service.json` 的逻辑；配本机 `opencode 2.6.7` 时必须从 `main` 分支安装，不能用 npm `0.4.0-rc.0`。
 4. **测试覆盖与已知缺口**：按 `docs/COMPAT-OPENCODE.md`、`docs/KNOWN-ISSUES.md` 与 `docs/AGENT-CAPABILITIES.md`，仓库包含 `785` 条单元测试与 `25` 条 tmux 真实 TUI 测试（历史版本兼容验证覆盖至 `v2.4.6`，含 `pi-acp` 等 `13` 个已测 agent，不含 `omp acp`）。公开已知限制包括：Web UI 与 Desktop 明确不支持（`161` 条路由中有 `89` 条未匹配）；存在一条尚未定位的偶发缺陷——在输入框打字时最近一轮已完成对话可能从界面消失；`!shell` 绕过 ACP 且重启后不留在历史中；`/undo` 无对应 ACP 动词；启动时有 N 个打开标签页会立刻触发 N 次 agent 加载。
@@ -82,7 +86,7 @@ OpenCode v2 原生支持 Agent Client Protocol（ACP），但官方只实现了 
 
 ## 证据边界
 
-以上机制、版本、路由计数与已知缺陷均来自 `2026-12-24` 对各仓库 GitHub API、源码文件、文档、npm registry 与宿主机 CLI 版本的静态直读。文中关于 `opencode-acp-client` 与 `omp acp` 联用时 MCP 不可用的结论由双方源码字段（`enableMCP: false` 与 `mcpServers: []`）直接推出，但尚未在宿主机实际安装运行四家项目中的任何一家，真实环境下 `omp/19.8.11` 与 `opencode 2.6.7` 联用时的流式事件映射、工具卡片渲染、权限弹窗与 `elicitation` 表单表现均待实跑验证。同日补采已在本机通过 `bun add -g --trust` 安装 `pi-is314/opencode-acp-client` `main`（`b93737b`），并对 `omp/19.8.14` 与 `oc-acp-client serve -- omp acp` 完成无头协议冒烟（`/api/health` 与 `/api/info` 返回 `2.6.7`、`/api/command` 返回 `281` 条命令、`mcp.acpServers` 加载磁盘 MCP 工具）；交互式 TUI 全屏渲染、权限弹窗与 `elicitation` 表单表现仍待交互实测。
+以上机制、版本、路由计数与已知缺陷均来自 `2026-12-24` 对各仓库 GitHub API、源码文件、文档、npm registry 与宿主机 CLI 版本的静态直读。同日补采已在本机安装 `pi-is314/opencode-acp-client` `main`（`b93737b`），并对 `omp/19.8.14` 完成无头协议冒烟（`/api/health` 与 `/api/info` 返回 `2.6.7`、`/api/command` 返回 `281` 条命令、`mcp.acpServers` 加载磁盘 MCP 工具）；`2026-12-25` 进一步完成 `opencode v2.6.7` 全屏交互实测，覆盖流式渲染、进程树与 PSS 账单、`--standalone --opencode-bin /bin/false` 裁剪、`eval`→`shell` 工具卡片与 `2.8M (279%)` 上下文表盘行为。权限弹窗与 `elicitation` 表单，以及其余三家原生插件方案（`armedi`、`noonomyen`、`Jibbarth`）仍未在本机实测。
 
 ## See Also
 

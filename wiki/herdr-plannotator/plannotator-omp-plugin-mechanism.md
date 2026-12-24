@@ -1,8 +1,8 @@
 # Plannotator OMP 插件运行机制：slash command 归属、浏览器服务链路与 node-pty 编译门
 
-> Sources: 本机诊断与源码阅读，2026-09-27；本机 OMP pi-extension 0.28.12 实测，2026-10-11；本会话 OMP 19.2.0 与 pi-extension 0.29.3/0.29.4 实测，2026-11-25；本机 OMP 19.2.1 与 pi-extension 0.29.5 实测，2026-11-27
-> Raw: [Plannotator OMP 插件升级失败：node-pty 编译门与 node-gyp 修复](../../raw/herdr-plannotator/2026-09-27-plannotator-node-pty-node-gyp-upgrade-failure.md); [Plannotator OMP 插件 slash command 归属与浏览器服务链路](../../raw/herdr-plannotator/2026-09-27-plannotator-omp-plugin-slash-command-and-serving.md); [Plannotator agent tool 注入、Quick Labels 与 config.json 键清单](../../raw/herdr-plannotator/2026-10-11-plannotator-agent-tool-and-quick-labels.md); [OMP 19.2 legacy pi-tui 拒绝与本机补丁](../../raw/herdr-plannotator/2026-11-25-omp-19-2-pi-tui-rejection-and-local-patch.md); [0.29.5 加载恢复](../../raw/herdr-plannotator/2026-11-27-plannotator-0-29-5-omp-loader-recovery.md); [Plannotator OMP 扩展命令面、参数解析器与本地原型实测](../../raw/herdr-plannotator/2026-12-12-omp-command-surface-and-probe-results.md)
-> Updated: 2026-12-12
+> Sources: 本机诊断与源码阅读，2026-09-27；本机 OMP pi-extension 0.28.12 实测，2026-10-11；本会话 OMP 19.2.0 与 pi-extension 0.29.3/0.29.4 实测，2026-11-25；本机 OMP 19.2.1 与 pi-extension 0.29.5 实测，2026-11-27；本机 `omp/19.8.14` ACP 模式配 `oc-acp-client` 实机观察与源码核对，2026-12-25
+> Raw: [Plannotator OMP 插件升级失败：node-pty 编译门与 node-gyp 修复](../../raw/herdr-plannotator/2026-09-27-plannotator-node-pty-node-gyp-upgrade-failure.md); [Plannotator OMP 插件 slash command 归属与浏览器服务链路](../../raw/herdr-plannotator/2026-09-27-plannotator-omp-plugin-slash-command-and-serving.md); [Plannotator agent tool 注入、Quick Labels 与 config.json 键清单](../../raw/herdr-plannotator/2026-10-11-plannotator-agent-tool-and-quick-labels.md); [OMP 19.2 legacy pi-tui 拒绝与本机补丁](../../raw/herdr-plannotator/2026-11-25-omp-19-2-pi-tui-rejection-and-local-patch.md); [0.29.5 加载恢复](../../raw/herdr-plannotator/2026-11-27-plannotator-0-29-5-omp-loader-recovery.md); [Plannotator OMP 扩展命令面、参数解析器与本地原型实测](../../raw/herdr-plannotator/2026-12-12-omp-command-surface-and-probe-results.md); [OMP ACP 实机交互边界与 Context7 HTTP 迁移实录](../../raw/omp/2026-12-25-omp-acp-live-boundaries-and-context7-http.md)
+> Updated: 2026-12-25
 
 ## Overview
 
@@ -35,6 +35,8 @@ Plannotator 以两条互不依赖的通道存在于本机：OMP 插件 `@plannot
 命令处理链（取消息到回传）不调用 `plannotator` CLI，数据直接来自活会话的 ctx。边界说明：插件其他模块确实使用 `child_process`——`server/network.ts:322` spawn 浏览器启动器 glimpseCli、`:406` spawn 浏览器命令——但那不属于命令处理链，也不提供标注内容。
 
 **候选列表的边界**：`getRecentAssistantMessages(ctx, 25)` 的结果在命令执行时生成，打开页面之后产生的新消息不会进入该页面。列表只含 assistant 的文本消息；用户消息、工具调用与工具结果不在其中。一次打开可以在候选之间切换并按同一批次提交反馈。因此「一次打开标注多条近期回复」成立，而「一次打开覆盖整个会话并自动追加后续消息」不成立；各标注入口的完整对照见 [Plannotator 能标注哪些面](plannotator-annotatable-surfaces.md)。
+
+**`omp acp` 外部客户端兼容边界（2026-12-25）**：在 OpenCode v2 TUI 经 `oc-acp-client` 连接 `omp acp` 的实机场景中，`/plannotator-last` 打开浏览器后立即返回（`index.ts:967-970`），`omp acp` 随即结算该轮并执行 `promptTurn.unsubscribe()`。用户提交批注后，插件经 `pi.sendUserMessage(...)`（`index.ts:353`）将反馈送入 OMP 会话，OMP 在后台静默跑了 `7` 轮工具而不向 ACP 客户端推送 `session/update`（`#handleLifetimeEvent` 只转发 `6` 类元事件），期间在前端新发的两条提问也未出现结算且未进入 JSONL。完整事件取证与待抓包验证的 `RequestError.sessionBusy` 假说见 [OMP ACP Server 模式（omp acp）](../omp/omp-acp-server-mode-capabilities-and-limits.md)。
 
 
 ## 浏览器服务链路
@@ -88,6 +90,7 @@ Plannotator 以两条互不依赖的通道存在于本机：OMP 插件 `@plannot
 
 ## See Also
 
+- [OMP ACP Server 模式（omp acp）：协议边界、能力留存与斜杠命令裁剪](../omp/omp-acp-server-mode-capabilities-and-limits.md) — 异步 `pi.sendUserMessage()` 扩展在 `omp acp` 下的退订静默与交互边界
 - [Plannotator pi-extension 的 OMP 19.2 legacy pi-tui 拒绝](plannotator-pi-extension-omp-19-2-pi-tui-rejection.md)
 - [Herdr + Plannotator 工具链全量 Reference](toolchain-reference.md)
 - [Plannotator 能标注哪些面](plannotator-annotatable-surfaces.md)

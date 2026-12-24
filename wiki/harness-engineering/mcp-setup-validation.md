@@ -1,8 +1,8 @@
 # 多宿主 MCP 配置、验证阶梯与凭据事故
 
-> Sources: 本机三家配置文件实际编辑 + tomllib/json5/json.load 解析 + stdio JSON-RPC 探针 + `codex mcp get semgrep` + `opencode mcp list` + OMP 无头会话枚举 + OMP 会话内状态显示, 2026-09-26; SOFA 原生 HTTP OAuth 与逐项工具测试, 2026-10-17; OMO Native 与 OpenCode V2 的 MCP 结构及 13 项对照实测, 2026-12-13
-> Raw: [2026-09-26-mcp-setup-validation-and-credential-incident](../../raw/harness-engineering/2026-09-26-mcp-setup-validation-and-credential-incident.md); [SOFA 原生 OAuth](../../raw/omp-auth/2026-10-17-sofa-http-oauth-session.md); [SOFA 网络验证](../../raw/proxy-ops/2026-10-17-sofa-routing-and-validation.md); [SOFA 逐项测试](../../raw/agent-tooling/2026-10-17-sofa-mcp-smoke-test.md); [三家宿主的 MCP 配置结构与 13 项对照](../../raw/harness-engineering/2026-12-13-cross-host-mcp-schema-and-parity.md)
-> Updated: 2026-12-13
+> Sources: 本机三家配置文件实际编辑 + tomllib/json5/json.load 解析 + stdio JSON-RPC 探针 + `codex mcp get semgrep` + `opencode mcp list` + OMP 无头会话枚举 + OMP 会话内状态显示, 2026-09-26; SOFA 原生 HTTP OAuth 与逐项工具测试, 2026-10-17; OMO Native 与 OpenCode V2 的 MCP 结构及 13 项对照实测, 2026-12-13; 本机 OMP `context7` 远程 HTTP 迁移与 `createMCPManager` 隔离验证, 2026-12-25
+> Raw: [2026-09-26-mcp-setup-validation-and-credential-incident](../../raw/harness-engineering/2026-09-26-mcp-setup-validation-and-credential-incident.md); [SOFA 原生 OAuth](../../raw/omp-auth/2026-10-17-sofa-http-oauth-session.md); [SOFA 网络验证](../../raw/proxy-ops/2026-10-17-sofa-routing-and-validation.md); [SOFA 逐项测试](../../raw/agent-tooling/2026-10-17-sofa-mcp-smoke-test.md); [三家宿主的 MCP 配置结构与 13 项对照](../../raw/harness-engineering/2026-12-13-cross-host-mcp-schema-and-parity.md); [OMP ACP 实机交互边界与 Context7 HTTP 迁移实录](../../raw/omp/2026-12-25-omp-acp-live-boundaries-and-context7-http.md)
+> Updated: 2026-12-25
 
 ## Overview
 
@@ -65,6 +65,13 @@ OpenCode V2 的旧写法 `mcp.<名>` 加 `enabled` 会在读取时归一化迁�
 - OMO Native：`parseMcpConfigFile` 对 `~/.omo/agent/mcp.json` 报 0 诊断；`omo-ai` doctor 另查 category/agent 引用。
 - OpenCode V2：重启服务后查 MCP 状态端点。本机 7 个启用项 `connected`，`headroom` 为 `failed`（直连 GET 超时，端口保持 8788）。
 - OpenCode 运行时会出现插件内建的 `opencode_console`，它不是 `opencode.jsonc` 里的用户条目，不能算进清单数。
+
+## OMP 侧 HTTP 优先与单 server 隔离验证（2026-12-25）
+
+审计 `/home/cpf/.omp/agent/mcp.json` 中 8 个已启用 server 后，`deep-wiki`、`search-exa`、`search-tavily`、`grep-app-github`、`gemini-web` 5 项已是 `http`；`codegraph` 经 `codegraph serve --help` 确认仅支持 `stdio`；`graphify` 虽支持本地自托管 `--transport http`，但为免常驻无托管 Python 服务仍留 `stdio`；`context7` 从本地 `stdio` 迁为官方远程 HTTP 端点 `https://mcp.context7.com/mcp`，请求头写 `"Authorization": "Bearer ${CONTEXT7_API_KEY}"`：
+
+- **环境变量展开边界**：OMP 在 `src/discovery/builtin.ts:139` 先对磁盘 `mcpServers` 运行 `expandEnvVarsDeep`（`src/discovery/helpers.ts:535`）展开 `${VAR}`，`src/discovery/mcp-json.ts:129-136` 也先展开 `headers`；`src/mcp/manager.ts:2908` 的 `headerPolicy !== "origin-locked"`（定义见 `src/mcp/types.ts:143-147`）只跳过后续的 `resolveConfigValue` 解析。本次配置未设置 `headerPolicy`，在用户 `mcp.json` 中该字段是否生效留待单独验证。
+- **单 server 隔离验证方法**：在 OMP 中验证单个新改的 MCP 时，直接调用原生 `createMCPManager` 并传入 `allowedServers: ["context7"]`，避免像全局状态命令那样顺带拉起全部启用 server；因 `discoverAndConnect` 异步建连，须显式调用 `await manager.waitForPendingConnections()` 再读连接状态与工具列表。本次实测耗时 `2.41s`，返回 `status: "connected"`、2 个工具（`mcp__context7_query_docs`、`mcp__context7_resolve_library_id`）、`authHeaderExpanded: true` 与 `0` 个本地子进程（全程内存核验，未打印密钥原文）。
 
 ## filterExa 是设计行为
 
