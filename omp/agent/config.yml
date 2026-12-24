@@ -734,4 +734,4 @@ extensionRenderers:
   transcriptPresenters: true
 update:
   auto: false
-steeringTarget: steer
+steeringTarget: aside
