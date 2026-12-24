@@ -1,7 +1,7 @@
 # OMP Turn、Run 与中途消息投递模式
 
-> Sources: 本机 OMP 19.0.1 源码直读, 2026-11-21; oh-my-pi GitHub 提交记录, 2026-11-16 与 2026-05-22; 本机安装包 @oh-my-pi/pi-coding-agent 19.4.9 的收尾续行守卫与限制源码直读, 2026-12-08; can1357/oh-my-pi v19.8.2 Release Notes 与本机 19.8.2 配置快照, 2026-12-18; 本机安装包 @oh-my-pi/pi-coding-agent 19.8.4、pi-agent-core 19.8.4、pi-ai 19.8.4 客户端续行机制源码直读, 2026-12-19 与 2026-12-20; can1357/oh-my-pi v19.8.12 Release Notes 与本机 19.8.12 配置快照, 2026-12-24
-> Raw: [turn 与 run 生命周期源码摘录](../../raw/omp-turn/2026-11-21-omp-turn-lifecycle-source.md); [中途消息投递模式源码摘录](../../raw/omp-turn/2026-11-21-omp-midrun-message-modes-source.md); [收尾续行机制与各自限制](../../raw/omp-turn/2026-12-08-continuation-mechanisms-and-limits.md); [OMP 19.8.4 客户端续行机制分类与持久化边界源码摘录](../../raw/omp-turn/2026-12-19-omp-19-8-4-continuation-pipeline-source.md); [OMP 19.8.4 内外双层循环源码摘录与单场 Advisor 分模型审查快照](../../raw/omp-turn/2026-12-20-omp-19-8-4-outer-inner-loop-and-advisor-model-audit.md); [各模式系统指令对照](../../raw/omp-modes/2026-11-02-mode-system-instructions.md); [workflowz 运行时与生命周期源码摘录](../../raw/omp-modes/2026-10-27-workflowz-runtime-source-excerpts.md); [OMP advisor 18.2.6 运行时语义核验摘录](../../raw/omp-config/2026-09-19-advisor-runtime-18-2-6.md); [OMP v19.8.0 至 v19.8.2 Release Notes](../../raw/omp/2026-12-18-omp-release-19-8-0-to-19-8-2.md); [OMP 19.7.1 至 19.8.2 本机配置与交互面差异摘录](../../raw/omp-config/2026-12-18-omp-config-diff-19-7-1-to-19-8-2.md); [OMP 19.8.11 → 19.8.12 配置与交互面增量摘录](../../raw/omp-config/2026-12-24-omp-19-8-12-config-delta-and-local-apply.md)
+> Sources: 本机 OMP 19.0.1 源码直读, 2026-11-21; oh-my-pi GitHub 提交记录, 2026-11-16 与 2026-05-22; 本机安装包 @oh-my-pi/pi-coding-agent 19.4.9 的收尾续行守卫与限制源码直读, 2026-12-08; can1357/oh-my-pi v19.8.2 Release Notes 与本机 19.8.2 配置快照, 2026-12-18; 本机安装包 @oh-my-pi/pi-coding-agent 19.8.4、pi-agent-core 19.8.4、pi-ai 19.8.4 客户端续行机制源码直读, 2026-12-19 与 2026-12-20; can1357/oh-my-pi v19.8.12 Release Notes 与本机 19.8.12 配置快照, 2026-12-24; can1357/oh-my-pi v19.8.13 源码与提交 4565c597d6 / b3ffba5ac9, 2026-12-24
+> Raw: [turn 与 run 生命周期源码摘录](../../raw/omp-turn/2026-11-21-omp-turn-lifecycle-source.md); [中途消息投递模式源码摘录](../../raw/omp-turn/2026-11-21-omp-midrun-message-modes-source.md); [收尾续行机制与各自限制](../../raw/omp-turn/2026-12-08-continuation-mechanisms-and-limits.md); [OMP 19.8.4 客户端续行机制分类与持久化边界源码摘录](../../raw/omp-turn/2026-12-19-omp-19-8-4-continuation-pipeline-source.md); [OMP 19.8.4 内外双层循环源码摘录与单场 Advisor 分模型审查快照](../../raw/omp-turn/2026-12-20-omp-19-8-4-outer-inner-loop-and-advisor-model-audit.md); [各模式系统指令对照](../../raw/omp-modes/2026-11-02-mode-system-instructions.md); [workflowz 运行时与生命周期源码摘录](../../raw/omp-modes/2026-10-27-workflowz-runtime-source-excerpts.md); [OMP advisor 18.2.6 运行时语义核验摘录](../../raw/omp-config/2026-09-19-advisor-runtime-18-2-6.md); [OMP v19.8.0 至 v19.8.2 Release Notes](../../raw/omp/2026-12-18-omp-release-19-8-0-to-19-8-2.md); [OMP 19.7.1 至 19.8.2 本机配置与交互面差异摘录](../../raw/omp-config/2026-12-18-omp-config-diff-19-7-1-to-19-8-2.md); [OMP 19.8.11 → 19.8.12 配置与交互面增量摘录](../../raw/omp-config/2026-12-24-omp-19-8-12-config-delta-and-local-apply.md); [OMP 默认配置变更提示机制与 v19.8.13 两项默认值变更源码及实测摘录](../../raw/omp-config/2026-12-24-omp-changed-default-prompts-and-19-8-13-revert.md)
 > Updated: 2026-12-24
 
 ## Overview
@@ -127,6 +127,9 @@ aside 队列没有用户键盘入口，由三类调用方使用：子代理 IRC 
 > **Status: Outdated** (2026-12-24)
 > 自 OMP `v19.8.12` 起，`steeringTarget` 的默认值已从 `"steer"` 改为 `"aside"`（详见 [OMP 19.8.12 配置与交互面变化](../omp-config/release-config-changes-19-8-12.md)）；其余路由语义（独立旁白会话即时作答、仅转发可执行请求为 `btw → main`）未变。
 
+> **Status: Outdated** (2026-12-24)
+> 上述 `v19.8.12` 默认值在 `v19.8.13`（提交 `4565c597d6`，`2026-12-24T00:16:35Z`）已回调回 `"steer"`，`aside` 恢复为 opt-in；同时 `v19.8.13`（提交 `b3ffba5ac9`）为 `steeringTarget: aside` 新增快速双击回车直发主 agent 的操作，详见 [OMP 默认配置变更提示机制](../omp-config/changed-default-prompts.md)。
+
 ### joinActiveTurn 的 admission 边界
 
 外部客户端（如 ACP 桥）调用 `joinActiveTurn` 时，OMP 只在客户端 `prompt` 的 `run` 仍然存活期间才接受消息，否则返回 `false` 让调用方保留内容（`agent-session.ts:10556-10621`）。
@@ -145,3 +148,4 @@ aside 队列没有用户键盘入口，由三类调用方使用：子代理 IRC 
 - [OMP hook-status footer：主题着色与变化提示](../omp-extensibility/hook-status-footer-patterns.md)
 - [OMP 普通终端下 pendingShell 与 btwAside 挤占主输出区](../omp/terminal-dock-starvation-pending-shell-and-btw-aside.md)
 - [OMP 19.8.12 配置与交互面变化（相对 19.8.11）及本机切换与闭环](../omp-config/release-config-changes-19-8-12.md)
+- [OMP 默认配置变更提示机制（changed-default prompts）：触发门控、seen-defaults 状态与 CI 门禁](../omp-config/changed-default-prompts.md)

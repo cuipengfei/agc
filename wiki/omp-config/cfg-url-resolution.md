@@ -1,8 +1,8 @@
 # OMP cfg:// 配置解析：合并视图与 source 归属
 
-> Sources: 本会话对 cfg:// 的实测, 2026-10-11; omp Internal URLs 契约, 2026-10-11; config/settings-defs.ts 的 TUI 入表规则核对, 2026-12-12; 本机源码 cfg-protocol.ts 与三次 cfg://<key>/save 实测, 2026-12-15
-> Raw: [cfg:// 本会话实测](../../raw/omp-config/2026-10-11-cfg-url-resolution-session.md); [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 阈值核查摘录](../../raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md); [OMP cfg:// 写入保存实测与 stt.enabled 停用源码摘录](../../raw/omp-config/2026-12-15-cfg-save-runtime-and-stt-disable.md)
-> Updated: 2026-12-15
+> Sources: 本会话对 cfg:// 的实测, 2026-10-11; omp Internal URLs 契约, 2026-10-11; config/settings-defs.ts 的 TUI 入表规则核对, 2026-12-12; 本机源码 cfg-protocol.ts 与三次 cfg://<key>/save 实测, 2026-12-15; 本机 `@oh-my-pi/pi-coding-agent@19.8.13` `cfg-protocol.ts:560-577` 源码直读, 2026-12-24
+> Raw: [cfg:// 本会话实测](../../raw/omp-config/2026-10-11-cfg-url-resolution-session.md); [OMP 19.5.1 配置增量、TUI 可见性与 Mnemopi 阈值核查摘录](../../raw/omp-config/2026-12-12-omp-19-5-1-config-delta-and-tui-editability.md); [OMP cfg:// 写入保存实测与 stt.enabled 停用源码摘录](../../raw/omp-config/2026-12-15-cfg-save-runtime-and-stt-disable.md); [OMP 默认配置变更提示机制与 v19.8.13 两项默认值变更源码及实测摘录](../../raw/omp-config/2026-12-24-omp-changed-default-prompts-and-19-8-13-revert.md)
+> Updated: 2026-12-24
 
 ## Overview
 
@@ -58,8 +58,11 @@ TUI 不可见的键同样可写。config/settings-defs.ts 的 entryToSettingDef 
 
 本机三次 `write cfg://<key>/save` 实测（`stt/enabled/save` 写 `"false"`、`tui/screen/save` 先写 `"fullscreen"` 再写 `"inline"`）均返回已保存到全局配置并立即生效；当把键改回与内置默认值一致时（`stt.enabled: false` 与 `tui.screen: inline`），`~/.omp/agent/config.yml` 中仍显式保留该键值，回读 `cfg://<key>` 返回的 `source` 仍标为 `global config`，不会自动删除该键退回 `default`。
 
+自 `v19.8.13` 起，`cfg://<key>/save` 在 `persistent.flush()` 并行路径中增加默认变更自动已读登记（`cfg-protocol.ts:560-577`）：当满足 `diverted?.entries !== true`（即整键写入未被 `sessionModelPreset` 导流）时，调用 `acknowledgeDefaultIfTracked(persistent, leaf)` 将受 `DEFAULT_CHANGES` 追踪的设置记入 `seen-defaults.json`，避免下次启动重复弹出默认变更提示。
+
 ## See Also
 
 - [OMP 配置键全量清单与凭据遮蔽边界](config-key-census.md)
 - [OMP 配置语义手册](config-semantics.md)
 - [OMP 内建工具全集、会话暴露边界与内部地址空间](../omp-tools/builtin-tools-and-internal-urls.md)
+- [OMP 默认配置变更提示机制（changed-default prompts）：触发门控、seen-defaults 状态与 CI 门禁](changed-default-prompts.md)

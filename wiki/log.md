@@ -4702,3 +4702,14 @@
 - 写入 3 份新 `raw/`（`raw/omp/`、`raw/omp-config/`、`raw/agent-tooling/`）、新建 2 篇 `wiki/` 文章（`wiki/omp/release-19-8-12.md`、`wiki/omp-config/release-config-changes-19-8-12.md`）、更新 5 篇既有 `wiki/` 文章并更新 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `778 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 定向运行 `python3 tools/wiki-check/check_evidence.py` 核对本次涉及的 7 篇 `wiki/` 文章：`copilot-changelog-2026-12.md`、`opencode-go-plans-and-shared-allowance.md`、`turn-run-and-midrun-messaging.md` 均为 `0` suspect；`release-19-8-12.md`（`4` 项：`19.8.10`/`3.2`/`19.8.0`/`19.8.2`）与 `release-config-changes-19-8-12.md`（`3` 项：`19.8.9`/`19.8.2`/`19.7.1`）均来自 `See Also` 互链标题；`auth-broker-gateway.md`（`1` 项：`19.0.1`）与 `builtin-slash-commands.md`（`7` 项）均为既有旧段落原有项；本次新增与改动正文实际 `0` suspect、`0` evidence error、`0` unreferenced raw。
 - 凭据、格式与 Git 边界：对全部 12 个新建与修改文件（3 份 `raw/` + 7 篇 `wiki/` + `wiki/index.md` + `wiki/log.md`）逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（未对 5 篇更新文章的大段旧文逐行人工通读，新写内容均已脱敏且不含明文凭据）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，新建与修改正文不含 `<br>`；未提交 Git，工作区既有无关改动均原样保留。
+
+## [2026-12-24] ingest | OMP 默认配置变更提示机制（changed-default prompts）与 v19.8.13 两项默认值变更
+- Disposition: New; Update
+- Raw: raw/omp-config/2026-12-24-omp-changed-default-prompts-and-19-8-13-revert.md
+- New: wiki/omp-config/changed-default-prompts.md
+- Updated: wiki/omp-turn/turn-run-and-midrun-messaging.md; wiki/omp-config/compaction-methods-and-history-uri.md; wiki/omp-config/cfg-url-resolution.md
+
+## [2026-12-24] lint | 779 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 1 份新 `raw/omp-config/`、新建 1 篇 `wiki/omp-config/changed-default-prompts.md`、更新 3 篇既有 `wiki/` 文章（`turn-run-and-midrun-messaging.md`、`compaction-methods-and-history-uri.md`、`cfg-url-resolution.md`）及 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `779 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 定向运行 `python3 tools/wiki-check/check_evidence.py` 核对本次涉及的 4 篇 `wiki/` 文章：`turn-run-and-midrun-messaging.md` 与 `cfg-url-resolution.md` 均为 `0` suspect；`changed-default-prompts.md` 仅 1 项 `19.8.11`（来自第 78 行 `See Also` 互链标题 `OMP 19.8.12 配置与交互面变化（相对 19.8.11）及本机切换与闭环`）；`compaction-methods-and-history-uri.md` 的 4 项（`19.4.6`/`19.4.9`/`19.8.6`/`2026-11-21`）均为未改动的既有旧文原有项；本次新增与改动正文实际 `0` suspect、`0` evidence error、`0` unreferenced raw。
+- 凭据、格式与 Git 边界：对全部 7 个新建与修改文件（1 份 `raw/` + 4 篇 `wiki/` + `wiki/index.md` + `wiki/log.md`）逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（未对 3 篇更新文章及索引/日志的大段旧文逐行人工通读，新写内容均不含明文凭据）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，新建与修改正文不含 HTML 换行标签；未提交 Git，已暂存的 `omp/agent/config.yml` 及工作区既有无关改动均原样保留。
