@@ -25,9 +25,17 @@ export function splitTop(text, delimiter = ',', skipOptional = false) {
   result.push(text.slice(start).trim()); return result.filter(Boolean);
 }
 export function declaration(source, name) {
-  const re = new RegExp('(?:\\b(?:var|const|let)\\s+|[,;])' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*=\\s*', 'g');
-  const match = re.exec(source); if (!match) return null;
-  const start = re.lastIndex; let end = start;
+  const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp('(?:\\b(?:var|const|let)\\s+|[,;])' + escapedName + '\\s*=(?!=)\\s*', 'g');
+  let match = re.exec(source);
+  let start = re.lastIndex;
+  if (!match) {
+    const fallback = new RegExp('(?:^|[\\n;{])\\s*' + escapedName + '\\s*=(?!=)\\s*', 'gm');
+    match = fallback.exec(source);
+    if (!match) return null;
+    start = fallback.lastIndex;
+  }
+  let end = start;
   for (; end < source.length; end++) {
     const c = source[end];
     if ('([{'.includes(c)) end = balancedEnd(source, end);

@@ -76,6 +76,9 @@ if (lib) {
     assert.equal(schema.properties.task.properties.enabled.default, false);
     assert.equal(schema.properties.count.default, 8);
     assert.equal(Object.hasOwn(schema.properties.unknown, 'default'), false);
+    const hoistedSource = 'var Child, Root; var check = Child === undefined; __esm(() => { Child = z1.object({ enabled: z1.boolean().default(true) }).strict(); Root = z2.object({ child: Child.optional() }).strict(); });';
+    const hoisted = parser.schemaFromSource(hoistedSource, 'Root');
+    assert.equal(hoisted.properties.child.properties.enabled.default, true);
     const revisedSource = 'var D=8; var Child=z.object({enabled:z.string().default("no")}).strict(); var Root=z.object({task:Child.optional(), count:z.number().default(D), unknown:z.string().default(doNotExecute()), added:z.boolean()}).strict();';
     const revised = parser.schemaFromSource(revisedSource, 'Root');
     assert.deepEqual(Object.keys(revised.properties).sort(), [...Object.keys(schema.properties), 'added'].sort());

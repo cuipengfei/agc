@@ -1,8 +1,8 @@
 {
   "_versions": {
-    "distribution": "5.1.108",
-    "engine": "2026.12.12",
-    "plugin": "5.1.108"
+    "distribution": "5.1.164",
+    "engine": "2026.12.19-12",
+    "plugin": "5.1.184"
   },
   "_groups": {
     "senpi": "Senpi 引擎",
@@ -164,7 +164,9 @@
     "omo.opencode:ulw_execute": "高强度执行 · 执行",
     "omo.opencode:start_work": "开始 · 工作",
     "omo.opencode:default_mode": "默认 · 模式",
-    "omo.opencode:_migrations": "迁移记录"
+    "omo.opencode:_migrations": "迁移记录",
+    "omo.native:evidence": "证据留存",
+    "omo.opencode:task": "任务"
   },
   "_surfaces": {
     "slashCommands": {
@@ -1818,6 +1820,10 @@
     "label": "最大深度",
     "desc": "任务：最大 · 深度配置。类型：数字。默认语义与运行条件见独立默认值和来源证据。"
   },
+  "omo.native:task/allowedProviders": {
+    "label": "允许的提供方列表",
+    "desc": "限制委派子任务允许使用的模型提供方名称列表（非空字符串数组）；跨层叠加取交集，未配置时不做提供方白名单限制，非法值在加载时收紧为空列表。"
+  },
   "omo.native:task/residency_max_children": {
     "label": "常驻子任务上限",
     "desc": "任务：驻留 · 最大 · 子任务配置。类型：联合类型。默认语义与运行条件见独立默认值和来源证据。"
@@ -2445,6 +2451,14 @@
   "omo.native:github_cli_reminder/enabled": {
     "label": "启用",
     "desc": "GitHub · 命令行 · 提醒：启用配置。类型：布尔值。默认语义与运行条件见独立默认值和来源证据。"
+  },
+  "omo.native:evidence": {
+    "label": "证据留存",
+    "desc": "配置本地评审与运行证据的留存策略对象。"
+  },
+  "omo.native:evidence/retention_days": {
+    "label": "留存天数",
+    "desc": "本地证据记录的保留天数（非负整数）；未配置时由 resolveEvidenceRetentionDays 回退为 30 天。"
   },
   "omo.native:exclude_models": {
     "label": "排除模型列表",
@@ -4162,170 +4176,6 @@
     "label": "推理档位",
     "desc": "代理表 / 顾问代理 / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
   },
-  "omo.opencode:agents/librarian": {
-    "label": "资料代理",
-    "desc": "代理表：资料代理配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/model": {
-    "label": "模型",
-    "desc": "代理表 / 资料代理：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/models": {
-    "label": "模型表",
-    "desc": "代理表 / 资料代理：模型表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/models_distribution": {
-    "label": "模型表 · 发行",
-    "desc": "代理表 / 资料代理：模型表 · 发行配置。类型：字符串；可选 sequential、round_robin。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/fallback_models": {
-    "label": "回退 · 模型表",
-    "desc": "代理表 / 资料代理：回退 · 模型表配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/reasoning": {
-    "label": "推理",
-    "desc": "代理表 / 资料代理：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/variant": {
-    "label": "推理档位",
-    "desc": "代理表 / 资料代理：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/category": {
-    "label": "任务分类",
-    "desc": "代理表 / 资料代理：任务分类配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/skills": {
-    "label": "技能列表",
-    "desc": "代理表 / 资料代理：技能列表配置。类型：数组。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/temperature": {
-    "label": "温度",
-    "desc": "代理表 / 资料代理：温度配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/top_p": {
-    "label": "顶部 · 核采样",
-    "desc": "代理表 / 资料代理：顶部 · 核采样配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/prompt": {
-    "label": "提示词",
-    "desc": "代理表 / 资料代理：提示词配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/prompt_append": {
-    "label": "提示词 · 追加",
-    "desc": "代理表 / 资料代理：提示词 · 追加配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/tools": {
-    "label": "工具表",
-    "desc": "代理表 / 资料代理：工具表配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/disable": {
-    "label": "禁用",
-    "desc": "代理表 / 资料代理：禁用配置。类型：布尔值。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/description": {
-    "label": "说明",
-    "desc": "代理表 / 资料代理：说明配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/mode": {
-    "label": "模式",
-    "desc": "代理表 / 资料代理：模式配置。类型：字符串；可选 subagent、primary、all。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/color": {
-    "label": "颜色",
-    "desc": "代理表 / 资料代理：颜色配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/displayName": {
-    "label": "显示 · 名称",
-    "desc": "代理表 / 资料代理：显示 · 名称配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/permission": {
-    "label": "权限",
-    "desc": "代理表 / 资料代理：权限配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/permission/edit": {
-    "label": "编辑",
-    "desc": "代理表 / 资料代理 / 权限：编辑配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/permission/bash": {
-    "label": "Shell",
-    "desc": "代理表 / 资料代理 / 权限：Shell配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/permission/webfetch": {
-    "label": "网页读取",
-    "desc": "代理表 / 资料代理 / 权限：网页读取配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/permission/task": {
-    "label": "任务",
-    "desc": "代理表 / 资料代理 / 权限：任务配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/permission/doom_loop": {
-    "label": "循环异常 · 循环",
-    "desc": "代理表 / 资料代理 / 权限：循环异常 · 循环配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/permission/external_directory": {
-    "label": "外部 · 目录",
-    "desc": "代理表 / 资料代理 / 权限：外部 · 目录配置。类型：字符串；可选 ask、allow、deny。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/maxTokens": {
-    "label": "最大 · 令牌数",
-    "desc": "代理表 / 资料代理：最大 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/thinking": {
-    "label": "思考",
-    "desc": "代理表 / 资料代理：思考配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/thinking/type": {
-    "label": "类型",
-    "desc": "代理表 / 资料代理 / 思考：类型配置。类型：字符串；可选 enabled、disabled。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/thinking/budgetTokens": {
-    "label": "预算 · 令牌数",
-    "desc": "代理表 / 资料代理 / 思考：预算 · 令牌数配置。类型：数字。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/reasoningEffort": {
-    "label": "推理 · 推理强度",
-    "desc": "代理表 / 资料代理：推理 · 推理强度配置。类型：字符串；可选 none、minimal、low、medium、high、xhigh、max。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/textVerbosity": {
-    "label": "文本 · 详细程度",
-    "desc": "代理表 / 资料代理：文本 · 详细程度配置。类型：字符串；可选 low、medium、high。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/providerOptions": {
-    "label": "提供方 · 选项",
-    "desc": "代理表 / 资料代理：提供方 · 选项配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/ultrawork": {
-    "label": "高强度执行",
-    "desc": "代理表 / 资料代理：高强度执行配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/ultrawork/model": {
-    "label": "模型",
-    "desc": "代理表 / 资料代理 / 高强度执行：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/ultrawork/reasoning": {
-    "label": "推理",
-    "desc": "代理表 / 资料代理 / 高强度执行：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/ultrawork/variant": {
-    "label": "推理档位",
-    "desc": "代理表 / 资料代理 / 高强度执行：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/compaction": {
-    "label": "上下文压缩",
-    "desc": "代理表 / 资料代理：上下文压缩配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/compaction/model": {
-    "label": "模型",
-    "desc": "代理表 / 资料代理 / 上下文压缩：模型配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/compaction/reasoning": {
-    "label": "推理",
-    "desc": "代理表 / 资料代理 / 上下文压缩：推理配置。类型：复合结构。当前 OpenCode V2 适配器不消费此项。"
-  },
-  "omo.opencode:agents/librarian/compaction/variant": {
-    "label": "推理档位",
-    "desc": "代理表 / 资料代理 / 上下文压缩：推理档位配置。类型：字符串。当前 OpenCode V2 适配器不消费此项。"
-  },
   "omo.opencode:agents/explore": {
     "label": "探索代理",
     "desc": "代理表：探索代理配置。类型：对象。当前 OpenCode V2 适配器不消费此项。"
@@ -5101,6 +4951,14 @@
   "omo.opencode:background_task/circuitBreaker/consecutiveThreshold": {
     "label": "连续 · 阈值",
     "desc": "后台 · 任务 / 熔断 · 熔断器：连续 · 阈值配置。类型：integer。当前 OpenCode V2 适配器不消费此项。"
+  },
+  "omo.opencode:task": {
+    "label": "任务",
+    "desc": "任务委派相关配置对象。当前 OpenCode V2 适配器仅输出提示，不消费此项。"
+  },
+  "omo.opencode:task/allowedProviders": {
+    "label": "允许的提供方列表",
+    "desc": "任务：允许的模型提供方名称列表（字符串数组）。当前 OpenCode V2 适配器仅输出提示，不消费此项。"
   },
   "omo.opencode:notification": {
     "label": "通知",
