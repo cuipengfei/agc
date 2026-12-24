@@ -1,8 +1,8 @@
 # OMP TTSR 判定机制与 question 规则
 
-> Sources: can1357/oh-my-pi 源码（本机 fork 736ce1d99a，2026-10-08 直读）；`docs/ttsr-injection-lifecycle.md` §10；本机 `omp ttsr test` 实测输出
-> Raw: [OMP TTSR 判定机制源码取证](../../raw/omp-ttsr/2026-10-08-omp-ttsr-judge-mechanism.md); [TTSR judge 规则同步边界与迁移](../../raw/omp-ttsr/2026-10-08-ttsr-judge-config-migration.md)
-> Updated: 2026-10-08
+> Sources: can1357/oh-my-pi 源码（本机 fork 736ce1d99a，2026-10-08 直读）；`docs/ttsr-injection-lifecycle.md` §10；本机 `omp ttsr test` 实测输出；本机 `/home/cpf/.omp/agent/config.yml` 直读核实，2026-12-24
+> Raw: [OMP TTSR 判定机制源码取证](../../raw/omp-ttsr/2026-10-08-omp-ttsr-judge-mechanism.md); [TTSR judge 规则同步边界与迁移](../../raw/omp-ttsr/2026-10-08-ttsr-judge-config-migration.md); [block-cya-and-br.md 事后提醒机制、正则放宽与本机 judge 配置实测](../../raw/omp-ttsr/2026-12-24-block-cya-regex-fix-and-judge-model-config.md)
+> Updated: 2026-12-24
 
 ## Overview
 
@@ -110,6 +110,9 @@ ruleJudge(): Judge | undefined {
 `question` 规则无论 `ttsr.judge` 取何值都注册到 `#rules`（`ttsr.ts:745-785`），只是 `ruleJudge()` 返回 undefined 时不会调用。
 
 本机配置：`modelRoles.judge: typesafe-zen/jev-1.13` + `ttsr.judge: "on"`——每次判定的实际后端是 `typesafe-zen/jev-1.13`。
+
+> **Status: Outdated** (2026-12-24)
+> 上方 `modelRoles.judge: typesafe-zen/jev-1.13` 为 2026-10-08 旧快照。2026-12-24 直读 `/home/cpf/.omp/agent/config.yml`（第 98 行与第 284–290 行）：当前 `modelRoles.judge` 首选为 `copilot-api/microsoft-decision-1-1`，`fallbackChains.judge` 依次为 `copilot-api/gpt-6-luna-decisions` → `google/gemini-decision-1` → `typesafe-zen/jev-1.13-free` → `@tiny` → `@smol` → `@default`。本次仅核对配置首选与回退链，未查当日 `omp usage` 实际调用日志。
 
 ## 观测
 

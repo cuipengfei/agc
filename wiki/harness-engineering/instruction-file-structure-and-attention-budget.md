@@ -1,8 +1,8 @@
 # 指令文件的结构审计：字节位置、跨文件冲突与拦截分流
 
-> Sources: 本机 `~/.claude/CLAUDE.md` 与 `~/.omp/agent/WATCHDOG.md` 的字节位置统计，2026-12-08; Lost in the Middle（`arXiv:2307.03172`）; IFScale（`arXiv:2507.11538`）; Chroma Context Rot; Anthropic Effective context engineering for AI agents、Equipping agents with Agent Skills、Demystifying evals for AI agents; Birgitta Böckeler, Harness engineering for coding agent users, 2026-04-02; Claude Code Docs（memory、debug-your-config）; 本机规则文件编码外置、@ 导入验证与 RuleRefactorLossAudit 两轮审查（commit `6422818`）, 2026-12-13; 本机会话记录与 coding-rules.md 报错及诊断日志条款增补, 2026-12-15
-> Raw: [全局 CLAUDE.md 反模式审计、优先级重排与活人感改写](../../raw/harness-engineering/2026-12-08-claude-md-antipatterns-and-instruction-precedence.md); [WATCHDOG.md 体量压缩与发送路径闭合](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md); [Git 回滚与免责短语两条规则的正则与误报门禁](../../raw/omp-ttsr/2026-12-08-git-rollback-and-cya-rules.md); [全局 CLAUDE.md 与 WATCHDOG.md 编码规则外置、@ 导入实测与可读性审查](../../raw/harness-engineering/2026-12-13-claude-md-watchdog-split-and-at-import.md); [全局 coding-rules.md 补齐静默吞错与诊断日志条款](../../raw/harness-engineering/2026-12-15-coding-rules-error-and-logging-clauses.md)
-> Updated: 2026-12-15
+> Sources: 本机 `~/.claude/CLAUDE.md` 与 `~/.omp/agent/WATCHDOG.md` 的字节位置统计，2026-12-08; Lost in the Middle（`arXiv:2307.03172`）; IFScale（`arXiv:2507.11538`）; Chroma Context Rot; Anthropic Effective context engineering for AI agents、Equipping agents with Agent Skills、Demystifying evals for AI agents; Birgitta Böckeler, Harness engineering for coding agent users, 2026-04-02; Claude Code Docs（memory、debug-your-config）; 本机规则文件编码外置、@ 导入验证与 RuleRefactorLossAudit 两轮审查（commit `6422818`）, 2026-12-13; 本机会话记录与 coding-rules.md 报错及诊断日志条款增补, 2026-12-15; 全局规则体系重构、45 会话过密审计与人话改写（commit `b777186a61`）, 2026-12-24
+> Raw: [全局 CLAUDE.md 反模式审计、优先级重排与活人感改写](../../raw/harness-engineering/2026-12-08-claude-md-antipatterns-and-instruction-precedence.md); [WATCHDOG.md 体量压缩与发送路径闭合](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md); [Git 回滚与免责短语两条规则的正则与误报门禁](../../raw/omp-ttsr/2026-12-08-git-rollback-and-cya-rules.md); [全局 CLAUDE.md 与 WATCHDOG.md 编码规则外置、@ 导入实测与可读性审查](../../raw/harness-engineering/2026-12-13-claude-md-watchdog-split-and-at-import.md); [全局 coding-rules.md 补齐静默吞错与诊断日志条款](../../raw/harness-engineering/2026-12-15-coding-rules-error-and-logging-clauses.md); [全局规则体系重构、人话改写规律与 45 会话过密回复实测摘录](../../raw/harness-engineering/2026-12-24-rule-system-redesign-human-talk-and-density-audit.md)
+> Updated: 2026-12-24
 
 ## 概述
 
@@ -89,6 +89,15 @@
 新条目名为「报错与诊断日志」，分为「绝不静默吞错（fast-fail）」与「关键路径自带诊断日志」两条。前者列出异常、非零退出码、错误状态码、未处理的异步拒绝与批处理子项失败，禁止空 `catch`、`except: pass` 和用默认值伪装成功，仅在需求或调用方明确要求降级、重试或 best-effort 时允许捕获具体错误类型并记录上下文日志或显式返回失败；后者把外部 I/O、状态切换、重试/降级/跳过、并发竞争与长时运行服务、CLI、脚本列为触发场景，要求日志写明动作、定位标识、关键输入或状态与失败原因，限定同一错误只在归属边界记一次，纯计算小函数与高频热循环不加常规日志，禁止写入凭据和敏感正文，并写明不因 `karpathy-guidelines` 精简原则省去。本次没有运行真实模型对照微测试。
 
 同步操作保留了全量 pull 的范围边界：单文件改动前先运行 `./sync.py status`，当时 `bun-global-packages` 待更新且有两个 `missing`，因此只改仓库副本并核对 `cmp -s` 与 `git diff --check`；随后用户执行 `./pull.sh`，输出 `updated=1 would_update=0 unchanged=105 missing=2 protected_slots=50`，同时把 `bun/global-package.json` 中 `@alibaba-group/open-code-review` 由 `1.14.13` 更新为 `1.14.14`。两处改动尚未提交。
+
+## 十、2026-12-24：按需手册扩展、45 会话过密审计与人话重构（commit `b777186a61`）
+
+2026-12-24 对整套用户级规则完成体系级重构（commit `b777186a61`，`7 files changed, 277 insertions(+), 122 deletions(-)`，`manifest.json` 先前已随 `22fa037` 补齐 `claude-workflow-rules` 与 `claude-style-eval-cases` 条目）：
+
+- **常驻瘦身与按需分工**：`claude/CLAUDE.md` 重组为十节单一主题结构（82 行、10,149 bytes，距 `agy` 24,000 bytes 上限余量 13,851 bytes），常驻保留安全底线、高频禁字/塑料词/说教词/免责词短锚点与「番茄炒蛋（无东坡肉）」反例；新建 `claude/workflow-rules.md`（41 行、2,871 bytes）按 9 个单一小节承接低频工作流与大改规则/全量复盘流程；新建 `claude/style-eval-cases.md`（55 行、4,798 bytes）作为 9 题按需静态回归验收集；`claude/coding-rules.md`（37 行、5,234 bytes）按五节理顺，删去主文件已有的安全红线复述，新增「schema 合法只说明格式对，字段自洽不等于事实为真，成功声明必须对应真实调用与业务验收」条款；`claude/writing-style-reference.md`（131 行、8,484 bytes）按类别分成十二节并保留全部 25 组 AI 词与 10 句免责禁语。
+- **45 会话过密投诉量化**：扫描本机最近 45 个 OMP 会话记录，检出 `bro_count=21`、`total_hits=155`。被投诉的上一条助手回复普遍在 3,067–11,099 字符（约 3–11K 字符），加粗列表最高 30 条，行内代码最高 241 处，单行最长 537 字符。现场观察还显示，即使防文字墙条款已同时写入 `CLAUDE.md` 与 `WATCHDOG.md`，在长对比报告中主代理与 Watchdog 仍会同步失守，静态规则与静态考题均无法替代生成期克制。
+- **人话 6 规律与重构 5 原则**：参考 `https://github.com/Da1sypetals/AGENTS.md/blob/main/AGENTS.md` 提炼 6 条口语化写法（直接用「我/你」、举具体犯傻例子、一条讲透一件事、直给原因、去掉 `**四字标签**：` 加粗帽子、自然混用通用英文术语，不采纳其混乱排版与恐吓措辞）；再结合 7 条 Plannotator 批注提炼 5 条通用重构原则（逻辑动词准确、不用「换题」「凭空推」等截短动词、一节只管一类事、多角色准确指代并去掉「背锅」「拉住缰绳」等空洞比喻、只写增量信息不复述上下文已知背景）。
+- **验证边界**：`python3 -m unittest discover -s tests -q` 59 项全部通过，`./sync.py status` 无待同步项，7 份文件与本机来源逐字节一致；独立审查子代理 `PrinciplesRefactorReviewer` 确认跨文件章节名、导入、词表与 9 题覆盖对齐，并标明 `CLAUDE.md` 第 3 行重读条件由旧版 `HEAD`「提到 `CLAUDE.md` 或 `AGENTS.md` 即重读」收窄为「指出规则变动或怀疑背离时重读」；本次未跑真实模型文风抽测。
 
 ## See Also
 

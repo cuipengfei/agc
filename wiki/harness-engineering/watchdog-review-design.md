@@ -1,8 +1,8 @@
 # watchdog-review-design
 
-> Sources: raw/harness-engineering/2026-09-20-watchdog-review-design.md, 2026-09-20; 本会话 WATCHDOG.md 重构记录, 2026-09-26; WATCHDOG.md 免责句式禁令与共用反免责清单, 2026-10-25, 2026-11-05; 表达与审查规则改动, 2026-11-22; WATCHDOG.md 体量压缩与发送路径闭合, 2026-12-08; OMP watchdog.ts/at-imports.ts 源码核验、expandAtImports 测试与 RuleRefactorLossAudit 两轮审查（commit `6422818`）, 2026-12-13
-> Raw: [watchdog 审查设计笔记摘录](../../raw/harness-engineering/2026-09-20-watchdog-review-design.md); [WATCHDOG.md 重构与 jevify 盘点](../../raw/harness-engineering/2026-09-26-watchdog-md-restructure.md); [「不能证明」免责句式的禁令与 Best Guess 替代规则](../../raw/harness-engineering/2026-10-25-cannot-prove-ban-and-best-guess-rules.md); [防御式免责表达的治理与规则强化](../../raw/harness-engineering/2026-11-05-anti-cya-disclaimer-governance.md); [主代理与 Advisor 共用的反免责表达标准](../../raw/harness-engineering/2026-11-05-shared-anti-cya-checklist.md); [表达与 Watchdog 审查规则改动](../../raw/harness-engineering/2026-11-22-writing-and-watchdog-config-changes.md); [WATCHDOG.md 体量压缩、发送路径闭合与跨文件冲突矩阵](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md); [全局 CLAUDE.md 与 WATCHDOG.md 编码规则外置、@ 导入实测与可读性审查](../../raw/harness-engineering/2026-12-13-claude-md-watchdog-split-and-at-import.md); [全局 CLAUDE.md 英文工程术语规则与 WATCHDOG.md 按 OMP 19.7.0 重构实录](../../raw/harness-engineering/2026-12-16-claude-md-terms-and-watchdog-omp-19-7-rewrite.md)
-> Updated: 2026-12-16
+> Sources: raw/harness-engineering/2026-09-20-watchdog-review-design.md, 2026-09-20; 本会话 WATCHDOG.md 重构记录, 2026-09-26; WATCHDOG.md 免责句式禁令与共用反免责清单, 2026-10-25, 2026-11-05; 表达与审查规则改动, 2026-11-22; WATCHDOG.md 体量压缩与发送路径闭合, 2026-12-08; OMP watchdog.ts/at-imports.ts 源码核验、expandAtImports 测试与 RuleRefactorLossAudit 两轮审查（commit `6422818`）, 2026-12-13; WATCHDOG.md 主代理捧哏定位、取消自动展开与去冗余重构（commit `b777186a61`）, 2026-12-24
+> Raw: [watchdog 审查设计笔记摘录](../../raw/harness-engineering/2026-09-20-watchdog-review-design.md); [WATCHDOG.md 重构与 jevify 盘点](../../raw/harness-engineering/2026-09-26-watchdog-md-restructure.md); [「不能证明」免责句式的禁令与 Best Guess 替代规则](../../raw/harness-engineering/2026-10-25-cannot-prove-ban-and-best-guess-rules.md); [防御式免责表达的治理与规则强化](../../raw/harness-engineering/2026-11-05-anti-cya-disclaimer-governance.md); [主代理与 Advisor 共用的反免责表达标准](../../raw/harness-engineering/2026-11-05-shared-anti-cya-checklist.md); [表达与 Watchdog 审查规则改动](../../raw/harness-engineering/2026-11-22-writing-and-watchdog-config-changes.md); [WATCHDOG.md 体量压缩、发送路径闭合与跨文件冲突矩阵](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md); [全局 CLAUDE.md 与 WATCHDOG.md 编码规则外置、@ 导入实测与可读性审查](../../raw/harness-engineering/2026-12-13-claude-md-watchdog-split-and-at-import.md); [全局 CLAUDE.md 英文工程术语规则与 WATCHDOG.md 按 OMP 19.7.0 重构实录](../../raw/harness-engineering/2026-12-16-claude-md-terms-and-watchdog-omp-19-7-rewrite.md); [全局规则体系重构、人话改写规律与 45 会话过密回复实测摘录](../../raw/harness-engineering/2026-12-24-rule-system-redesign-human-talk-and-density-audit.md); [block-cya-and-br.md 事后提醒机制、正则放宽与本机 judge 配置实测](../../raw/omp-ttsr/2026-12-24-block-cya-regex-fix-and-judge-model-config.md)
+> Updated: 2026-12-24
 
 Advisor 自审需要结构化框架，以便区分可观测的会话数据、Advisor 的明确断言，以及缺少可核对证据的部分。
 
@@ -90,6 +90,15 @@ Advisor 的提醒曾反复使用「X 不能证明 Y」这类句式，并把同�
 - **去掉过时手工状态机与旧 ack**：`src/advisor/emission-guard.ts` 与 `src/advisor/advise-tool.ts` 已在代码层接管 `#deferredNotes` 延迟队列、去重与预算上限；旧 ack `"Recorded."` / `"Duplicate advice ignored."` 已不存在，现为 `"Delivered."`、`"Queued for the end of the turn. Do not re-raise."` 与 `"Dropped: already raised."` 等。
 - **修正系统标记语义**：`src/advisor/runtime.ts` 将 `[in progress — more steps follow]` 移至消息末尾 `---` 下方；`src/session/session-history-format.ts` 已修复 issue `#19164`，将 `[skill-prompt]` 改为 `[skill:<name>]` 并分配 500 字符预算（`SKILL_PROMPT_ARGS_MAX`）；`(unchanged — still in effect)` 仅表示重复注入的 custom context 未变化。
 - **轻快搭档设定与终态唤醒边界**：保留单个 `default` advisor，在开头明确开口频率与语气优先于 OMP 内置 `system.md` / `advise-tool.md` 的默认静默要求；附和与点评一律用 `severity: "nit"` 且只在主代理完成当前回复后发，利用 `continueSeverity: concern` 保证只留卡片不唤醒主代理，实质错漏照常按 `concern` / `blocker` 发出。重写后 `WATCHDOG.md` 为 42 行 / 5,445 bytes，经 `expandAtImports` 展开共享清单后为 11,215 bytes。
+
+## 2026-12-24：主代理捧哏定位、取消 `@` 自动展开与删去重复背景（commit `b777186a61`）
+
+本机 `/home/cpf/.omp/agent/config.yml` 当前 `modelRoles.advisor` 为 `sensenova/deepseek-v4.1-flash:max`（回退链为 `aistudio-local/gemini-helium`、`copilot-api/gpt-6.1-terra`）。2026-12-24 对 `omp/agent/WATCHDOG.md` 做整套人话重构与去冗余（最终 50 行、6,754 bytes）：
+
+- **角色对象修正**：明确 Watchdog 是「主代理的捧哏搭档（就像于谦给郭德纲捧哏）」，只做配角，不抢话头重写主答案；平淡答复真没角度可补就安静待着，遇到实质错漏照常以 `concern` 或 `blocker` 指出并给出位置、实测证据与直接改法。
+- **取消末尾 `@writing-style-reference.md` 启动展开**：原 2026-12-16 展开后体量为 11,215 bytes，日常代码排查与短评也被迫加载整张 25 组词表。改为日常回复盯着 `/home/cpf/.claude/CLAUDE.md` 里写明的高频禁词、说教话与明显 AI 腔，起草或改写长文、文档、对外文案时再按需对照 `/home/cpf/.claude/writing-style-reference.md`。
+- **只留增量机制信息**：删除开头和「四层分工」中重复交代内置 system prompt、`CLAUDE.md` 与三份手册的已知背景，只保留 `/home/cpf/.omp/agent/rules/block-cya-and-br.md` 属于回复后正则预筛加 judge 事后提醒、不会流中拦住这一增量事实，确保免责套话与 `<br>` 底线仍由主代理与 Watchdog 直接盯住。
+- **实测观察边界**：虽然 `nit` 清单已纳入过密文字墙标准，但在本会话一次长对比报告中 Watchdog 事后自认仍漏拦了过密表格与行号墙，提示静态审查清单不能自动保证实时命中。
 
 ## 相关
 

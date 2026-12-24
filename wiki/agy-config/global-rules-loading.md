@@ -1,8 +1,8 @@
 # Antigravity CLI 全局规则：候选路径、@ 引用语义与两个尺寸上限
 
-> Sources: Google Antigravity Docs（Rules, Migrate from Gemini CLI）, undated; 本机 `~/.gemini` 目录与 `readlink`、`wc -c` 实测, 2026-12-02; 本机 `CLAUDE.md` 重写后的 `wc -c` 实测, 2026-12-08
-> Raw: [全局规则加载路径与尺寸上限摘录](../../raw/ai-coding-agents/2026-12-02-agy-global-rules-loading-and-budget.md); [全局 CLAUDE.md 反模式审计、优先级重排与活人感改写](../../raw/harness-engineering/2026-12-08-claude-md-antipatterns-and-instruction-precedence.md)
-> Updated: 2026-12-08
+> Sources: Google Antigravity Docs（Rules, Migrate from Gemini CLI）, undated; 本机 `~/.gemini` 目录与 `readlink`、`wc -c` 实测, 2026-12-02; 本机 `CLAUDE.md` 重写后的 `wc -c` 实测, 2026-12-08; 本机 `CLAUDE.md` 重构后的 `wc -c` 实测（commit `b777186a61`）, 2026-12-24
+> Raw: [全局规则加载路径与尺寸上限摘录](../../raw/ai-coding-agents/2026-12-02-agy-global-rules-loading-and-budget.md); [全局 CLAUDE.md 反模式审计、优先级重排与活人感改写](../../raw/harness-engineering/2026-12-08-claude-md-antipatterns-and-instruction-precedence.md); [全局规则体系重构、人话改写规律与 45 会话过密回复实测摘录](../../raw/harness-engineering/2026-12-24-rule-system-redesign-human-talk-and-density-audit.md)
+> Updated: 2026-12-24
 
 ## Overview
 
@@ -66,6 +66,8 @@ CLI、Antigravity App 与 IDE 扩展都支持前四个路径；`~/.gemini/config
 > **Status: Outdated**（2026-12-08）：下文的 38,122 bytes 与 14,122 bytes 截断记录已被覆盖。`CLAUDE.md` 重写后为 94 行、19,688 bytes，距 24,000 bytes 余量 4,312 bytes，截断问题消失。旧数字保留用于对照，`@[label](path)` 与裸 `@file` 的语义差异不受影响。
 
 2026-12-08 的当前状态：`/home/cpf/.claude/CLAUDE.md` 为 19,688 bytes，单文件上限不再触发，文件尾部内容（含 `@RTK.md` 与 `@MEMORY.md` 两行）完整进入上限内的范围。原先为绕开截断而设想的 `~/.gemini/config/rules/*.md` 拆分方案因此不必执行；裸 `@file` 在 `agy` 中仍只改写为绝对路径，需要真正内联时依旧要写 `@[label](path)`。
+
+2026-12-24 重构后（commit `b777186a61`），`/home/cpf/.claude/CLAUDE.md` 进一步降至 82 行、10,149 bytes，距 24,000 bytes 单文件上限余量 13,851 bytes。
 
 要完整传递 38,122 bytes 的内容，需要把超出部分移到 `~/.gemini/config/rules/*.md`，每个文件独立计算 24,000 bytes 上限并共享 20,000 tokens 总预算；同时把裸写的 `@RTK.md` 改成 `@[RTK](/home/cpf/.claude/RTK.md)` 才会真正内联。
 
