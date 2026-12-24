@@ -4680,3 +4680,25 @@
 - 写入 2 份新 `raw/`（`raw/opencode/` 与 `raw/omp/`）、新建 2 篇 `wiki/` 文章、更新 5 篇既有 `wiki/` 文章（1 处正文小结 + 5 处 `See Also`/表内短指针）并更新 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `771 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 定向运行 `python3 tools/wiki-check/check_evidence.py` 核对本次涉及的 7 篇 `wiki/` 文章：2 篇新建文章及 `cli-subcommands-reference.md`、`antigravity-cli-acp-provider.md` 均为 `0` suspect；`builtin-slash-commands.md`（`7` 项）、`opencode-v2-migration.md`（`3` 项）、`antigravity-third-party-clients-and-acp-bridges.md`（`3` 项）共 `13` 项均属既有旧段落，本次新增与改动内容 `0` suspect、`0` evidence error、`0` unreferenced raw。
 - 凭据与格式：对全部 11 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（未对大段旧文逐行通读，新写内容均不含明文凭据或运行标识）；`git diff --check` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，新建与修改正文不含 `<br>`；未提交 Git。
+
+## [2026-12-24] ingest | OMP 19.8.12 版本综述：文本工具调用默认关闭、跨仓编辑隔离、steeringTarget 切为 aside 与扩展加载收口
+- Disposition: New; Update
+- Raw: raw/omp/2026-12-24-omp-release-19-8-12.md
+- New: wiki/omp/release-19-8-12.md
+- Updated: wiki/omp-auth/auth-broker-gateway.md; wiki/omp-turn/turn-run-and-midrun-messaging.md
+
+## [2026-12-24] ingest | OMP 19.8.12 配置与交互面变化（相对 19.8.11）及本机切换与闭环
+- Disposition: New; Update
+- Raw: raw/omp-config/2026-12-24-omp-19-8-12-config-delta-and-local-apply.md
+- New: wiki/omp-config/release-config-changes-19-8-12.md
+- Updated: wiki/omp-turn/turn-run-and-midrun-messaging.md; wiki/omp-auth/auth-broker-gateway.md; wiki/omp-slash-commands/builtin-slash-commands.md
+
+## [2026-12-24] ingest | info-tracker 2026-12-24 周边发布与 OpenCode Go SubQ Savant 1.4/1.5 计费切换
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-24-info-tracker-run-and-opencode-go-subq-savant.md
+- Updated: wiki/copilot-gateway/copilot-changelog-2026-12.md; wiki/opencode/opencode-go-plans-and-shared-allowance.md
+
+## [2026-12-24] lint | 778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 3 份新 `raw/`（`raw/omp/`、`raw/omp-config/`、`raw/agent-tooling/`）、新建 2 篇 `wiki/` 文章（`wiki/omp/release-19-8-12.md`、`wiki/omp-config/release-config-changes-19-8-12.md`）、更新 5 篇既有 `wiki/` 文章并更新 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `778 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 定向运行 `python3 tools/wiki-check/check_evidence.py` 核对本次涉及的 7 篇 `wiki/` 文章：`copilot-changelog-2026-12.md`、`opencode-go-plans-and-shared-allowance.md`、`turn-run-and-midrun-messaging.md` 均为 `0` suspect；`release-19-8-12.md`（`4` 项：`19.8.10`/`3.2`/`19.8.0`/`19.8.2`）与 `release-config-changes-19-8-12.md`（`3` 项：`19.8.9`/`19.8.2`/`19.7.1`）均来自 `See Also` 互链标题；`auth-broker-gateway.md`（`1` 项：`19.0.1`）与 `builtin-slash-commands.md`（`7` 项）均为既有旧段落原有项；本次新增与改动正文实际 `0` suspect、`0` evidence error、`0` unreferenced raw。
+- 凭据、格式与 Git 边界：对全部 12 个新建与修改文件（3 份 `raw/` + 7 篇 `wiki/` + `wiki/index.md` + `wiki/log.md`）逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（未对 5 篇更新文章的大段旧文逐行人工通读，新写内容均已脱敏且不含明文凭据）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，新建与修改正文不含 `<br>`；未提交 Git，工作区既有无关改动均原样保留。

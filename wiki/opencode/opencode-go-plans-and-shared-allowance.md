@@ -1,8 +1,8 @@
 # OpenCode Go 套餐、共享额度与跨客户端规则
 
-> Sources: OpenCode Go 官方文档与 Console 页, 2026-12-18; GitHub `anomalyco/opencode` issues #60311/#54875 与 PR #61406, 2026-12-18；SubQ Savant 1.4 官方文档与基准表, 2026-12-20；OpenCode Go 额度页（via info-tracker 2026-12-23 采集 diff）
-> Raw: [OpenCode Go 套餐、共享额度与跨客户端规则摘录](../../raw/opencode/2026-12-18-opencode-go-plans-and-quota-rules.md); [SubQ Savant 1.4 模型档案与基准定位](../../raw/opencode/2026-12-20-subq-savant-1-4-model-profile.md); [info-tracker 2026-12-23 运行记录与 OpenCode Go 模型调整摘录](../../raw/agent-tooling/2026-12-23-info-tracker-run-and-opencode-go-models.md)
-> Updated: 2026-12-23
+> Sources: OpenCode Go 官方文档与 Console 页, 2026-12-18; GitHub `anomalyco/opencode` issues #60311/#54875 与 PR #61406, 2026-12-18；SubQ Savant 1.4 官方文档与基准表, 2026-12-20；OpenCode Go 额度页（via info-tracker 2026-12-23 采集 diff）；OpenCode Go 额度页（via info-tracker 2026-12-24 采集 diff）
+> Raw: [OpenCode Go 套餐、共享额度与跨客户端规则摘录](../../raw/opencode/2026-12-18-opencode-go-plans-and-quota-rules.md); [SubQ Savant 1.4 模型档案与基准定位](../../raw/opencode/2026-12-20-subq-savant-1-4-model-profile.md); [info-tracker 2026-12-23 运行记录与 OpenCode Go 模型调整摘录](../../raw/agent-tooling/2026-12-23-info-tracker-run-and-opencode-go-models.md); [info-tracker 2026-12-24 运行记录与 OpenCode Go SubQ Savant 额度表变动摘录](../../raw/agent-tooling/2026-12-24-info-tracker-run-and-opencode-go-subq-savant.md)
+> Updated: 2026-12-24
 
 ## Overview
 
@@ -46,7 +46,10 @@ Console 页当前列出 `31 models`，所有 Go 模型共享同一限额。与�
 - 列表里没有 Opus 5.5、Astra 6.3、Gemini 4 Neon 这类前沿闭源旗舰；Anthropic/OpenAI/Google 行是 Claude Haiku 5.5、GPT-5.6 Luna、GPT-6 Luna、Gemini 4 Argon 等。
 - 免费模型兜底包括 Beam Contributor、Iceman Contributor、SubQ Savant 1.4 Free（标 `∞`，部分有地区与限时限制），其 4M 上下文长文本模型定位见 [SubQ Savant 1.4 模型档案](../ai-coding-agents/subq-savant-1-4-long-context-model-profile.md)。
 
-### 2026-12-22 至 12-23 模型与额度表增量
+> **Status: Outdated** (2026-12-24)
+> `2026-12-24` 对 `https://opencode.ai/go/` 的 `info-tracker` 采集 diff 显示，`SubQ Savant 1.4 Free` 行已从页面移除；当前仍保留在免费 `∞` 行的为 `Beam Contributor` 与 `Iceman Contributor Free`。
+
+### 2026-12-22 至 12-24 模型与额度表增量
 
 上文「31 models」为 2026-12-18 时点记录；页面模型清单会随上下架调整，实时总数以 Console 页面为准。2026-12-22 至 12-23 两次 `opencode.ai/go/` 采集变化如下：
 
@@ -61,6 +64,7 @@ Console 页当前列出 `31 models`，所有 Go 模型共享同一限额。与�
 | DeepSeek V4.1 Flash 1214 Fast | 4,300; 17,200 | $20; $80 | New |
 
 - **12-23 移除与标签调整**：移除 `Muse Spark 1.2 Contributor` 和 `Muse Spark 1.3 Contributor`；`Grok 4.7` 新增 `Limited regions` 标记；`GLM-5.4`、`MiniMax M4`、`Beam Contributor`、`SubQ Savant 1.4 Free` 去掉 `New` 标记（额度不变）。
+- **12-24 `SubQ Savant` 表格变动（两项并列 diff）**：移除 `SubQ Savant 1.4 Free`（原标 `Limited regions`、`Limited time`、`∞`），同时新增 `SubQ Savant 1.4`（`Limited regions`）与 `SubQ Savant 1.5`（`New`、`Limited regions`）两行额度项，二者均为每 5 小时预估请求 `7,020`（Go）/ `28,100`（Go Plus）、月度使用金额上限 `$30`（Go）/ `$120`（Go Plus）（额度上限权重，非订阅售价）。
 
 ## 共享额度机制
 
