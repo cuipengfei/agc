@@ -2,7 +2,7 @@
 
 > Sources: 本机 `uv-bun` 源码与命令输出，2026-11-22；JYeswak/omp-kit-companion 0.2.145 manifest 与本机安装输出，2026-11-22；JYeswak/omp-kit-companion 0.2.177 资产盘点与本机筛选验证，2026-12-07
 > Raw: [uv-bun OMP 插件升级路径](../../raw/agent-tooling/2026-11-22-uv-bun-omp-plugin-updates.md); [omp-kit-companion 安装与验证](../../raw/omp-extensibility/2026-11-22-omp-kit-companion-plugin-install.md); [omp-kit-companion 0.2.177 盘点与筛选](../../raw/omp-extensibility/2026-12-07-omp-kit-companion-0-2-177-audit.md)
-> Updated: 2026-12-07
+> Updated: 2026-12-25
 
 ## Git 插件的更新入口
 
@@ -33,6 +33,7 @@
 
 ## See Also
 
+- [OpenCode TUI 外壳 + OMP ACP 内核：opencode-acp-client main 安装、uv-bun 追踪与插件边界](../opencode/opencode-acp-client-main-install-and-omp-acp-wiring.md) — 另一类 Git 安装 CLI（Bun 全局包）在 uv-bun 中的 ncu 排除与 main SHA 追踪
 - [omp-kit-companion 0.2.177 资产清点、筛选清单与禁用依据](../omp-ttsr/omp-kit-companion-inventory-and-filtering.md)
 - [OMP 扩展自动加载机制](omp-extension-auto-loading.md)
 - [OMP 社区 TTSR 规则资源与筛选](../omp-ttsr/community-rule-packs-and-selection.md)

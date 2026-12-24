@@ -1,8 +1,8 @@
 # OpenCode v2 作为 ACP 客户端：外部桥接与三家 Provider 插件机制对照
 
-> Sources: GitHub API 与源码直读（`anomalyco/opencode`、`pi-is314/opencode-acp-client`、`armedi/opencode-acp-provider`、`noonomyen/opencode-acp-provider`、`Jibbarth/opencode-acp-provider`、`spequer/opencode-acp-gui` 及四家同名仓）；npm registry 元数据；本机 `opencode --version` 与 `omp --version` 输出，2026-12-24 采集
-> Raw: [OpenCode v2 ACP 客户端生态与桥接审计](../../raw/opencode/2026-12-24-opencode-v2-acp-client-ecosystem-and-bridge-audit.md); [OMP ACP 服务端能力与斜杠命令审计](../../raw/omp/2026-12-24-omp-acp-server-capabilities-and-slash-commands-audit.md)
-> Updated: 2026-12-24
+> Sources: GitHub API 与源码直读（`anomalyco/opencode`、`pi-is314/opencode-acp-client`、`armedi/opencode-acp-provider`、`noonomyen/opencode-acp-provider`、`Jibbarth/opencode-acp-provider`、`spequer/opencode-acp-gui` 及四家同名仓）；npm registry 元数据；本机 `opencode --version` 与 `omp --version` 输出，2026-12-24 采集；本机 @oh-my-pi/pi-coding-agent 19.8.14 源码与 oc-acp-client（main b93737b）实跑冒烟，2026-12-24 补采；2026-12-25 补会话安装接入、uv-bun 追踪与插件加载实测
+> Raw: [OpenCode v2 ACP 客户端生态与桥接审计](../../raw/opencode/2026-12-24-opencode-v2-acp-client-ecosystem-and-bridge-audit.md); [OMP ACP 服务端能力与斜杠命令审计](../../raw/omp/2026-12-24-omp-acp-server-capabilities-and-slash-commands-audit.md); [OMP mcp.acpServers 源码核验与 omp acp 实跑记录](../../raw/omp/2026-12-24-omp-acp-mcp-acpservers-and-bridge-smoke.md); [OpenCode TUI 外壳 + OMP ACP 内核安装与接入记录](../../raw/opencode/2026-12-25-opencode-acp-client-main-install-uv-bun-and-omp-wiring.md)
+> Updated: 2026-12-25
 
 ## 概览与核心结论
 
@@ -43,6 +43,10 @@ OpenCode v2 原生支持 Agent Client Protocol（ACP），但官方只实现了 
 4. **测试覆盖与已知缺口**：按 `docs/COMPAT-OPENCODE.md`、`docs/KNOWN-ISSUES.md` 与 `docs/AGENT-CAPABILITIES.md`，仓库包含 `785` 条单元测试与 `25` 条 tmux 真实 TUI 测试（历史版本兼容验证覆盖至 `v2.4.6`，含 `pi-acp` 等 `13` 个已测 agent，不含 `omp acp`）。公开已知限制包括：Web UI 与 Desktop 明确不支持（`161` 条路由中有 `89` 条未匹配）；存在一条尚未定位的偶发缺陷——在输入框打字时最近一轮已完成对话可能从界面消失；`!shell` 绕过 ACP 且重启后不留在历史中；`/undo` 无对应 ACP 动词；启动时有 N 个打开标签页会立刻触发 N 次 agent 加载。
 5. **与 `omp acp` 联用的 MCP 断层**：`src/acp/client.ts` 在 `session/new` 与 `session/load` 中固定传入 `mcpServers: []`。而 `omp acp` 服务端（`packages/coding-agent/src/main.ts:656`）明确关闭本地 MCP 自动发现（`enableMCP: false`），要求由客户端经 `session/new.mcpServers` 注入。两者叠加会导致 OMP 本地配置的全部 MCP 工具在联用时不可用。
 
+> **Status: Outdated** (2026-12-24)
+>
+> 该结论仅适用于未配置 `mcp.acpServers` 的默认状态。本机 `omp/19.8.14` 源码（`src/mcp/settings.ts`、`src/modes/acp/acp-agent.ts:3690-3715`）已内置白名单配置 `mcp.acpServers`（精确名称匹配、无通配符、仍受 `enabled: false` 等规则约束），可将磁盘 `.mcp.json` / `~/.omp/agent/mcp.json` 中具名 server 加载进 `omp acp` 会话并继承给 ACP 子代理（`#23522`），本机 `omp/19.8.14` 收到 `mcpServers: []` 时已实测恢复工具暴露。
+
 ### 路线二：保留 agent 工具循环的原生插件（`armedi` 与 `noonomyen`）
 
 这两家均实现为 OpenCode v2 原生 `@opencode/plugin`，将外部 ACP agent 注册为 OpenCode 内的一个 provider，通过 AI SDK `LanguageModelV3`（`specificationVersion: "v3"`）桥接流式输出：
@@ -72,16 +76,17 @@ OpenCode v2 原生支持 Agent Client Protocol（ACP），但官方只实现了 
 
 ## 面向「OpenCode TUI + OMP 内核」的选型边界
 
-- **首选 `pi-is314/opencode-acp-client`（`main` 分支）**：适合只用 TUI、希望 OMP 独占工具链、skills、compaction 与原生会话记录（`omp --resume` 可直接续接）的场景；须接受不支持 Desktop/Web、OMP 本地 MCP 工具因 `mcpServers: []` 失效以及已知的偶发 UI 刷新缺陷。
+- **首选 `pi-is314/opencode-acp-client`（`main` 分支）**：适合只用 TUI、希望 OMP 独占工具链、skills、compaction 与原生会话记录（`omp --resume` 可直接续接）的场景；须接受不支持 Desktop/Web、OMP 本地 MCP 工具因 `mcpServers: []` 失效以及已知的偶发 UI 刷新缺陷。（注：默认 `mcpServers: []` 导致的 MCP 失效已可在 OMP 侧通过 `mcp.acpServers` 具名白名单绕过，见上文 Outdated 说明；`main` 分支 `b93737b` 已于 `2026-12-24` 进一步对齐 `opencode v2.6.7` 并可通过 `bun add -g --trust git+https://github.com/pi-is314/opencode-acp-client.git` 安装）。本机安装、uv-bun 更新追踪与现有 TUI 插件核对详见 [OpenCode TUI 外壳 + OMP ACP 内核：opencode-acp-client main 安装、uv-bun 追踪与插件边界](opencode-acp-client-main-install-and-omp-acp-wiring.md)。
 - **次选 `armedi/opencode-acp-provider`（npm `1.1.5`）**：适合必须使用 OpenCode Desktop/Web、或希望在同一 OpenCode 会话中随时切换原生模型与外部 agent 的场景；接入 `omp acp` 时应关闭 `skills` 等注入项减少重复，并接受纯文本无图、无用量统计与历史截断重放。
 - **排除 `Jibbarth/opencode-acp-provider`**：OpenCode 接管工具执行会抹除 OMP harness 的核心价值。
 
 ## 证据边界
 
-以上机制、版本、路由计数与已知缺陷均来自 `2026-12-24` 对各仓库 GitHub API、源码文件、文档、npm registry 与宿主机 CLI 版本的静态直读。文中关于 `opencode-acp-client` 与 `omp acp` 联用时 MCP 不可用的结论由双方源码字段（`enableMCP: false` 与 `mcpServers: []`）直接推出，但尚未在宿主机实际安装运行四家项目中的任何一家，真实环境下 `omp/19.8.11` 与 `opencode 2.6.7` 联用时的流式事件映射、工具卡片渲染、权限弹窗与 `elicitation` 表单表现均待实跑验证。
+以上机制、版本、路由计数与已知缺陷均来自 `2026-12-24` 对各仓库 GitHub API、源码文件、文档、npm registry 与宿主机 CLI 版本的静态直读。文中关于 `opencode-acp-client` 与 `omp acp` 联用时 MCP 不可用的结论由双方源码字段（`enableMCP: false` 与 `mcpServers: []`）直接推出，但尚未在宿主机实际安装运行四家项目中的任何一家，真实环境下 `omp/19.8.11` 与 `opencode 2.6.7` 联用时的流式事件映射、工具卡片渲染、权限弹窗与 `elicitation` 表单表现均待实跑验证。同日补采已在本机通过 `bun add -g --trust` 安装 `pi-is314/opencode-acp-client` `main`（`b93737b`），并对 `omp/19.8.14` 与 `oc-acp-client serve -- omp acp` 完成无头协议冒烟（`/api/health` 与 `/api/info` 返回 `2.6.7`、`/api/command` 返回 `281` 条命令、`mcp.acpServers` 加载磁盘 MCP 工具）；交互式 TUI 全屏渲染、权限弹窗与 `elicitation` 表单表现仍待交互实测。
 
 ## See Also
 
+- [OpenCode TUI 外壳 + OMP ACP 内核：opencode-acp-client main 安装、uv-bun 追踪与插件边界](opencode-acp-client-main-install-and-omp-acp-wiring.md) — 本机 main 安装、uv-bun 追踪、service 与 --standalone 取舍及 OpenCode v2 插件与 MCP 核对
 - [OMP ACP Server 模式（omp acp）：协议边界、能力留存与斜杠命令裁剪](../omp/omp-acp-server-mode-capabilities-and-limits.md) — `omp acp` 服务端的能力保留、缺失项与内置斜杠命令三分表（本机 19.8.11 为 95 条，上游 main 为 96 条）
 - [OpenCode V2 迁移：发布、破坏变更与本机兼容性](opencode-v2-migration.md) — OpenCode v2 服务接口、Rust 客户端分支与本机版本背景
 - [Antigravity 第三方客户端与 ACP 桥接对照](../ai-coding-agents/antigravity-third-party-clients-and-acp-bridges.md) — 聚焦 `agy acp` 单 agent 插件生态与条款合规分类

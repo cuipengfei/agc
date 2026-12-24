@@ -1,8 +1,8 @@
 # OMP ACP Server 模式（omp acp）：协议边界、能力留存与斜杠命令裁剪
 
-> Sources: 本机 @oh-my-pi/pi-coding-agent 19.8.11 源码与 Bun 运行时枚举 BUILTIN_SLASH_COMMANDS_INTERNAL；can1357/oh-my-pi 上游 main（a3ee8733b028，2026-12-23）逐文件 diff 与文档直读（site/src/routes/docs/pages/acp.mdx、docs/tools/ask.md、packages/coding-agent/src/commands/acp.ts、main.ts、modes/acp/*、slash-commands/*）；GitHub code search（ClientSideConnection）；本机 omp --version 输出，2026-12-24 采集
-> Raw: [OMP ACP 服务端能力与斜杠命令审计](../../raw/omp/2026-12-24-omp-acp-server-capabilities-and-slash-commands-audit.md); [OpenCode v2 ACP 客户端生态与桥接审计](../../raw/opencode/2026-12-24-opencode-v2-acp-client-ecosystem-and-bridge-audit.md)
-> Updated: 2026-12-24
+> Sources: 本机 @oh-my-pi/pi-coding-agent 19.8.11 源码与 Bun 运行时枚举 BUILTIN_SLASH_COMMANDS_INTERNAL；can1357/oh-my-pi 上游 main（a3ee8733b028，2026-12-23）逐文件 diff 与文档直读（site/src/routes/docs/pages/acp.mdx、docs/tools/ask.md、packages/coding-agent/src/commands/acp.ts、main.ts、modes/acp/*、slash-commands/*）；GitHub code search（ClientSideConnection）；本机 omp --version 输出，2026-12-24 采集；本机 @oh-my-pi/pi-coding-agent 19.8.14 源码直读（src/mcp/settings.ts、src/modes/acp/acp-agent.ts、src/mcp/config.ts、CHANGELOG.md）与 omp acp / oc-acp-client 实跑输出，2026-12-24 补采；2026-12-25 补会话安装接入与插件核对
+> Raw: [OMP ACP 服务端能力与斜杠命令审计](../../raw/omp/2026-12-24-omp-acp-server-capabilities-and-slash-commands-audit.md); [OpenCode v2 ACP 客户端生态与桥接审计](../../raw/opencode/2026-12-24-opencode-v2-acp-client-ecosystem-and-bridge-audit.md); [OMP mcp.acpServers 源码核验与 omp acp 实跑记录](../../raw/omp/2026-12-24-omp-acp-mcp-acpservers-and-bridge-smoke.md); [OpenCode TUI 外壳 + OMP ACP 内核安装与接入记录](../../raw/opencode/2026-12-25-opencode-acp-client-main-install-uv-bun-and-omp-wiring.md)
+> Updated: 2026-12-25
 
 ## 概览与协议角色
 
@@ -29,6 +29,10 @@ OMP（`can1357/oh-my-pi`，本机 `19.8.11`）通过 `omp acp` 原生提供 **AC
 `packages/coding-agent/src/main.ts:656` 在 `createAcpSessionFactory` 中固定传入 `enableMCP: false`。源码注释（`main.ts:592-593`）与 `acp.mdx:162` 写明设计原则：ACP 线程中由外部客户端通过 `session/new.mcpServers` 独占决定注入哪些 MCP server，OMP 不加载自身本地 `.mcp.json` 或自带 MCP 配置，避免宿主机工具覆盖客户端侧声明。
 
 这一设计在与空注入客户端联用时会直接触发断层：例如 `pi-is314/opencode-acp-client` 在 `src/acp/client.ts:518,784` 固定发送 `mcpServers: []`。两边叠加的结果是，你在 OMP 本地配好的 MCP 工具在联用时全部不可用。
+
+> **Status: Outdated** (2026-12-24)
+>
+> 核对本机 `19.8.14` 源码（`src/mcp/settings.ts:37-41`、`src/modes/acp/acp-agent.ts:3690-3715`、`src/mcp/config.ts`）发现：虽然 `createAcpSessionFactory` 关闭全量磁盘自动发现（`enableMCP: false`），但 OMP 已提供显式白名单设置 **`mcp.acpServers`**（默认 `[]`，仅精确名称匹配 `Set.has`，不支持通配符 `*`，仍受 `enabled: false`、`disabledServers`、`mcp.enableProjectConfig` 与 `mcp.allowedServers` / `--only-mcp` 约束；同名时客户端 `session/new.mcpServers` 覆盖磁盘项）。配置该列表后，即便面对发送 `mcpServers: []` 的客户端，具名本地 MCP server 仍会加载进 `omp acp` 会话，且 `19.8.14` 起由 ACP 子代理及 `mcp://` 资源读取一并继承（`#23390`、`#23522`）。本机 `omp/19.8.14` 实测收到 `mcpServers: []` 时 `/tools` 已加载磁盘配置中 `mcp.acpServers` 点名的工具。
 
 ### 2. 默认审批更严格（可配置关闭）
 
@@ -97,10 +101,11 @@ OMP（`can1357/oh-my-pi`，本机 `19.8.11`）通过 `omp acp` 原生提供 **AC
 
 ## 证据边界
 
-本文的内置命令三分清单来自 `2026-12-24` 对本机 `omp/19.8.11` `BUILTIN_SLASH_COMMANDS_INTERNAL` 的 Bun 运行时对象枚举，以及与上游 `can1357/oh-my-pi` `main`（`a3ee8733b028`）全部 15 个 `slash-commands/*.ts` 和 `modes/acp/acp-agent.ts` 的逐文件比对；其余协议边界与文档事实来自 `acp.mdx`、`docs/tools/ask.md`、`main.ts`、`acp-agent.ts` 源码直读。尚未在宿主机启动真实 `omp acp` 进程配外部客户端（如 OpenCode v2 桥接）执行端到端冒烟测试；ACP 客户端对 `elicitation` 表单、工具权限弹窗及各命令回显的实际渲染效果仍待上机验证。
+本文的内置命令三分清单来自 `2026-12-24` 对本机 `omp/19.8.11` `BUILTIN_SLASH_COMMANDS_INTERNAL` 的 Bun 运行时对象枚举，以及与上游 `can1357/oh-my-pi` `main`（`a3ee8733b028`）全部 15 个 `slash-commands/*.ts` 和 `modes/acp/acp-agent.ts` 的逐文件比对；其余协议边界与文档事实来自 `acp.mdx`、`docs/tools/ask.md`、`main.ts`、`acp-agent.ts` 源码直读。尚未在宿主机启动真实 `omp acp` 进程配外部客户端（如 OpenCode v2 桥接）执行端到端冒烟测试；ACP 客户端对 `elicitation` 表单、工具权限弹窗及各命令回显的实际渲染效果仍待上机验证。随后于 `2026-12-24` 补读本机 `omp/19.8.14` 源码并执行了 `omp acp`（`session/new` 含空 `mcpServers: []`）与 `oc-acp-client serve -- omp acp`（`main` `b93737b`）无头协议冒烟，实证了 `mcp.acpServers` 工具暴露、`/api/info` 对齐 `2.6.7` 与 `/api/command` 返回 `281` 条命令；交互式全屏 OpenCode v2 TUI 的实时渲染、工具卡片、`elicitation` 表单与 Herdr 状态上报仍待实机交互验证。
 
 ## See Also
 
+- [OpenCode TUI 外壳 + OMP ACP 内核：opencode-acp-client main 安装、uv-bun 追踪与插件边界](../opencode/opencode-acp-client-main-install-and-omp-acp-wiring.md) — 反向操作侧：客户端安装、uv-bun 追踪、service/--standalone 取舍与插件核对
 - [OpenCode v2 作为 ACP 客户端：外部桥接与三家 Provider 插件机制对照](../opencode/opencode-v2-acp-clients-and-provider-plugins.md) — 用 OpenCode v2 TUI 或插件连接 `omp acp` 的四家社区方案对比
 - [OMP 内置 slash 命令全表](../omp-slash-commands/builtin-slash-commands.md) — 交互式 TUI 全量内置命令清点与版本演进
 - [OMP CLI 子命令全量参考](../omp-commands/cli-subcommands-reference.md) — 包含 `omp acp` 在内的 CLI 子命令总表
