@@ -1,6 +1,6 @@
 {
   "diffOptions": {
-    "defaultDiffType": "uncommitted",
+    "defaultDiffType": "since-base",
     "diffStyle": "split",
     "overflow": "wrap",
     "diffIndicators": "bars",
