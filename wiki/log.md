@@ -4801,3 +4801,15 @@
 - Raw: raw/opencode/2026-12-25-opencode-acp-client-main-install-uv-bun-and-omp-wiring.md
 - New: wiki/opencode/opencode-acp-client-main-install-and-omp-acp-wiring.md
 - Updated: wiki/opencode/opencode-v2-acp-clients-and-provider-plugins.md; wiki/omp/omp-acp-server-mode-capabilities-and-limits.md; wiki/omp-tips/omp-git-plugin-updates.md
+
+## [2026-12-25] ingest | Generative UI 流派全景及 OMP 与 OpenCode TUI 富 UI 能力边界
+- Disposition: New; Update
+- Raw: raw/agent-interaction/2026-12-25-generative-ui-schools-and-terminal-renderers.md; raw/omp/2026-12-25-omp-19-8-14-rich-ui-ask-and-protocol-audit.md; raw/opencode/2026-12-25-opencode-2-6-7-tui-rich-ui-and-upstream-decisions.md
+- New: wiki/agent-interaction/generative-ui-schools-and-host-landscape.md; wiki/agent-interaction/terminal-coding-agent-rich-ui-omp-vs-opencode.md
+- Updated: wiki/agent-interaction/openui-generative-ui.md
+- 修正 1: `openui-generative-ui.md` 基于 2026-12-06 快照写「仅限浏览器与前端框架、无终端 TUI 渲染能力」及泛称支持对接 A2UI v1.0；保留原文并加 `Status: Outdated (2026-12-25)` 块，补入官方 SwiftUI/Compose 渲染器（`#1798`/`#1799`）、2026-12 社区第三方终端实现及其限制，以及 A2UI 官方生态目录对 OpenUI 实验性 A2UI 包不互通的警告。
+
+## [2026-12-25] lint | 778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 3 份新 `raw/`（`raw/agent-interaction/2026-12-25-generative-ui-schools-and-terminal-renderers.md`、`raw/omp/2026-12-25-omp-19-8-14-rich-ui-ask-and-protocol-audit.md`、`raw/opencode/2026-12-25-opencode-2-6-7-tui-rich-ui-and-upstream-decisions.md`）、新建 2 篇 `wiki/` 文章（`wiki/agent-interaction/generative-ui-schools-and-host-landscape.md`、`wiki/agent-interaction/terminal-coding-agent-rich-ui-omp-vs-opencode.md`）、级联更新 1 篇既有 `wiki/` 文章（`wiki/agent-interaction/openui-generative-ui.md`）并同步 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `778 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/agent-interaction/generative-ui-schools-and-host-landscape.md wiki/agent-interaction/terminal-coding-agent-rich-ui-omp-vs-opencode.md wiki/agent-interaction/openui-generative-ui.md`：2 篇新文章均为 `0 fidelity suspect(s)`，`wiki/agent-interaction/openui-generative-ui.md` 仅余 1 条既往已有 suspect，合计 `0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 对 8 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（新写内容经逐行核对不含明文凭据与运行标识；`wiki/index.md`、`wiki/log.md` 与 `wiki/agent-interaction/openui-generative-ui.md` 未改动旧段落未逐行人工通读）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，未提交 Git。

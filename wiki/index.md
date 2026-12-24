@@ -32,7 +32,9 @@ Agent 与画布、结构化产物及可持续编辑界面的交互方式。
 | [mcp_excalidraw：给 Agent 一块活画布](agent-interaction/mcp-excalidraw.md) | MCP server、画布工具与 draw → look → adjust 迭代闭环；本地设置、字体枚举、遥测审计 | 2026-09-06 |
 | [产物可持续编辑 Genre](agent-interaction/sustainable-artifact-editing.md) | 稳定语义身份、增量操作和可验证反馈的判定标准 | 2026-08-30 |
 | [视觉人机交互全景](agent-interaction/visual-canvas-interaction-landscape.md) | 共享视觉工作面的分级分类、工具地图与场景选择 | 2026-08-30 |
-| [OpenUI：流式生成式界面框架与 Coding Agent 适配边界](agent-interaction/openui-generative-ui.md) | OpenUI Lang 流式渲染四步流程、七场景 token 自测（省 51.7%–52.8%，contact-form 省 67.1%）与延迟对比、Pi Harness/Grok Build/OpenClaw OS 集成案例、面向终端 coding agent 用户的适用边界 | 2026-12-06 |
+| [OpenUI：流式生成式界面框架与 Coding Agent 适配边界](agent-interaction/openui-generative-ui.md) | OpenUI Lang 流式渲染四步流程、七场景 token 自测（省 51.7%–52.8%，contact-form 省 67.1%）与延迟对比、Pi Harness/Grok Build/OpenClaw OS 集成案例；2026-12-25 标 Outdated 补 SwiftUI/Compose 原生渲染器（#1798/#1799）、社区终端实现与 A2UI 不互通警告 | 2026-12-25 |
+| [Generative / Agentic UI 流派全景与宿主选型边界](agent-interaction/generative-ui-schools-and-host-landscape.md) | 区分 AG-UI 事件传输层与六大界面流派（扩展 Markdown、声明式 JSON 目录、紧凑流式 DSL、沙箱网页微应用、OpenAI Intelligent UI 受控代码编译原生、终端原生表面与浏览器伴生）；覆盖 2026-12 一手现状（Tambo 归档、Crayon 并入 OpenUI、`@json-render/tui`、A2UI 社区 TUI、AgentPolyfill 限制）与宿主/人群选型矩阵 | 2026-12-25 |
+| [终端 Coding Agent 富 UI 能力对比：OMP 19.8.14 与 OpenCode v2.6.7 TUI](agent-interaction/terminal-coding-agent-rich-ui-omp-vs-opencode.md) | 本机源码与上游 PR/Issue 对照：OMP 19.8.14 原生富块、Mermaid/SVG/iframe、`autoGraph` 与受限 HTML `ask` 表单（无 MCP Apps/A2UI/json-render/AG-UI、旧握手 `#21958` 缺口）；OpenCode v2.6.7 TUI（Merman/Latex、`question`、无逐消息/工具插件插槽、维护者关闭 `#62987`/`#50306`）与 Rune Desktop（`#68951` 确认旧 `genui_render` 废弃、只读 `rune-ui` `#73377`、实验性 MCP Apps `#72076`）分家 | 2026-12-25 |
 
 ## agent-tooling
 
