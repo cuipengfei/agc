@@ -4724,3 +4724,30 @@
 - 写入 2 份新 `raw/`（`raw/agent-tooling/`、`raw/omp-slash-commands/`）、新建 1 篇 `wiki/` 文章（`wiki/agent-tooling/mlflow-3-vs-omp-observability.md`）、更新 2 篇既有 `wiki/` 文章（`wiki/omp-slash-commands/builtin-slash-commands.md`、`wiki/omp/env-variables-reference.md`）并更新 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `777 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 定向运行 `python3 tools/wiki-check/check_evidence.py` 核对本次涉及的 3 篇 `wiki/` 文章：`mlflow-3-vs-omp-observability.md` 为 `0` suspect；`builtin-slash-commands.md`（`6` 项）与 `env-variables-reference.md`（`16` 项）均为未改动的既有旧段落原有项；本次新增与改动正文实际 `0` suspect、`0` evidence error、`0` unreferenced raw。
 - 凭据、格式与 Git 边界：对全部 7 个新建与修改文件（2 份 `raw/` + 3 篇 `wiki/` + `wiki/index.md` + `wiki/log.md`）逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（新写内容经逐行核对不含明文凭据；未对 2 篇更新文章及索引/日志的未改动旧段落逐行人工通读）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，新建与改动正文不含 HTML 换行标签；未提交 Git，工作区既有无关改动均原样保留。
+
+## [2026-12-24] ingest | OMP TUI :::steps 等列表型容器块与 renderBlocks 系统提示词门控
+- Disposition: Update
+- Raw: raw/omp/2026-12-24-omp-tui-steps-directive-and-render-blocks.md
+- Updated: wiki/omp/markdown-heading-rendering.md
+
+## [2026-12-24] ingest | OMP 19.8.13–19.8.14 版本综述：默认变更提示、steeringTarget 回调、/dose 与 Spotlight 细化、默认模型目录刷新与 Nix Flake
+- Disposition: New; Update
+- Raw: raw/omp/2026-12-24-omp-release-19-8-13-and-19-8-14.md
+- New: wiki/omp/release-19-8-13-to-19-8-14.md
+- Updated: wiki/omp/spotlight-relevance-scoring.md; wiki/omp/env-variables-reference.md; wiki/omp-slash-commands/builtin-slash-commands.md
+
+## [2026-12-24] ingest | OMP 19.8.12 → 19.8.14 配置与交互面变化及源码消费方核实
+- Disposition: New; Update
+- Raw: raw/omp-config/2026-12-24-omp-19-8-12-to-19-8-14-config-delta.md
+- New: wiki/omp-config/release-config-changes-19-8-14.md
+- Updated: wiki/omp-config/changed-default-prompts.md; wiki/omp/spotlight-relevance-scoring.md; wiki/omp/env-variables-reference.md; wiki/omp-slash-commands/builtin-slash-commands.md
+
+## [2026-12-24] ingest | oh-my-openagent 5.1.184 与 omo-ai 5.1.164 分发分叉及 omo-configs 升级盘点
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-24-omo-configs-5-1-184-upgrade-and-parser-fix.md
+- Updated: wiki/agent-tooling/config-inventory-skill-maintenance.md; wiki/ai-coding-agents/omo-native-vs-plugin.md
+
+## [2026-12-24] lint | 778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 4 份新 `raw/`（`raw/omp/` 2 份、`raw/omp-config/` 1 份、`raw/agent-tooling/` 1 份）、新建 2 篇 `wiki/` 文章（`wiki/omp/release-19-8-13-to-19-8-14.md`、`wiki/omp-config/release-config-changes-19-8-14.md`）、更新 7 篇既有 `wiki/` 文章及 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `778 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 定向运行 `python3 tools/wiki-check/check_evidence.py` 核对本次涉及的 9 篇 `wiki/` 文章：2 篇新建文章均为 `0` suspect；其余 7 篇既有文章共 `35` 项（其中 `omo-native-vs-plugin.md` 新增节标题中的 `2026-12` 为月份简写，对应 raw 已载明具体日期 `2026-12-19` 与 `2026-12-24`，其余 `34` 项均为未改动既有旧段落原有项），本次新增与改动内容无真实证据偏差、`0` evidence error、`0` unreferenced raw。
+- 凭据、格式与链接边界：对全部 15 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（新写内容经逐行核对不含明文凭据；未对 7 篇更新文章及索引/日志的未改动旧段落逐行人工通读）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，9 篇 `wiki/` 相对链接零失效，新建与改动正文不含 HTML 换行标签；未提交 Git，工作区既有无关改动均原样保留。

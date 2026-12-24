@@ -1,8 +1,8 @@
 # OMO 5.0：独立版（omo-ai）与插件版（oh-my-openagent）
 
-> Sources: oh-my-openagent v5.0.0 release notes（code-yeongyu，2026-09-26）; npm registry（oh-my-openagent、omo-ai）; 本机实测（omo-ai 5.0.0 / engine senpi 2026.9.26），2026-09-27; oh-my-openagent dev 源码核对，2026-10-27; oh-my-openagent PR #10439, 2026-10-18; v5.1.106 发布说明, 2026-12-11; 本机 OMO Native 5.1.108 provider、认证与路由实测, 2026-12-13
-> Raw: [OMO 5.0 独立版与插件版区别](../../raw/oh-my-openagent-omo/2026-09-27-omo-5.0-native-vs-plugin.md); [omo 命令面与首启迁移观察](../../raw/oh-my-openagent-omo/2026-09-27-omo-cli-command-surface.md); [Kibitzer/Dream 机制与模型路由直读证据](../../raw/oh-my-openagent-omo/2026-09-27-kibitzer-dream-mechanisms.md); [OMO native 模型配置结构与 senpi adapter 集合](../../raw/oh-my-openagent-omo/2026-09-27-omo-native-model-config.md); [Codex 特性门与 Code Mode 直读](../../raw/ai-coding-agents/2026-09-05-codex-features-and-code-mode.md); [OMO mass ulw 独立版专属证据](../../raw/oh-my-openagent-omo/2026-10-27-mass-ulw-native-only.md); [OMP 本机 provider 端点切换](../../raw/omp-config/2026-11-28-local-provider-8787-to-4140-switch.md); [OmO 与 OpenCode 2：PR #10439 的加载适配与 v5.1.106 回执改名摘录](../../raw/oh-my-openagent-omo/2026-12-11-omo-opencode-v2-load-and-5-1-106.md); [OMO Native 的 provider 结构、认证绑定与路由改动](../../raw/oh-my-openagent-omo/2026-12-13-omo-native-provider-and-api-boundary.md)
-> Updated: 2026-12-13
+> Sources: oh-my-openagent v5.0.0 release notes（code-yeongyu，2026-09-26）; npm registry（oh-my-openagent、omo-ai）; 本机实测（omo-ai 5.0.0 / engine senpi 2026.9.26），2026-09-27; oh-my-openagent dev 源码核对，2026-10-27; oh-my-openagent PR #10439, 2026-10-18; v5.1.106 发布说明, 2026-12-11; 本机 OMO Native 5.1.108 provider、认证与路由实测, 2026-12-13; npm registry dist-tags 与 GitHub oh-my-openagent v5.1.167–v5.1.189 发布说明、本机 omo-configs 5.1.164/5.1.184 盘点（commit 82f7c08）, 2026-12-24
+> Raw: [OMO 5.0 独立版与插件版区别](../../raw/oh-my-openagent-omo/2026-09-27-omo-5.0-native-vs-plugin.md); [omo 命令面与首启迁移观察](../../raw/oh-my-openagent-omo/2026-09-27-omo-cli-command-surface.md); [Kibitzer/Dream 机制与模型路由直读证据](../../raw/oh-my-openagent-omo/2026-09-27-kibitzer-dream-mechanisms.md); [OMO native 模型配置结构与 senpi adapter 集合](../../raw/oh-my-openagent-omo/2026-09-27-omo-native-model-config.md); [Codex 特性门与 Code Mode 直读](../../raw/ai-coding-agents/2026-09-05-codex-features-and-code-mode.md); [OMO mass ulw 独立版专属证据](../../raw/oh-my-openagent-omo/2026-10-27-mass-ulw-native-only.md); [OMP 本机 provider 端点切换](../../raw/omp-config/2026-11-28-local-provider-8787-to-4140-switch.md); [OmO 与 OpenCode 2：PR #10439 的加载适配与 v5.1.106 回执改名摘录](../../raw/oh-my-openagent-omo/2026-12-11-omo-opencode-v2-load-and-5-1-106.md); [OMO Native 的 provider 结构、认证绑定与路由改动](../../raw/oh-my-openagent-omo/2026-12-13-omo-native-provider-and-api-boundary.md); [oh-my-openagent 5.1.184 与 omo-ai 5.1.164 分发分叉及 omo-configs 升级盘点取证](../../raw/agent-tooling/2026-12-24-omo-configs-5-1-184-upgrade-and-parser-fix.md)
+> Updated: 2026-12-24
 
 术语：**插件版** = 装进宿主里跑的扩展；**独立版** = 自带引擎的独立命令行程序；**lane / category** = omo 按任务类型自动挑模型的通道；**bin** = npm 包声明的可执行命令名。
 
@@ -99,11 +99,21 @@ PR #10439（2026-10-18 合并）在每个 1.x 入口旁补了一个用 `@opencod
 
 `thread_send`、`thread_handoff`、`thread_create` 提示、thread SDK 的 `send` 与 `omo thread send --json` 现在把 `delivery.kind` 报为 `new_turn`、`steer`、`follow_up`，取代 `started`、`steered`、`queued`；`queued_offline` 不变。读取旧字段的脚本需要同步修改。
 
+## 2026-12 分发分叉与配置面演进（`5.1.164` / `5.1.184`）
+
+早先根据 `5.0.0` 同版本号与同一 `repository` 字段作出的「两包同步发版」推断在 2026-12 出现明确反例：
+
+- **npm 审核导致的 20 版本分叉（2026-12-24 实测）**：`oh-my-openagent` 在 npm 的 `latest` 已推进至 `5.1.184`（`2026-12-22T21:31:18.452Z`）、`beta` 推至 `5.1.189` / `5.1.190`，而配对独立包 `omo-ai` 的 `latest` 与 `beta` 均停留在 `5.1.164`（`2026-12-19T21:21:58.731Z`，捆绑 `@code-yeongyu/senpi@2026.12.19-12`）。上游多版 release notes 均注明 `omo-ai remains on 5.1.164 pending npm review`。此时经 `bun update -g --latest` 升级会让本机 `oh-my-openagent` 与 `omo-ai` 相差 `20` 个小版本，而 OpenCode V2 适配器仍保持 notice-only（`availability: "inactive"`）。
+- **`v5.1.165`–`v5.1.184` 关键演进**：单模型限流不再拉黑整个账号且修复长会话重载监听泄漏（`v5.1.167`，`#17334`）；`omo-config-core` 懒加载 Zod schema 与 `js-yaml` 使合并导入 p50 从 `121.7 ms` 降至 `48.8 ms`、RSS `-18.8 MiB`（`v5.1.174`，`#17565`）；reflection/dream 写入权限通过 OS 沙盒与 `write-confinement.mjs` 收紧至自身 worktree/session（`v5.1.175`，`#17580`）；OpenCode 自动更新改为并排版本目录加原子 symlink 切换（`v5.1.179`，`#17608`）；Claude Opus 5.6 获独立系统提示词与回退链，且 `plan-consultant`/`plan-reviewer` 改读 `getFullBranch()` 在压缩和重开后保留 plan-gate 状态（`v5.1.182`，`#17646`）；刷新至 Bun 1.5、TypeScript 7.1、新版 Senpi 运行时与 `omowright`（`v5.1.184`，`#17261`）。
+- **配置与内部工具面增量（相对 `5.1.108` 基线）**：本机 `omo-configs` 盘点总键数 `1121 → 1085`（`senpi: 176` 不变；`omo.native` `197 → 200`，新增 `task/allowedProviders`、`evidence`、`evidence/retention_days` 且消费方回退常量 `DEFAULT_EVIDENCE_RETENTION_DAYS = 30` 读自 `oh-my-opencode@5.1.184`；`omo.opencode` `748 → 709`，新增 `task`/`task/allowedProviders` 并移除 `agents/librarian` 及 40 个子属性共 41 项）；Tier-2 `internalTools` 由 `55` 增至 `56`，新增 `omo.native:thread_restart`。
+- **`v5.1.189` 披露的 `isolated` task 既有缺陷（`#17820`、`#17825`）**：若显式开启默认关闭的 `isolated` 模式且任务以 `retained` 报错结束，`~/.omo/wt` 目录内为该工作的唯一副本，下次在任意项目启动 `omo` 会将其删除（Linux 已确认，须先用 `cp -a ~/.omo/wt/<folder>/m ~/saved-work` 拷出）；另切勿向已完成的 `isolated` task 续发消息，后续工作可能静默丢失。
+
 ## See Also
 
 - [四 Agent CLI 能力面对比（codex / opencode / omo / omp）](cli-capability-surface.md)
 - [omo native 合法 agent 名册与配置三层](omo-native-agent-roster.md)
 - [OpenCode v2 下的 OMO 替代方案与生态热度](../opencode/opencode-v2-omo-alternatives.md)
+- [配置清单类 skill 的证据复用与确定性检查](../agent-tooling/config-inventory-skill-maintenance.md) — `omo-configs` 适配懒加载打包与 5.1.164/5.1.184 盘点记录
 
 ## 证据边界
 

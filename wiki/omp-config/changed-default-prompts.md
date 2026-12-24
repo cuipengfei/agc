@@ -1,7 +1,7 @@
 # OMP 默认配置变更提示机制（changed-default prompts）：触发门控、seen-defaults 状态与 CI 门禁
 
 > Sources: 本机 `@oh-my-pi/pi-coding-agent@19.8.13` 源码直读与 `@oh-my-pi/pi-utils/src/dirs.ts`, 2026-12-24; GitHub `can1357/oh-my-pi` `packages/coding-agent/scripts/setting-defaults.ts` 与提交历史（`ee1c302b07` 至 `36a02a92bb`）, 2026-12-24; GitHub Release `v19.8.13`, 2026-12-24; 本机 `seen-defaults.json` 与 `./pull.sh` 实测, 2026-12-24
-> Raw: [OMP 默认配置变更提示机制与 v19.8.13 两项默认值变更源码及实测摘录](../../raw/omp-config/2026-12-24-omp-changed-default-prompts-and-19-8-13-revert.md)
+> Raw: [OMP 默认配置变更提示机制与 v19.8.13 两项默认值变更源码及实测摘录](../../raw/omp-config/2026-12-24-omp-changed-default-prompts-and-19-8-13-revert.md); [OMP 19.8.12 → 19.8.14 配置与交互面增量、源码消费方核查与分支 C 闭环记录](../../raw/omp-config/2026-12-24-omp-19-8-12-to-19-8-14-config-delta.md)
 > Updated: 2026-12-24
 
 ## Overview
@@ -71,10 +71,12 @@ OMP 自 **`v19.8.13`**（`2026-12-24T04:23:50Z` 发布）起引入「默认配�
 ## 本机实测与验证边界
 
 - **实测已验证**：上一轮在 `19.8.12` 中通过 `cfg://steeringTarget/save` 显式写入 `steeringTarget: aside`；升级至 `19.8.13` 后，另一新启会话弹出 `Steering Target has a new default` 卡片。选择 **Try the new default** 后，实读 `/home/cpf/.omp/agent/seen-defaults.json` 为 `{"steeringTarget": "steer"}`，`/home/cpf/.omp/agent/config.yml` 中 `steeringTarget` 键已移除；随后运行 `./pull.sh` 将该删除同步至仓库 `omp/agent/config.yml`（`updated=1 would_update=0 unchanged=107 missing=2 protected_slots=51`，`@@ -734,4 +734,3 @@` 删除 `-steeringTarget: aside`）。
-- **未测边界**：`Keep my setting`、`Esc`、`Ctrl+C`、高层遮蔽延后与跨版本回弹逻辑均依据源码直读得出，尚未在本机做交互实测；本次也未对 `19.8.12 → 19.8.13` 做 `omp-configs` 全量快照差量检查。
+- **未测边界**：`Keep my setting`、`Esc`、`Ctrl+C`、高层遮蔽延后与跨版本回弹逻辑均依据源码直读得出，尚未在本机做交互实测；同日随后已通过 `19.8.12 → 19.8.14` 全量 `omp-configs` 快照差量补齐（见 [OMP 19.8.12 → 19.8.14 配置与交互面变化](release-config-changes-19-8-14.md)）。
 
 ## See Also
 
+- [OMP 19.8.12 → 19.8.14 配置与交互面变化及源码消费方核实](release-config-changes-19-8-14.md)
+- [OMP 19.8.13–19.8.14 版本综述](../omp/release-19-8-13-to-19-8-14.md)
 - [OMP 19.8.12 配置与交互面变化（相对 19.8.11）及本机切换与闭环](release-config-changes-19-8-12.md)
 - [OMP Turn、Run 与中途消息投递模式](../omp-turn/turn-run-and-midrun-messaging.md)
 - [OMP Compaction Methods & History URI Tool Support](compaction-methods-and-history-uri.md)

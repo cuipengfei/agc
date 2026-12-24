@@ -1,6 +1,6 @@
 # OMP 环境变量全量参考
-> Sources: omp.sh docs, 2026-10-19; oh-my-pi repo docs/environment-variables.md, 2026-10-17; 本机 `pi-catalog` 18.20.0, 2026-11-14; 本机 OMP 19.1.1 edit.mode 与 Magic Edit 源码及实测, 2026-11-23; can1357/oh-my-pi#10840（多进程 OTLP metrics 计数器碰撞与 PR #10842 状态）, 2026-12-24
-> Raw: [../../raw/omp/2026-10-19-omp-environment-variables-reference.md](../../raw/omp/2026-10-19-omp-environment-variables-reference.md); [../../raw/omp-config/2026-10-24-omp-codex-websocket-transport.md](../../raw/omp-config/2026-10-24-omp-codex-websocket-transport.md); [Antigravity 认证与请求头](../../raw/omp-auth/omp-antigravity-auth-headers-2026-11-14.md); [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md); [MLflow 3.x 平台能力、开源边界与 OMP OTLP 衔接摘录](../../raw/agent-tooling/2026-12-24-mlflow-3-platform-and-omp-otel-integration.md)
+> Sources: omp.sh docs, 2026-10-19; oh-my-pi repo docs/environment-variables.md, 2026-10-17; 本机 `pi-catalog` 18.20.0, 2026-11-14; 本机 OMP 19.1.1 edit.mode 与 Magic Edit 源码及实测, 2026-11-23; can1357/oh-my-pi#10840（多进程 OTLP metrics 计数器碰撞与 PR #10842 状态）, 2026-12-24; 本机 @oh-my-pi/pi-coding-agent@19.8.14 spotlight/settings.ts 与 tools/jfind/index.ts 源码核查, 2026-12-24
+> Raw: [../../raw/omp/2026-10-19-omp-environment-variables-reference.md](../../raw/omp/2026-10-19-omp-environment-variables-reference.md); [../../raw/omp-config/2026-10-24-omp-codex-websocket-transport.md](../../raw/omp-config/2026-10-24-omp-codex-websocket-transport.md); [Antigravity 认证与请求头](../../raw/omp-auth/omp-antigravity-auth-headers-2026-11-14.md); [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md); [MLflow 3.x 平台能力、开源边界与 OMP OTLP 衔接摘录](../../raw/agent-tooling/2026-12-24-mlflow-3-platform-and-omp-otel-integration.md); [OMP 19.8.12 → 19.8.14 配置与交互面增量、源码消费方核查与分支 C 闭环记录](../../raw/omp-config/2026-12-24-omp-19-8-12-to-19-8-14-config-delta.md)
 > Updated: 2026-12-24
 
 OMP（`@oh-my-pi/pi-coding-agent`，源码版本 oh-my-pi `5d72f5d3f4`，2026-10-19 更新）的全量环境变量参考。官方已维护两份载体：仓库内 `docs/environment-variables.md`（自称 Current Runtime Reference，691 行 11 组，从 `packages/coding-agent`、`packages/ai`、`packages/utils`、`packages/tui` 当前代码路径推导，只记录活跃行为）与官网渲染页 `https://omp.sh/docs/env`（注意路径是 `/docs/env`；`/docs/environment-variables` 实测 404）。本文在其 11 组之上补第 12 组「源码扫描补遗」，并收录三处文档-源码校正。
@@ -443,6 +443,7 @@ websocket 参数共 8 个（早期会话版本曾把这两张小表合计说成�
 | `OMP_APP_NAME` | 用量归属标签（默认 `omp`），给 robomp/CI 机器人区分用量 | `utils/src/dirs.ts` |
 | `OMP_COMMIT_CACHE_DB` / `OMP_JUDGMENT_CACHE_DB` | 两个缓存库路径覆盖 | `utils/src/dirs.ts` |
 | `OMP_HARMONY_DEBUG` | `1` 时 harmony 泄漏日志带完整被移除内容 | `ai/src/utils/harmony-leak.ts` |
+| `PI_SPOTLIGHT_FIND` | v19.8.13 新增；覆盖 `spotlight.experiment.find`（默认 `true`），为假时开启 Spotlight 实验仍让 `find` 退回 judge 排名 | `coding-agent/src/spotlight/settings.ts:28-33`、`tools/jfind/index.ts:167-170` |
 
 ### 12c. TUI 调试与 OS/终端探测（官方文档第 8、9 节未列）
 

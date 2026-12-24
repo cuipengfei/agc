@@ -1,8 +1,8 @@
 # Stencil Spotlight：工具输出的相关性评分
 
-> Sources: `@oh-my-pi/pi-coding-agent` v18.20.3 `src/spotlight/` 与 `src/config/auxiliary-model-policy.ts` 源码，2026-11-16; `https://cloud.stencil.so/` 公开页面，2026-11-16; `@oh-my-pi/pi-coding-agent` 19.4.11 `src/spotlight/{access,client,session}.ts` 与本机会话实测, 2026-12-10; can1357/oh-my-pi v19.8.2 release notes 与 src/spotlight/{client,scorer,types}.ts 复核, 2026-12-18
-> Raw: [Stencil Spotlight 评分协议与启用边界取证](../../raw/omp-config/2026-11-16-stencil-spotlight-protocol.md); [Stencil Spotlight：访问门槛、候补状态与定价边界](../../raw/omp-config/2026-12-10-stencil-spotlight-access-and-pricing-boundary.md); [2026-12-18 Spotlight 拒绝、额度冲突与端点覆盖取证](../../raw/omp/2026-12-18-spotlight-access-refusal-and-quota-conflict.md); [fal 收购 Stencil Labs 与 omp pass 摘录](../../raw/omp/2026-12-18-fal-acquires-stencil-labs-and-omp-pass.md)
-> Updated: 2026-12-18
+> Sources: `@oh-my-pi/pi-coding-agent` v18.20.3 `src/spotlight/` 与 `src/config/auxiliary-model-policy.ts` 源码，2026-11-16; `https://cloud.stencil.so/` 公开页面，2026-11-16; `@oh-my-pi/pi-coding-agent` 19.4.11 `src/spotlight/{access,client,session}.ts` 与本机会话实测, 2026-12-10; can1357/oh-my-pi v19.8.2 release notes 与 src/spotlight/{client,scorer,types}.ts 复核, 2026-12-18; 本机 @oh-my-pi/pi-coding-agent@19.8.14 源码与 19.8.12→19.8.14 配置快照核查（#24102/#24103）, 2026-12-24
+> Raw: [Stencil Spotlight 评分协议与启用边界取证](../../raw/omp-config/2026-11-16-stencil-spotlight-protocol.md); [Stencil Spotlight：访问门槛、候补状态与定价边界](../../raw/omp-config/2026-12-10-stencil-spotlight-access-and-pricing-boundary.md); [2026-12-18 Spotlight 拒绝、额度冲突与端点覆盖取证](../../raw/omp/2026-12-18-spotlight-access-refusal-and-quota-conflict.md); [fal 收购 Stencil Labs 与 omp pass 摘录](../../raw/omp/2026-12-18-fal-acquires-stencil-labs-and-omp-pass.md); [OMP 19.8.12 → 19.8.14 配置与交互面增量、源码消费方核查与分支 C 闭环记录](../../raw/omp-config/2026-12-24-omp-19-8-12-to-19-8-14-config-delta.md)
+> Updated: 2026-12-24
 
 ## Overview
 
@@ -86,6 +86,8 @@ Spotlight 是 OMP 内置的批量相关性评分能力：把一段上下文与�
 | 键 | 允许值 | 默认 | 作用 |
 |---|---|---|---|
 | `spotlight.experiment.enabled` | 布尔 | `false` | 总开关 |
+| `spotlight.experiment.find` | 布尔 | `true` | v19.8.13 新增（支持 `PI_SPOTLIGHT_FIND` 覆写）；为 `false` 时开启实验仍保留 `find` 的 judge 排名 |
+| `task.agentSpotlightOverrides` | 记录（`agentName → boolean`） | `{}` | v19.8.13 新增；按精确子代理名在 spawn 与 cold revive 时覆写 `spotlight.experiment.enabled`（`null` 清除低层覆写） |
 | `spotlight.experiment.tools` | 工具名数组，`*` 表示全部 | `["*"]` | 参与整理与 journal 的工具；空数组关闭这部分整理 |
 | `spotlight.experiment.holdout` | `0`–`1` | `0.05` | 对照组比例：模型收到完整结果，记录保留原计划裁剪 |
 | `spotlight.experiment.scoreFree` | `0`–`1` | `0.15` | 未进入对照组的结果中跳过评分的比例 |
@@ -132,3 +134,4 @@ Spotlight 把候选项显式列成 `items`，问题只描述评分角度；Decis
 - [fal 收购 Stencil Labs 与 omp pass](omp-pass-subscription-and-fal-acquisition.md) — 收购、套餐、stencil provider 与 Delta Tunnel
 - [OpenCode Go 套餐、共享额度与跨客户端规则](../opencode/opencode-go-plans-and-shared-allowance.md)
 - [omp pass 与 OpenCode Go 套餐对比](../ai-coding-agents/omp-pass-vs-opencode-go.md)
+- [OMP 19.8.12 → 19.8.14 配置与交互面变化及源码消费方核实](../omp-config/release-config-changes-19-8-14.md) — `spotlight.experiment.find` 与 `task.agentSpotlightOverrides` 消费方源码定位

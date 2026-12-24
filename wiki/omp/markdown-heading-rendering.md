@@ -1,8 +1,8 @@
 # Markdown 标题的 TUI 渲染：彩色 ### 的来源与两种消除方式
 
-> Sources: 本机 OMP 安装包源码直读（pi-tui/src/components/markdown.ts、pi-tui/src/theme/tui-adapters.ts、pi-tui/src/chat/assistant-message.ts），2026-11-15; 本机 ~/.omp/agent/config.yml，2026-11-15; 本机 OMP 19.6.1 pi-tui/src/text/markdown/{directives,render,styles}.ts 与 CHANGELOG 源码直读，2026-12-14
-> Raw: [OMP Markdown 标题渲染源码摘录](../../raw/omp/2026-11-15-markdown-heading-rendering-source.md); [OMP v19.6.1 Release Notes、`wait.watchdog` 缺码考证与 `pi-tui` Markdown 源码摘录](../../raw/omp/2026-12-14-omp-19-6-1-release-and-tui-markdown.md)
-> Updated: 2026-12-14
+> Sources: 本机 OMP 安装包源码直读（pi-tui/src/components/markdown.ts、pi-tui/src/theme/tui-adapters.ts、pi-tui/src/chat/assistant-message.ts），2026-11-15; 本机 ~/.omp/agent/config.yml，2026-11-15; 本机 OMP 19.6.1 pi-tui/src/text/markdown/{directives,render,styles}.ts 与 CHANGELOG 源码直读，2026-12-14; 本机 OMP 19.8.13 / 19.8.14 pi-tui/src/text/markdown/{directives,render}.ts 与 pi-coding-agent/src/{prompts/system/system-prompt.md,sdk.ts} 源码直读, 2026-12-24
+> Raw: [OMP Markdown 标题渲染源码摘录](../../raw/omp/2026-11-15-markdown-heading-rendering-source.md); [OMP v19.6.1 Release Notes、`wait.watchdog` 缺码考证与 `pi-tui` Markdown 源码摘录](../../raw/omp/2026-12-14-omp-19-6-1-release-and-tui-markdown.md); [OMP TUI :::steps 等列表型容器块与 renderBlocks 系统提示词门控源码摘录](../../raw/omp/2026-12-24-omp-tui-steps-directive-and-render-blocks.md)
+> Updated: 2026-12-24
 
 ## Overview
 
@@ -54,6 +54,21 @@ LLM 输出的始终是带 `#` 的原始 Markdown。OMP TUI 收到文本后解析
 - **围栏语法**（`directives.ts:59-65,79-91,135-137`）：起始行在行首（最多 3 空格缩进）写 3 个及以上冒号紧跟类型名与可选标题（如 `:::note 标题`），正文支持任意 Markdown，结束行单独写同数量冒号（`:::`；嵌套外层用更多冒号如 `::::tabs` / `::::`）。
 - **6 种 Callout 类型与 5 个别名**：`note`（强调色，别名 `info`）、`tip`（成功色，别名 `hint`）、`important`（紫色）、`warning`（警告色，别名 `warn`）、`caution`（错误色，别名 `danger`/`error`）、`insight`（青色）。
 - **GitHub 风格提醒**（`directives.ts:350-372`）：标准引用块首行写 `> [!KIND]`（不区分大小写，GitHub 原生 5 种 `NOTE`/`TIP`/`IMPORTANT`/`WARNING`/`CAUTION`，OMP 额外支持 `INSIGHT` 及上述别名），`]` 后同行文本为可选标题，后续 `>` 行为正文，空行结束。
+
+## 列表型容器块（`:::steps` / `stats` / `tree`）与 `renderBlocks` 系统提示词门控（`19.8.13` / `19.8.14` 核实）
+
+除 6 种 Callout 之外，`pi-tui/src/text/markdown/directives.ts:59-90` 注册了完整的块级指令词表：`details`（别名 `fold`）、`tabs`/`tab`、`columns`/`column`、`cards`/`card`（别名 `grid`），以及三类列表型指令 `steps`（别名 `timeline`）、`stats`（别名 `metrics`）与 `tree`。它们均属于 `@oh-my-pi/pi-tui` 私有 Markdown 扩展，在普通 Markdown 预览器中会原样显示冒号围栏。
+
+- **标题忽略边界**（`render.ts:322-325, 558-581`）：`renderDirective` 将 `steps`、`stats`、`tree` 统一分派至 `renderListBlock`，该函数只遍历 `token.tokens`、不读取 `token.title`，因此写在 `:::steps` 等起始围栏后的标题不会渲染。
+- **`:::steps` 状态识别与左竖线**（`render.ts:583-657`）：`stepOf` 剥离列表项开头的状态前缀（也兼容 GFM `- [x]` / `- [ ]` 任务框），`renderSteps` 按整块列表总数自动连续编号并在非末项折行左侧绘制暗色竖线 `│`（`md.vertical`）：
+
+| 状态 | 支持的列表项前缀 | 渲染图标与配色 |
+| --- | --- | --- |
+| `done` | `✓`、`✔`、`[x]`、`[X]`（含 GFM `- [x]`） | `✓`（`success`） |
+| `failed` | `✗`、`✘`、`[!]` | `✗`（`error`） |
+| `pending` | `○`、`[ ]`（含 GFM `- [ ]`）或省略前缀 | `○`（`muted`） |
+
+- **系统提示词门控**（`pi-coding-agent/src/prompts/system/system-prompt.md:31-43`、`src/sdk.ts:2466,5233-5237`）：OMP 在 `{% if renderBlocks %}` 块内向模型说明上述容器语法与用途（其中 `steps` 描述为 `what you did and what you verified`，属于可用格式引导而非强制要求）。`renderBlocks` 直接绑定 `tuiTranscript`（`options.tuiTranscript === true && !isSubagentSession`），即所有非子代理的主 TUI 会话默认带入；与相邻的 `renderMermaid`、`renderSvg`、`renderEmbeds`、`autoGraph` 不同，`renderBlocks` 源码中无独立 `config.yml` 开关。
 
 ## 证据边界
 
