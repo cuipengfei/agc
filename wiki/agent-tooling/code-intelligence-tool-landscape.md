@@ -1,8 +1,8 @@
 # 代码智能工具全景与选型
 
-> Sources: CodeGraph README 与核心源码摘录, 2026-10-27; Semble README 与核心源码摘录, 2026-10-27; Graphify v8 README 与核心源码摘录, 2026-10-27; LSP / Tree-sitter / RAG / GraphRAG 官方文档摘录, 2026-10-27; OMP find cascade 源码取证, 2026-10-01
-> Raw: [CodeGraph README 与核心源码摘录](../../raw/agent-tooling/2026-10-27-codegraph-readme-and-source-excerpts.md); [Semble README 与源码机制摘录](../../raw/agent-tooling/2026-10-27-semble-readme-and-source-excerpts.md); [Graphify v8 README 与核心源码摘录](../../raw/agent-tooling/2026-10-27-graphify-v8-readme-and-source-excerpts.md); [代码智能相关概念与相邻方案摘录](../../raw/agent-tooling/2026-10-27-code-intelligence-concepts-and-alternatives.md); [OMP find cascade 源码取证](../../raw/omp/2026-09-28-find-tool-cascade-source-forensics.md)
-> Updated: 2026-10-27
+> Sources: CodeGraph README 与核心源码摘录, 2026-10-27; Semble README 与核心源码摘录, 2026-10-27; Graphify v8 README 与核心源码摘录, 2026-10-27; LSP / Tree-sitter / RAG / GraphRAG 官方文档摘录, 2026-10-27; OMP find cascade 源码取证, 2026-10-01; 公众号「开发资讯」SpannerCG 整理稿, 2026-12-21
+> Raw: [CodeGraph README 与核心源码摘录](../../raw/agent-tooling/2026-10-27-codegraph-readme-and-source-excerpts.md); [Semble README 与源码机制摘录](../../raw/agent-tooling/2026-10-27-semble-readme-and-source-excerpts.md); [Graphify v8 README 与核心源码摘录](../../raw/agent-tooling/2026-10-27-graphify-v8-readme-and-source-excerpts.md); [代码智能相关概念与相邻方案摘录](../../raw/agent-tooling/2026-10-27-code-intelligence-concepts-and-alternatives.md); [OMP find cascade 源码取证](../../raw/omp/2026-09-28-find-tool-cascade-source-forensics.md); [谷歌开源 SpannerCG：别让 AI 瞎 grep 了，Token 最多省 50%](../../raw/agent-tooling/2026-12-21-kaifazixun-spannercg-wechat.md)
+> Updated: 2026-12-24
 
 ## Overview
 
@@ -88,6 +88,7 @@ flowchart LR
 | [Claude Context](https://github.com/zilliztech/claude-context) | AST 切块 + embedding + Milvus/Zilliz + BM25 混合检索 | Semble | 自然语言代码搜索，适合已有向量服务 |
 | [Code-Graph-RAG](https://github.com/vitali87/code-graph-rag) | Tree-sitter + 可选编译器前端与运行时 trace + 图数据库 + LLM 生成 Cypher | CodeGraph、Graphify | 用自然语言查询多语言仓库图 |
 | [Sourcegraph](https://sourcegraph.com/docs/api/mcp) | 服务端代码搜索、SCIP 精确导航、Enterprise MCP | 相邻方案 | 企业多仓搜索、权限控制和跨仓导航 |
+| [SpannerCG](spannercg.md) | 符号/12 类边与可选 SCIP 索引 + Cloud Spanner Graph（ISO GQL）或本地 Spanner Omni + MCP | CodeGraph、Sourcegraph | 多人团队大型单体仓与跨仓集中式代码图谱 |
 
 Serena 说明同一类工具可以完全绕开 Tree-sitter 和持久化图。Sourcegraph 说明文本搜索可以使用服务端索引，精确导航可以由编译器级符号索引支撑。
 
@@ -132,3 +133,4 @@ OMP `find` 与 Semble 在“自然语言定位代码”上重叠，但机制不�
 - [codegraph 与 graphify 的分工边界](codegraph-vs-graphify.md) — 2026-10-07 的单查询探测与分工假设
 - [OMP find 工具的 cascade 架构：lexical 粗筛 + 三波 noul 判分](../omp/find-tool-cascade.md) — OMP `find` 的机制快照
 - [MCP 配置与验证阶梯](../harness-engineering/mcp-setup-validation.md) — codegraph 等 MCP 的宿主配置与验证方式
+- [SpannerCG：谷歌云代码图谱工具与 OMP 适用边界](spannercg.md) — SpannerCG 四层结构、隐私/本地容器条件及本机 OMP 环境不引入决策依据（依据二次中文整理稿，未独立复测源码）

@@ -4772,3 +4772,19 @@
 - 写入 1 份新 `raw/`（`raw/agent-tooling/2026-12-24-px0-wsl-deploy-and-uv-bun-integration.md`）、新建 1 篇 `wiki/` 文章（`wiki/agent-tooling/px0-wsl-setup-and-uv-bun-updates.md`）、更新 1 篇既有 `wiki/` 文章（`wiki/agent-tooling/wsl-browser-code-review-viewers.md`）并同步 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `778 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/agent-tooling/px0-wsl-setup-and-uv-bun-updates.md wiki/agent-tooling/wsl-browser-code-review-viewers.md`：两篇文章均为 `0 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 对 5 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（新写内容经逐行核对不含明文凭据与运行标识；`wiki/index.md` 与 `wiki/log.md` 未改动旧段落未逐行人工通读）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，未提交 Git。
+
+## [2026-12-24] lint | 778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 1 份新 `raw/`（`raw/omp/2026-12-24-omp-acp-mcp-acpservers-and-bridge-smoke.md`）、更新 2 篇既有 `wiki/` 文章（`wiki/omp/omp-acp-server-mode-capabilities-and-limits.md`、`wiki/opencode/opencode-v2-acp-clients-and-provider-plugins.md`）并同步 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `778 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/omp/omp-acp-server-mode-capabilities-and-limits.md wiki/opencode/opencode-v2-acp-clients-and-provider-plugins.md`：两篇文章均为 `0 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 对 5 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（新写内容经逐行核对不含明文凭据与运行标识；`wiki/index.md`、`wiki/log.md` 及两篇更新文章的未改动旧段落未逐行人工通读）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，未提交 Git。
+
+## [2026-12-24] ingest | SpannerCG：谷歌云代码图谱工具与 OMP 适用边界
+- Disposition: New; Update
+- Raw: raw/agent-tooling/2026-12-21-kaifazixun-spannercg-wechat.md; raw/agent-tooling/2026-12-24-omp-code-intel-vs-spannercg-check.md; raw/agent-tooling/2026-10-27-codegraph-readme-and-source-excerpts.md
+- New: wiki/agent-tooling/spannercg.md
+- Updated: wiki/agent-tooling/code-intelligence-tool-landscape.md
+
+## [2026-12-24] lint | 778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 2 份新 `raw/`（`raw/agent-tooling/2026-12-21-kaifazixun-spannercg-wechat.md`、`raw/agent-tooling/2026-12-24-omp-code-intel-vs-spannercg-check.md`）、新建 1 篇 `wiki/` 文章（`wiki/agent-tooling/spannercg.md`）、更新 1 篇既有 `wiki/` 文章（`wiki/agent-tooling/code-intelligence-tool-landscape.md`）并同步 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `778 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/agent-tooling/spannercg.md wiki/agent-tooling/code-intelligence-tool-landscape.md`：`wiki/agent-tooling/spannercg.md` 为 `0 fidelity suspect(s)`，`wiki/agent-tooling/code-intelligence-tool-landscape.md` 仅余 6 条既往已有 suspect，合计 `0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 对 6 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（新写内容经逐行核对不含明文凭据与运行标识；`wiki/index.md`、`wiki/log.md` 与 `wiki/agent-tooling/code-intelligence-tool-landscape.md` 的未改动旧段落未逐行人工通读）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，未提交 Git。
