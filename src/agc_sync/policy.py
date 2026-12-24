@@ -34,7 +34,7 @@ CLI_SECRET = re.compile(
 )
 AUTH_VALUE = re.compile(
     r"(?P<prefix>['\"]?Authorization['\"]?\s*[:=]\s*['\"]?)"
-    r"(?P<value>(?:Bearer|Basic)\s+[^'\" ,}]+|[^'\" ,}]+)",
+    r"(?P<value>(?:(?:Bearer|Basic)\s+)?(?:\$\{[A-Z][A-Z0-9_]*\}|[^'\"\s,}])+)",
     re.IGNORECASE,
 )
 SECRET_LITERAL = re.compile(
@@ -53,7 +53,7 @@ EXCLUDED_USER_PATH = re.compile(
 )
 SAFE_VALUE = re.compile(
     r"^(?:<REDACTED>|REDACTED|\$\{[A-Z][A-Z0-9_]*\}|"
-    r"(?:Bearer|Basic)\s+<REDACTED>|['\"]?['\"]?|null|none)$",
+    r"(?:Bearer|Basic)\s+(?:<REDACTED>|\$\{[A-Z][A-Z0-9_]*\})|['\"]?['\"]?|null|none)$",
     re.IGNORECASE,
 )
 

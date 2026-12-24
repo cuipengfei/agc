@@ -3,12 +3,11 @@
   "$schema": "https://raw.githubusercontent.com/can1357/oh-my-pi/main/packages/coding-agent/src/config/mcp-schema.json",
   "mcpServers": {
     "context7": {
-      "type": "stdio",
-      "command": "context7-mcp",
-      "args": [
-        "--api-key",
-        "<REDACTED>"
-      ]
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${CONTEXT7_API_KEY}"
+      }
     },
     "sofa": {
       "type": "http",

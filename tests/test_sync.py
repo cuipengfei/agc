@@ -60,6 +60,27 @@ class SyncTests(unittest.TestCase):
                     self.assertEqual(output, expected)
                     self.assertEqual(count, 1)
 
+    def test_pull_preserves_bearer_and_basic_env_references(self):
+        source = (
+            '"Authorization": "Bearer ${CONTEXT7_API_KEY}"\n'
+            '"Authorization": "Basic ${API_CRED}"\n'
+        )
+        output, count = redact(source)
+        self.assertEqual(output, source)
+        self.assertEqual(count, 0)
+
+        source = (
+            '"Authorization": "Bearer ${CONTEXT7_API_KEY}leaked-tail"\n'
+            '"Authorization": "Bearer real-secret"\n'
+        )
+        output, count = redact(source)
+        self.assertEqual(
+            output,
+            '"Authorization": "Bearer <REDACTED>"\n'
+            '"Authorization": "Bearer <REDACTED>"\n',
+        )
+        self.assertEqual(count, 2)
+
     def test_pull_redacts_excluded_umans_extension_path(self):
         source = "  - /home/tester/.omp/agent/extensions/umans-status.ts\n"
 
