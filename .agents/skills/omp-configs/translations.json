@@ -337,7 +337,7 @@
  },
  "steeringTarget": {
   "label": "运行中回车目标",
-  "desc": "agent 运行期间按回车的行为：steer 直接把消息发给主 agent；aside（默认）以主 agent 口吻在每次运行的独立旁白对话中即时作答，仅把需要主 agent 执行的请求转发为 steer。"
+  "desc": "agent 运行期间按回车的行为：steer（默认）直接把消息发给主 agent；aside 以主 agent 口吻在每次运行的独立旁白对话中即时作答，仅把需要主 agent 执行的请求转发为 steer（快速连按两次回车可直接发给主 agent）。"
  },
  "followUpMode": {
   "label": "追问模式",
@@ -2683,6 +2683,10 @@
   "label": "Spotlight 实验",
   "desc": "使用 Stencil Spotlight 整理工具输出、为 find 结果排序并压缩上下文，同时将每次整理结果记录到会话中；关闭时不会调用 Spotlight。"
  },
+ "spotlight.experiment.find": {
+  "label": null,
+  "desc": "Spotlight 实验开启时，是否由 Spotlight 对 find 候选文件排序（默认 true；可由 PI_SPOTLIGHT_FIND 覆盖）。设为 false 时保留 find 原有的 judge 文件排序，同时仍允许 Spotlight 整理工具输出。"
+ },
  "spotlight.experiment.holdout": {
   "label": null,
   "desc": "从 Spotlight 本来会裁剪的工具输出中，随机抽取此比例作为对照组：模型收到完整结果，实验记录保留原计划的裁剪。0 关闭对照抽样；仅输出整理实验启用时生效，不控制 find 排序。"
@@ -2770,6 +2774,10 @@
  "task.agentCacheRetentionOverrides": {
   "label": null,
   "desc": "按子代理精确名称覆盖 providers.cacheRetention 的映射表（默认 {}，允许值 auto、short、long、none，null 清除低层条目）。覆盖同时作用于该子代理的缓存预热与冷恢复，但不向下继承给其派生子代理。"
+ },
+ "task.agentSpotlightOverrides": {
+  "label": null,
+  "desc": "按子代理精确名称覆盖 spotlight.experiment.enabled 的布尔映射表（默认 {}，允许值 true 或 false，null 清除低层条目）。覆盖作用于该子代理的 spawn 与冷恢复，不向下继承给其派生子代理。"
  },
  "task.maxIdleAgents": {
   "label": "最大常驻空闲子代理数",
@@ -3019,6 +3027,9 @@
    },
    "dirs": {
     "desc": "列出当前会话的工作区目录"
+   },
+   "dose": {
+    "desc": "为本会话调整支持模型的神经元剂（支持预设与缩放如 preset*scale、单神经元 L<layer>N<neuron>±<dose> 或 off 关闭）"
    },
    "dump": {
     "desc": "把会话转录复制到剪贴板（并把 LLM 请求 JSON 写入 tmp）"

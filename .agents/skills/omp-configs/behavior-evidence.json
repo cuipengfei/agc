@@ -703,11 +703,36 @@
       ]
     },
     "steeringTarget": {
-      "version": "19.8.12",
+      "version": "19.8.14",
       "paths": [
         "modes/settings.ts:1267-1279",
-        "modes/controllers/input-controller.ts:2010-2016",
-        "modes/controllers/btw-controller.ts:699-710"
+        "modes/default-changes.ts:92-97",
+        "modes/controllers/input-controller.ts:1798-1811,2039-2060",
+        "modes/controllers/btw-controller.ts:708-715"
+      ]
+    },
+    "spotlight.experiment.find": {
+      "version": "19.8.14",
+      "paths": [
+        "spotlight/settings.ts:28-33",
+        "spotlight/session.ts:226-229",
+        "tools/jfind/index.ts:167-170"
+      ]
+    },
+    "task.agentSpotlightOverrides": {
+      "version": "19.8.14",
+      "paths": [
+        "task/settings.ts:812-818",
+        "config/agent-spotlight.ts:6-24",
+        "task/executor.ts:1484-1492"
+      ]
+    },
+    "compaction.methodOrder": {
+      "version": "19.8.14",
+      "paths": [
+        "session/context-settings.ts:158-171",
+        "session/compaction/registry.ts:126-134",
+        "modes/default-changes.ts:98-100"
       ]
     }
   }
