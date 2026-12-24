@@ -656,6 +656,59 @@
         "tools/computer.ts:411-413",
         "tools/browser/tab-supervisor.ts:1409-1410"
       ]
+    },
+    "auth.broker.extensions": {
+      "version": "19.8.12",
+      "paths": [
+        "config/model-settings.ts:78-82",
+        "cli/auth-broker-cli.ts:163-169"
+      ]
+    },
+    "auth.gateway.extensions": {
+      "version": "19.8.12",
+      "paths": [
+        "config/model-settings.ts:85-89",
+        "cli/auth-gateway-cli.ts:208-214"
+      ]
+    },
+    "plugins.doctor.loadExtensions": {
+      "version": "19.8.12",
+      "paths": [
+        "extensibility/settings.ts:205-209",
+        "cli/plugin-cli.ts:760-767"
+      ]
+    },
+    "tools.textToolCallModels": {
+      "version": "19.8.12",
+      "paths": [
+        "session/context-settings.ts:545-550",
+        "session/text-tool-call-consent.ts:62-77,141-165"
+      ]
+    },
+    "tools.textToolCalls": {
+      "version": "19.8.12",
+      "paths": [
+        "session/context-settings.ts:552-564",
+        "session/text-tool-call-consent.ts:72-77",
+        "config/settings-ui.ts:53",
+        "edit/magic.ts:454",
+        "sdk.ts:5131,5912,5984"
+      ]
+    },
+    "edit.recoverInlineEdits": {
+      "version": "19.8.12",
+      "paths": [
+        "edit/settings.ts:136-147",
+        "sdk.ts:5928-5938"
+      ]
+    },
+    "steeringTarget": {
+      "version": "19.8.12",
+      "paths": [
+        "modes/settings.ts:1267-1279",
+        "modes/controllers/input-controller.ts:2010-2016",
+        "modes/controllers/btw-controller.ts:699-710"
+      ]
     }
   }
 }
