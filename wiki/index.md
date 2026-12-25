@@ -1023,3 +1023,12 @@ Apache 基金会（ASF）在 Rust 基础设施与 Agentic 时代的新项目、�
 |---------|---------|---------|
 | [Apache Asyncband：执行器无关的 Async Rust 并发原语库](apache-ecosystem/apache-asyncband-runtime-agnostic-concurrency.md) | 原 `fast/mea`（兼代 `fastpool`），2026-12-15 毕业为 ASF TLP（v0.8.1、MSRV 1.86.0、26 API/24 feature/0 默认、crates.io 6.7M/含 `mea` 18.2M 下载）：基于标准 `Future`/`Waker` 补位 Rust std 缺口，对照 `tokio::sync` 语义差异、ScopeDB/OpenDAL/Reqsign/prek 采用案例及未达 1.0/通道吞吐局限 | 2026-12-22 |
 | [Apache 基金会在 Agentic 时代的动向、项目与采用现状](apache-ecosystem/asf-agentic-era-initiatives-and-adoption.md) | 三条主线全景：Responsible AI（`llmao`/`Governor`/`Sourcelume`、230 仓安全扫描、董事会博弈与 ICLA 法务红线）及新 TLP `Apache Magpie`（与第三方 Magpie 消歧）、孵化原生项目（Maka/Ossie/Burr/Hamilton/Casbin Gateway/Aegis）、老旗舰 Agent 化（Flink Agents/Gravitino 2.0/Polaris/TVM TIRx/Doris Skills & MCP/SkyWalking AI Sessionizer，含两例 2026 MCP CVE）与实际热度结构性评估 | 2026-12-22 |
+
+## database-storage
+
+数据库形态与访问模式选型、对象/块/文件存储底层盘与文件系统机制、POSIX 语义边界及云网盘存储架构。
+
+| Article | Summary | Updated |
+|---------|---------|---------|
+| [数据库形态、访问模式与多存储同步边界](database-storage/database-shapes-and-access-patterns.md) | ByteByteGo（2026-12-24，含 7 图实读）以 access pattern 驱动的 10 种存储形态框架、代表产品与 DB-Engines 2026-12 对象/向量榜口径（InterSystems IRIS 2.22；Pinecone 9.10 专职第 1 / 多模前三为 Elasticsearch/OpenSearch/Couchbase）；反向索引、关系快照 vs 文档、3 副本 quorum、时序均值掩盖 80°C 尖峰、图多路径去重、80% recall@10 及双库 Transactional Outbox + 版本号防乱序机制 | 2026-12-25 |
+| [对象存储底层机制、POSIX 边界与消费级网盘架构](database-storage/object-storage-internals-posix-and-cloud-drives.md) | Blob（Azure Blob，Block/Append/Page Blob 与 512-byte 页）、Object（Amazon S3，3+ AZ 99.999999999% durability、1,000 键分页、last-writer-wins）与 Block（Amazon EBS）辨析；SMR 顺序追加、Ceph BlueStore 直管裸盘加 RocksDB（2.5%/4%/1%–2%）、Linux Zoned 现状（XFS 6.15 合入/7.2 转稳定且保留约 1% 常规区，ext4 仍需 dm-zoned）；POSIX 语义与 GCP HNS / Mountpoint for S3 边界；Google Drive（Colossus/Blob Storage 已证实，元数据选型未证实）与 Microsoft OneDrive（M365 SharePoint 官方 Azure SQL + Azure Blob + 逐块 AES 256-bit，个人版沿用范围未核实）架构边界 | 2026-12-25 |
