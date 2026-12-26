@@ -1,8 +1,8 @@
 # 域名定向代理规则：把指定域名固定到代理组
 
-> Sources: Clash Verge Rev Docs、mihomo docs；本机 Clash Verge Rev 与 mihomo 配置实测，2026-10-26；Antigravity 域名分流会话，2026-11-17 至 2026-11-18；地区自动选线实测，2026-11-19；Gemini 应用页面分流与地区提示诊断，2026-12-02；AI Studio 域名分流与 agy 组注入，2026-12-09
-> Raw: [Clash Verge Rev 域名定向规则](../../raw/proxy-ops/2026-10-26-domain-rule-clash-verge-rev.md); [Antigravity 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 用量与错误实测](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [地区自动选线与测速判定实测](../../raw/proxy-ops/2026-11-19-regional-url-test-auto-fallback.md); [2026-11-29 节点地区可用性探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [Gemini 应用页面分流不一致诊断](../../raw/proxy-ops/2026-12-02-gemini-app-egress-split.md); [AI Studio 域名分流与 agy 组注入](../../raw/proxy-ops/2026-12-09-ai-studio-domain-routing-and-agy-group.md)
-> Updated: 2026-12-09
+> Sources: Clash Verge Rev Docs、mihomo docs；本机 Clash Verge Rev 与 mihomo 配置实测，2026-10-26；Antigravity 域名分流会话，2026-11-17 至 2026-11-18；地区自动选线实测，2026-11-19；Gemini 应用页面分流与地区提示诊断，2026-12-02；AI Studio 域名分流与 agy 组注入，2026-12-09；Gemini /agent 地区拦截分流与 clients6 后缀改写，2026-12-26
+> Raw: [Clash Verge Rev 域名定向规则](../../raw/proxy-ops/2026-10-26-domain-rule-clash-verge-rev.md); [Antigravity 出口与域名对照](../../raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md); [2026-11-18 用量与错误实测](../../raw/ai-coding-agents/2026-11-18-antigravity-cli-usage-quota-routing.md); [地区自动选线与测速判定实测](../../raw/proxy-ops/2026-11-19-regional-url-test-auto-fallback.md); [2026-11-29 节点地区可用性探测](../../raw/proxy-ops/2026-11-29-node-region-acceptance-probe.md); [Gemini 应用页面分流不一致诊断](../../raw/proxy-ops/2026-12-02-gemini-app-egress-split.md); [AI Studio 域名分流与 agy 组注入](../../raw/proxy-ops/2026-12-09-ai-studio-domain-routing-and-agy-group.md); [Gemini /agent 地区拦截分流与 clients6 后缀改写](../../raw/proxy-ops/2026-12-26-gemini-agent-egress-split-and-clients6-suffix.md)
+> Updated: 2026-12-26
 
 ## Overview
 
@@ -143,11 +143,32 @@ ad.doubleclick.net
 
 这次修改把域名级分流和组选择分开：补 `DOMAIN` 规则解决 `google.com` 后缀把 AI Studio 带进 YouTube 组的问题；给 `💬AI代理` 注入 `agy` 解决其他 AI 域名的香港错配。规则命中仍只证明路由，出口是否被服务端接受要另测。
 
+## Gemini `/agent` 地区拦截与 `clients6.google.com` 后缀化（2026-12-26）
+
+2026-12-26 Windows Chrome 打开 `https://gemini.google.com/agent` 提示「Gemini 目前不支持你所在的地区。敬请期待！」，同机 OMP 经本地 `gemini-web2api-go` 正常对话。Google 官方文档（`19051148`）写明 `/agent` 地区范围为 `"Available in the US, Australia, Canada, and South Korea"`，模型 `"automatically uses Gemini 4 Hydrogen"`，并发上限 `"limit of up to 15 concurrent running tasks"`，前置条件含年满 18 岁、个人账号、开启 History 与 tasks in Gemini，并通过 Personal Intelligence 连接 Google Workspace。
+
+直读 `/agent` 静态资源显示，`i18n-chat-messages-QGzECydk.js` 与 `shared-a0cedf55-BWYqR-_d.js`（295139 字节）把错误码 `1060` 和 `"NOT_AVAILABLE_IN_LOCATION"` 映射到文案 `UKZucZ`；遍历 `islands-Cktbe5V0.js` 的 1375 个非 i18n islands JS chunk，只有 `shared-8903bd89-I5HVfjDJ.js` 与 `shared-599547a0-CPCvgNMX.js` 在 `feature: "SEND_MESSAGE"` 路径调用该格式化函数。`boq-gemini-web-uiserver` 的 `m=xqG9Nd`（2992892 字节）把 `otAQ7b` 第 15 字段 `1060` 映射为 `"LOCATION_REJECTED"`，并映射至 `GQe`（`code:8`）。
+
+`/agent` HTML 的 `WIZ_global_data` 将 `GK6dn`、`HUGLxb`、`ZT1yof` 均指向 `"https://geminiweb-pa.clients6.google.com"`（承担 `/v1/conversations:streamGenerate?alt=sse`、`/v1/processSession` 与 `/v1/executeGraphqlStream`），`h1eoVe` 指向 `"https://push.clients6.google.com/upload/"`。登录态无头 Chromium 首次打开 `/agent` 命中的 17 个域名均走 `agy`（`美国01-海外中转-0.6倍率`，页面 `vXmutd` 返回 `"US"`）；聚焦 `[role="textbox"]` 并输入 `"hi"`（未按回车）后，前端立即向 `geminiweb-pa.clients6.google.com/v1/executeGraphqlStream` 发起 WebChannel 预热（`HTTP 200`）。因 `rSaJ1SEfKznp.yaml` 第 33 行为精确匹配 `DOMAIN,clients6.google.com,agy`，未逐条列出的 `*.clients6.google.com` 子域与侧边栏 `库` 触发的 `lh3.google.com` 均继续命中 `#202` 条 `DOMAIN-SUFFIX,google.com,📺YouTube` → `红魔馆网络` → `香港自动`。同机 `gemini-web2api-go` 配置 `web_channel: false`，OMP 继续走 `gemini.google.com` 传统 `StreamGenerate` 并命中 `agy`。
+
+隔离 `verge-mihomo.exe`（无 TUN）探测显示，`香港自动` 16 个节点中 11 个可达节点访问 `/agent` 均返回 `vXmutd="SG"`（5 个节点报 `SSL: UNEXPECTED_EOF_WHILE_READING`），新加坡不在 `/agent` 官方支持名单；`agy` 4 个节点中 3 个可达节点返回 `"US"`（`美国02|日沪专线|NF` 在极简探测中报 `SSL: UNEXPECTED_EOF_WHILE_READING`，同刻生产 mihomo 显示 `alive=True`，延迟 `333`/`344`/`343` ms）。
+
+修改同步写入 `rSaJ1SEfKznp.yaml`（`prepend` 共 42 条、0 重复）与 `clash-verge.yaml`：
+
+- 将 `DOMAIN,clients6.google.com,agy` 改为 `DOMAIN-SUFFIX,clients6.google.com,agy`。
+- 追加 7 条 `agy` 规则：`DOMAIN,oxygen.pa.googleapis.com,agy`、`DOMAIN,content-push.googleapis.com,agy`、`DOMAIN-SUFFIX,usercontent.google.com,agy`、`DOMAIN-SUFFIX,usercontent.goog,agy`、`DOMAIN,lh3.google.com,agy`、`DOMAIN,notebooklm.google.com,agy`、`DOMAIN,csp.withgoogle.com,agy`。
+
+校验与验收：`verge-mihomo.exe -t` 返回 `rc=0`；经 `PUT /configs?force=true` 的 `payload` 模式重载返回 `HTTP 204`，运行态 `/rules` 从 772 条增至 779 条（新增规则位于 `[31]` 至 `[41]`）；选择组维持 `💬AI代理=agy`、`📺YouTube=红魔馆网络`、`红魔馆网络=香港自动`、`Copilot故障转移=香港自动`（`agy` 重载后 `type=URLTest`、`now=美国01-海外中转-0.6倍率`、`fixed=美国01-海外中转-0.6倍率`，重载前未采样 `fixed`），并手动关闭 7 条存量 `clients6.google.com` 连接。生产 TUN TLS 443 与 `/connections` 实测中，22/22 个目标域名均 `TLS_OK` 并命中 `['美国01-海外中转-0.6倍率', 'agy']`，3/3 个对照域名（`www.youtube.com`、`youtubei.googleapis.com`、`api.business.githubcopilot.com`）均 `TLS_OK` 并保持走香港（`香港03-海外中转-油管免广`）。
+
+伴随观察：`clash-verge.yaml` 的 `dns.nameserver` 设为 `https://dns.google/dns-query#红魔馆网络` 且 `respect-rules: false`，使 Chrome 到 `gemini.google.com` 的 HTTP/3（UDP/443）先经香港解析出亚洲边缘 IP（如 `142.251.151.2`）再经 `agy` 转发；Chrome `Local State` 记录 `variations_country: cn`（因 `clientservices.googleapis.com` 命中 `DomainSuffix(googleapis.com) -> 📺YouTube`）。
+
 ## 证据边界
 
 规则已加载有两处依据：生成配置 `clash-verge.yaml` 的第 0 条，以及 `/rules` 的第 0 条。连接命中只有一次隧道观察，未做重复测量。要进一步确认长期行为，可以在一段时间内多次采样 `/connections` 的 `chains`，检查是否持续显示 `红魔馆网络` 与该节点。
 
 订阅更新后规则文件的保留行为来自界面文档的说明，本机未做更新触发验证。若下载过程跳转到其他主机名，那些连接按各自规则处理，不受这条 `DOMAIN` 规则覆盖。
+
+2026-12-26 测试在 `/agent` 仅输入 `"hi"` 触发预热，未按回车发送消息，修改前后的原始 `1060` 响应帧与修改后 Chrome `/agent` 实际发消息结果均未捕获；`美国02|日沪专线|NF` 的 `vXmutd` 与重载前 `agy` 的 `fixed` 字段未采样；`payload` 热重载仅更新 mihomo 内存，Service 的 `runtime` 磁盘缓存同步见 [WSL mirrored 模式下的 TUN 栈与 Clash Verge Rev 配置持久化](wsl-mirrored-tun-stack-and-config-persistence.md)。
 
 ## See Also
 
@@ -155,3 +176,5 @@ ad.doubleclick.net
 - [Antigravity CLI 用量查询与配额/许可证错误分层](../ai-coding-agents/antigravity-cli-usage-and-quota-errors.md) — 用量入口与错误分层
 - [专有代理客户端迁移到标准 Clash：通用取证方法](proprietary-client-to-clash-migration.md) — 本机订阅形态来源
 - [代理出口 IP 指纹批量测量与形态分类](exit-ip-fingerprint-measurement.md) — 同用 controller 与 secret，以及切换组内节点时的测量注意事项
+- [WSL mirrored 模式下的 TUN 栈与 Clash Verge Rev 配置持久化](wsl-mirrored-tun-stack-and-config-persistence.md) — `PUT /configs` 的 `SAFE_PATHS` 限制与 `payload` 热重载的持久化边界
+- [Gemini 网页池反代项目对照与工具调用机制](../ai-coding-agents/gemini-web-reverse-proxy-ecosystem.md) — `gemini-web2api-go` 的 `web_channel: false` 路径与网页 `/agent` 的 `geminiweb-pa` 通道差异

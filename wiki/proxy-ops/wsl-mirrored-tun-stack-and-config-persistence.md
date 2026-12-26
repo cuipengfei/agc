@@ -1,8 +1,8 @@
 # WSL mirrored 模式下的 TUN 栈与 Clash Verge Rev 配置持久化
 
-> Sources: 本机 Clash Verge Rev（verge-mihomo）配置与 WSL 内实测, 2026-12-06
-> Raw: [WSL mirrored 模式下的 TUN 栈与配置持久化实测](../../raw/proxy-ops/2026-12-06-wsl-mirrored-tun-stack-and-config-persistence.md)
-> Updated: 2026-12-06
+> Sources: 本机 Clash Verge Rev（verge-mihomo）配置与 WSL 内实测, 2026-12-06；Clash Verge Rev controller SAFE_PATHS 与 payload 热重载持久化实测，2026-12-26
+> Raw: [WSL mirrored 模式下的 TUN 栈与配置持久化实测](../../raw/proxy-ops/2026-12-06-wsl-mirrored-tun-stack-and-config-persistence.md); [Gemini /agent 地区拦截分流与 clients6 后缀改写](../../raw/proxy-ops/2026-12-26-gemini-agent-egress-split-and-clients6-suffix.md)
+> Updated: 2026-12-26
 
 ## Overview
 
@@ -35,6 +35,8 @@ copilot-api 的上游流量是 HTTPS over TCP，换 `mixed` 后这类连接走 s
 - 订阅脚本新增的代理组、`tolerance` 在订阅刷新后保留（运行时配置里仍有 `海外备用`、`Copilot故障转移`，`tolerance: 120`）。
 - 订阅 Merge 文件里的 `tun.stack: mixed` 在点击订阅刷新后，运行时仍为 `gvisor`。
 - 在界面「虚拟网卡模式」设置里改堆栈后，`config.yaml` 与运行时配置的 `stack` 都是 `mixed`。软件运行时把该设置保存在内存，手动改磁盘上的 `config.yaml` 可能在下次保存时被写回旧值（机制推断，未做对照实验）。
+- 2026-12-26 实测：向 controller 的 `PUT /configs?force=true` 传 Roaming 目录下配置文件 `path` 时，mihomo 返回 `HTTP 400`，`SAFE_PATHS` 仅放行 `C:\ProgramData\clash-verge-service\users\<USER_HASH>\runtime`。在 WSL 下对该目录执行 `os.path.exists` 会返回 `False`，原因是 Windows `SYSTEM` ACL 返回 `Permission denied`。
+- 绕过路径校验的即时热重载做法为 `PUT /configs?force=true` 发送 `{"path": "", "payload": "<clash-verge.yaml 全文>"}`（返回 `HTTP 204`）。该请求仅更新 mihomo 内存运行态，不写回 Service 的 `runtime` 磁盘缓存；同步持久化需同时写入规则增强文件（如 `rSaJ1SEfKznp.yaml`）并在 Clash Verge GUI 对 `红魔馆网络` 触发一次重新应用。
 
 ## 稳定性配置与选中项
 
@@ -47,6 +49,7 @@ copilot-api 的上游流量是 HTTPS over TCP，换 `mixed` 后这类连接走 s
 - 已核对：配置文件内容、WSL 路由与连接、环境变量缺席、改动前后的 curl 数字。
 - 推断：延迟主要来自节点链路（改栈前后量级未变，样本只有几次）；Mihomo 栈性能差异来自官方文档描述。
 - copilot-api 的 5 个进程启动参数含 GitHub 令牌（`-g ghu_...`），可被 `ps` 读到；入库只记该事实，不记值。
+- 2026-12-26 的 `SAFE_PATHS` 报错、WSL `Permission denied` 与 `payload` 热重载返回 `HTTP 204` 均经本机实测；GUI 重新应用后重启服务保留新规则的行为未在本次复测。
 
 ## See Also
 
