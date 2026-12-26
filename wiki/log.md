@@ -4865,3 +4865,34 @@
 - 写入 3 份新 `raw/`（`raw/harness-engineering/2026-12-24-vonng-orca-overkill-and-pray-to-ai.md`、`raw/software-architecture/2026-12-26-blackboard-pattern-and-posa-series-bibliography.md`、`raw/database-storage/2026-12-26-victoriametrics-and-victoriastack-observability.md`）、新建 2 篇 `wiki/` 文章（`wiki/harness-engineering/blackboard-handover-and-verification-bottleneck.md`、`wiki/database-storage/victoriametrics-and-observability-stacks.md`）、为 4 篇既有文章补充 `See Also`（`documentation-and-cognitive-debt.md`、`herdr-orca-multica-comparison.md`、`system-design-vs-software-architecture.md`、`database-shapes-and-access-patterns.md`）并同步 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `778 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`（0 条新增 suspect）。
 - 定向运行 `python3 tools/wiki-check/check_evidence.py .` 检查 6 篇新建与触及文章：2 篇新文章及 3 篇 `See Also` 触及文章均为 `0 fidelity suspect(s)`，`wiki/harness-engineering/documentation-and-cognitive-debt.md` 仅余既往已有 2 条（`2026-12-03`、`2026-12-12`），合计 `0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 对 11 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（5 份新建文件全文及 6 份修改文件的新增段落经逐行核对不含明文凭据与运行标识；6 份修改文件的未改动旧段落未逐行人工通读）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，未提交 Git。
+
+## [2026-12-27] ingest | Atlassian Living Factory、Teamwork Graph 与 AMP 多人协作框架
+- Disposition: New; Update
+- Raw: raw/software-factory/2026-12-26-atlassian-living-factory-amp-teamwork-graph-and-slop-manifesto.md
+- New: wiki/software-factory/atlassian-living-factory-amp-and-teamwork-graph.md
+- Updated: wiki/software-factory/software-factory-slop-and-verification-limits.md
+- 边界与核验：核对 Atlassian FY2026 Form 10-K（全职 13,301 人，非 InfoQ 编译稿「3 万」）与 SEC 10-Q/10-K（BCNY 收购 2025-10-20 交割，对外 6.1 亿美元含现金、会计净对价 4.883 亿美元）；InfoQ「3 万」归因于自动转写误听仅作推断并注明未公开底稿与未听原音轨缺口；明确区分 AI SDLC Index 导语（227 家、69.7%）与正文（500+ 家、34 万+ 工程师）双口径及 10 月留存率单月限制；核对《No AI Slop Manifesto》第 17/18/20 条免审与按风险抽审边界（官网 1,869 公开签名）。
+
+## [2026-12-27] ingest | HumanLayer 并入 Factory、Hosted 关停与两家 GitHub 仓库对照
+- Disposition: Update
+- Raw: raw/agent-development-environments/2026-12-27-humanlayer-factory-acquisition-shutdown-and-repos.md
+- Updated: wiki/agent-development-environments/humanlayer-collaboration-workspace.md
+- 边界与核验：为已失效的「路径一：连官方云端 `app.humanlayer.com`」增补 `Status: Outdated (2026-12-27)` 块（2026-11-04 并入估值 50 亿美元 Factory、2026-12-04 关闭 Hosted 并退还 3 个月以上订阅费、年底删除客户数据与备份）；补记 PR `#1179` 简化自托管及 `humanlayer`（28 仓）与 `Factory-AI`（24 仓，核心闭源、`factory` 实为文档站、`factory-plugins` 停收外部投稿并把 `autoresearch` 转正进核心 Workstreams）的 GitHub API 实时快照。
+
+## [2026-12-27] ingest | Coding Agent 三层刹车、测试反作弊与 Leading Words
+- Disposition: New; Update
+- Raw: raw/harness-engineering/2026-11-21-matt-pocock-three-brakes-and-leading-words.md
+- New: wiki/harness-engineering/three-brakes-and-leading-words-for-coding-agents.md
+- Updated: wiki/harness-engineering/expert-ai-collaboration-and-intervention-patterns.md（仅补 See Also）; wiki/harness-engineering/instruction-file-structure-and-attention-budget.md（仅补 See Also）
+- 边界与核验：核正原演讲标题《Why Software Fundamentals Still Matter》与术语 `leading words`；微信稿为二次整理笔记且未核对原视频字幕；全量将规范从 `AGENTS.md` 迁至 `CODING_STANDARDS.md` 的返工成本无对照实测数据；直读 `millionco/react-doctor` `LICENSE` 确认为 Modified MIT，确认 `microsoft/typescript-go` 已于 2026 年 9 月随 TS 7.0 合并主仓而归档。
+
+## [2026-12-27] ingest | Ghostty AI 贡献治理与 Vouch 确定性信任机制
+- Disposition: New
+- Raw: raw/agent-tooling/2026-12-27-ghostty-ai-policy-vouch-and-oss-tooling-audit.md
+- New: wiki/agent-tooling/ghostty-ai-policy-and-vouch-trust-gate.md
+- 边界与核验：按 `ghostty-org/ghostty` 当前 `main` 分支直读 `AI_POLICY.md`、`CONTRIBUTING.md` 与 `.github/VOUCHED.td` 确认现行入口为 Vouch Request Discussion 与 `!vouch`/`!denounce`（区别于 PR `#10559` 初期做法）；「10 倍增长」标注为 Mitchell 在 PR `#10412` 中的个人估计；直读 `mitchellh/vouch` 五个核心 `.nu` 源码确认零 LLM 调用（未逐行审 `action/` YAML）；附表直读核验 `oraios/serena`（GPL-3.0-or-later + SolidLSP MIT）、`remotion-dev/remotion`（Remotion License 双轨）与 `harbor-framework/harbor` 替代 `terminal-bench-1`。
+
+## [2026-12-27] lint | 777 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 4 份新 `raw/`（`raw/software-factory/2026-12-26-atlassian-living-factory-amp-teamwork-graph-and-slop-manifesto.md`、`raw/agent-development-environments/2026-12-27-humanlayer-factory-acquisition-shutdown-and-repos.md`、`raw/harness-engineering/2026-11-21-matt-pocock-three-brakes-and-leading-words.md`、`raw/agent-tooling/2026-12-27-ghostty-ai-policy-vouch-and-oss-tooling-audit.md`）、新建 3 篇 `wiki/` 文章（`wiki/software-factory/atlassian-living-factory-amp-and-teamwork-graph.md`、`wiki/harness-engineering/three-brakes-and-leading-words-for-coding-agents.md`、`wiki/agent-tooling/ghostty-ai-policy-and-vouch-trust-gate.md`）、更新 2 篇既有文章（`wiki/agent-development-environments/humanlayer-collaboration-workspace.md` 标 `Status: Outdated` 并补 Factory 收购对照、`wiki/software-factory/software-factory-slop-and-verification-limits.md` 补宣言第 17/18/20 条审查边界）、为 2 篇既有文章补充 `See Also`（`expert-ai-collaboration-and-intervention-patterns.md`、`instruction-file-structure-and-attention-budget.md`）并同步 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `777 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`（0 条新增 suspect）。
+- 定向运行 `python3 tools/wiki-check/check_evidence.py .` 检查 7 篇新建与触及文章：3 篇新文章及 `humanlayer-collaboration-workspace.md`、`instruction-file-structure-and-attention-budget.md` 均为 `0 fidelity suspect(s)`，`software-factory-slop-and-verification-limits.md`（`2026-11-23`、Yegge 原话、`2026-12-19`）与 `expert-ai-collaboration-and-intervention-patterns.md`（`2026-12-05`）仅余既往已有条目，合计 `0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 对 13 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（7 份新建文件全文及 6 份修改文件的新增段落经逐行核对不含明文凭据与运行标识；6 份修改文件的未改动旧段落未逐行人工通读）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，未提交 Git。

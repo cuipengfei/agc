@@ -1,8 +1,8 @@
 # Software Factory 防 Slop、验证边界与 Trash Mountain 教训
 
 > Sources: Dex Horthy (Coding Agents Conference, 2026-03-24; AI Engineer, 2026-11-23); Matt Pocock, Armin Ronacher & Mario Zechner (YouTube, 2026-11-17); Steve Yegge (AI Engineer CODE 2026 / YouTube, 2026-11-11 / 2026-11-24); David Khourshid (Agent Conf, 2026-09-22); Daisy Hollman / Anthropic (NDC Copenhagen, 2026-08-11); Ty Smith & Anshu Chadha / Uber (The Pragmatic Summit, 2026-03-10); Adam Tornhill / CodeScene (GOTO Copenhagen, 2026-11-04); Simon Willison (The Pragmatic Summit, 2026-03-19)
-> Raw: [2026-11-23-dex-horthy-12-rules-software-factory-no-slop](../../raw/software-factory/2026-11-23-dex-horthy-12-rules-software-factory-no-slop.md); [2026-11-17-armin-mario-writing-code-that-doesnt-suck](../../raw/software-factory/2026-11-17-armin-mario-writing-code-that-doesnt-suck.md); [2026-11-24-steve-yegge-escape-from-trash-mountain](../../raw/software-factory/2026-11-24-steve-yegge-escape-from-trash-mountain.md); [2026-12-19-2026-talks-agent-engineering-and-security-notes](../../raw/software-factory/2026-12-19-2026-talks-agent-engineering-and-security-notes.md)
-> Updated: 2026-12-20
+> Raw: [2026-11-23-dex-horthy-12-rules-software-factory-no-slop](../../raw/software-factory/2026-11-23-dex-horthy-12-rules-software-factory-no-slop.md); [2026-11-17-armin-mario-writing-code-that-doesnt-suck](../../raw/software-factory/2026-11-17-armin-mario-writing-code-that-doesnt-suck.md); [2026-11-24-steve-yegge-escape-from-trash-mountain](../../raw/software-factory/2026-11-24-steve-yegge-escape-from-trash-mountain.md); [2026-12-19-2026-talks-agent-engineering-and-security-notes](../../raw/software-factory/2026-12-19-2026-talks-agent-engineering-and-security-notes.md); [Atlassian Living Factory、Teamwork Graph、AMP 与《No AI Slop Manifesto》一手与编译来源摘录](../../raw/software-factory/2026-12-26-atlassian-living-factory-amp-teamwork-graph-and-slop-manifesto.md)
+> Updated: 2026-12-27
 
 ## Overview
 
@@ -14,6 +14,7 @@
 - **模型习惯回潮与审查缺失**：Slop Code Bench 观察到近 6 个月模型出现坏习惯回潮，例如 Claude 和 GLM 在写 Python 3 时回退到 Python 2 风格的 `%s` 格式化，默认不再使用 f-string。Faros 统计显示 30% 的 PR 未经审查直接合并，伴随更长的评审评论、更高的单 PR 事故率与单开发者缺陷数。
 - **Anti-Slop Manifesto（`https://slopmanifesto.com`）**：Dex Horthy 联合 Swix、Philip 及来自 ZoomInfo、xAI、OpenAI 等机构的签署人发布宣言，将 Slop 定义为生产方投入的心力少于消费方理解它所需的心力（"slop is when we put less effort into producing something than we ask their consumer on the other end to spend understanding it"）。成本存在剧烈不对称：生成 1,000 行 PR 或 10 页文档的成本趋近于零，审查成本却保持恒定。留在知识库、聊天与代码里的低质内容会被下一个 Agent 读取并复制，产生复利污染。
 - **五项价值取向**：重结果胜过产出量、重理解胜过速度、重独立思考胜过模型初稿、重把事做好胜过图省事、重改进系统胜过修补单次输出。
+- **22 条全文中的审查边界（2026-12-26 原文核对，官网 1,869 公开签名）**：宣言并未一刀切要求所有输出必审。第 17 条指出审点什么（哪怕不再逐行读代码，改审计划、设计或结果）永远有超额回报（alpha）；第 18 条写明 Agent 评审、linter 与验证器有用但不够，现阶段按风险高低（depends on the stakes）抽审一部分；第 20 条明确声明 "Unreviewed output isn't always necessarily bad"，一次性 prompt 与 vibe coding 属于高杠杆工具，只有破坏目标结果（可用产品、可维护系统或团队时间精力）时才构成有害 Slop。
 
 ## 软件工厂 12 条实践与自建边界（Dex Horthy）
 
@@ -79,3 +80,6 @@ Steve Yegge 在 AI Engineer CODE 2026 以自建工厂 Gas Town 与 Wheelhouse（
 - [Poteto Pyramid（v1→v2）与软件工厂高信任循环](poteto-pyramid-and-software-factory-loop.md) — Lauren Tan 的五层倒金字塔、底部成本账与高信任循环前提
 - [The Pragmatic Engineer 2026 征文合集：82 篇一线 AI 工程实践全景](pragmatic-engineer-2026-essay-challenge.md) — 82 篇一线投稿的六大分类对照、反例样本与共性总结
 - [Blend Supply 与 Twill 软件工厂深度剖析：Dark Factory 边界、四步除根防线与存量改造](blend-supply-and-twill-software-factories.md) — Twill 四步除根防线/变异测试与 Blend Supply `omp` 工厂边界
+- [Atlassian Living Factory、Teamwork Graph 与 AMP 多人协作框架](atlassian-living-factory-amp-and-teamwork-graph.md) — Mike Cannon-Brookes 反对 Dark Factory 的工程判断与企业上下文实践
+- [Coding Agent 三层刹车、测试反作弊与 Leading Words](../harness-engineering/three-brakes-and-leading-words-for-coding-agents.md) — Matt Pocock 的确定性检查、评审子 Agent 分离与术语引导
+- [Ghostty AI 贡献治理与 Vouch 确定性信任机制](../agent-tooling/ghostty-ai-policy-and-vouch-trust-gate.md) — 宣言延伸资源中的开源仓库治理与零 LLM 白名单机制

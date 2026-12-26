@@ -105,3 +105,4 @@
 - [watchdog-review-design](watchdog-review-design.md) — 审查规则的判级与发送门槛设计
 - [TTSR 规则可靠性与误报案例](../omp-ttsr/rule-design-and-false-positive-cases.md) — 下沉为规则时的漏报与门禁写法
 - [Antigravity CLI 全局规则：候选路径、@ 引用语义与两个尺寸上限](../agy-config/global-rules-loading.md) — 24,000 bytes 截断的实际来源
+- [Coding Agent 三层刹车、测试反作弊与 Leading Words](three-brakes-and-leading-words-for-coding-agents.md) — 将编码规范从 `AGENTS.md` 外置到 `CODING_STANDARDS.md` 交独立评审子 Agent 的做法对照

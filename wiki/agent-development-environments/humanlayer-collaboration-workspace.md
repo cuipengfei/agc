@@ -1,8 +1,8 @@
 # HumanLayer 协作工作台：多机 daemon 与 WSL2 试用
 
-> Sources: humanlayer/humanlayer GitHub 仓库、README、CONTRIBUTING、apps/docs、docker-compose.yaml、package.json 与自托管 skill 参考副本，2026-12-13 核对；npm registry 包元数据，2026-12-13；本机 WSL2 工具链探测，2026-12-13
-> Raw: [HumanLayer 主仓架构、协作模型与 WSL2 试用路径](../../raw/agent-development-environments/2026-12-13-humanlayer-monorepo-architecture-and-wsl-setup.md); [Multica v0.14.3 治理与许可](../../raw/software-factory/2026-12-09-multica-v0-14-3-governance-limits-and-license.md)
-> Updated: 2026-12-13
+> Sources: humanlayer/humanlayer GitHub 仓库、README、CONTRIBUTING、apps/docs、docker-compose.yaml、package.json 与自托管 skill 参考副本，2026-12-13 核对；npm registry 包元数据，2026-12-13；本机 WSL2 工具链探测，2026-12-13；Factory 官方新闻与收购公告、HumanLayer 博客与 Hosted 关停公告（2026-12-02）、YC 档案及 GitHub API 实时快照（2026-12-27）
+> Raw: [HumanLayer 主仓架构、协作模型与 WSL2 试用路径](../../raw/agent-development-environments/2026-12-13-humanlayer-monorepo-architecture-and-wsl-setup.md); [Multica v0.14.3 治理与许可](../../raw/software-factory/2026-12-09-multica-v0-14-3-governance-limits-and-license.md); [HumanLayer 并入 Factory、Hosted 关停与两家 GitHub 组织演进核查摘录](../../raw/agent-development-environments/2026-12-27-humanlayer-factory-acquisition-shutdown-and-repos.md)
+> Updated: 2026-12-27
 
 ## Overview
 
@@ -80,6 +80,9 @@ HumanLayer 的价值在多人共享同一份 task 上下文与实时同步。单
 
 ### 路径一：WSL 只跑 Remote Daemon，连官方云端
 
+> **Status: Outdated** (2026-12-27)
+> 随着 HumanLayer 于 2026-11-04 并入 Factory，官方托管版 Hosted HumanLayer（Web 应用、API、桌面同步）已于 **2026-12-04** 正式关闭并停止登录，付费订阅全部取消并退还 3 个月以上费用，全部客户数据与备份定于 2026 年底前删除（见 HumanLayer 2026-12-02 关停公告）。因此下文连接 `app.humanlayer.com` 官方云端的路径已不可用；当前开源自托管需走本地部署路径，且 **PR #1179**（`riptide-api starts without integration keys`，2026-12-03 合并）已允许在缺少外部集成凭据的情况下启动基础服务。
+
 官方支持的路径，不需要 Docker、数据库或 WorkOS：
 
 ```bash
@@ -130,6 +133,14 @@ npm 侧（2026-12-13 查询）：`@humanlayer/cli` `0.40.7`（`2026-11-14`，职
 > **Status: Disputed**
 > 早前会话曾把 nightly tag 记为 `codelayer-0.1.0-nightly-*`，并把 `@humanlayer/codelayer` 描述成本仓残留依赖。2026-12-13 的 GitHub releases API 与 root `package.json` 核对结果与之不符：tag 前缀是 `nightly-`，仓库无 `codelayer` 引用。以本次核对为准。
 
+## 并入 Factory 与两家 GitHub 仓库对照（2026-12-27 核查）
+
+- **公司沿革与收购**：Y Combinator 档案列 HumanLayer 成立年份为 **2023**、批次为 **Fall 2024**；Dex Horthy 以独立创始人兼 CEO 身份入 YC，最早做人工审批 API，2025-04-03 发布 `12-Factor Agents`、2025-08 推出 RPI 工作法，2025-07 至年底全无人写代码试验失控后推倒重写为 Riptide；2026-10-23 与联合创始人 Kyle Mistele 以 Apache 2.0 开源核心，**2026-11-04** 宣布并入 Factory（交易金额未披露），托管站于 2026-12-04 下线，主仓转为社区 PR 维护（2026-12-20 Dex 仍合并社区 PR `#1209`，star 升至 13,086）。
+- **Factory 资本与并购版图**：Factory 2023 年由 Matan Grinberg 与 Eno Reyes 在旧金山创立（`Factory-AI` 组织建于 2023-04-17），先后获 500 万美元种子轮（2023-11）、1,500 万美元 Series A（2024-06，估值 1.2 亿美元）、5,000 万美元 Series B（2025-09-25，估值 3 亿美元）、1.5 亿美元 Series C（2026-04-16，估值 15 亿美元）及 2 亿美元融资（2026-09-15，估值 **50 亿美元**）。2026 年 10–12 月密集发布 Droid 1.0（10-29）并连续完成 5 笔收购：Mentlio（10-09）、Typedef（10-30）、HumanLayer（11-04）、AutoComputer（12-21）、Composite（12-23），12-17 上线 **Autoresearch in Factory Workstreams** 承接多人任务与文档协作方向。
+- **两家 GitHub 组织策略反差（均未合并也未归档）**：
+  - `github.com/humanlayer`（28 个公开仓）：以开源方法论与主产品为核心，`12-factor-agents`（27,809 stars，代码 Apache-2.0 + 内容 CC BY-SA 4.0）、`humanlayer`（13,086 stars）、`skills`（6,181 stars，pushed 2026-11-01）、`advanced-context-engineering-for-coding-agents`（2,884 stars）及 2026 年下半年 Effect-TS 系列仓（`fold` 193 stars、`effect-machine` 94 stars）均保留在原组织下，外围仓收购后基本停更。
+  - `github.com/Factory-AI`（24 个公开仓）：核心商业产品（Droid CLI、云端 Harness、Workstreams）闭源分发；`Factory-AI/factory`（144 stars，pushed 2026-12-16）实为文档站与 CLI 安装入口；高星与活跃仓集中在 `eslint-plugin`（301 stars，Apache-2.0，全 AI 生成示范仓）、`factory-plugins`（137 stars，pushed 2026-12-26；2026-11-05 PR `#82` 停止接受外部插件投稿，2026-12-15 PR `#87` 移除 `autoresearch` 插件并于两天后转正进核心 Workstreams）、`migrate-post-quantum`（130 stars）、`droid-action`（74 stars）、`droid-sdk-typescript`（44 stars，12-21 提交已现 Workstreams 集成）与 `legacy-bench`（24 stars）。
+
 ## 证据边界
 
 - 仓库结构与命令均取自 GitHub API 读取的 2026-12-13 快照；本机探测只做了二进制存在性、版本号与 `docker info`，未执行一次完整安装。
@@ -141,4 +152,6 @@ npm 侧（2026-12-13 查询）：`@humanlayer/cli` `0.40.7`（`2026-11-14`，职
 - [Herdr、Orca 与 Multica](herdr-orca-multica-comparison.md)
 - [T3 Code、Orca 与 Herdr TUI 的运行形态和本地化边界](t3code-orca-herdr-run-surfaces.md)
 - [Orca 在 Linux/WSL 的安装、serve 与 Web 客户端](orca-linux-install-and-web-client.md)
+- [Atlassian Living Factory、Teamwork Graph 与 AMP 多人协作框架](../software-factory/atlassian-living-factory-amp-and-teamwork-graph.md)
+- [Ghostty AI 贡献治理与 Vouch 确定性信任机制](../agent-tooling/ghostty-ai-policy-and-vouch-trust-gate.md)
 - [HumanLayer 的 rpi 与 show-me](../ai-coding-agents/humanlayer-rpi-and-show-me-skills.md)

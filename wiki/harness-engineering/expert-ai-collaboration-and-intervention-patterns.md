@@ -56,3 +56,4 @@ Martin Fowler 在 2026-12-05 的 Fragments 中汇总了四组互补的工程观�
 
 - [文档、测验与 AI 代码库的认知债务](documentation-and-cognitive-debt.md) — 文档作为思考过滤器在 AI 时代的失效案例与测验补救。
 - [AI Software Factory 概念与真工厂短名单](../software-factory/ai-software-factory-landscape.md) — 通用软件工厂的五要素判据与部署形态。
+- [Coding Agent 三层刹车、测试反作弊与 Leading Words](three-brakes-and-leading-words-for-coding-agents.md) — Matt Pocock 的三层刹车、规范分离与专业术语引导实践。
