@@ -7,7 +7,6 @@ condition:
 scope:
   - "tool:bash"
   - "tool:eval"
-repeatMode: "always"
 ---
 
 这是一条**温和提醒**，不是禁令。
