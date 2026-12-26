@@ -65,5 +65,133 @@
   },
   "displayOptions": {
     "fontFamily": "sans-serif"
-  }
+  },
+  "quickLabels": [
+    {
+      "id": "clarify-this",
+      "emoji": "❓",
+      "text": "没看懂 / 讲清楚",
+      "color": "yellow",
+      "tip": "用大白话直接说清楚这是什么、为什么，别重复原文术语糊弄。"
+    },
+    {
+      "id": "missing-overview",
+      "emoji": "🗺️",
+      "text": "先给全局概览",
+      "color": "purple",
+      "tip": "进细节之前，先用几句人话讲清整体要干嘛、为什么这么做、大致怎么运转。"
+    },
+    {
+      "id": "verify-this",
+      "emoji": "🔍",
+      "text": "查证 / RTFM",
+      "color": "orange",
+      "tip": "别靠猜，去查第一手来源（本机代码、配置、命令输出或官方文档），只报亲眼看到的事实，并标清版本和还不确定的地方。"
+    },
+    {
+      "id": "give-me-an-example",
+      "emoji": "🔬",
+      "text": "举个具体例子",
+      "color": "cyan",
+      "tip": "太抽象了，举一个贴近真实使用场景的具体例子，最好带改前改后或具体输入输出。"
+    },
+    {
+      "id": "match-existing-patterns",
+      "emoji": "🧬",
+      "text": "复用现有做法",
+      "color": "teal",
+      "tip": "先查仓库和本机已有的写法、工具或组件，能复用就直接复用，别另起炉灶造一套新约定。"
+    },
+    {
+      "id": "consider-alternatives",
+      "emoji": "🔄",
+      "text": "对比方案 / 值不值",
+      "color": "pink",
+      "tip": "对照我现有的工具或其他靠谱备选方案直接比一比，给痛快结论：核心差别在哪、值不值得用、有什么取舍，以及什么情况下会改变推荐。"
+    },
+    {
+      "id": "ensure-no-regression",
+      "emoji": "📉",
+      "text": "确认别改坏现有",
+      "color": "amber",
+      "tip": "检查这个改动会不会影响已有行为或配置；点出可能被改坏的地方，以及怎么防和怎么验。"
+    },
+    {
+      "id": "out-of-scope",
+      "emoji": "🚫",
+      "text": "不要 / 砍掉",
+      "color": "red",
+      "tip": "这项不要，直接去掉或跳过，别采纳、别写进输出或配置，也别在它上面花时间。"
+    },
+    {
+      "id": "needs-tests",
+      "emoji": "🧪",
+      "text": "补测试 / 实测验证",
+      "color": "blue",
+      "tip": "这块需要补上能抓住真实问题的测试或实际跑一遍验证，看到真实通过结果再交。"
+    },
+    {
+      "id": "nice-approach",
+      "emoji": "👍",
+      "text": "这个方向不错",
+      "color": "green",
+      "tip": "这个思路或做法不错，继续保持这个方向。"
+    },
+    {
+      "id": "do-fix-this",
+      "emoji": "✅",
+      "text": "就按这个做 / 修",
+      "color": "green",
+      "tip": "确认采纳并直接执行、修复或启用这一项（区别于只表赞同的 👍）；除非我另外说了先不动手。"
+    },
+    {
+      "id": "talk-human-behavior",
+      "emoji": "💬",
+      "text": "说人话 / 讲场景",
+      "color": "purple",
+      "tip": "说人话重新讲：这东西干嘛用、给谁用、解决什么实际场景、对用户有啥变化；别讲代码实现或堆公式，别带 AI 腔。"
+    },
+    {
+      "id": "expand-each-item",
+      "emoji": "📋",
+      "text": "逐项展开列清",
+      "color": "blue",
+      "tip": "按逻辑分组逐项讲清楚（多项就列个简表）：每一项是干嘛的、默认和当前状态是什么、实际会怎么影响行为。"
+    },
+    {
+      "id": "impact-on-my-setup",
+      "emoji": "🔧",
+      "text": "对我本机的影响",
+      "color": "teal",
+      "tip": "对照我本机现有配置和环境（OMP、WSL、已有工具）：我们现在是什么状态、默认开不开、对我有什么影响、要不要改以及怎么配。"
+    },
+    {
+      "id": "simplify-anti-pattern",
+      "emoji": "🧹",
+      "text": "太重 / 反模式",
+      "color": "amber",
+      "tip": "这里偏重、太碎或者像反模式。请合并化简、去掉过度设计，并按通用原则处理同类问题，别只打局部补丁。"
+    },
+    {
+      "id": "check-latest-online",
+      "emoji": "🌐",
+      "text": "上网查最新口碑",
+      "color": "cyan",
+      "tip": "上网查官方最新文档、版本变更和真实社区评价，确认有没有过时或踩坑点。"
+    },
+    {
+      "id": "propose-only-no-edits",
+      "emoji": "📝",
+      "text": "先出方案别动手",
+      "color": "yellow",
+      "tip": "先别改文件或写代码，只回答我的批注，或者给出改前改后的方案等我拍板。"
+    },
+    {
+      "id": "cost-llm-perf",
+      "emoji": "💸",
+      "text": "开销 / 用 LLM 吗",
+      "color": "orange",
+      "tip": "说明这一块有没有额外 LLM 调用、怎么计费，以及大概的性能或延迟开销。"
+    }
+  ]
 }
