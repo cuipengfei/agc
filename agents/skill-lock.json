@@ -132,14 +132,14 @@
       "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "book-to-skill": {
-      "commit": "f1ff43e4f0f940a45731b7736efd36a087c4a713",
+      "commit": "c5eb6e85934d9abd1fdc33fafb266a2c78ef13c8",
       "installedAt": "2026-08-17T13:12:19.212Z",
-      "skillFolderHash": "f1ff43e4f0f940a45731b7736efd36a087c4a713",
+      "skillFolderHash": "c5eb6e85934d9abd1fdc33fafb266a2c78ef13c8",
       "skillPath": "SKILL.md",
       "source": "virgiliojr94/book-to-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/virgiliojr94/book-to-skill.git",
-      "updatedAt": "2026-12-24T02:52:03.608Z"
+      "updatedAt": "2026-12-26T04:26:13.164Z"
     },
     "bro": {
       "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",

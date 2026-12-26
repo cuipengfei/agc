@@ -10,7 +10,7 @@ advisor:
   evictStaleResults: true
   continueSeverity: concern
   reviewMode: turn
-  reviewInterval: 2
+  reviewInterval: 1
 prewalk:
   enabled: false
   into: "@task"
