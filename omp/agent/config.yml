@@ -38,6 +38,7 @@ enabledModels:
   - google/*
   - gemini-web-local/*
   - aistudio-local/*
+  - aws-quick-local/*
 disabledProviders:
   - claude-plugins
   - codex

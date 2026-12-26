@@ -432,3 +432,36 @@ providers:
         contextWindow: 1048576
         maxTokens: 65536
 
+  aws-quick-local:
+    baseUrl: http://127.0.0.1:3456
+    api: anthropic-messages
+    apiKey: AWS_QUICK2API_KEY
+    models:
+      - id: quick-fast
+        compactionModel: copilot-api/gpt-6.1-terra
+        name: Claude Haiku 5.5 (Quick Fast)
+        reasoning: false
+        input:
+          - text
+          - image
+      - id: quick-balanced
+        compactionModel: copilot-api/gpt-6.1-terra
+        name: Claude Sonnet 5 (Quick Balanced)
+        reasoning: true
+        input:
+          - text
+          - image
+      - id: quick-smart
+        compactionModel: copilot-api/gpt-6.1-terra
+        name: Claude Sonnet 5 (Quick Smart)
+        reasoning: true
+        input:
+          - text
+          - image
+      - id: quick-opus55
+        compactionModel: copilot-api/gpt-6.1-terra
+        name: Claude Sonnet 5 (Quick Task)
+        reasoning: true
+        input:
+          - text
+          - image
