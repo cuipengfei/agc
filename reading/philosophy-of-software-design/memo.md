@@ -157,3 +157,22 @@
 - **澄清盲区**：读前校对本地译文 `local/reading/philosophy-of-software-design/chapters/18-第-17-章-一致性.md` 修正 7 处明显错译（含 `:25` `beyond the rules` 翻反方向、`:59` `while` 时间状语误译、`:75` 定语从句挂错对象及病句等）；全章无 `./figures/` 图片引用。
 - **核心争论**（`:1-87`）：零批注直通，用户整体拍板第 15–17 章在前文基础上新增启发有限（未展开 17.2「入乡随俗 vs 第 16 章重构」与「挑剔 Code Review vs 自动化边界」两道检验题）。
 - **带去下一章的未决问题**：第 15–17 章侧重既有原则的维护延展、新增密度下降；进入剩余章节（第 18–21 章与总结）时，重点检验作者在「显而易见性」「软件发展趋势」与「设计性能」上能否给出超越前半本的新判据。
+
+## 19: 第 18 章 代码应该是显而易见的 (2026-12-27)
+
+- **澄清盲区**：读前校对 `local/reading/philosophy-of-software-design/chapters/19-第-18-章-代码应该是显而易见的.md` 修正 10 处明显错译（含 `:18` 误译 `"Obvious" is in the mind of the reader`、`:182` 误译 `Different types for declaration and allocation`、`:216` 将 `Pair` 与 `currentTerm` 译作「配对」与「当前项」等），并按用户要求用 Plannotator 原生 GitHub Alert 标出 4 处复述前文的段落；全章无 `./figures/` 图片引用。
+- **核心争论**（`:138`、`:140-149`）：用户认同事件驱动控制流难跟踪；对线补出其「以控制流跳跃换模块解耦」的取舍，以及多跳级联下仅靠 handler 接口注释易漂移的边界。
+
+## 20: 第 19 章 软件发展趋势 (2026-12-27)
+
+- **澄清盲区**：读前校对 `local/reading/philosophy-of-software-design/chapters/20-第-19-章-软件发展趋势.md` 修正 9 处明显错译（含 `:74` QA 团队同义反复、`:82` 错译部署后 `where` 从句、`:100` 将 `tempting to just hack in` 翻成正面语气等），标出 6 处重复/沿用前文段落，并解释 `:64`「反对投资方法」回指第 3 章战略编程投入；全章无 `./figures/` 图片引用。
+- **核心争论**（`:24`、`:32`、`:36`、`:64`、`:100`）：用户精准概括接口继承本质为多态并认可组合优先，同时抓出 `:36`「小型辅助类」与第 4 章深模块的张力、`:64` 敏捷推迟决策断言及原话出处（核实自 Robert C. Martin 2011/2016/2017、Poppendieck 2003、Martin Fowler *Is Design Dead?* 与《敏捷宣言》第 9 条原则），以及 `:100` 批 TDD 漏掉 Refactor 第 3 步（核实自 `https://github.com/johnousterhout/aposd-vs-clean-code/blob/main/README.md`，作者承认无个人 TDD 经验并补强结构失衡论点）。
+
+## 21: 第 20 章 设计性能 (2026-12-27)
+
+- **澄清盲区**：读前校对 `local/reading/philosophy-of-software-design/chapters/21-第-20-章-设计性能.md` 修正 13 处明显错译（含 `:28` 将 `new` 译作「新增功能」、`:53` 将 `defined away` 翻反为「定义好了」、`:125` 误译 `has any allocations`、`:139` 将 `class` 译作「课程」等），标出 1 处章末复述，核验 3 张配图（`00022.jpeg`、`00023.gif`、`00024.gif`）均存在；澄清 `:27` 二级存储的延迟量级含义与 `:33` 微基准测试相对 JMeter/Gatling 的粒度区别及 DCE/JIT/缓存失真边界。
+
+## 22–23: 第 21 章 结论 & 总结 (2026-12-27)
+
+- **澄清盲区**：读前校对 `22-第-21-章-结论.md`（修正 3 处，含 `:10` `defining errors out of existence` 错译）与 `23-总结.md`（修正 6 处，含 `:38` 规避错误、`:78` 接口/实现误译、`:79` 将 `so imprecise` 翻反为「过于精确」），各自用 Alert 标出 2 处全书复盘与速查清单块；两节均无 `./figures/` 图片引用。
+- **全书收尾**：用户对两节复盘速查零批注通过并确认直接收尾，全书 23 节精读完毕。
