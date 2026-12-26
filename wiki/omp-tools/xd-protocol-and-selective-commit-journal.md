@@ -1,8 +1,8 @@
 # OMP xd:// 虚拟协议全集与选择性提交 ChangeJournal
 
-> Sources: 本机 OMP 安装包源码（src/internal-urls/xd-protocol.ts、src/tools/xdev.ts、src/tools/resolve.ts、src/tools/read.ts、src/tools/eval.ts、src/sdk.ts、src/tools/settings.ts、src/commit/selective/journal.ts）与当前会话 artifacts 目录实测，2026-11-15; 本机 omp/agent/config.yml，2026-11-15; 本机 OMP 19.1.1 工具命令变更记录, 2026-11-23
-> Raw: [OMP xd:// 虚拟协议三类入口与选择性提交 ChangeJournal 源码与实测摘录](../../raw/omp-tools/2026-11-15-xd-protocol-and-change-journal-source.md); [OMP 19.1.1–19.0.1 配置项增量](../../raw/omp-config/2026-11-23-omp-19-1-release-config-inventory.md); [选择性提交遇到已暂存内容时索引出现重复片段的一次观察](../../raw/omp-tools/2026-11-25-selective-commit-staged-duplicate.md)
-> Updated: 2026-11-25
+> Sources: 本机 OMP 安装包源码（src/internal-urls/xd-protocol.ts、src/tools/xdev.ts、src/tools/resolve.ts、src/tools/read.ts、src/tools/eval.ts、src/sdk.ts、src/tools/settings.ts、src/commit/selective/journal.ts）与当前会话 artifacts 目录实测，2026-11-15; 本机 omp/agent/config.yml，2026-11-15; 本机 OMP 19.1.1 工具命令变更记录, 2026-11-23; 本机 `eval` `commit.draft()` 提交 `f3e0464ca2` 与共享暂存区实测, 2026-12-27
+> Raw: [OMP xd:// 虚拟协议三类入口与选择性提交 ChangeJournal 源码与实测摘录](../../raw/omp-tools/2026-11-15-xd-protocol-and-change-journal-source.md); [OMP 19.1.1–19.0.1 配置项增量](../../raw/omp-config/2026-11-23-omp-19-1-release-config-inventory.md); [选择性提交遇到已暂存内容时索引出现重复片段的一次观察](../../raw/omp-tools/2026-11-25-selective-commit-staged-duplicate.md); [OMP eval commit 遇到共享暂存区旧基准时保留原 index 导致 MM 的实测摘录](../../raw/omp-tools/2026-12-27-selective-commit-shared-index-left-as-is.md)
+> Updated: 2026-12-27
 
 ## Overview
 
@@ -79,6 +79,8 @@
 
 > **Status: Disputed** (2026-11-25)
 > 本机一次观察与该结论不一致：索引里已有同一批暂存片段时，提交后两份文档在索引中各多出 8 行重复副本，`git status --short` 显示 `MM`，`git diff HEAD` 为空，提交内容与工作树一致。重复只出现在索引。机制未核实；提交后用 `git diff HEAD` 判断是否真有残留。
+
+**2026-12-27 实测补记（共享暂存区已有旧基准时原样保留导致 `MM`）**：编辑前对 5 个文件手动 `git add` 留存旧基准 V1，改完后经 `eval` 的 `commit.draft()` `take` 7 个文件提交新版 V2（commit `f3e0464ca2`，`7 files changed, 135 insertions(+), 130 deletions(-)`）。工具在独立临时 index 上将 V2 写入 `HEAD`，但把共享 index 中已有的旧版 V1 视为他人暂存改动而原样保留，并输出 `indexNotes`（`its shared-index entry holds someone else's staged changes and was left as is`）及 `Staged by others: 4 path(s), left staged`。提交后 4 个 `claude/*.md` 在 `git status --short` 全部呈 `MM`（`HEAD = V2`、`Index = V1`、`Working Tree = V2`），`git diff HEAD` 实测为 `0` 行；此时若直接执行普通 `git commit` 会把暂存区旧版 V1 倒退提交，需用 `git restore --staged <paths>` 用 `HEAD` 刷齐暂存区而不动磁盘文件。该次观测未见重复行，与 2026-11-25 的 8 行重复副本现象分列记录、不混作同一归因。
 
 ## 证据边界
 

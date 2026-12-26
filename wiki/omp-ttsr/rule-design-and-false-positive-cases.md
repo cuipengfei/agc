@@ -1,8 +1,8 @@
 # TTSR 规则可靠性与误报案例
 
-> Sources: M0n7y5/slop-stop、joshuaswarren/remnic、themuuln/omp-config 公开规则源码，2026-11-22；RFC Editor，2012-04；本机 `git` 回滚与免责短语规则的正反用例实测，2026-12-08；`block-cya-and-br.md` 正则放宽与事后提醒措辞修正（commit `b777186a61`），2026-12-24
-> Raw: [规则可靠性与误报案例](../../raw/omp-ttsr/2026-11-22-ttsr-reliability-and-false-positive-cases.md); [官方规则分类与加载方式](../../raw/omp-ttsr/2026-11-22-omp-ttsr-ecosystem-survey.md); [Git 回滚与免责短语两条规则的正则与误报门禁](../../raw/omp-ttsr/2026-12-08-git-rollback-and-cya-rules.md); [block-cya-and-br.md 事后提醒机制、正则放宽与本机 judge 配置实测](../../raw/omp-ttsr/2026-12-24-block-cya-regex-fix-and-judge-model-config.md)
-> Updated: 2026-12-24
+> Sources: M0n7y5/slop-stop、joshuaswarren/remnic、themuuln/omp-config 公开规则源码，2026-11-22；RFC Editor，2012-04；本机 `git` 回滚与免责短语规则的正反用例实测，2026-12-08；`block-cya-and-br.md` 正则放宽与事后提醒措辞修正（commit `b777186a61`），2026-12-24；`no-git-commit-without-explicit-request.md` 数据库误拦与 `tool:eval` 序列化修补（commit `f3e0464ca2`），2026-12-27
+> Raw: [规则可靠性与误报案例](../../raw/omp-ttsr/2026-11-22-ttsr-reliability-and-false-positive-cases.md); [官方规则分类与加载方式](../../raw/omp-ttsr/2026-11-22-omp-ttsr-ecosystem-survey.md); [Git 回滚与免责短语两条规则的正则与误报门禁](../../raw/omp-ttsr/2026-12-08-git-rollback-and-cya-rules.md); [block-cya-and-br.md 事后提醒机制、正则放宽与本机 judge 配置实测](../../raw/omp-ttsr/2026-12-24-block-cya-regex-fix-and-judge-model-config.md); [OMP no-git-commit-without-explicit-request 正则误拦数据库提交与 eval 序列化修补摘录](../../raw/omp-ttsr/2026-12-27-no-git-commit-eval-regex-and-comment-fix.md)
+> Updated: 2026-12-27
 
 ## 文本匹配和实际验证是两层
 
@@ -63,6 +63,8 @@ themuuln 的规则要求遇到明确的额度或授权问题时停止重复请�
 两条规则沿用同目录内外既有规则的机制：命中后注入提醒，由模型读后改道，不是硬阻断。`no-git-commit-without-explicit-request.md` 正文首段即写明「这是一条**温和提醒**，不是禁令」「**触发本身不代表你做错了**，它只是一个检查点」。本次没有验证工具调用是否被宿主拦下。
 
 **2026-12-24 后续（`block-cya-and-br.md` 末项正则过窄与措辞对齐）。** 原规则 `condition` 第一条正则末尾写为整串「不代表所有场景、所有客户端、未来调用都成立」，正文只写「这不代表所有场景。」时预筛 0 命中，judge 不会启动。commit `b777186a61` 将该分支放宽为「不代表所有场景」（`question` 已排除引用规则原文、讨论禁词本身和代码块示例），同时将 frontmatter `description` 改为「回复发出后检查十句推卸责任免责套话与 HTML `<br>` 换行，命中时发事后提醒」、正文首句改为「刚才的回复踩了两条输出红线，补正一下，后面回复也避开：」，与 `src/export/ttsr.ts:8-10` 和 `src/session/ttsr-coordinator.ts:664-710` 的事后 `aside` 提醒机制保持一致。
+
+**2026-12-27 后续（`no-git-commit-without-explicit-request.md` 数据库误拦、`tool:eval` 序列化与纯注释空参边界）。** 在 `scope: [tool:bash, tool:eval]` 与本机 OMP `19.8.14` `interruptMode: always` 下，该规则连续暴露三类匹配边界：其一，通用 `\.commit\s*\(` 会把 SQLite 等数据库 `conn.commit()` 误拦为 Git 提交并中断重试；其二，`tool:eval` 传给匹配器的是 `JSON.stringify` 序列化后的字符串，代码中的双引号被转义为 `\"`，未放行 `\"` 与括号/索引接收对象时，`await (draft).commit("fix")`、`d.commit("fix")` 与 `await drafts["main"].commit("fix")` 均会漏判；其三，`await conn.commit(/* flush */)` 虽无实参，但注释开头的 `/` 会绕过 `[^)\s]` 排除而触发误拦。commit `f3e0464ca2` 收紧了第二条 `condition` 正则（兼容 `\"` 转义引号、括号或带转义引号索引的接收对象，并在判断实参前跳过空白与 `/* ... */`、`//`、`#` 注释），用 Bun JS 在原始代码字符串与 `JSON.stringify({ code, language })` 双负载下跑完 35 组正反用例（70/70 全部通过）；尚未在真实 OMP 进程里做 `LinearRegExp` 原生加载验证。
 
 ## See Also
 

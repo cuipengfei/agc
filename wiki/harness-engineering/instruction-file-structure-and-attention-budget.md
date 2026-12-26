@@ -1,8 +1,8 @@
 # 指令文件的结构审计：字节位置、跨文件冲突与拦截分流
 
-> Sources: 本机 `~/.claude/CLAUDE.md` 与 `~/.omp/agent/WATCHDOG.md` 的字节位置统计，2026-12-08; Lost in the Middle（`arXiv:2307.03172`）; IFScale（`arXiv:2507.11538`）; Chroma Context Rot; Anthropic Effective context engineering for AI agents、Equipping agents with Agent Skills、Demystifying evals for AI agents; Birgitta Böckeler, Harness engineering for coding agent users, 2026-04-02; Claude Code Docs（memory、debug-your-config）; 本机规则文件编码外置、@ 导入验证与 RuleRefactorLossAudit 两轮审查（commit `6422818`）, 2026-12-13; 本机会话记录与 coding-rules.md 报错及诊断日志条款增补, 2026-12-15; 全局规则体系重构、45 会话过密审计与人话改写（commit `b777186a61`）, 2026-12-24
-> Raw: [全局 CLAUDE.md 反模式审计、优先级重排与活人感改写](../../raw/harness-engineering/2026-12-08-claude-md-antipatterns-and-instruction-precedence.md); [WATCHDOG.md 体量压缩与发送路径闭合](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md); [Git 回滚与免责短语两条规则的正则与误报门禁](../../raw/omp-ttsr/2026-12-08-git-rollback-and-cya-rules.md); [全局 CLAUDE.md 与 WATCHDOG.md 编码规则外置、@ 导入实测与可读性审查](../../raw/harness-engineering/2026-12-13-claude-md-watchdog-split-and-at-import.md); [全局 coding-rules.md 补齐静默吞错与诊断日志条款](../../raw/harness-engineering/2026-12-15-coding-rules-error-and-logging-clauses.md); [全局规则体系重构、人话改写规律与 45 会话过密回复实测摘录](../../raw/harness-engineering/2026-12-24-rule-system-redesign-human-talk-and-density-audit.md)
-> Updated: 2026-12-24
+> Sources: 本机 `~/.claude/CLAUDE.md` 与 `~/.omp/agent/WATCHDOG.md` 的字节位置统计，2026-12-08; Lost in the Middle（`arXiv:2307.03172`）; IFScale（`arXiv:2507.11538`）; Chroma Context Rot; Anthropic Effective context engineering for AI agents、Equipping agents with Agent Skills、Demystifying evals for AI agents; Birgitta Böckeler, Harness engineering for coding agent users, 2026-04-02; Claude Code Docs（memory、debug-your-config）; 本机规则文件编码外置、@ 导入验证与 RuleRefactorLossAudit 两轮审查（commit `6422818`）, 2026-12-13; 本机会话记录与 coding-rules.md 报错及诊断日志条款增补, 2026-12-15; 全局规则体系重构、45 会话过密审计与人话改写（commit `b777186a61`）, 2026-12-24; 全局规则两轮去旧瘦身、词表分级与 GlobalRulesLLMJudgeV2 复审（commit `f3e0464ca2`）, 2026-12-27
+> Raw: [全局 CLAUDE.md 反模式审计、优先级重排与活人感改写](../../raw/harness-engineering/2026-12-08-claude-md-antipatterns-and-instruction-precedence.md); [WATCHDOG.md 体量压缩与发送路径闭合](../../raw/harness-engineering/2026-12-08-watchdog-compaction-and-send-path-closure.md); [Git 回滚与免责短语两条规则的正则与误报门禁](../../raw/omp-ttsr/2026-12-08-git-rollback-and-cya-rules.md); [全局 CLAUDE.md 与 WATCHDOG.md 编码规则外置、@ 导入实测与可读性审查](../../raw/harness-engineering/2026-12-13-claude-md-watchdog-split-and-at-import.md); [全局 coding-rules.md 补齐静默吞错与诊断日志条款](../../raw/harness-engineering/2026-12-15-coding-rules-error-and-logging-clauses.md); [全局规则体系重构、人话改写规律与 45 会话过密回复实测摘录](../../raw/harness-engineering/2026-12-24-rule-system-redesign-human-talk-and-density-audit.md); [全局规则两轮重构、词表分级方案 A 与 GlobalRulesLLMJudgeV2 复审实证摘录](../../raw/harness-engineering/2026-12-27-global-rules-overhaul-and-judge-v2-audit.md)
+> Updated: 2026-12-27
 
 ## 概述
 
@@ -99,8 +99,18 @@
 - **人话 6 规律与重构 5 原则**：参考 `https://github.com/Da1sypetals/AGENTS.md/blob/main/AGENTS.md` 提炼 6 条口语化写法（直接用「我/你」、举具体犯傻例子、一条讲透一件事、直给原因、去掉 `**四字标签**：` 加粗帽子、自然混用通用英文术语，不采纳其混乱排版与恐吓措辞）；再结合 7 条 Plannotator 批注提炼 5 条通用重构原则（逻辑动词准确、不用「换题」「凭空推」等截短动词、一节只管一类事、多角色准确指代并去掉「背锅」「拉住缰绳」等空洞比喻、只写增量信息不复述上下文已知背景）。
 - **验证边界**：`python3 -m unittest discover -s tests -q` 59 项全部通过，`./sync.py status` 无待同步项，7 份文件与本机来源逐字节一致；独立审查子代理 `PrinciplesRefactorReviewer` 确认跨文件章节名、导入、词表与 9 题覆盖对齐，并标明 `CLAUDE.md` 第 3 行重读条件由旧版 `HEAD`「提到 `CLAUDE.md` 或 `AGENTS.md` 即重读」收窄为「指出规则变动或怀疑背离时重读」；本次未跑真实模型文风抽测。
 
+## 十一、2026-12-27：两轮去旧瘦身、隔离复审与共性措辞清扫（commit `f3e0464ca2`）
+
+2026-12-26 至 2026-12-27 结合 [前沿模型的目标导向工作流与指令文件瘦身（2026-12 多源对照）](frontier-agent-workflow-and-instruction-pruning-2026-12.md)，对全局 6 份规则文件完成两轮去旧重构并同步提交（commit `f3e0464ca2`，含 OMP 提交提醒正则共 7 个文件，`135 insertions(+), 130 deletions(-)`）：
+
+- **常驻体量与跨宿主清洁度**：`claude/CLAUDE.md` 由 2026-12-24 的 82 行 / 10,149 bytes 降至 58 行 / 9,019 bytes（距 `agy` 24,000 bytes 上限余量 14,981 bytes），并彻底移除了 Claude Code 遗留的末尾 `@RTK.md` 与 `@MEMORY.md` 导入行，同时在 Turn 6 Plannotator 批注（`pn-4f9912`）下排除一切默认用户仍使用 Claude Code 的假设（`permissions.deny`、`/home/cpf/.claude/settings.json` 以及面向人类用户的 `/context`、`/doctor` 命令）。其余 5 份终版体量：`claude/coding-rules.md` 37 行 / 6,359 bytes、`claude/writing-style-reference.md` 133 行 / 9,341 bytes、`claude/workflow-rules.md` 55 行 / 4,734 bytes、`claude/style-eval-cases.md` 61 行 / 6,307 bytes、`omp/agent/WATCHDOG.md` 50 行 / 7,054 bytes。
+- **复合条款删常识防连带误伤**：第一轮精简时，删日志四级定义、删 Python 文件头与删 parser 条款分别连带删掉了高频热循环例外、多行脚本先写文件与需要的依赖直接用，主文件删改稿条文时手册第十一节也漏接「保住锋芒」。据此在 `claude/workflow-rules.md` 固化「规则去旧审计流程」：把条款归为四类（读代码配置可知 / 已过期或冲突 / 教写代码通用常识 / 个人习惯与不可逆底线），同一条同时含常识与个人习惯或例外时先保后者，绝不整行连带删掉，且静态文本判断与真实模型表现分开说。
+- **Staged vs Working Tree 隔离复审拦截两类压缩回归**：第二轮先仅对上轮 5 个文件执行 `git add` 留存 Before 基准，改完 6 份源文件并 `./pull.sh` 后，让 `GlobalRulesLLMJudgeV2` 严格只比较这 6 个文件的 git index 与未暂存工作树。第 1 轮复审揪出 2 处压缩引入的实质回归：`claude/CLAUDE.md:7` 误删「没拿到我明确点头就」导致已授权外部操作也被要求一律停手；`claude/workflow-rules.md:25` 写成「使用外部任务账本……时」把跨压缩长任务的强制记录弱化成可选。修补并同步考题第 6、8 题后，第 2 轮复核返回 `overall_correctness: correct`（confidence `0.97`、`findings: []`、9 题静态覆盖全过）。
+- **按共性规律清扫自造简称、比喻词与黑话**：Plannotator 批注 `pn-cb3b2a` 揪出 `claude/CLAUDE.md:13` 标题「与解冻」不知所云后，通读全部 6 份文件清净 12 类省略对象的简称、公众号比喻词以及与 `writing-style-reference.md` 第九节自相矛盾的黑话（如「问与做」「解冻」「换路」「抗盲从」「止损」「卡点」「外置账本」「反转条件」「单字避讳表」等），全文扫描确认除禁用反例列外全部清零，获 Plannotator `pn-13aa95` 批准。本轮全部复审均为静态文本核验，未跑真实模型文风抽测。
+
 ## See Also
 
+- [前沿模型的目标导向工作流与指令文件瘦身（2026-12 多源对照）](frontier-agent-workflow-and-instruction-pruning-2026-12.md) — 本轮去旧重构参考的四份 2026-12 外部来源对照
 - [Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册](agent-expression-coherence-and-claude-md-rules.md) — 被审计文件的内容构成与复刻路径
 - [watchdog-review-design](watchdog-review-design.md) — 审查规则的判级与发送门槛设计
 - [TTSR 规则可靠性与误报案例](../omp-ttsr/rule-design-and-false-positive-cases.md) — 下沉为规则时的漏报与门禁写法
