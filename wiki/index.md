@@ -256,6 +256,7 @@ Harness 的编辑格式、上下文载体与人类理解闭环。
 | [科研界的“龙骑士时代”与 25 位菲尔兹奖得主《严重错位》声明](harness-engineering/dragon-riders-and-math-ai-misalignment.md) | Antoine Tilloy 履历与 IHP 三例物理实测、RLVR 绕过人类语料瓶颈、25 位菲尔兹奖得主（含陶哲轩）2026-09-11《严重错位》声明三层含义（目标错位而非反 AI）与 Tilloy“纯素科学/短暂龙骑士时代”反驳 | 2026-12-14 |
 | [Home Repo 模式与 agc 仓库架构对照](harness-engineering/home-repo-pattern-and-agc-comparison.md) | Matt Pocock Home Repo 四块构成、20–40/400/上千仓规模分层、四步初始化 prompt 在 grilling 上叠加的三条工程护栏，以及对照 agc 单向脱敏备份与 CLAUDE.md 的架构取舍 | 2026-12-15 |
 | [Fowler Rishikesh 闭门会笔记：Agentic Engineering 的工程争议与小样本观察](harness-engineering/fowler-rishikesh-agentic-engineering-notes.md) | 安全刹车、沙漏形人才猜想、能力 vs 经验、生产实践与多条争议；补记软件工厂 = cp 稻草人辨析与 Git 追踪确定性产物 vs 运行时 LLM 临场拍板；摘录 Hyper-Agentic、UI 复杂化、Pangram 70%、整洁代码 31%/54% 与 search smuggling | 2026-12-22 |
+| [多 Agent 黑板交接、反编排论点与基础软件信任瓶颈](harness-engineering/blackboard-handover-and-verification-bottleneck.md) | 冯若航 2026-12-24/25 两文（弃用 Orca/T3 Code 退回原生三家、1→100 vs 100→110 两笔账、Mimus 多仓 Spec-Anchored 72 SPEC 共享黑板、@valyala 论战与 Theo SQLite 30%→80%、SILO 80% token 砸验证与 1/5 工时、EsMetrics 单机跑分 vs 生产信任鸿沟）对照经典黑板模式（HEARSAY-II / Nii 1986 / POSA1 1996，人工充当 Control 调度器）及 POSA1–POSA5 书目页数核验 | 2026-12-26 |
 
 
 ## grok2api
@@ -1026,9 +1027,10 @@ Apache 基金会（ASF）在 Rust 基础设施与 Agentic 时代的新项目、�
 
 ## database-storage
 
-数据库形态与访问模式选型、对象/块/文件存储底层盘与文件系统机制、POSIX 语义边界及云网盘存储架构。
+数据库形态与访问模式选型、对象/块/文件存储底层盘与文件系统机制、POSIX 语义边界、云网盘存储架构及 VictoriaMetrics/VictoriaStack 可观测性存储组合。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [数据库形态、访问模式与多存储同步边界](database-storage/database-shapes-and-access-patterns.md) | ByteByteGo（2026-12-24，含 7 图实读）以 access pattern 驱动的 10 种存储形态框架、代表产品与 DB-Engines 2026-12 对象/向量榜口径（InterSystems IRIS 2.22；Pinecone 9.10 专职第 1 / 多模前三为 Elasticsearch/OpenSearch/Couchbase）；反向索引、关系快照 vs 文档、3 副本 quorum、时序均值掩盖 80°C 尖峰、图多路径去重、80% recall@10 及双库 Transactional Outbox + 版本号防乱序机制 | 2026-12-25 |
 | [对象存储底层机制、POSIX 边界与消费级网盘架构](database-storage/object-storage-internals-posix-and-cloud-drives.md) | Blob（Azure Blob，Block/Append/Page Blob 与 512-byte 页）、Object（Amazon S3，3+ AZ 99.999999999% durability、1,000 键分页、last-writer-wins）与 Block（Amazon EBS）辨析；SMR 顺序追加、Ceph BlueStore 直管裸盘加 RocksDB（2.5%/4%/1%–2%）、Linux Zoned 现状（XFS 6.15 合入/7.2 转稳定且保留约 1% 常规区，ext4 仍需 dm-zoned）；POSIX 语义与 GCP HNS / Mountpoint for S3 边界；Google Drive（Colossus/Blob Storage 已证实，元数据选型未证实）与 Microsoft OneDrive（M365 SharePoint 官方 Azure SQL + Azure Blob + 逐块 AES 256-bit，个人版沿用范围未核实）架构边界 | 2026-12-25 |
+| [VictoriaMetrics、VictoriaStack 与可观测性常见组合](database-storage/victoriametrics-and-observability-stacks.md) | VictoriaMetrics 起源（2018-01 开发、2019-05-22 Apache-2.0 开源、命名由来未查明）与单机/三角色集群架构（insert/storage/select + vmauth）；Metrics/Logs/Traces 三支柱分工及 VictoriaLogs/VictoriaTraces；原生采集器按信号拆分（vmagent/vlagent/vtagent）与 OpenTelemetry Collector 统一单探针边界；四种生产搭配栈与官方扩展标称边界 | 2026-12-26 |

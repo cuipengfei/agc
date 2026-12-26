@@ -4846,3 +4846,22 @@
 - 写入 1 份新 `raw/`（`raw/proxy-ops/2026-12-26-gemini-agent-egress-split-and-clients6-suffix.md`）、更新 3 篇既有 `wiki/` 文章（主更新 `wiki/proxy-ops/domain-targeted-proxy-rules.md`，级联更新 `wiki/proxy-ops/wsl-mirrored-tun-stack-and-config-persistence.md` 与 `wiki/ai-coding-agents/gemini-web-reverse-proxy-ecosystem.md`）并同步 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `778 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`（0 条新增 suspect）。
 - 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/proxy-ops/domain-targeted-proxy-rules.md wiki/proxy-ops/wsl-mirrored-tun-stack-and-config-persistence.md wiki/ai-coding-agents/gemini-web-reverse-proxy-ecosystem.md`：`wsl-mirrored-tun-stack-and-config-persistence.md` 为 `0 fidelity suspect(s)`，`domain-targeted-proxy-rules.md`（`2026-10-26`、`2026-11-29`）与 `gemini-web-reverse-proxy-ecosystem.md`（`2026-04`、`2026-12-14`）仅余既往已有条目，合计 `0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 对 6 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（新建 `raw/` 全文及 5 个修改文件的新增段落经逐行核对不含明文凭据与运行标识；5 个修改文件的未改动旧段落未逐行人工通读）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，未提交 Git。
+
+## [2026-12-26] ingest | 多 Agent 黑板交接、反编排论点与基础软件信任瓶颈
+- Disposition: New; Update
+- Raw: raw/harness-engineering/2026-12-24-vonng-orca-overkill-and-pray-to-ai.md; raw/software-architecture/2026-12-26-blackboard-pattern-and-posa-series-bibliography.md
+- New: wiki/harness-engineering/blackboard-handover-and-verification-bottleneck.md
+- Updated: wiki/harness-engineering/documentation-and-cognitive-debt.md（仅补 See Also）; wiki/agent-development-environments/herdr-orca-multica-comparison.md（仅补 See Also）; wiki/software-architecture/system-design-vs-software-architecture.md（仅补 See Also）
+- 边界与核验：POSA3 出版时间按 Wiley 与 O'Reilly 官方口径记 2004 年 6 月并留存 Schmidt 个人页旧记 2003 差异；POSA2 页数并列 O'Reilly 666 页、ACCU 精装正文 633 页与 Wiley 2013 重排电子版 450 页；冯若航两文观点、SILO 自报 80% 验证 token / 1/5 工时与 EsMetrics 单方自测跑分均已标明证据口径。
+
+## [2026-12-26] ingest | VictoriaMetrics、VictoriaStack 与可观测性常见组合
+- Disposition: New; Update
+- Raw: raw/database-storage/2026-12-26-victoriametrics-and-victoriastack-observability.md
+- New: wiki/database-storage/victoriametrics-and-observability-stacks.md
+- Updated: wiki/database-storage/database-shapes-and-access-patterns.md（仅补 See Also）
+- 边界与核验：直读 `docs.victoriametrics.com/victoriastack/`、`quick-start/` 与 `victoriametrics/faq/` 确认原生采集器按信号独立（`vmagent` 仅收指标、`vlagent` 收日志、`vtagent` 收 trace；单探针三信号走 OpenTelemetry Collector）；扩展上限与 x15 压缩比标注为官方标称；「Victoria」命名由来未查到明确官方出处，记为未知。
+
+## [2026-12-26] lint | 778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 3 份新 `raw/`（`raw/harness-engineering/2026-12-24-vonng-orca-overkill-and-pray-to-ai.md`、`raw/software-architecture/2026-12-26-blackboard-pattern-and-posa-series-bibliography.md`、`raw/database-storage/2026-12-26-victoriametrics-and-victoriastack-observability.md`）、新建 2 篇 `wiki/` 文章（`wiki/harness-engineering/blackboard-handover-and-verification-bottleneck.md`、`wiki/database-storage/victoriametrics-and-observability-stacks.md`）、为 4 篇既有文章补充 `See Also`（`documentation-and-cognitive-debt.md`、`herdr-orca-multica-comparison.md`、`system-design-vs-software-architecture.md`、`database-shapes-and-access-patterns.md`）并同步 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `778 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`（0 条新增 suspect）。
+- 定向运行 `python3 tools/wiki-check/check_evidence.py .` 检查 6 篇新建与触及文章：2 篇新文章及 3 篇 `See Also` 触及文章均为 `0 fidelity suspect(s)`，`wiki/harness-engineering/documentation-and-cognitive-debt.md` 仅余既往已有 2 条（`2026-12-03`、`2026-12-12`），合计 `0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 对 11 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（5 份新建文件全文及 6 份修改文件的新增段落经逐行核对不含明文凭据与运行标识；6 份修改文件的未改动旧段落未逐行人工通读）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，未提交 Git。

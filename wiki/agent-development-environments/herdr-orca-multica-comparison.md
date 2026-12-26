@@ -66,3 +66,4 @@ HumanLayer 与 Multica 同属多机 daemon 加数据库同步的协作平台层�
 - [Herdr App、herdr-core 与手机](../herdr-plannotator/herdr-app-core-mobile.md)
 - [AI Software Factory 概念与真工厂短名单](../software-factory/ai-software-factory-landscape.md)
 - [HumanLayer 协作工作台：多机 daemon 与 WSL2 试用](humanlayer-collaboration-workspace.md)
+- [多 Agent 黑板交接、反编排论点与基础软件信任瓶颈](../harness-engineering/blackboard-handover-and-verification-bottleneck.md) — 多仓库基础设施场景下弃用 Orca/T3 Code、退回原生 CLI 加共享文档黑板的反方视角

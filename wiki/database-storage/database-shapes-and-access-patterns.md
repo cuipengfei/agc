@@ -80,3 +80,4 @@ ByteByteGo 原文有意隐去具体商业或开源品牌（仅在末张配图使
 
 - [对象存储底层机制、POSIX 边界与消费级网盘架构](object-storage-internals-posix-and-cloud-drives.md)
 - [System Design 与 Software Architecture 的界线及代表流派](../software-architecture/system-design-vs-software-architecture.md)
+- [VictoriaMetrics、VictoriaStack 与可观测性常见组合](victoriametrics-and-observability-stacks.md) — 时序数据库 VictoriaMetrics 与指标/日志/链路三支柱组合及采集器分工
