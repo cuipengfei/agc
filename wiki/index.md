@@ -355,7 +355,7 @@ OMP 配置项的源码级行为边界。
 |---------|---------|---------|
 | [OMP 快捷键与 `@` 引用面](omp-config/keybindings-and-mentions.md) | 快捷键 102 项分 `app.*` 68 与 `tui.*` 34，16 项默认未绑键；`keybindings.json` 三态与只读探测；`@` 引用 9 项：7 个 scope 加 `@browser`/`@computer` 两个 prelude 与其关联开关 | 2026-12-13 |
 | [OMP Compaction Model 与 Thinking Level](omp-config/compaction-model.md) | compactionModel 只换压的人，thinking effort 继承自 session thinkingLevel | 2026-09-09 |
-| [OMP Compaction 阈值解析机制](omp-config/compaction-threshold.md) | 阈值基数只有 contextWindow（固定值/百分比/reserve 三模式，默认 -1 走 reserve = max(15%, 16384)）；maxTokens 不参与阈值，只做摘要输出预算 | 2026-10-01 |
+| [OMP Compaction 阈值解析机制](omp-config/compaction-threshold.md) | 阈值基数只有 contextWindow（固定值/百分比/reserve 三模式，默认 -1 走 reserve = max(15%, 16384)）；maxTokens 不参与阈值，只做摘要输出预算；2026-12-27 补第二例同类教训：自定义 provider 未声明 contextWindow/maxTokens 时默认回退 128000/16384（aws-quick2api 真实上游窗口 1,000,000 被误判压缩） | 2026-12-27 |
 | [OMP Snapcompact 机制](omp-config/snapcompact-mechanics.md) | 无 LLM 位图帧归档：帧=PNG 物理形态、面积计费为何省 token、帧预算表（未知 provider 兜底 5）、methodOrder 偏好链语义、detail:"original" 链与我们 c8787 显式降级；19.0.1 起模型级 snapcompactShape 与形状优先级 | 2026-11-23 |
 | [OMP Compaction Methods & History URI Tool Support](omp-config/compaction-methods-and-history-uri.md) | 五种压缩方法（remote/snapcompact/handoff/shake/soft）的 fallback chain、soft vs handoff 的 LLM 调用差异、实验性 rollover 机制、history://current/full 支持 read/grep/find（需 experimentalContextManagement=true）；实验 rollover 还要求四项工具都在生效工具表面，Vibe mode 收缩工具表面；换窗前有 clamp(12.5% × 阈值, 8,192, 32,000) 的前瞻带宽，裁剪保护 16,000 tokens 尾部与 8,000 tokens 后缀、整段刷写等 90 分钟空闲；2026-11-21 补 v19.0.1 运行时取证：实验路径直接 return，日志 methods 字段为配置顺序；2026-12-06 补 19.4.6 起 remote 压缩首次失败立即切换 methodOrder 下一种；2026-12-08 补 `19.4.9` GPT-6.2 Sol/Azure/Codex/OpenAI remote 压缩复用 prompt cache 修复；2026-12-13 补 19.6.0 Shake 配对折叠与即时切模型延迟压缩；2026-12-20 补 19.8.6 handoff 后台 snapshot 复用热缓存、超窗直报与手动带文字 /compact 跳过 rollover/shake/handoff 直达 soft；2026-12-24 补 v19.8.13 将默认 methodOrder 中 handoff 调至 snapcompact 之前（unannounced） | 2026-12-24 |
 | [OMP Managed Skills 生命周期](omp-config/managed-skills.md) | 写入路径、删除路径、没有自动清理；createIf 门槛（autolearn.enabled 默认 false）、参数校验、Auto-Learn 系统提示注入出处；本机目录布局实测（无 ~/.omp/agent/skills，用户级 skills 在 ~/.agents/skills）；捕获回合由分离 agent 执行、产物三类（含无产物）；与技能简介压缩流程分开 | 2026-11-24 |
@@ -461,6 +461,17 @@ Kimi Claw 专用网关（agent-gw.kimi.com）的模型目录、会员档位与 e
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [Kimi Claw 专用网关](kimi-claw/gateway-overview.md) | agent-gw.kimi.com 三模型目录（K3.1 Pro/K3/K2.8 Preview）、L/XL 上下文档位与 256K 客户端取值、会员 1M 门槛、k3-agent 身份证据与已知问题 | 2026-11-18 |
+
+## aws-quick2api
+
+AWS Quick（原 Amazon Quick）的本机反向工程 API 网关 aws-quick2api：部署、模型路由实测、task_stream 首字延迟、路由标注注入机制与 native outpost 工具桥接。
+
+| Article | Summary | Updated |
+| --- | --- | --- |
+| [aws-quick2api 本机部署与模型路由实测](aws-quick2api/deployment-and-model-routing.md) | 本机部署形态；4 档模型实测路由（均落到 haiku-5-5/sonnet-5，quick-advanced 403）；隔离出口对照实验排除 IP 地区因素；服务端路由收紧的社区旁证；OMP 侧 contextWindow/maxTokens 未声明时默认回退 128000/16384 的接入事故 | 2026-12-27 |
+| [quick-opus55 首字延迟与批量吐出现象](aws-quick2api/task-stream-ttft-batching.md) | task_stream 通道首包慢、批量吐出的实测时间轴；已核实的网关侧无缓冲证据与未坐实的上游归因推断；配对计时方法论缺口 | 2026-12-27 |
+| [SHOW_ROUTED_MODEL_IN_THINKING：思考块首行路由标注注入机制](aws-quick2api/routed-header-injection-mechanism.md) | 网关主动注入的路由标注行机制；routed=/routed≈/actual_routed= 三态；三档开关与切换方式 | 2026-12-27 |
+| [native outpost client_tools 工具桥接](aws-quick2api/native-outpost-client-tools-bridge.md) | putOutpost/mcp__client_tools/preload_skills 机制；按数量不按前缀过滤的边界；本机 trace 对照（18 工具 vs 含第三方 MCP 的 35 工具） | 2026-12-27 |
 
 ## omp-background-agents
 
@@ -707,6 +718,7 @@ Tern 终端、Web 客户端、插件架构、设置存储与维护工具。
 | [域名定向代理规则：把指定域名固定到代理组](proxy-ops/domain-targeted-proxy-rules.md) | 前置域名规则、组名与节点名、controller 核对；Antigravity 后端和共享认证域名的分流范围；规则命中与出口合规分开验证；七域名规则从节点名迁移到 url-test 组名的实测案例；2026-11-29 该组更名 agy、filter 改为显式节点清单；2026-12-02 补同服务跨组的 17 域名分流观察与加规则后恢复的记录；2026-12-09 补 AI Studio 9 个域名改走 agy 与 💬AI代理 组注入；2026-12-26 补 Gemini `/agent` 地区拦截诊断（1060/UKZucZ、聚焦输入预热 `geminiweb-pa.clients6.google.com`）、`DOMAIN` 改 `DOMAIN-SUFFIX` 覆盖 `*.clients6.google.com` 与追加 7 条规则、22+3 域名 TUN 实测及 DNS/Chrome Variations 观察 | 2026-12-26 |
 | [地区自动选线与测速判定：url-test 组的实测行为](proxy-ops/regional-url-test-auto-fallback.md) | url-test 组配置面（include-all-proxies+filter、interval/tolerance/max-failed-times）、选点与双路径回退（定时测速判失效 + 建连 3 次失败补测）、切换只影响新连接；测速地址决定候选集，17 节点 GitHub/gstatic 双地址实测（9 双通、2 仅 gstatic、6 双失败）；Clash Verge Rev 脚本加组、规则改组名、controller 热加载与 GUI 15 秒刷新；2026-11-29 补显式节点清单圈定与「延迟不代表服务端接受」；补 mihomo 5 秒拨号超时关闭 TUN 机制与 agy 组 tolerance 100 / max-failed-times 1 调优；2026-12-06 补 Copilot 组 tolerance 120 与 fallback 组 | 2026-12-06 |
 | [WSL mirrored 模式下的 TUN 栈与 Clash Verge Rev 配置持久化](proxy-ops/wsl-mirrored-tun-stack-and-config-persistence.md) | WSL mirrored 下 Mihomo 网卡镜像为 eth0、进程无需代理变量即走 TUN；TUN 与环境变量代理取舍；system/gvisor/mixed 三种栈；Merge 文件的 tun.stack 被应用设置覆盖、需在界面改；Copilot 组 tolerance 120 与 fallback 需被主组选中；改栈前后 curl 数字与证据边界；2026-12-26 补 `PUT /configs` 的 `SAFE_PATHS` 限制（HTTP 400）、WSL 访问 `ProgramData` 返回 `Permission denied`、`payload` 热重载（HTTP 204）仅更新内存与 GUI 重新应用同步边界 | 2026-12-26 |
+| [AWS Quick 自身域名的 Clash 出口定向](proxy-ops/aws-quick-domain-routing-for-us-access.md) | 为本机 aws-quick2api 网关的 4 个 AWS Quick 自身域名新增规则定向到美国 agy 组；校验/热重载/实测 TLS 直连流程；GUI 重新应用持久化待办 | 2026-12-27 |
 
 ## llm-proxy-sse
 

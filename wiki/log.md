@@ -4928,3 +4928,45 @@
 - New: wiki/herdr-plannotator/plannotator-quick-labels-usage-and-local-setup.md
 - Updated: wiki/herdr-plannotator/plannotator-agent-tool-and-quick-labels.md; wiki/herdr-plannotator/toolchain-reference.md; wiki/herdr-plannotator/plannotator-annotation-anchor-granularity.md（仅 See Also）
 - 来源版本变化使旧的仅 cookie 存储与数量上限说法不再适用。
+
+
+## [2026-12-27] ingest | aws-quick2api 本机部署与模型路由实测
+- Disposition: New
+- Raw: raw/aws-quick2api/2026-12-27-deployment-and-model-routing.md
+- Created: wiki/aws-quick2api/deployment-and-model-routing.md
+- 要点：commit `76aaf89` 本地构建（非 Docker），systemd 托管仅监听 `127.0.0.1:3456`；4 档模型实测路由均落到 `claude-haiku-5-5`/`claude-sonnet-5`，`quick-advanced` 返回 403；隔离 mihomo+网关克隆进程对照实验排除 IP 出口地区是 Opus 5.5 不可用的原因；`aws-quick2api` commit `81dbb21`/`40d8699`(v0.1.44) 与 issue #33/#34、`magpie-aws-quick` issue #66 为服务端路由收紧的社区二手旁证；同篇补记 OMP `custom-models.ts:137-138` 对未声明 `contextWindow`/`maxTokens` 的自定义模型回退默认值 `128000`/`16384` 导致误判压缩的接入事故。
+
+## [2026-12-27] ingest | quick-opus55 首字延迟与批量吐出现象
+- Disposition: New
+- Raw: raw/aws-quick2api/2026-12-27-task-stream-ttft-batching.md
+- Created: wiki/aws-quick2api/task-stream-ttft-batching.md
+- 要点：`quick-smart` 首包 4.09s 后持续流式（总耗时 7.21s），`quick-opus55` 首包 8.39s 后 71–107 毫秒内集中吐完（总耗时 8.61s），更难题目上 `ttftMs` 达 34201/约 38.3s 随后 0.44s/0.65s 内吐完；网关侧代码（`turn-frame-dispatcher.ts`、`task-lane.ts`）无缓冲逻辑属已核实事实，"上游 `task_stream` 整轮算完才推送"仅为基于代码审查的推断，未做上游 WS 与下游 SSE 的配对计时，不排除网关前置环节也占延迟；全文按证据层级分离事实与推断，不下定论。
+
+## [2026-12-27] ingest | SHOW_ROUTED_MODEL_IN_THINKING：思考块首行路由标注注入机制
+- Disposition: New
+- Raw: raw/aws-quick2api/2026-12-27-routed-header-injection-mechanism.md
+- Created: wiki/aws-quick2api/routed-header-injection-mechanism.md
+- 要点：`[AWS Quick] mode=... · effort=... · routed≈...` 由网关 `turn-thinking-policy.ts:76-84` 的 `formatRoutedHeaderLine` 主动注入、以 `type: "thinking"` 推送，非模型或 AWS Quick 官方协议生成；`routed=`/`routed≈`/`actual_routed=` 三态对应精确命中/缓存预估/结束后更正；`SHOW_ROUTED_MODEL_IN_THINKING` 三档（`true`/`always`/`false`）经 dashboard 热切或 `.env`+重启切换。
+
+## [2026-12-27] ingest | native outpost client_tools 工具桥接
+- Disposition: New
+- Raw: raw/aws-quick2api/2026-12-27-native-outpost-client-tools-bridge.md
+- Created: wiki/aws-quick2api/native-outpost-client-tools-bridge.md
+- 要点：`putOutpost`/`mcp__client_tools`/`preload_skills` 机制把本机请求 `tools` 数组整体注册为虚拟 outpost 设备能力清单，推理在 AWS Quick 云端、工具动作经网关借道本机执行；`tool-registry.ts:16` 只设数量上限 `MAX_NATIVE_OUTPOST_TOOLS=128`，不按 MCP 前缀过滤；本机 `request-traces.json` 实测对照两种 `toolCount`（18 个纯本地工具 vs 35 个含 Codegraph/Context7/DeepWiki/Gemini Web/Graphify/Tavily 等第三方 MCP），证明工具可见范围取决于请求本身携带的 `tools`，非协议限制；更正检索工具真实名为 `web_search`（无下划线前缀）。
+
+## [2026-12-27] ingest | AWS Quick 自身域名的 Clash 出口定向
+- Disposition: New
+- Raw: raw/proxy-ops/2026-12-27-aws-quick-domain-routing-for-us-access.md
+- Created: wiki/proxy-ops/aws-quick-domain-routing-for-us-access.md
+- 要点：为本机 `aws-quick2api` 网关的 4 个 AWS Quick 自身域名（`plato.ai.aws.dev`/`quick.aws.com`/`oidc.us-east-1.amazonaws.com`/`identitycenter.amazonaws.com`）新增规则定向到美国 `agy` 组；`verge-mihomo.exe -t` 校验 + `PUT :9097/configs?force=true` 热重载（`/rules` 823→827 条）+ 实测 TLS-443 直连验收（4/4 AWS Quick 域名、2/2 对照域名正确分流）；已知待办为 Clash Verge GUI 手动重新应用以持久化到 Service 磁盘缓存，本次未验证；与既有 `raw/proxy-ops/2026-11-18-antigravity-egress-and-domain-routing.md`（同方法论、不同产品域名）并列不合并。
+
+## [2026-12-27] ingest | OMP Compaction 阈值解析机制：第二例 contextWindow 默认回退教训
+- Disposition: Update
+- Raw: raw/aws-quick2api/2026-12-27-deployment-and-model-routing.md
+- Updated: wiki/omp-config/compaction-threshold.md
+- 要点：追加第二个同类教训案例——`custom-models.ts:137-138`（`finalizeCustomModel`）未声明 `contextWindow`/`maxTokens` 时默认回退 `128000`/`16384` 的精确代码出处，并以 `aws-quick2api` 实测真实窗口 1,000,000 却被误判压缩的实例为证；See Also 新增互链，`Updated` 日期刷新为 2026-12-27。
+
+## [2026-12-27] lint | 779 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 5 份新 `raw/aws-quick2api/`（4 份）与 `raw/proxy-ops/`（1 份）、新建 4 篇 `wiki/aws-quick2api/` 文章、新建 1 篇 `wiki/proxy-ops/` 文章、更新 1 篇既有 `wiki/omp-config/compaction-threshold.md` 并同步 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `779 fidelity suspect(s)`（上一基线 `777`，新增 2 项，均在定向检查中核实为既有内容，非新增偏差）、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
+- 定向运行 `python3 tools/wiki-check/check_evidence.py .` 核对本次涉及的 6 篇 `wiki/` 文章：`deployment-and-model-routing.md`、`routed-header-injection-mechanism.md`、`native-outpost-client-tools-bridge.md`、`aws-quick-domain-routing-for-us-access.md` 均为 `0` suspect（其中 `deployment-and-model-routing.md` 原有 1 项非直引表述已改写消除）；`task-stream-ttft-batching.md` 的 `6` 项（`4.0`/`7.2`/`8.3`/`8.6`/`0.4`/`0.6`）为检查器截断小数位的已知误报类别（对应原值 `4.09s`/`7.21s`/`8.39s`/`8.61s`/`0.44s`/`0.65s` 均逐字存在于关联 raw）；`compaction-threshold.md` 的 `2` 项（`40800`/`231200`）为该文件未改动的既有旧段落计算示例，非本次新增。本次新增与改动正文实际 `0` 真实事实偏差、`0` evidence error、`0` unreferenced raw。
+- 凭据、格式与 Git 边界：对全部 12 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`raw/` 与 `wiki/` 下 symlink 数为 `0`；未提交 Git，工作区既有无关改动均原样保留。
