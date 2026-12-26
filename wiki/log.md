@@ -4921,3 +4921,10 @@
 - 写入 4 份新 `raw/`（`raw/harness-engineering/2026-12-26-boris-cherny-12-tips-lydia-blog-and-wechat-articles.md`、`raw/harness-engineering/2026-12-27-global-rules-overhaul-and-judge-v2-audit.md`、`raw/omp-ttsr/2026-12-27-no-git-commit-eval-regex-and-comment-fix.md`、`raw/omp-tools/2026-12-27-selective-commit-shared-index-left-as-is.md`）、新建 1 篇 `wiki/` 文章（`wiki/harness-engineering/frontier-agent-workflow-and-instruction-pruning-2026-12.md`）、增量更新 6 篇既有 `wiki/` 文章并同步 `wiki/index.md`、`wiki/log.md` 后运行 `bash tools/wiki-check/check.sh`：全库 `777 fidelity suspect(s)`、`0 evidence error(s)`、`0 unreferenced raw file(s)`（0 条新增 suspect）。
 - 定向运行 `python3 tools/wiki-check/check_evidence.py .` 检查 7 篇新建与更新文章：新建文及 `instruction-file-structure-and-attention-budget.md`、`rule-design-and-false-positive-cases.md`、`xd-protocol-and-selective-commit-journal.md`、`global-rules-loading.md` 均为 `0 fidelity suspect(s)`，`agent-expression-coherence-and-claude-md-rules.md`（`2026-12-16`）与 `watchdog-review-design.md`（`2026-11-22`、`2026-12-16`）仅余既往已有条目，合计 `0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 对 13 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`（5 份新建文件全文及 8 份修改文件的新增部分经逐行核对不含明文凭据与运行标识；8 份修改文件的未改动旧内容未逐行人工通读）；`git diff --check -- raw wiki` 无输出，`raw/` 与 `wiki/` 下 symlink 数为 `0`，未提交 Git。
+
+## [2026-12-27] ingest | Plannotator Quick Labels 机制与中文定制
+- Disposition: New; Update
+- Raw: raw/herdr-plannotator/2026-12-27-plannotator-0-29-56-quick-labels-config-usage-and-localization.md
+- New: wiki/herdr-plannotator/plannotator-quick-labels-usage-and-local-setup.md
+- Updated: wiki/herdr-plannotator/plannotator-agent-tool-and-quick-labels.md; wiki/herdr-plannotator/toolchain-reference.md; wiki/herdr-plannotator/plannotator-annotation-anchor-granularity.md（仅 See Also）
+- 来源版本变化使旧的仅 cookie 存储与数量上限说法不再适用。

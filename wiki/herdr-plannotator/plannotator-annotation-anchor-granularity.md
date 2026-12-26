@@ -41,3 +41,4 @@
 
 - [Plannotator 能标注哪些面](plannotator-annotatable-surfaces.md)
 - [Plannotator OMP 插件运行机制](plannotator-omp-plugin-mechanism.md)
+- [Plannotator Quick Labels 使用统计与本机中文定制](plannotator-quick-labels-usage-and-local-setup.md)
