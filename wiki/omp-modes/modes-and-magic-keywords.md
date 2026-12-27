@@ -1,8 +1,8 @@
 # OMP 工作模式与 Magic Keywords
 
-> Sources: [OMP Vibe Mode 官方文档](../../raw/omp-modes/2026-08-26-omp-vibe-mode.md); [OMP Magic Keywords 官方文档](../../raw/omp-modes/2026-08-26-omp-magic-keywords.md); [OMP Vibe vs Task 对比分析](../../raw/omp-modes/2026-08-26-vibe-vs-task-comparison.md); [OMP 工作模式总览](../../raw/omp-modes/2026-08-26-omp-modes-overview.md); OMP 源码 d49918fab2; oh-my-pi 官方文档与源码，2026-10-10; workflowz 运行时源码与实测，2026-10-27; 本机 OMP 19.6.0 `MAGIC_KEYWORDS` 抽取与 5 词核对, 2026-12-13
-> Raw: [OMP Vibe Mode 官方文档](../../raw/omp-modes/2026-08-26-omp-vibe-mode.md); [OMP Magic Keywords 官方文档](../../raw/omp-modes/2026-08-26-omp-magic-keywords.md); [OMP Vibe vs Task 对比分析](../../raw/omp-modes/2026-08-26-vibe-vs-task-comparison.md); [OMP 工作模式总览](../../raw/omp-modes/2026-08-26-omp-modes-overview.md); [OMP Workflowz DAG 修正](../../raw/omp-modes/2026-09-09-workflowz-dag-correction.md); [Magic Keywords jevify](../../raw/omp-modes/2026-09-21-magic-keywords-jevify.md); [OMP Magic Keywords 与 Vibe Mode 官方文档/源码摘录](../../raw/omp-modes/2026-10-10-magic-keywords-vibe-official-docs.md); [workflowz 运行时与生命周期源码摘录](../../raw/omp-modes/2026-10-27-workflowz-runtime-source-excerpts.md); [workflowz 五项池实测](../../raw/omp-modes/2026-10-27-workflowz-live-pool-run.md); [Vibe fast/good 模型映射](../../raw/omp-modes/2026-11-02-vibe-fast-good-model-mapping.md); [各模式系统指令对照](../../raw/omp-modes/2026-11-02-mode-system-instructions.md); [OMP 19.6.0 七面交互清单实际抽取](../../raw/omp-config/2026-12-13-omp-interaction-surfaces-inventory.md)
-> Updated: 2026-12-13
+> Sources: [OMP Vibe Mode 官方文档](../../raw/omp-modes/2026-08-26-omp-vibe-mode.md); [OMP Magic Keywords 官方文档](../../raw/omp-modes/2026-08-26-omp-magic-keywords.md); [OMP Vibe vs Task 对比分析](../../raw/omp-modes/2026-08-26-vibe-vs-task-comparison.md); [OMP 工作模式总览](../../raw/omp-modes/2026-08-26-omp-modes-overview.md); OMP 源码 d49918fab2; oh-my-pi 官方文档与源码，2026-10-10; workflowz 运行时源码与实测，2026-10-27; 本机 OMP 19.6.0 `MAGIC_KEYWORDS` 抽取与 5 词核对, 2026-12-13; 本机 OMP 19.8.14 源码、cfg:// 与 vibe_spawn 冒烟取证, 2026-12-27
+> Raw: [OMP Vibe Mode 官方文档](../../raw/omp-modes/2026-08-26-omp-vibe-mode.md); [OMP Magic Keywords 官方文档](../../raw/omp-modes/2026-08-26-omp-magic-keywords.md); [OMP Vibe vs Task 对比分析](../../raw/omp-modes/2026-08-26-vibe-vs-task-comparison.md); [OMP 工作模式总览](../../raw/omp-modes/2026-08-26-omp-modes-overview.md); [OMP Workflowz DAG 修正](../../raw/omp-modes/2026-09-09-workflowz-dag-correction.md); [Magic Keywords jevify](../../raw/omp-modes/2026-09-21-magic-keywords-jevify.md); [OMP Magic Keywords 与 Vibe Mode 官方文档/源码摘录](../../raw/omp-modes/2026-10-10-magic-keywords-vibe-official-docs.md); [workflowz 运行时与生命周期源码摘录](../../raw/omp-modes/2026-10-27-workflowz-runtime-source-excerpts.md); [workflowz 五项池实测](../../raw/omp-modes/2026-10-27-workflowz-live-pool-run.md); [Vibe fast/good 模型映射](../../raw/omp-modes/2026-11-02-vibe-fast-good-model-mapping.md); [各模式系统指令对照](../../raw/omp-modes/2026-11-02-mode-system-instructions.md); [OMP 19.6.0 七面交互清单实际抽取](../../raw/omp-config/2026-12-13-omp-interaction-surfaces-inventory.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md)
+> Updated: 2026-12-27
 
 ## 工作流模式
 
@@ -57,6 +57,16 @@ Plan、Goal、Vibe 互斥；官方明确 Vibe 与 active 及 paused 的 plan/goa
 ### Vibe 的 fast/good 模型映射边界
 
 `src/vibe/runtime.ts:68-71` 固定映射 `fast`→`sonic`、`good`→`task`。`agentModelOverrides` 按 agent 名生效，Vibe 与普通 task 调用共享同一套 override。无法只改 Vibe 不改普通 task。当前 OMP 没有 Vibe 专用的模型覆盖机制。
+
+在 OMP `19.8.14` 源码中，`vibe/runtime.ts:71-74` 与 `vibe/runtime.ts:367-385` 通过 `resolveAgentModelSelection` 读取 `task.agentModelOverrides[agentName]`；`config/model-resolver.ts:1523-1555` 的解析优先级为 `requestModel > settingsOverride (task.agentModelOverrides) > agentModel > parent/default fallback`。内置 `sonic`（`task/agents.ts:64-72`）默认为 `model: "@smol"`、`thinkingLevel: Effort.Medium`；子代理推理档位（`task/executor.ts:5984-5990`）按父会话 thinking `off` > per-call `:level` > 调用方 `effort` > 解析后 selector 显式 `:level` > agent 默认 `thinkingLevel` > pattern 推导档位生效，并受 `spawnEffortCeiling` 封顶。
+
+只覆写 `task.agentModelOverrides.sonic` 可将 Vibe `fast` 与默认回退 `@smol` 的 Magic Edit（`edit/settings.ts:61-72`、`edit/magic.ts:346-352`）解耦。其精确作用面与边界如下：
+
+- **会一起生效的三处**：Vibe `fast` worker、未显式传单次 `model` 的 `task(agent="sonic")`，以及 agentic `commit` 的文件分析子代理（`commit/agentic/tools/analyze-file.ts:85-90` 派发 `agent: "sonic"` 且未传 `model`）。
+- **不受影响**：`omp cleanse` 在 `cleanse/agent.ts:162-174` 虽派发 `sonic`，但同时传入宿主级 `model: modelSelector`（`cleanse/index.ts:19, 59` 默认 `"@smol"` 或 `--model`），在 `task/structured-subagent.ts:597-604` 填入 `requestModel`，优先级高于 `task.agentModelOverrides`。
+- **冲突与角色链边界**：对已配置 `task.agentModelOverrides` 的 agent 再由 `task` 工具传入单次 `model`，会在 `task/structured-subagent.ts:419-423` 被预检拒绝（Vibe 的 `vibe_spawn` 不传单次 `model`，不触碰该限制）。直写具体模型 ID 时解析出的 `modelRole` 为 `undefined`（`vibe/runtime.ts:374-384`、`task/structured-subagent.ts:605-610`），不命中按角色名索引的 `retry.fallbackChains`；写 `@task` 等角色别名则保留角色名并随对应角色联动。OMP TUI `/agents`（`modes/agents-hub-deps.ts:128-140`）与 `cfg://task/agentModelOverrides/save` 均按单键合并保存，不会冲掉其他 agent 条目。
+- **Vibe `good` 与 `task.agentPrewalkAuto` 继承**：`vibe/runtime.ts:1413, 1474-1487` 首轮调用 `runSubprocess`（`keepAlive: true`，未设 `restrictToolNames: true`），后续 `vibe_send` 走 `runSubagentFollowUpTurn`。当 `task.agentPrewalkAuto` 包含 `task` 且满足 `canPrewalk && !restrictToolNames`（`task/executor.ts:6058-6105`）时，首轮由 `judgeSubagentAutoPrewalk` 决定是否武装 prewalk；一旦首次编辑触发切换，后续 `vibe_send` 经 warm revive 读取 `getSessionLocalModelChange()`（`task/executor.ts:5402-5434`）会延续切换后的模型。
+- **本机 2026-12-27 配置与启动冒烟**：`/home/cpf/.omp/agent/config.yml:644-646` 已设为 `task: "@architect"`、`sonic: copilot-api/gpt-6.2-sol:high`，`modelRoles.smol` 维持 `copilot-api/gpt-6.1-terra:low`、`edit.magic.model` 维持 `null`、`task.agentPrewalkAuto` 含 `task: "@task"`（不含 `sonic`）。零工具调用冒烟中，`smoke-fast`（`fast`）实际运行 `copilot-api/gpt-6.2-sol:high`（`4.7s`，`0` 次工具调用），`smoke-good`（`good`）实际运行 `copilot-api/gpt-6.1-sol:high`（`9.8s`，`0` 次工具调用）。Magic Edit 编辑、`cleanse`/`commit` 与 `good` 写文件触发 prewalk 切换均尚未实测。
 
 ## Vibe 的 fast/good 与 persistent
 
@@ -159,3 +169,5 @@ Vibe 父 session 没有普通 `task`/`eval`，因此 `orchestrate`/`workflowz` �
 - [OMP Prewalk：规划后切换模型](../omp-prewalk/prewalk.md) — `/prewalk` 的触发门槛、模型交接与生命周期细节。
 - [OMP TTSR 与 /omfg：流式行为护栏](../omp-ttsr/ttsr-and-omfg.md) — 与 magic keywords 对照的规则匹配、提示注入与流式中断机制。
 - [workflowz 运行机制与生命周期](workflowz-runtime-and-lifecycle.md) — 池与批次、配置项、notice 生命周期和匹配边界。
+- [OMP @smol 角色：直接使用、后级回退与本机模型](../omp-config/smol-role-consumers.md) — @smol 直接消费方、后级回退与 sonic 局部解耦边界。
+- [Magic Edit：主模型描述、辅助模型修改](../omp-tools/magic-edit.md) — edit.magic.model 解析、推理开关与 @smol 回退语义。

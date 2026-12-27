@@ -1,14 +1,16 @@
 # Magic Edit：主模型描述、辅助模型修改
 
-> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与工具提示词, 2026-11-23; 本机配置读取与临时文件实测, 2026-11-23; can1357/oh-my-pi Magic Edit 三次实现提交与 Can Bölük Hashline 博客, 2026-11-20 至 2026-11-23; 本机 model_usage 十二轮轨迹, 2026-11-23; 本机 19.5.0 源码与 release notes, 2026-12-11
-> Raw: [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md); [Magic Edit 实现演进与真实十二轮轨迹](../../raw/omp-tools/2026-11-23-magic-edit-evolution-and-twelve-turn-trace.md); [Hashline 公开基准](../../raw/omp-tools/2026-11-23-harness-problem-hashline-public-evidence.md); [OMP 19.4.11→19.5.0 配置增量与消费方源码核查摘录](../../raw/omp-config/2026-12-11-omp-19-5-0-config-delta-and-source-audit.md)
-> Updated: 2026-12-11
+> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与工具提示词, 2026-11-23; 本机配置读取与临时文件实测, 2026-11-23; can1357/oh-my-pi Magic Edit 三次实现提交与 Can Bölük Hashline 博客, 2026-11-20 至 2026-11-23; 本机 model_usage 十二轮轨迹, 2026-11-23; 本机 19.5.0 源码与 release notes, 2026-12-11; 本机 OMP 19.8.14 源码与 cfg:// 取证, 2026-12-27
+> Raw: [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md); [Magic Edit 实现演进与真实十二轮轨迹](../../raw/omp-tools/2026-11-23-magic-edit-evolution-and-twelve-turn-trace.md); [Hashline 公开基准](../../raw/omp-tools/2026-11-23-harness-problem-hashline-public-evidence.md); [OMP 19.4.11→19.5.0 配置增量与消费方源码核查摘录](../../raw/omp-config/2026-12-11-omp-19-5-0-config-delta-and-source-audit.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md)
+> Updated: 2026-12-27
 
 ## Overview
 
 Magic Edit 让主模型用按文件分组的修改描述调用 `edit`，由 apply model 在内存草稿上执行 `read`、`search`、`replace`，通过检查后提交。它把行号、精确文本匹配和补丁生成从主模型交给辅助模型。默认 apply model 来自 `@smol`，也可用 `edit.magic.model` 指定其他模型或角色。
 
 它是 `edit` 工具内部的辅助模型循环，不经过通用 `task` 子代理。把它称为「轻量子代理」可以帮助理解分工，但成本优势需要单独测量。
+
+`edit.magic.model` 的推理开关按**解析后的 `thinkingLevel`** 判定（`edit/magic.ts:346-355, 392-393`、`config/model-resolver.ts:1720-1756`、`thinking/levels.ts:116-120`）：经 `resolveModelRoleValue` 展开 `@smol` 等角色别名时，即使别名自身没有后缀，也会继承对应角色配置中的档位（如 `copilot-api/gpt-6.1-terra:low`）；只有解析结果无具体档位（例如直接填写不带 `:level` 的具体模型 ID，或目标角色自身未带档位 / 为 `off` / `inherit`）时，才会传入 `disableReasoning: true` 关闭推理。若只需单独替换 Vibe `fast` 模型而保持 Magic Edit 用 `@smol`，优先在 `task.agentModelOverrides` 覆写 `sonic`，无需改动 `modelRoles.smol` 或 `edit.magic.model`。
 
 ## 同一个修改，两种调用方式
 
@@ -141,6 +143,10 @@ Sub-agent 跟随父会话的 `edit.mode`：`createSubagentSettings` 的覆写项
 
 本机 `edit.mode` 与 `PI_EDIT_VARIANT` 均为 `magic`，`@smol` 当前值为 `c8787/gpt-6.1-terra:low`。此前的 `c8787/gpt-6-luna:high` 记录属于当时配置，未做 terra/luna 对照实验。重启后 `cfg://edit.mode` 显示 `magic`，来源为环境变量。
 
+> **Status: Outdated** (2026-12-27)
+>
+> 本机当前 `modelRoles.smol` 为 `copilot-api/gpt-6.1-terra:low`，`edit.magic.model` 维持 `null`，`edit.mode` 仍由 `PI_EDIT_VARIANT` 生效为 `magic`；Vibe `fast` 已通过 `task.agentModelOverrides.sonic: copilot-api/gpt-6.2-sol:high` 单独拆出（改配置后未单独重跑 Magic Edit 临时文件测试）。
+
 临时文件 `/tmp/magic-edit-test.py` 接受两条自然语言修改后，`greet()` 的问候语和 `add()` 的函数名都按请求改变。临时文件随后删除。这次实测只覆盖一个短文件的两项修改，没有测量长文件、多文件失败或十二轮耗尽的实际耗时。
 
 ## See Also
@@ -148,3 +154,5 @@ Sub-agent 跟随父会话的 `edit.mode`：`createSubagentSettings` 的覆写项
 - [OMP 19.1.1–19.0.1 配置项增量](../omp-config/release-config-changes-19-1-1-to-19-0-1.md)
 - [OMP 配置语义手册](../omp-config/config-semantics.md)
 - [OMP 19.5.0：按使用行为看变化](../omp/release-19-5-0.md)
+- [OMP 工作模式与 Magic Keywords](../omp-modes/modes-and-magic-keywords.md)
+- [OMP @smol 角色：直接使用、后级回退与本机模型](../omp-config/smol-role-consumers.md)

@@ -1,12 +1,16 @@
 # OMP @smol 角色：直接使用、后级回退与本机模型
 
-> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与配置, 2026-11-23
-> Raw: [OMP @smol 角色消费方与本机 gpt-6.1-terra 配置](../../raw/omp-config/2026-11-23-smol-role-consumers-and-terra-config.md); [OMP 技能简介压缩、缓存与 Optimizing skills 进度显示取证](../../raw/omp-config/2026-11-24-skill-description-optimization.md)
-> Updated: 2026-11-24
+> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与配置, 2026-11-23; 本机 OMP 19.8.14 源码、cfg:// 与 vibe_spawn 冒烟取证, 2026-12-27
+> Raw: [OMP @smol 角色消费方与本机 gpt-6.1-terra 配置](../../raw/omp-config/2026-11-23-smol-role-consumers-and-terra-config.md); [OMP 技能简介压缩、缓存与 Optimizing skills 进度显示取证](../../raw/omp-config/2026-11-24-skill-description-optimization.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md)
+> Updated: 2026-12-27
 
 ## Overview
 
 `@smol` 在 `/model` 中显示为 `SMOL / Fast`，用于轻量编辑、只读侦察、机械修改、后台摘要与规划后的执行交接。它是角色别名，不是固定模型。本机当前 `omp config get modelRoles` 读回 `smol: c8787/gpt-6.1-terra:low`。
+
+> **Status: Outdated** (2026-12-27)
+>
+> 本机 `modelRoles.smol` 当前已改为 `copilot-api/gpt-6.1-terra:low`；同时 `/home/cpf/.omp/agent/config.yml:644-646` 在 `task.agentModelOverrides` 中单独将 `sonic` 覆盖为 `copilot-api/gpt-6.2-sol:high`，使 Vibe `fast` 与继续走 `@smol` 的 Magic Edit 解耦。
 
 消费方分两类：直接读取 `@smol` 的功能，以及先读取自己的专用角色、再把 `@smol` 放入后级候选的功能。配置专用角色后，不能把后者当前的主模型也笼统写成 smol。
 
@@ -47,6 +51,14 @@ Magic Edit 在未设置 `edit.magic.model` 时通过 `resolveRoleSelection(["smo
 
 本机 `librarian` frontmatter 另写 `thinkingLevel: high`，但 `@smol` 选择器本身带 `:low`。按既有 selector 后缀优先规则，角色选择器后缀优先于 frontmatter 的独立档位字段。
 
+## 通过 `task.agentModelOverrides.sonic` 局部解耦 `@smol`
+
+按 OMP `19.8.14` 源码（`config/model-resolver.ts:1523-1555`），子代理模型解析顺序为 `requestModel > task.agentModelOverrides > agentModel > parent/default fallback`。在不改动 `modelRoles.smol` 的前提下单独设置 `task.agentModelOverrides.sonic`，拆出与保留的边界如下：
+
+- **随 `sonic` 覆写拆出 `@smol`**：Vibe `fast` worker（`vibe/runtime.ts:71-74, 367-385`）、未传单次 `model` 的 `task(agent="sonic")`、agentic `commit` 的文件分析子代理（`commit/agentic/tools/analyze-file.ts:85-90`）。
+- **继续留在 `@smol`**：Magic Edit（`edit.magic.model` 为 `null` 时回退 `@smol`）、`scout`、`librarian` 以及 `omp cleanse`——`cleanse/agent.ts:162-174` 虽派发 `sonic`，但显式传入宿主级 `model: modelSelector`（`cleanse/index.ts:19, 59` 默认 `"@smol"`），在 `task/structured-subagent.ts:597-604` 填入 `requestModel`，优先级高于 `task.agentModelOverrides`。
+- **实测范围**：2026-12-27 已通过零工具调用 `vibe_spawn` 冒烟确认 `smoke-fast` 实际运行 `copilot-api/gpt-6.2-sol:high`（`4.7s`）；Magic Edit、`commit` 文件分析与 `omp cleanse` 尚未在改配置后实跑复测。
+
 ## See Also
 
 - [OMP 技能简介压缩：模型、缓存与 Optimizing skills](skill-description-optimization.md)
@@ -54,3 +66,4 @@ Magic Edit 在未设置 `edit.magic.model` 时通过 `resolveRoleSelection(["smo
 - [OMP /model 模型浏览器：角色解析与 kind 过滤](model-browser-role-resolution.md)
 - [OMP 自定义 sub-agent：定义、工具名适配与验证](custom-subagent-deployment.md)
 - [OMP Prewalk：规划后切换模型](../omp-prewalk/prewalk.md)
+- [OMP 工作模式与 Magic Keywords](../omp-modes/modes-and-magic-keywords.md)

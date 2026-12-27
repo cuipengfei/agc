@@ -5083,3 +5083,9 @@
 - Created: wiki/agent-tooling/uv-bun-orchestration-and-verification.md
 - Updated: wiki/agent-tooling/scope-control-and-verification-discipline.md; wiki/gateway-maintenance/uv-bun-multi-target-updater.md; wiki/herdr-plannotator/toolchain-reference.md
 - 要点：汇总读取实装版本、未变化与缺失的分类、按模块分工和最终版的验证范围。
+
+## [2026-12-27] ingest | OMP 工作模式与 Magic Keywords
+- Disposition: Update
+- Raw: raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md
+- Updated: wiki/omp-modes/modes-and-magic-keywords.md; wiki/omp-config/smol-role-consumers.md; wiki/omp-tools/magic-edit.md; wiki/omp-prewalk/prewalk.md
+- 要点：Vibe fast（sonic）与 Magic Edit（@smol）解耦配置边界、cleanse 宿主 requestModel 豁免、edit.magic.model 按解析后档位判定推理开关、Vibe good 的 agentPrewalkAuto 持久继承与真机启动冒烟。

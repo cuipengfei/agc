@@ -1,8 +1,8 @@
 # OMP Prewalk：规划后切换模型
 
-> Sources: oh-my-pi 源码与官方文档，2026-08-24；GitHub、Hacker News、X、Reddit、掘金、V2EX、B站及中文博客公开资料，2026-08-24；Can Bölük (Stencil.so)，2026-07-13；本机源码 `@oh-my-pi/pi-coding-agent` v18.4.2 xdev 挂载与 approval 取证，2026-09-29；oh-my-pi 官方 docs/prewalk.md，2026-10-10; 本机 OMP 19.1.1 工具命令变更记录, 2026-11-23
-> Raw: [OMP Prewalk 机制调研](../../raw/omp-prewalk/2026-08-24-omp-prewalk-mechanism-investigation.md); [OMP Prewalk 社区反响调研](../../raw/omp-prewalk/2026-08-24-omp-prewalk-community-reception.md); [Stencil.so Prewalk 实验](../../raw/stencil/2026-08-30-prewalk.md); [xdev 挂载对 Prewalk 的影响与 False Positive 分析](../../raw/omp-prewalk/2026-09-29-xdev-mounting-prewalk-false-positive.md); [Prewalk /prewalk off、/prewalk restart 与 todo gate 机制官方摘录](../../raw/omp-prewalk/2026-10-10-prewalk-off-restart-todo-gate.md); [OMP 19.1.1–19.0.1 配置项增量](../../raw/omp-config/2026-11-23-omp-19-1-release-config-inventory.md)
-> Updated: 2026-11-23
+> Sources: oh-my-pi 源码与官方文档，2026-08-24；GitHub、Hacker News、X、Reddit、掘金、V2EX、B站及中文博客公开资料，2026-08-24；Can Bölük (Stencil.so)，2026-07-13；本机源码 `@oh-my-pi/pi-coding-agent` v18.4.2 xdev 挂载与 approval 取证，2026-09-29；oh-my-pi 官方 docs/prewalk.md，2026-10-10; 本机 OMP 19.1.1 工具命令变更记录, 2026-11-23; 本机 OMP 19.8.14 源码与 cfg:// 取证, 2026-12-27
+> Raw: [OMP Prewalk 机制调研](../../raw/omp-prewalk/2026-08-24-omp-prewalk-mechanism-investigation.md); [OMP Prewalk 社区反响调研](../../raw/omp-prewalk/2026-08-24-omp-prewalk-community-reception.md); [Stencil.so Prewalk 实验](../../raw/stencil/2026-08-30-prewalk.md); [xdev 挂载对 Prewalk 的影响与 False Positive 分析](../../raw/omp-prewalk/2026-09-29-xdev-mounting-prewalk-false-positive.md); [Prewalk /prewalk off、/prewalk restart 与 todo gate 机制官方摘录](../../raw/omp-prewalk/2026-10-10-prewalk-off-restart-todo-gate.md); [OMP 19.1.1–19.0.1 配置项增量](../../raw/omp-config/2026-11-23-omp-19-1-release-config-inventory.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md)
+> Updated: 2026-12-27
 
 ## Overview
 
@@ -39,6 +39,8 @@ omp --no-prewalk
 子代理可以单独配置 prewalk。优先级从高到低是：settings 中的 `task.agentPrewalk`，agent frontmatter 中的 `prewalk`，以及 bundled generic task 的 `task.prewalk` fallback。目标不可解析、没有可用凭证或同模型 no-op 时，子代理只收到 warning，不因此阻止启动。security-reviewer 被强制关闭 prewalk。
 
 plan-mode 子代理会清除 agent frontmatter 的 prewalk 设置；源码没有专门证据证明 bundled task 的 fallback 也一定被清除，因此这部分仍是待验证推断。plan-yolo 与 prewalk 使用独立状态逻辑，源码未显示二者之间有互斥或排序保护。
+
+在 OMP `19.8.14` 中，子代理还支持 `task.agentPrewalkAuto` 自动判定路径（`task/executor.ts:6058-6105`）：当无条件 `task.agentPrewalk` 未命中且满足 `canPrewalk && !restrictToolNames` 时，读取 `task.agentPrewalkAuto[agent.name]`，先通过 `prewalkWouldBeNoop` 排除模型与有效 `thinkingLevel` 均相同的空操作（仅降 effort 仍武装），再由 `judgeSubagentAutoPrewalk` 决定是否武装。对持久子代理（含 Vibe worker，首轮 `vibe/runtime.ts:1413, 1474-1487` 启用 `keepAlive: true` 且未设 `restrictToolNames: true`），后续唤醒 warm revive 会读取 `reopened.getSessionLocalModelChange()?.model` 并置于 `modelPattern` 首位（`task/executor.ts:5402-5434`），使已发生的 prewalk 切换在后续 `vibe_send` 回合中延续。本机当前 `cfg://task/agentPrewalkAuto` 为 `{"builder":"@balanced","frontend":"@designer","qa":"@task","task":"@task"}`（不含 `sonic`），因此 Vibe `good`（`agent="task"`）在写文件任务被武装后可能从 `copilot-api/gpt-6.1-sol:high` 切至 `copilot-api/gpt-6.2-sol:high`。
 
 ## 边界与使用风险
 
@@ -108,6 +110,7 @@ OMP 创始人 Can Bölük 在 Stencil.so 发布的自测数据（作者自测，
 - 社区没有足够样本支持采用率、满意率或“广泛喜爱”的统计结论。
 - `tools.xdev: false` 后全部可挂载工具 schema 进入每次 API 请求，对计费的实际影响取决于 provider 的 prefix cache 命中条件，本机未实测。
 - 新 tool commands 对 prewalk 的影响未在本次会话单独实测。
+- Vibe good（agent="task"）在写文件任务中触发 judgeSubagentAutoPrewalk 武装、切换并在后续 vibe_send 延续模型的行为，本次仅做源码核对与零工具调用冒烟，尚未做写文件多轮实测。
 
 ## See Also
 
