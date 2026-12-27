@@ -1,8 +1,8 @@
 # ttyd 与 sip 并存部署
 
-> Sources: 本机 systemd 配置与实测，2026-11-15；sip v0.10.0 官方源码与隔离浏览器实测，2026-11-15；本机 systemd cgroup 与重启实测，2026-11-20；本机 ss/ps 复核快照，2026-11-28；本机 `/proc` fd 与 environ 复核，2026-11-28；sip 宿主字体持久化逗号占位前缀与隔离 Chromium 四组对照、服务重启验收，2026-12-16
-> Raw: [sip WSL systemd 自启与 uv-bun 集成](../../raw/terminal-multiplexers/2026-11-15-sip-wsl-systemd-autostart-and-uv-bun-update.md); [sip 字体匹配与 Console 验证](../../raw/terminal-multiplexers/2026-11-15-sip-maple-font-resolution-and-console.md); [sip 服务重启的 cgroup 波及范围](../../raw/terminal-multiplexers/2026-11-20-sip-service-cgroup-restart-blast-radius.md); [sip 的 KillMode=process 与 ttyd 对齐](../../raw/terminal-multiplexers/2026-11-20-sip-killmode-process-and-ttyd-parity.md); [ttyd 与 sip 监听与进程归属复核](../../raw/terminal-multiplexers/2026-11-28-ttyd-sip-listener-process-recheck.md); [Herdr 会话归属与 OMP 跨 pane 迁移](../../raw/terminal-multiplexers/2026-11-28-herdr-session-ownership-and-omp-migration.md); [sip 宿主字体持久化：逗号占位 --font-family 前缀与隔离 Chromium 对照](../../raw/terminal-multiplexers/2026-12-16-sip-font-family-comma-prefix-persistence.md)
-> Updated: 2026-12-16
+> Sources: 本机 systemd 配置与实测，2026-11-15；sip v0.10.0 官方源码与隔离浏览器实测，2026-11-15；本机 systemd cgroup 与重启实测，2026-11-20；本机 ss/ps 复核快照，2026-11-28；本机 `/proc` fd 与 environ 复核，2026-11-28；sip 宿主字体持久化逗号占位前缀与隔离 Chromium 四组对照、服务重启验收，2026-12-16；本机 sip.service 入口迁移与 daemon-reload，2026-12-27
+> Raw: [sip WSL systemd 自启与 uv-bun 集成](../../raw/terminal-multiplexers/2026-11-15-sip-wsl-systemd-autostart-and-uv-bun-update.md); [sip 字体匹配与 Console 验证](../../raw/terminal-multiplexers/2026-11-15-sip-maple-font-resolution-and-console.md); [sip 服务重启的 cgroup 波及范围](../../raw/terminal-multiplexers/2026-11-20-sip-service-cgroup-restart-blast-radius.md); [sip 的 KillMode=process 与 ttyd 对齐](../../raw/terminal-multiplexers/2026-11-20-sip-killmode-process-and-ttyd-parity.md); [ttyd 与 sip 监听与进程归属复核](../../raw/terminal-multiplexers/2026-11-28-ttyd-sip-listener-process-recheck.md); [Herdr 会话归属与 OMP 跨 pane 迁移](../../raw/terminal-multiplexers/2026-11-28-herdr-session-ownership-and-omp-migration.md); [sip 宿主字体持久化：逗号占位 --font-family 前缀与隔离 Chromium 对照](../../raw/terminal-multiplexers/2026-12-16-sip-font-family-comma-prefix-persistence.md); [mise 迁移与旧进程 PATH](../../raw/agent-tooling/2026-12-27-uv-bun-mise-migration-and-live-path.md)
+> Updated: 2026-12-27
 
 ## Overview
 
@@ -30,14 +30,16 @@ Orca 的 serve 从 mon 会话的 pane `w2:p1`（zsh 2903）启动，链路为 29
 ## sip.service 关键配置
 
 ```ini
-ExecStart=/home/cpf/go/bin/sip -H localhost -p 7682 --font-family "'sip-ignore,x', 'Maple Mono NFM', 'Maple Mono NF CN', monospace" -- /bin/sh -c 'printf "\\033c"; exec /usr/bin/zsh -l'
+ExecStart=/home/cpf/.local/share/mise/shims/sip -H localhost -p 7682 --font-family "'sip-ignore,x', 'Maple Mono NFM', 'Maple Mono NF CN', monospace" -- /bin/sh -c 'printf "\\033c"; exec /usr/bin/zsh -l'
 KillMode=process
 Restart=always
 RestartSec=2
 WantedBy=default.target
 ```
 
-未传 `--renderer` 参数，渲染器默认值由浏览器右上角设置面板或 URL 参数控制。`--font-family` 使用逗号占位前缀；`--` 之后启动 `/bin/sh -c 'printf "\\033c"; exec /usr/bin/zsh -l'`，先复位终端再执行登录态 zsh（2026-12-16 现状；2026-11-28 复核记录中的旧 ExecStart 为历史快照）。
+2026-12-27 将 `ExecStart` 的可执行文件从 `/home/cpf/go/bin/sip` 改为 mise shim，原参数未变。以最小环境验证 shim 可执行，并运行 `systemctl --user daemon-reload`；当时没有重启 `sip.service`，运行进程保持原 PID。
+
+未传 `--renderer` 参数，渲染器默认值由浏览器右上角设置面板或 URL 参数控制。`--font-family` 使用逗号占位前缀；`--` 之后启动 `/bin/sh -c 'printf "\\033c"; exec /usr/bin/zsh -l'`，先复位终端再执行登录态 zsh（这组参数于 2026-12-16 验收；该次重启结果是入口迁移前的实测）。
 
 启动后验证：`systemctl --user is-enabled sip.service` 返回 `enabled`；`curl http://localhost:7682/health` 返回 `OK`；2026-12-16 起首页注入 `window.__sipConfig={"fontFamily":"'sip-ignore,x', 'Maple Mono NFM', 'Maple Mono NF CN', monospace"};`，重启后健康检查仍返回 `OK`，MainPID 由 1063981 切换为 1410012，`KillMode=process`。
 

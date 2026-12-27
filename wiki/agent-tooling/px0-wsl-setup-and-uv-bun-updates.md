@@ -1,8 +1,8 @@
 # px0 在 WSL2 中的安装、自启部署与 uv-bun 维护
 
-> Sources: `px0-ai/px0` v0.1.21 仓库源码与文档、线上 `install.sh` 对比，2026-12-24；本机 WSL2 systemd 服务与 `uv-bun` 集成实测，2026-12-24
-> Raw: [2026-12-24-px0-wsl-deploy-and-uv-bun-integration](../../raw/agent-tooling/2026-12-24-px0-wsl-deploy-and-uv-bun-integration.md)
-> Updated: 2026-12-24
+> Sources: `px0-ai/px0` v0.1.21 仓库源码与文档、线上 `install.sh` 对比，2026-12-24；本机 WSL2 systemd 服务与 `uv-bun` 集成实测，2026-12-24；本机 uv-bun mise 迁移与模块拆分，2026-12-27
+> Raw: [2026-12-24-px0-wsl-deploy-and-uv-bun-integration](../../raw/agent-tooling/2026-12-24-px0-wsl-deploy-and-uv-bun-integration.md); [mise 迁移与旧进程 PATH](../../raw/agent-tooling/2026-12-27-uv-bun-mise-migration-and-live-path.md); [uv-bun 模块与验证](../../raw/agent-tooling/2026-12-27-uv-bun-summary-split-and-verification.md)
+> Updated: 2026-12-27
 
 ## Overview
 
@@ -36,7 +36,7 @@
 
 ## `uv-bun` 集成与未验证边界
 
-`/home/cpf/.local/bin/uv-bun` 第 3 层 `selfUpdate()` 已加入 `px0`（对照 `repos/px0-ai/px0/releases/latest`）：
+`px0` 更新由 `uv-bun` 的第 4 段 `self-update` 处理，代码位于 `/home/cpf/.local/lib/uv-bun/self-update.js`，候选版本来自 `repos/px0-ai/px0/releases/latest`。
 
 - `uv-bun --check` 检测 `px0 --version` 与最新 Release 是否一致。
 - `uv-bun --up` 发现新版本时执行 `px0 --update`（带 `checksums.txt` SHA-256 校验与原子替换）、复验版本号，并在 `px0.service` 为 `active` 时执行 `systemctl --user restart px0.service`。
@@ -49,6 +49,7 @@
 
 ## See Also
 
+- [uv-bun 编排与验证](uv-bun-orchestration-and-verification.md)
 - [WSL 浏览器代码审阅与文件查看工具选型（2026-12-24）](wsl-browser-code-review-viewers.md)
 - [uv-bun 多目标网关更新器：三服务接入与安全替换](../gateway-maintenance/uv-bun-multi-target-updater.md)
 - [WSL 服务排障手法](../wsl-windows/wsl-service-debug-playbook.md)

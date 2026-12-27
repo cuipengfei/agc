@@ -1,8 +1,8 @@
 # herdr-core 安装配置与 WSL2/Tailscale 手机接入
 
-> Sources: herdrdev/herdr-core README 与安装脚本, 2026-11-13; 本机 Ubuntu 26.04 WSL2 部署实测, 2026-11-13; bradfitz Tailscale SSH 说明, 2022-06-22; 本机手机接入排障实测, 2026-11-17; 本机 tailnet 暴露面监听实测, 2026-11-24
-> Raw: [herdr-core 安装脚本、配置定义与 WSL2/Tailscale 部署实测](../../raw/herdr-plannotator/2026-11-13-herdr-core-install-config-wsl2-tailscale.md); [herdr-core 手机接入排障：hc 运行形态与 Tailscale SSH policy](../../raw/herdr-plannotator/2026-11-17-hc-phone-connect-ssh-policy.md); [tailnet 暴露面监听核对](../../raw/herdr-plannotator/2026-11-24-tailscale-exposure-wildcard-listeners.md)
-> Updated: 2026-11-24
+> Sources: herdrdev/herdr-core README 与安装脚本, 2026-11-13; 本机 Ubuntu 26.04 WSL2 部署实测, 2026-11-13; bradfitz Tailscale SSH 说明, 2022-06-22; 本机手机接入排障实测, 2026-11-17; 本机 tailnet 暴露面监听实测, 2026-11-24；本机 uv-bun mise 迁移与 self-update 顺序，2026-12-27
+> Raw: [herdr-core 安装脚本、配置定义与 WSL2/Tailscale 部署实测](../../raw/herdr-plannotator/2026-11-13-herdr-core-install-config-wsl2-tailscale.md); [herdr-core 手机接入排障：hc 运行形态与 Tailscale SSH policy](../../raw/herdr-plannotator/2026-11-17-hc-phone-connect-ssh-policy.md); [tailnet 暴露面监听核对](../../raw/herdr-plannotator/2026-11-24-tailscale-exposure-wildcard-listeners.md); [mise 迁移与旧进程 PATH](../../raw/agent-tooling/2026-12-27-uv-bun-mise-migration-and-live-path.md)
+> Updated: 2026-12-27
 
 ## 安装与升级
 
@@ -102,7 +102,7 @@ Tailscale 侧没有手工配置文件：`/etc/default/tailscaled` 只有 `PORT`�
 
 ## 升级方式与 uv-bun 集成
 
-core 用 `hc update` 自升级；Tailscale 走 apt 仓库（`pkgs.tailscale.com/stable/ubuntu resolute`）。本机 `~/.local/bin/uv-bun` 的 `--up` 自 2026-11-13 起在第 3 段 self-update 中包含 `hc update`（版本显示、升级提示、执行与 `hc` 缺失时跳过），`--check` 实测输出确认。
+core 用 `hc update` 自升级；Tailscale 走 apt 仓库（`pkgs.tailscale.com/stable/ubuntu resolute`）。本机 `~/.local/bin/uv-bun` 的 `--up` 自 2026-11-13 起包含 `hc update`（版本显示、升级提示、执行与 `hc` 缺失时跳过），`--check` 实测输出确认。mise 接入后，这一步在第 4 段 `self-update`。
 
 ## 证据范围
 

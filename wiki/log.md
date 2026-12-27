@@ -5064,3 +5064,22 @@
 ## [2026-12-27] lint | APOSD 精读与结构审查工具
 - 全库 Wiki 门禁：0 evidence error(s)、0 unreferenced raw file(s)；五篇受影响文章的定向检查均无 fidelity suspect。
 - 变更的 raw/wiki 文件逐文件运行 gitleaks 模式扫描，无命中；git diff --check 通过，raw/ 与 wiki/ 无 symlink。
+
+## [2026-12-27] ingest | Bun GitHub 依赖重解析与 ACP 真机升级
+- Disposition: Update
+- Raw: raw/opencode/2026-12-27-bun-github-update-and-acp-dogfood.md
+- Updated: wiki/opencode/opencode-acp-client-main-install-and-omp-acp-wiring.md
+- 要点：Bun 1.5.0 对已锁定的 GitHub 依赖按包名重新解析；锁文件验收、精确提交下载与真机结果。
+
+## [2026-12-27] ingest | uv-bun 的 mise 迁移与旧进程 PATH
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-27-uv-bun-mise-migration-and-live-path.md
+- Updated: wiki/terminal-multiplexers/go-and-sip-install-upgrade.md; wiki/terminal-multiplexers/tuios-web-and-updates.md; wiki/terminal-multiplexers/ttyd-and-sip-side-by-side.md; wiki/herdr-plannotator/herdr-core-install-config-wsl2-tailscale.md; wiki/agent-tooling/px0-wsl-setup-and-uv-bun-updates.md
+- 要点：mise 托管入口、旧进程 PATH 与 systemd 生效边界；迁移阶段真实升级结果。
+
+## [2026-12-27] ingest | uv-bun：工具更新、旧会话兼容与实装验收
+- Disposition: New; Update
+- Raw: raw/agent-tooling/2026-12-27-uv-bun-summary-split-and-verification.md
+- Created: wiki/agent-tooling/uv-bun-orchestration-and-verification.md
+- Updated: wiki/agent-tooling/scope-control-and-verification-discipline.md; wiki/gateway-maintenance/uv-bun-multi-target-updater.md; wiki/herdr-plannotator/toolchain-reference.md
+- 要点：汇总读取实装版本、未变化与缺失的分类、按模块分工和最终版的验证范围。

@@ -1,7 +1,7 @@
 # Go 与 sip 安装升级
 
-> Sources: Go 官方文档与本机实测，2026-11-15；Gaurav-Gosain/sip v0.10.0，2026-11-15；本机 sip v0.10.1 运行核验与上游 v0.10.0...v0.10.1 diff，2026-12-27
-> Raw: [Go 1.27.4 升级与 sip 安装](../../raw/terminal-multiplexers/2026-11-15-go-1.27.4-upgrade-and-sip-install.md); [sip WSL systemd 自启与 uv-bun 集成](../../raw/terminal-multiplexers/2026-11-15-sip-wsl-systemd-autostart-and-uv-bun-update.md); [sip 本机 v0.10.1 版本核验与 v0.10.0 到 v0.10.1 变更摘录](../../raw/terminal-multiplexers/2026-12-27-sip-v0.10.1-version-check-and-diff.md)
+> Sources: Go 官方文档与本机实测，2026-11-15；Gaurav-Gosain/sip v0.10.0，2026-11-15；本机 sip v0.10.1 运行核验与上游 v0.10.0...v0.10.1 diff，2026-12-27；本机 mise 迁移与 systemd 入口核验，2026-12-27
+> Raw: [Go 1.27.4 升级与 sip 安装](../../raw/terminal-multiplexers/2026-11-15-go-1.27.4-upgrade-and-sip-install.md); [sip WSL systemd 自启与 uv-bun 集成](../../raw/terminal-multiplexers/2026-11-15-sip-wsl-systemd-autostart-and-uv-bun-update.md); [sip 本机 v0.10.1 版本核验与 v0.10.0 到 v0.10.1 变更摘录](../../raw/terminal-multiplexers/2026-12-27-sip-v0.10.1-version-check-and-diff.md); [mise 迁移与旧进程 PATH](../../raw/agent-tooling/2026-12-27-uv-bun-mise-migration-and-live-path.md)
 > Updated: 2026-12-27
 
 ## Overview
@@ -25,15 +25,21 @@ Go 在 WSL 里不归 `apt`/`dpkg` 管，官方推荐用 tarball 手动升级，�
 
 ## sip 安装
 
+下面是迁移前的直接安装记录；本机现行更新入口见「uv-bun 集成」。
+
 ```bash
 go install github.com/Gaurav-Gosain/sip/cmd/sip@latest
 ```
 
 安装到 `/home/cpf/go/bin/sip`。`go version -m` 确认 module 为 `github.com/Gaurav-Gosain/sip v0.10.0`，编译器为 `go1.27.4`。
 
-> **Status: Outdated** (2026-12-27)：本机 `/home/cpf/go/bin/sip` 与运行中的 `sip.service` 均已升级至 `v0.10.1`（commit `bccb9e7c5177f6f917be4fcadd42903f7a47b81d`，mtime `2026-12-17 20:19:08 +0800`），详见下文 `v0.10.1` 核验小节。
+> **Status: Outdated** (2026-12-27)：本机 `/home/cpf/go/bin/sip` 与运行中的 `sip.service` 均已升级至 `v0.10.1`（commit `bccb9e7c5177f6f917be4fcadd42903f7a47b81d`，mtime `2026-12-17 20:19:08 +0800`），详见下文 `v0.10.1` 核验小节。这里记录迁移前的实测，后来的安装入口已改用 mise。
 
 ## uv-bun 集成
+
+本机通过 mise 的 Go 后端声明 sip，uv-bun 从 mise 段检查版本并运行 `mise upgrade --global`。`sip --version` 仍显示 `dev`，用 `go version -m` 检查二进制模块版本。用户级 `sip.service` 的 `ExecStart` 已切到 `/home/cpf/.local/share/mise/shims/sip` 并 `daemon-reload`，迁移时未重启当前进程。
+
+### 迁移前的脚本行为
 
 `uv-bun --check` 读取 sip 的 Go 构建元数据（设 `GOTOOLCHAIN=local` 防止自动下载工具链），查询 Go 官方模块代理 `@latest`，输出本地版本与是否有更新。全程不运行 sip。
 
@@ -65,3 +71,4 @@ go install github.com/Gaurav-Gosain/sip/cmd/sip@latest
 
 - [sip v0.10.0 使用参考](sip-v0.10.0-usage-reference.md)
 - [ttyd 与 sip 并存部署](ttyd-and-sip-side-by-side.md)
+- [uv-bun：工具更新、旧会话兼容与实装验收](../agent-tooling/uv-bun-orchestration-and-verification.md)

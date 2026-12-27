@@ -1,8 +1,8 @@
 # OpenCode TUI 外壳 + OMP ACP 内核：opencode-acp-client main 安装、uv-bun 追踪与插件边界
 
-> Sources: 本机命令输出（`bun add -g --trust git+https://github.com/pi-is314/opencode-acp-client.git`、`oc-acp-client --version`、`uv-bun --check`、`bun test /home/cpf/.local/bin/uv-bun-regression.test.js`）；`pi-is314/opencode-acp-client` `main` `b93737b` 源码；`npm-check-updates@23.1.1` `build/index.js`；`anomalyco/opencode` 配置与 TUI 插件加载源码；本机 `omp/19.8.14` 与 `oc-acp-client` 无头协议输出与全屏实机进程/内存采样、`mcp_ide-tools_eval` 及 `createMCPManager` 实测；2026-12-25
-> Raw: [OpenCode TUI 外壳 + OMP ACP 内核安装与接入记录](../../raw/opencode/2026-12-25-opencode-acp-client-main-install-uv-bun-and-omp-wiring.md); [OMP mcp.acpServers 源码核验与 omp acp 实跑记录](../../raw/omp/2026-12-24-omp-acp-mcp-acpservers-and-bridge-smoke.md); [OpenCode v2 TUI + OMP ACP 实机运行拓扑、资源账单、轻量裁剪与界面行为实录](../../raw/opencode/2026-12-25-opencode-tui-omp-acp-live-runtime-and-trimming.md); [OMP ACP 实机交互边界与 Context7 HTTP 迁移实录](../../raw/omp/2026-12-25-omp-acp-live-boundaries-and-context7-http.md)
-> Updated: 2026-12-25
+> Sources: 本机命令输出（`bun add -g --trust git+https://github.com/pi-is314/opencode-acp-client.git`、`oc-acp-client --version`、`uv-bun --check`、`bun test /home/cpf/.local/bin/uv-bun-regression.test.js`）；`pi-is314/opencode-acp-client` `main` `b93737b` 源码；`npm-check-updates@23.1.1` `build/index.js`；`anomalyco/opencode` 配置与 TUI 插件加载源码；本机 `omp/19.8.14` 与 `oc-acp-client` 无头协议输出与全屏实机进程/内存采样、`mcp_ide-tools_eval` 及 `createMCPManager` 实测；2026-12-25；Bun `bun-v1.5.0` 源码、隔离实验与宿主机 ACP 升级实测，2026-12-27
+> Raw: [OpenCode TUI 外壳 + OMP ACP 内核安装与接入记录](../../raw/opencode/2026-12-25-opencode-acp-client-main-install-uv-bun-and-omp-wiring.md); [OMP mcp.acpServers 源码核验与 omp acp 实跑记录](../../raw/omp/2026-12-24-omp-acp-mcp-acpservers-and-bridge-smoke.md); [OpenCode v2 TUI + OMP ACP 实机运行拓扑、资源账单、轻量裁剪与界面行为实录](../../raw/opencode/2026-12-25-opencode-tui-omp-acp-live-runtime-and-trimming.md); [OMP ACP 实机交互边界与 Context7 HTTP 迁移实录](../../raw/omp/2026-12-25-omp-acp-live-boundaries-and-context7-http.md); [Bun GitHub 依赖重解析与 ACP 真机升级](../../raw/opencode/2026-12-27-bun-github-update-and-acp-dogfood.md)
+> Updated: 2026-12-27
 
 ## 概览
 
@@ -30,9 +30,13 @@ Saved lockfile
 新增的 `opencodeAcpClientMain()` 读取 `/home/cpf/.bun/install/global/bun.lock`，按正则 `/opencode-acp-client@github:pi-is314\/opencode-acp-client#([0-9a-f]{7,40})/` 取本机 commit 前缀，与 `gh api repos/pi-is314/opencode-acp-client/commits/main` 的 `sha` 对比：
 
 - 一致时输出 `opencode-acp-client (main): already latest (b93737b), skip`。
-- 落后时在 `--up` 模式下执行 `bun add -g --trust --force git+https://github.com/pi-is314/opencode-acp-client.git`，并再次校验 `bun.lock` 中的新 SHA。
+- 2026-12-25 的实现：落后时在 `--up` 模式下执行 `bun add -g --trust --force git+https://github.com/pi-is314/opencode-acp-client.git`，并再次校验 `bun.lock` 中的新 SHA。
+
+> **Status: Outdated** (2026-12-27)
+> Bun `1.5.0` 对声明未变的已锁 GitHub 依赖复用旧解析；隔离复现中，带 `--force` 的 `bun add` 退出成功、重装 158 个包，锁仍是 `26b3dd4`。首次安装命令不变，已安装后的更新改见下节。
+
 - 仅在 `oc-acp-client service status` 退出码为 `0` 且输出不是 `stopped` 时执行 `oc-acp-client service restart`。日常使用 `--standalone` 不启动常驻服务，因此不会触发重启。
-- 失败分支包括 `gh` 查询失败、JSON/SHA 校验失败、`bun add -g` 失败、安装后 SHA 未更新、`service status` 非零退出或 `service restart` 失败。
+- 失败分支包括 `gh` 查询失败、JSON/SHA 校验失败、更新命令失败、安装后 SHA 未更新、`service status` 非零退出或 `service restart` 失败。
 
 验证输出：
 
@@ -46,6 +50,14 @@ Ran 17 tests across 1 file. [1231.00ms]
 `uv-bun --check` 第 1 层实测输出 `opencode-acp-client (main): already latest (b93737b), skip`。
 
 长期策略是继续沿 `main` 分支更新，不等待 npm 正式版，也不切回 npm 渠道。
+
+### 现行更新路径（2026-12-27）
+
+已安装的浮动 GitHub 依赖用 `bun update -g --trust opencode-acp-client` 重解析，依赖声明仍是不带 `#SHA` 的仓库 URL。固定 SHA 的 `bun add` 会改写声明；本机只在 `bun.lock` 记录解析后的提交。
+
+脚本先用 `gh api` 查询 `main`，再给 Bun 更新子进程指定临时回环 `GITHUB_API_URL`，将该仓库的 tarball 请求 `302` 到 `codeload.github.com` 的精确提交，避免原 Bun GitHub API 请求使用匿名配额。更新后重新读取锁并与目标 SHA 比对。隔离实验对原 API 注入 `403`，重定向版本不命中该端点；第二次运行已追平并跳过。
+
+宿主机完整 `--up` 退出 `0`，ACP 客户端从 `261cc8b` 升到 `682f9a1`，安装输出为 `1 package installed`，依赖声明不变。服务原先为 `stopped`，真机未触发重启；运行中服务分支由回归测试覆盖。此收据早于后来的 `mise` 迁移和模块拆分。统一更新入口与验收见 [uv-bun 总览](../agent-tooling/uv-bun-orchestration-and-verification.md)。
 
 ## 运行形态：默认后台 `service` 与 `--standalone`
 

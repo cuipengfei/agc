@@ -1,8 +1,8 @@
 # TUIOS Web 与安装升级
 
-> Sources: Gaurav-Gosain TUIOS 官方 Web 文档与源码, 2026-10-31; Gaurav-Gosain sip README, 2026-10-17; Herdr 官方远程访问文档, 2026-10-17; 本机安装与端口实测, 2026-10-31; 后续会话核对, 2026-11-01; sip v0.10.0 字体隔离测试, 2026-11-15; tuios v0.13.1 与 sip v0.10.0 release notes、本机 go version -m 与 uv-bun 实测, 2026-11-16
-> Raw: [Web 官方文档、安装器与更新器](../../raw/terminal-multiplexers/2026-10-17-tuios-web-official-docs-and-installer.md); [本机安装、认证与更新](../../raw/terminal-multiplexers/2026-10-17-tuios-web-local-install-and-auth.md); [独立运行与 sip](../../raw/terminal-multiplexers/2026-10-17-tuios-web-standalone-and-sip.md); [Herdr 远程访问与端口](../../raw/terminal-multiplexers/2026-10-17-tuios-herdr-web-access-and-ports.md); [TUIOS 0.12.0 配置 schema 与持久化](../../raw/terminal-multiplexers/2026-10-31-tuios-0.12.0-config-schema-and-persistence.md); [后续来源记录](../../raw/terminal-multiplexers/2026-11-01-tuios-web-runtime-graphics-and-font.md); [sip 字体匹配与 Console 验证](../../raw/terminal-multiplexers/2026-11-15-sip-maple-font-resolution-and-console.md); [tuios 0.13.1 升级语义、sip 依赖与 uv-bun 集成](../../raw/terminal-multiplexers/2026-11-16-tuios-0-13-1-sip-dependency-and-uv-bun.md)
-> Updated: 2026-11-16
+> Sources: Gaurav-Gosain TUIOS 官方 Web 文档与源码, 2026-10-31; Gaurav-Gosain sip README, 2026-10-17; Herdr 官方远程访问文档, 2026-10-17; 本机安装与端口实测, 2026-10-31; 后续会话核对, 2026-11-01; sip v0.10.0 字体隔离测试, 2026-11-15; tuios v0.13.1 与 sip v0.10.0 release notes、本机 go version -m 与 uv-bun 实测, 2026-11-16; 本机 mise 迁移、两条 shim 入口与旧进程 PATH 验证, 2026-12-27
+> Raw: [Web 官方文档、安装器与更新器](../../raw/terminal-multiplexers/2026-10-17-tuios-web-official-docs-and-installer.md); [本机安装、认证与更新](../../raw/terminal-multiplexers/2026-10-17-tuios-web-local-install-and-auth.md); [独立运行与 sip](../../raw/terminal-multiplexers/2026-10-17-tuios-web-standalone-and-sip.md); [Herdr 远程访问与端口](../../raw/terminal-multiplexers/2026-10-17-tuios-herdr-web-access-and-ports.md); [TUIOS 0.12.0 配置 schema 与持久化](../../raw/terminal-multiplexers/2026-10-31-tuios-0.12.0-config-schema-and-persistence.md); [后续来源记录](../../raw/terminal-multiplexers/2026-11-01-tuios-web-runtime-graphics-and-font.md); [sip 字体匹配与 Console 验证](../../raw/terminal-multiplexers/2026-11-15-sip-maple-font-resolution-and-console.md); [tuios 0.13.1 升级语义、sip 依赖与 uv-bun 集成](../../raw/terminal-multiplexers/2026-11-16-tuios-0-13-1-sip-dependency-and-uv-bun.md); [mise 迁移与旧进程 PATH](../../raw/agent-tooling/2026-12-27-uv-bun-mise-migration-and-live-path.md)
+> Updated: 2026-12-27
 
 ## Overview
 
@@ -51,10 +51,15 @@ tuios-web version 0.10.0
 
 ## 更新职责与 token
 
-当前 `uv-bun` 没有直接更新 release-archive 安装的 TUIOS。这个结论只针对脚本当前显式更新逻辑；通用系统包更新可能影响其他由系统包管理器拥有的副本。
+本机当前由 `mise` 同时安装 `tuios` 和 `tuios-web`。GitHub Release 后端用 `additional_asset_patterns` 取同一发布的 Web 资产；`uv-bun` 在 `mise` 段执行 `mise upgrade --global`。新终端从 `mise` shims 启动两个命令，旧会话可经 `/home/cpf/.local/bin` 内的同名软链接调用。安装产物的版本与运行中 daemon 的版本须分别核对。详见 [uv-bun 总览](../agent-tooling/uv-bun-orchestration-and-verification.md)。
+
+在 2026-11-16 接入前，`uv-bun` 没有直接更新 release-archive 安装的 TUIOS。这只描述当时的显式更新逻辑；通用系统包更新可能影响其他由系统包管理器拥有的副本。
 
 > **Status: Outdated** (2026-11-16)
-> `uv-bun` 第 3 段 self-update 已加入 tuios，标题为 `self-update (herdr, hc, umans, rtk, plannotator, witr, sip, tuios)`；版本过期时执行 `tuios update`，该命令在与 tuios 同目录时同时替换 tuios 与 tuios-web 两个二进制。依据见 [tuios 0.13.1 升级语义、sip 依赖与 uv-bun 集成](../../raw/terminal-multiplexers/2026-11-16-tuios-0-13-1-sip-dependency-and-uv-bun.md)与文末「uv-bun 覆盖与 tuios 0.13.1 升级语义」。
+> `uv-bun` 第 3 段 self-update 已加入 tuios，标题为 `self-update (herdr, hc, umans, rtk, plannotator, witr, sip, tuios)`；版本过期时执行 `tuios update`，该命令在与 tuios 同目录时同时替换 tuios 与 tuios-web 两个二进制。依据见 [tuios 0.13.1 升级语义、sip 依赖与 uv-bun 集成](../../raw/terminal-multiplexers/2026-11-16-tuios-0-13-1-sip-dependency-and-uv-bun.md)与文末「2026-11-16 的 uv-bun 接入与 tuios 0.13.1 升级语义」。
+
+> **Status: Outdated** (2026-12-27)
+> 本机托管入口已改为 mise，下文保留 tuios 自更新和 daemon 的历史验证。
 
 `GITHUB_TOKEN` 可以直接从 `gh` 已保存的认证中读取：
 
@@ -133,9 +138,9 @@ TUIOS 则直接提供浏览器页面。Herdr 的后台 server 负责保存 pane 
 
 独立 sip v0.10.0 的字体名称与实际字形可能不同，原因及 Chrome Console 临时操作见 [sip v0.10.0 使用参考](sip-v0.10.0-usage-reference.md#字体与渲染)。
 
-## uv-bun 覆盖与 tuios 0.13.1 升级语义
+## 2026-11-16 的 uv-bun 接入与 tuios 0.13.1 升级语义
 
-本机 `uv-bun` 共十个段落，第 3 段 self-update 于 2026-11-16 加入 tuios。检查方式与 herdr、witr 等一致：取 `tuios --version` 首行 `tuios version X.Y.Z` 与 GitHub `Gaurav-Gosain/tuios` 最新 release 对比（tuios 的版本输出是多行格式，需专用正则，与其他工具的整行匹配不同）；过期时执行 `tuios update`。`bun test` 行为测试 1 pass 0 fail，耗时 49.8 秒。
+当时本机 `uv-bun` 共十个段落，第 3 段 self-update 于 2026-11-16 加入 tuios。检查方式与 herdr、witr 等一致：取 `tuios --version` 首行 `tuios version X.Y.Z` 与 GitHub `Gaurav-Gosain/tuios` 最新 release 对比（tuios 的版本输出是多行格式，需专用正则，与其他工具的整行匹配不同）；过期时执行 `tuios update`。`bun test` 行为测试 1 pass 0 fail，耗时 49.8 秒。
 
 `tuios update` 只更新 release archive 安装的二进制并校验发布页 checksum；包管理器、Homebrew、Nix store、Go tool 拥有的副本拒绝覆盖。
 
@@ -144,7 +149,7 @@ TUIOS 则直接提供浏览器页面。Herdr 的后台 server 负责保存 pane 
 - 0.12.1 的 daemon 早于 live upgrade 机制，升到 0.13.1 必须执行一次 `tuios restart-server`；这次重启会终止 pane 内程序，会话带原布局与每 pane 最后 1000 行历史回来，shell 是新的。
 - 从 0.13.1 起，后续升级在 macOS 与 Linux 上用 `tuios daemon upgrade` 完成，daemon 换到新构建且 pane 内程序全部保留运行。
 
-本机两个二进制已是 0.13.1（`Built: 2026-11-15T03:31:54Z`），daemon 尚未重启，仍跑 0.12.1 构建。
+该次核验中，两个二进制已是 0.13.1（`Built: 2026-11-15T03:31:54Z`），daemon 尚未重启，仍跑 0.12.1 构建。
 
 ## 0.13.1 用户可见默认变化
 

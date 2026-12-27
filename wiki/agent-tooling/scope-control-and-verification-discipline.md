@@ -1,8 +1,8 @@
 # 配置与代码任务的范围控制、恢复与验证
 
-> Sources: 本机会话记录与仓库状态核对, 2026-11-28；正式提交规则、全量测试与 GitHub Issue can1357/oh-my-pi#20904 公开讨论，2026-11-28；本会话 2026-12-07 至 12-08 的用户批注、advisor 反馈与逐轮回答摘录
-> Raw: [一次配置任务的范围蔓延与恢复](../../raw/agent-tooling/2026-11-28-scope-control-and-verification-lessons.md); [GPT-6.1 Sol 的命中与请求间隔](../../raw/copilot-gateway/2026-11-28-gpt-sol-cache-interval-from-usage-history.md); [正式提交前的全量验证与宿主窄检查冲突](../../raw/agent-tooling/2026-11-28-full-suite-before-formal-commit.md); [agy 配置文件地图与权限模式摘录](../../raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md); [事实与推断的标注、矛盾调查与真机验证优先](../../raw/agent-tooling/2026-12-08-evidence-and-restatement-discipline.md)
-> Updated: 2026-12-08
+> Sources: 本机会话记录与仓库状态核对, 2026-11-28；正式提交规则、全量测试与 GitHub Issue can1357/oh-my-pi#20904 公开讨论，2026-11-28；本会话 2026-12-07 至 12-08 的用户批注、advisor 反馈与逐轮回答摘录；本机 uv-bun 汇总实现、并行拆分及分阶段验收，2026-12-27
+> Raw: [一次配置任务的范围蔓延与恢复](../../raw/agent-tooling/2026-11-28-scope-control-and-verification-lessons.md); [GPT-6.1 Sol 的命中与请求间隔](../../raw/copilot-gateway/2026-11-28-gpt-sol-cache-interval-from-usage-history.md); [正式提交前的全量验证与宿主窄检查冲突](../../raw/agent-tooling/2026-11-28-full-suite-before-formal-commit.md); [agy 配置文件地图与权限模式摘录](../../raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md); [事实与推断的标注、矛盾调查与真机验证优先](../../raw/agent-tooling/2026-12-08-evidence-and-restatement-discipline.md); [uv-bun 汇总契约、职责拆分与实装版本验收](../../raw/agent-tooling/2026-12-27-uv-bun-summary-split-and-verification.md)
+> Updated: 2026-12-27
 
 ## Overview
 
@@ -71,6 +71,12 @@ Plannotator 批注里的「👍 Looks good」表示这段文字本身没问题�
 找证据时先分清对象形态。把「原封不动调 `agy` 的薄壳客户端」与「把 `agy` 掏空、塞自己提示词和 MCP 工具桥」混在一起，会让正面线索失真；收窄到同架构的 `SenCha930511`、`trozzelle`、`alphastorm` 之后，才得到可比较的 star、发版与 Issue 记录。两条「故意不学」的理由被批注推翻后，直接给出更正后的完整解释，不在交付内容里保留被推翻的说法。
 
 真机验证优先于推理，当前会话本身就可以是验证对象。用本机 `omp -p --no-extensions` 三轮 A/B 与 `acp-server` 日志确认 12-07 原始身份句仍触发 429，比引用 11 月实验记录更直接；配置生效与否可以直接读本轮收到的系统提示词。证据口径还要收紧：`#20891` 的 12-02 自述停用未写发生日期，不能记成「12-01 后零封号」；429 之后换中性句得到 `OK`，只记录该次请求时账号仍可完成生成，不能写成「429 不停账号」。
+
+## 先划文件归属，再并行验证
+
+uv-bun 汇总起初集中在同一个大文件，单个实现 worker 逐段修改时，验证只能等待。改为先约定结果结构与输出，再独立写行为测试；拆分时先定共用模块接口，按文件分派不重叠的任务，由同一人统一接线、复验。这里没有同条件的单线和并行计时，不为拆分估算加速倍数。
+
+验收记录同时写清代码阶段与运行模式。该案例最终版有隔离的升级测试和宿主机只读检查；更早的真实 `--up` 收据仍有价值，但只归属于当时的实现。详见 [uv-bun 总览](uv-bun-orchestration-and-verification.md)。
 
 ## See Also
 
