@@ -17,6 +17,7 @@ logger = logging.getLogger("render_shelf")
 DEFAULT_INDEX_PATH = Path("wiki/software-fundamentals-reading/classified-master-reading-index.md")
 DEFAULT_QUEUE_PATH = Path("reading/queue.md")
 DEFAULT_READING_DIR = Path("reading")
+DEFAULT_LOCAL_READING_DIR = Path("local/reading")
 DEFAULT_OUT_PATH = Path("local/reading/shelf.html")
 
 VALID_LAYERS = ("底层", "底层 / 中层", "中层", "中层 / 上层", "上层", "不适用")
@@ -1681,6 +1682,175 @@ def update_queue_entry(
     return entry
 
 
+def _parse_map_chapters(map_path: Path) -> tuple[str | None, str | None, list[dict]]:
+    catalog_id: str | None = None
+    heading_title: str | None = None
+    chapters: list[dict] = []
+    in_triage = False
+
+    for raw_line in map_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if heading_title is None and line.startswith("# "):
+            title_match = MAP_TITLE_RE.match(line)
+            if title_match:
+                heading_title = title_match.group(1).strip()
+            continue
+        if catalog_id is None:
+            cid_match = CATALOG_ID_RE.match(line)
+            if cid_match:
+                candidate = cid_match.group(1).strip()
+                if candidate and not candidate.startswith("<"):
+                    catalog_id = candidate
+                continue
+        if line.startswith("## Chapter Triage"):
+            in_triage = True
+            continue
+        if in_triage and line.startswith("## "):
+            in_triage = False
+            continue
+        if not in_triage or not line.startswith("|"):
+            continue
+        if line.startswith("| # |") or SEPARATOR_ROW_RE.match(line):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) < 8:
+            continue
+        status_cell = cells[7].lower()
+        if status_cell not in {"todo", "done", "skipped"}:
+            continue
+        tier_norm = re.sub(r"[*`]", "", cells[6]).strip()
+        tier = "A" if (tier_norm == "A" or re.match(r"^A(?:\s|[—–-]|$)", tier_norm)) else (tier_norm[:1] or "?")
+        chapters.append(
+            {
+                "num": cells[0],
+                "title": cells[1],
+                "file": cells[2].strip("`"),
+                "share": cells[3],
+                "tier": tier,
+                "status": status_cell,
+            }
+        )
+
+    return catalog_id, heading_title, chapters
+
+
+def _extract_last_carry_forward(memo_path: Path) -> tuple[str | None, str | None]:
+    if not memo_path.is_file():
+        return None, None
+    last_section: str | None = None
+    last_carry_section: str | None = None
+    last_carry_text: str | None = None
+    lines = memo_path.read_text(encoding="utf-8").splitlines()
+    i = 0
+    while i < len(lines):
+        stripped = lines[i].strip()
+        if stripped.startswith("## "):
+            last_section = stripped[3:].strip()
+            i += 1
+            continue
+        m = re.match(r"^-\s+\*\*带去下一章的未决问题\*\*[：:]?\s*(.*)$", stripped)
+        if m:
+            parts = [m.group(1).strip()] if m.group(1).strip() else []
+            i += 1
+            while i < len(lines):
+                nxt = lines[i]
+                nxt_s = nxt.strip()
+                if not nxt_s or nxt_s.startswith("## ") or re.match(r"^-\s+\*\*", nxt_s):
+                    break
+                if nxt_s.startswith("- "):
+                    parts.append(nxt_s[2:].strip())
+                else:
+                    parts.append(nxt_s)
+                i += 1
+            if parts:
+                last_carry_section = last_section
+                last_carry_text = " ".join(parts)
+            continue
+        i += 1
+    if last_carry_section != last_section:
+        return last_section, None
+    return last_section, last_carry_text
+
+
+def get_book_status(
+    slug: str,
+    *,
+    reading_dir: Path = DEFAULT_READING_DIR,
+    local_reading_dir: Path = DEFAULT_LOCAL_READING_DIR,
+) -> dict:
+    book_dir = reading_dir / slug
+    map_path = book_dir / "map.md"
+    if not map_path.is_file():
+        raise ValueError(f"missing reading map for slug={slug!r}: {map_path}")
+
+    catalog_id, heading_title, chapters = _parse_map_chapters(map_path)
+    total = len(chapters)
+    done = sum(1 for c in chapters if c["status"] == "done")
+    skipped = sum(1 for c in chapters if c["status"] == "skipped")
+    a_chapters = [c for c in chapters if c["tier"] == "A"]
+    a_done = sum(1 for c in a_chapters if c["status"] == "done")
+    todo_a = [c for c in a_chapters if c["status"] == "todo"]
+
+    next_chapter: dict | None = None
+    if todo_a:
+        nxt = todo_a[0]
+        chapter_path = local_reading_dir / slug / "chapters" / nxt["file"]
+        line_count = (
+            len(chapter_path.read_text(encoding="utf-8").splitlines())
+            if chapter_path.is_file()
+            else None
+        )
+        next_chapter = {
+            "num": nxt["num"],
+            "title": nxt["title"],
+            "share": nxt["share"],
+            "path": str(chapter_path),
+            "exists": chapter_path.is_file(),
+            "lines": line_count,
+        }
+
+    memo_path = book_dir / "memo.md"
+    last_memo_section, carry_forward = _extract_last_carry_forward(memo_path)
+    logger.info("book status slug=%s done=%d/%d a_done=%d/%d", slug, done, total, a_done, len(a_chapters))
+    return {
+        "slug": slug,
+        "title": heading_title or slug,
+        "catalog_id": catalog_id,
+        "done": done,
+        "skipped": skipped,
+        "total": total,
+        "a_done": a_done,
+        "a_total": len(a_chapters),
+        "remaining_a": len(todo_a),
+        "next_a": next_chapter,
+        "last_memo_section": last_memo_section,
+        "carry_forward": carry_forward,
+        "map_path": str(map_path),
+        "memo_path": str(memo_path) if memo_path.is_file() else None,
+    }
+
+
+def format_book_status(status: dict) -> str:
+    cid = f" ({status['catalog_id']})" if status["catalog_id"] else ""
+    lines = [
+        f"Book: {status['title']}{cid} [{status['slug']}]",
+        f"Progress: {status['done']}/{status['total']} done (A-tier: {status['a_done']}/{status['a_total']}, skipped: {status['skipped']})",
+    ]
+    nxt = status["next_a"]
+    if nxt:
+        if nxt["exists"]:
+            lines.append(f"Next A: #{nxt['num']} {nxt['title']} ({nxt['share']}) -> {nxt['path']} ({nxt['lines']} lines)")
+        else:
+            lines.append(f"Next A: #{nxt['num']} {nxt['title']} ({nxt['share']}) -> {nxt['path']} [MISSING]")
+    else:
+        lines.append("Next A: none (all A-tier chapters complete)")
+    if status["last_memo_section"]:
+        lines.append(f"Last memo: {status['last_memo_section']}")
+    lines.append(f"Carry-forward: {status['carry_forward'] or 'none'}")
+    lines.append(f"Files: map={status['map_path']} | memo={status['memo_path'] or 'missing'}")
+    return "\n".join(lines)
+
+
 def remove_queue_entry(
     *,
     item_id: str,
@@ -1738,6 +1908,12 @@ def _build_parser() -> argparse.ArgumentParser:
     p_remove = subparsers.add_parser("remove", help="Remove a catalog item from reading/queue.md")
     _add_common_paths(p_remove)
     p_remove.add_argument("id", help="Catalog id to remove from reading/queue.md")
+
+    p_status = subparsers.add_parser("status", help="Show compact reading status and next A-tier chapter for a book slug")
+    p_status.add_argument("slug", help="Book slug under reading/<slug>/map.md")
+    p_status.add_argument("--reading-dir", default=str(DEFAULT_READING_DIR), help="Directory containing <slug>/map.md")
+    p_status.add_argument("--local-reading-dir", default=str(DEFAULT_LOCAL_READING_DIR), help="Directory containing <slug>/chapters/")
+    p_status.add_argument("--json", action="store_true", help="Output JSON object instead of text summary")
 
     return parser
 
@@ -1807,6 +1983,18 @@ def main(argv: list[str] | None = None) -> int:
                 queue_path=Path(args.queue),
             )
             print(json.dumps({"removed": args.id, "queue": args.queue}, ensure_ascii=False))
+            return 0
+
+        if args.command == "status":
+            status = get_book_status(
+                args.slug,
+                reading_dir=Path(args.reading_dir),
+                local_reading_dir=Path(args.local_reading_dir),
+            )
+            if args.json:
+                print(json.dumps(status, ensure_ascii=False, indent=2))
+            else:
+                print(format_book_status(status))
             return 0
 
     except (OSError, ValueError, RuntimeError) as err:

@@ -754,5 +754,69 @@ class RenderShelfTests(unittest.TestCase):
                 proc.wait(timeout=5)
 
 
+    def test_status_reports_progress_next_a_chapter_and_carry_forward(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            reading_dir = root / "reading"
+            local_dir = root / "local_reading"
+            book_dir = reading_dir / "sample-book"
+            chapters_dir = local_dir / "sample-book" / "chapters"
+            book_dir.mkdir(parents=True)
+            chapters_dir.mkdir(parents=True)
+
+            (book_dir / "map.md").write_text(
+                "# Sample Book — Reading Map\n\n"
+                "- **Catalog ID**: `#28`\n\n"
+                "## Chapter Triage\n\n"
+                "| # | Chapter | File | 篇幅 | 核心概念清单 | 与已熟/备查重叠处 | 档位与理由 | 状态 |\n"
+                "|---|---|---|---|---|---|---|---|\n"
+                "| 01 | Ch 1 | `01-ch1.md` | 10% | basics | 无 | **A** — core | done |\n"
+                "| 02 | Ch 2 | `02-ch2.md` | 20% | depth | 无 | **A** — core | todo |\n"
+                "| 03 | Ch 3 | `03-ch3.md` | 5% | ref | 无 | **B** — ref | skipped |\n",
+                encoding="utf-8",
+            )
+            (chapters_dir / "02-ch2.md").write_text("line1\nline2\nline3\n", encoding="utf-8")
+            (book_dir / "memo.md").write_text(
+                "# Sample Book — Session Memo\n\n"
+                "## 01: Ch 1 (2026-12-27)\n\n"
+                "- **澄清盲区**：test\n"
+                "- **带去下一章的未决问题**：如何衡量模块深度？\n",
+                encoding="utf-8",
+            )
+
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = shelf.main(
+                    [
+                        "status",
+                        "sample-book",
+                        "--reading-dir",
+                        str(reading_dir),
+                        "--local-reading-dir",
+                        str(local_dir),
+                    ]
+                )
+            self.assertEqual(rc, 0)
+            out = buf.getvalue()
+            self.assertIn("Book: Sample Book (#28) [sample-book]", out)
+            self.assertIn("Progress: 1/3 done (A-tier: 1/2, skipped: 1)", out)
+            self.assertIn("Next A: #02 Ch 2 (20%)", out)
+            self.assertIn("(3 lines)", out)
+            self.assertIn("Carry-forward: 如何衡量模块深度？", out)
+
+            # Missing slug fast-fails with exit code 2
+            rc_missing = shelf.main(
+                [
+                    "status",
+                    "no-such-book",
+                    "--reading-dir",
+                    str(reading_dir),
+                    "--local-reading-dir",
+                    str(local_dir),
+                ]
+            )
+            self.assertEqual(rc_missing, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

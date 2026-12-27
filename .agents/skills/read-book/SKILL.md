@@ -26,7 +26,7 @@ disable-model-invocation: true
 3. **传入已有 `<book-slug>` 或未带参数且 `reading/` 下已有在读书** → 检查 `reading/*/map.md`（多本时让用户选一本）：
    - `map.md` 尚未经用户确认 → 回到阶段 0 打开 `map.md` 确认档位；
    - `local/reading/<slug>/chapters/` 缺失（例如换机后首次续读）→ 提示用户把 `map.md` 头部记录的同版源文件放入 `local/reading/<slug>/source/` 并重跑切章脚本对齐路径；
-   - 正常续读 → 读取 `reading/<slug>/map.md`、`reading/<slug>/memo.md` 与 `local/reading/<slug>/ai-index.md`，定位用户指定章节或下一未完成的 **A 级章**，进入**阶段 1**（若用户已离线读完并直接带来问题，跳到**阶段 2**）。
+   - 正常续读 → 先跑 `python3 .agents/skills/read-book/scripts/render_shelf.py status <slug>` 拿到当前进度、上一章未决问题与下一未读 **A 级章**路径，仅在需要完整跨章细节时再按需读取 `reading/<slug>/memo.md` 与 `local/reading/<slug>/ai-index.md`，然后进入**阶段 1**（若用户已离线读完并直接带来问题，跳到**阶段 2**）。
 4. **用户要求把全书或某主题沉淀进 `wiki/`** → 直接转交仓库现有的 `.agents/skills/wiki-session-extract/SKILL.md` 产出入库提案，不在本 skill 内另写 `raw/` 或 `wiki/`。
 
 ## 选书分支（Shelf）
@@ -53,14 +53,18 @@ disable-model-invocation: true
    等待用户批注调整档位或点 Approve。若收到改档位批注，立即更新 `map.md` 并确认最终清单；若用户直接关闭窗口（`dismissed` 或关闭标签页），简短确认并停下，不推进到阶段 1。
    - **完成条件**：用户明确批准 `map.md` 的 A/B/C 档位清单。
 
-## 阶段 1：人读单章原文
+## 阶段 1：人读单章或多章合批原文
 
-1. **译本读前纠错（译本或双语对照章必做，原版原文跳过）**：调用 `plannotator` 前，通读整章 `local/reading/<book-slug>/chapters/<chapter-file>.md` 每一段译文（双语本逐段对照同章原文块），就地修正所有**明显错译**（词义翻反或翻错、机翻直译、术语误翻、指代错位、漏译关键限定词，以及语法断裂导致读不通的句子）。仅编辑 `chapters/` 下的当前章副本，保留 `source/` 原件、英文原文块、标题层级、段落顺序、配图链接与译文原有风格；含义准确但措辞平淡的句子保持原样。已修正译文后避免对同书重跑 `split_book.py --overwrite`，以免清空本地译文修正。
-   - **完成条件**：本章全部段落核对完毕、已发现的明显错译全部写回 `chapters/<chapter-file>.md`，才进入下一步；交付阅读链接时用一句简报修正了多少处（无误则说明已通读核对、未发现明显错译），把正文观点留给用户自己读。
+支持单章审读，也支持按用户要求将连续多章按顺序合批打开（此时阶段 1–3 按该批次逐章校对、逐章对线并一次起草三份 Git 文件更新）。
+
+1. **译本读前纠错与核验（译本或双语对照章必做，原版原文跳过）**：调用 `plannotator` 前，用 `:raw:A-B` 分段通读整章 `local/reading/<book-slug>/chapters/<chapter-file>.md`（不留折行省略），对照同章英文原文块完成三项检查：
+   - 就地修正所有**明显错译**（词义翻反或翻错、机翻直译、术语误翻、指代错位、漏译关键限定词、语法断裂）以及 **H1 标题译文**（并与 `map.md` 对齐）。编辑长章节时每批替换控制在约 8 处以内、同一文件不并发 `edit`。仅改 `chapters/` 副本，保留 `source/` 原件、英文原文块、标题层级、段落顺序、配图链接与原有风格；避免再对同书跑 `split_book.py --overwrite`。
+   - 核实章内所有相对配图路径（如 `./figures/...`）均真实存在。
+   - **可选重复段标记**：当用户要求在正文中标出复述前文、无新观点的段落时，直接用 Plannotator 原生 GitHub Alert 包装（`> [!WARNING]` 标复述前文、`> [!NOTE]` 标全书速查/收尾感言，首行写加粗标题并空一行后再放嵌套英文引用与译文，不删原文、不用会被清洗的行内 HTML `style=`）。
+   - **完成条件**：本批全部章节通读完毕、明显错译与可选标记全部写回且配图均核实，才进入下一步；交付阅读链接时简报每章修正处数、配图核验与标记图例（如有），不剧透正文观点。
 2. **打开 Plannotator 审读**：
-   ```bash
-   plannotator annotate --target local/reading/<book-slug>/chapters/<chapter-file>.md --gate
-   ```
+   - 单章用 `plannotator annotate --target local/reading/<book-slug>/chapters/<chapter-file>.md --gate`；多章合批时将文件路径按阅读顺序传给 `--target`（JSON 数组）。
+   - 若宿主内置 `plannotator` 工具因二进制升级报需 `/restart` 而用户不想打断会话，可直接改用本机 CLI 后台拉起有序会话：`/home/cpf/.local/bin/plannotator annotate <file1> <file2> ... --gate --json`，等退出后读取回传结果。
    - **可选读前立场卡**：若本章属用户已有经验的领域，开读前允许用户顺手丢 1–2 句此刻对本章核心问题的直觉判断（不强制，不给就跳过），留到阶段 2 与本章原话并列对照。
    - 提示用户按自然习惯划批注即可（使用原生标签或直接写人话，如没懂、质疑、联想到自家代码），读完点 Approve 或 Submit 送回。
    - 若会话无批注且被直接关闭（`dismissed` 或 `closedBy: "tab"`），一句确认并询问是否重开，不直接推进。
