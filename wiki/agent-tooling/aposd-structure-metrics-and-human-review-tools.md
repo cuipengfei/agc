@@ -1,7 +1,7 @@
 # APOSD 代码结构度量、`graphify` 审码边界与人类审查工具全景
 
-> Sources: 本仓 graphify v0.9.112 产物、双仓 Python/Git 原型，2026-12-27；deslop-please、AST Metrics、CodeCharta、Code Maat 等项目源码、官方文档、GitHub API 与发布公告，2026-12-27
-> Raw: [初查：本机产物、双仓原型与工具资料](../../raw/agent-tooling/2026-12-27-aposd-code-structure-metrics-and-review-tools.md); [多语言工具、三款候选与 Code Maat 核查](../../raw/agent-tooling/2026-12-27-aposd-polyglot-tools-deep-profiles-and-codemaat-audit.md)
+> Sources: 本仓 graphify v0.9.112 产物、双仓 Python/Git 原型，2026-12-27；deslop-please、AST Metrics、CodeCharta、Code Maat 等项目源码、官方文档、GitHub API 与发布公告，2026-12-27; 本机 WSL2 在 copilot-api 与 agc 上的 7 款工具同仓实测与隔离工作树注入实验, 2026-12-27
+> Raw: [初查：本机产物、双仓原型与工具资料](../../raw/agent-tooling/2026-12-27-aposd-code-structure-metrics-and-review-tools.md); [多语言工具、三款候选与 Code Maat 核查](../../raw/agent-tooling/2026-12-27-aposd-polyglot-tools-deep-profiles-and-codemaat-audit.md); [7 款工具本机同仓实测与控制变量注入记录](../../raw/agent-tooling/2026-12-27-aposd-and-diff-review-7-tools-local-benchmark.md); [26 款工具盘点、公开采用实证与界面机制核查](../../raw/agent-tooling/2026-12-27-big-ball-of-mud-tools-26-inventory-and-adoption-audit.md)
 > Updated: 2026-12-27
 
 ## Overview
@@ -64,6 +64,10 @@ Python 正则提取 `copilot-api/src` 内相对路径与 `~/` 别名导入。285
 
 **两则独立公告。** [hello2morrow](https://www.hello2morrow.com/news) 于 2024-11-24 称 Structure101 已被 SonarSource 收购，且原形态不再提供。[SonarSource 社区](https://community.sonarsource.com/t/architecture-is-now-available-for-everyone-on-sonarqube-cloud/179844) 于 2026-03-19 宣布 SonarQube Cloud 全部套餐均可使用 Architecture 功能，包括 Free 和 Open Source。
 
+> **Status: Disputed**
+>
+> 2026-03-19 社区公告称 SonarQube Cloud 全部套餐（含 Free 和 Open Source）可用 Architecture；但 2026 年 12 月官方文档将 Architecture 归在 Team（34 美元/月起）和 Enterprise 套餐，且架构图仅支持 C#、Java、JS、Python、TS 五门语言。私有仓接入前需在控制台核对当前套餐权限。
+
 ### Code Maat 什么时候值得保留
 
 Adam Tornhill 为《Your Code as a Crime Scene》和《Software Design X-Rays》配套开发 Code Maat。它读导出的版本库历史，输出 CSV；不读源码，也没有图形界面。它仍适合已有 CSV 流程或需要 Git 以外的版本库分析。作者在 README 指向后续演进的 CodeScene；本次查到的最新正式版为 v1.0.4（2023-02-20），近期可见提交以 README 为主。前一本书见[书目索引](../software-fundamentals-reading/classified-master-reading-index.md)。
@@ -80,6 +84,8 @@ CLI 的七条规则分别处理浅模块、字段泄漏、符号依赖纠缠、�
 
 接入已有项目时，先审查一次全量结果，再用 `deslop-please --update-allow .deslop-please.allow` 保存准备接受的旧告警。后续跑 `deslop-please --allow .deslop-please.allow`，查看其余告警及位置。这一步按诊断基线过滤，不计算 Git diff；也不出浏览器架构总图。维护组织的公开仓库列表另有 `sdk`，定位为可回放的 agent 运行时。
 
+本机 0.3.0 实测确认必须先 `cd` 进目标仓根目录执行（位置参数仅接受包或模块名，仓外传路径以退出码 2 失败）；`agc` Python 0.15 s 零误报；但在含 `workspaces` 的 `copilot-api` 注入测试中漏报了 `src/lib → src/routes` 反向环，`--write-ir` 证实其仅扫描 `desktop`、`packages`、`website` 三个子包共 343 文件，根 `src/` 扫描数为 0。
+
 ### AST Metrics：先看这次改动，再追波及范围
 
 核心作者 Jean-François Lépine（`Halleck45`）也做过 PhpMetrics。发版快照为 v0.45.0。工具由 Go 与 Tree-sitter 采集结构指标，Bubble Tea/Lipgloss 提供全屏终端 TUI，Pongo2 生成静态 HTML；同一个 CLI 还有可选 MCP 入口。语法解析覆盖 Go、Python、Rust、TS、Java、C#、C++、PHP、Ruby；各语言提供的精细影响结果不同。
@@ -88,18 +94,23 @@ CLI 的七条规则分别处理浅模块、字段泄漏、符号依赖纠缠、�
 
 README 明说 `review` 缓存在 Git 公共目录下的 `ast-metrics-review`，可能留有未提交代码的标识符和片段。需要跳过该缓存时设 `AST_METRICS_REVIEW_CACHE=off`。其复杂度、耦合与 Git 热点有助于定位，和 APOSD 专用的浅模块/字段规则、按文件对计算的 Git 共变是不同指标。
 
+> **Status: Outdated** (2026-12-27)
+>
+> 本机 `go install` 编译实测 v0.45.0 证实四处与主分支 README 的差异：① `impact` 子命令尚未进入 v0.45.0（已发布为 `review`、`architecture`、`who-uses`、`analyze`、`lint`、`baseline`、`mcp`）；② 二进制中无 `AST_METRICS_REVIEW_CACHE`，且设 `AST_METRICS_ARCHITECTURE_CACHE=off` 仍会在 `.git/ast-metrics-architecture/` 写入缓存（不脏 `git status`）；③ `ruleset add architecture` 仅补耦合与可维护性阈值，未启用 `no_community_cycles`（社区间环）与 `max_responsibilities`，需在 `.ast-metrics.yaml` 显式配置；④ `--report-html` 虽存在本地磁盘，但页面加载 Tailwind、jsDelivr 与 Google Fonts 外网资源并向 `www.gravatar.com` 请求 Git 提交者邮箱 MD5 头像，纯离线或敏感私有仓应改用 `--tui` 或 `--report-json`。
+
 ### CodeCharta：采集成地图，再用浏览器或桌面查看
 
 德国 MaibornWolff 的开源项目，2017 年建仓；分析端发版快照 ana-2.5.0，展示端 vis-2.12.0。Kotlin/JVM 的 `ccsh` 读源码与 Git，生成地图文件；npm 安装 Shell 的说明要求 Node ≥ 22.19 和 Java 22 或更新。Angular、Three.js、D3 的展示端可在 Web Studio 或 Electron 桌面版使用，这两项帮浏览地图的人无需直接操作 JVM Shell。维护者声明不上传数据或采集遥测，本机未抓包验证。
 
-从 `ccsh analyse` 开始，或分别跑源码、Git 与依赖解析后合并；用 Web Studio 的文件入口加载 `.cc.json.gz`。Metric View 把文件画成楼，选择面积、高度和颜色分别显示体积、复杂度与热度。Dependency View 在地图包含相应数据时可看环和推算出的反向边；若要判定违反团队规定，仍需拿它与明示的允许方向对照。Git Log Parser 可追踪改名并给出时间耦合边。前后各做一份地图，用 Compare 查看指标上升或下降：绿色为增长、红色为缩减，颜色不代表好坏。
+从 `ccsh analyse` 开始，或分别跑源码、Git 与依赖解析后合并；用 Web Studio 的文件入口加载 `.cc.json.gz`。Metric View 把文件画成楼，选择面积、高度和颜色分别显示体积、复杂度与热度。Dependency View 在地图包含相应数据时可看环和推算出的反向边；若要判定违反团队规定，仍需拿它与明示的允许方向对照。Git Log Parser 可追踪改名并给出时间耦合边。前后各做一份地图，用 Compare 查看指标上升或下降：绿色为增长、红色为缩减，颜色不代表好坏。官方文档与无头浏览器实测（vis-2.12.0）确认 `Compare` 仅限 Metric 视图，`Dependencies` 视图一次只能看单张地图，无法直接 diff 两次提交的新增依赖边。
 
-## 六、试跑需要回答什么
+## 六、首轮试跑结果与 26 工具扩展对照
 
-三款候选的能力来自公开源码和文档，它们尚未在本机安装试跑。下一次用同一批改动与稳定基线，核对可定位的已知好坏样本：新增的结构告警是否找得准、增量报告是否把老问题过滤掉、地图能否从显眼处点回相关代码。记录误报、漏报、首张可读结果的时间和查一项需要跳几次工具；TS 与 Python 可作为第一批测试输入，日常方案不预绑这两门语言。
+三款候选均已完成本机全局安装与双仓只读试跑（`deslop-please 0.3.0`、`ast-metrics v0.45.0`、`ccsh 2.5.0`），并与新补入的 `@ivlad003/archdiff 0.9.0`、`jscpd 5.4.4`、`diff-viz 1.12.1`、`crgraph 0.6.0` 完成同仓大改动及控制变量注入盲测。`ast-metrics` 是唯一单靠自身同时拦截人工注入跨层环与 19 行复制粘贴的工具（`architecture --since HEAD --strict` 退出码 1）；`deslop-please` 在单包仓准确但在含 `workspaces` 的 TS 仓静默跳过根 `src/`；`CodeCharta` 全仓 13.54 s 生成 1371 叶子与 2008 条时间耦合边，更适合季度全仓盘点而非单次 PR 快审。完整 26 工具分类表、7 工具横向实测与控制变量对比见[AI 时代防大泥球代码结构审查工具全景与同仓实测（26 款）](ai-era-big-ball-of-mud-review-tools-catalog.md)。
 
 ## See Also
 
+- [AI 时代防大泥球（Big Ball of Mud）代码结构审查工具全景与同仓实测（26 款）](ai-era-big-ball-of-mud-review-tools-catalog.md)
 - [《A Philosophy of Software Design》精读：深模块、设计取舍与事实核查](../software-architecture/aposd-critical-synthesis-and-fact-checks.md)
 - [graphify 的图谱产物形态与导出限制](graphify-output-surfaces.md)
 - [codegraph 与 graphify 的分工边界](codegraph-vs-graphify.md)

@@ -5113,3 +5113,10 @@
 - Raw: raw/ai-coding-agents/2026-12-27-gemini-web-cloud-sandbox-microvm-and-egress-probe.md
 - Updated: wiki/ai-coding-agents/gemini-web-native-capabilities-in-omp.md
 - 要点：补录 Gemini Web 云端沙盒三轮只读单边实测（Cloud Hypervisor KVM MicroVM + runc、8481C 与 6985P-C 跨代漂移及 GCP C4/U4S 文档对照、无 virtio_net 的 8 VirtIO 设备与 12 分区 COS pmem/XFS 盘片、cgroup v2 memory.max=max 与 /dev/shm 2.0G 动态上限纠偏、0.0.0.0/0 指向 lo 与 127.0.0.1:12345 透明拦截、europe-west4 Agent Gateway TLS 审计及 1.1.1.1 裸 IP 握手失败根因），同步拆细证据边界并增补 Model Armor Agent Gateway 互链。
+
+## [2026-12-27] ingest | AI 时代防大泥球（Big Ball of Mud）代码结构审查工具全景与同仓实测（26 款）
+- Disposition: New; Update; Disputed
+- Raw: raw/agent-tooling/2026-12-27-big-ball-of-mud-tools-26-inventory-and-adoption-audit.md; raw/agent-tooling/2026-12-27-aposd-and-diff-review-7-tools-local-benchmark.md
+- Created: wiki/agent-tooling/ai-era-big-ball-of-mud-review-tools-catalog.md
+- Updated: wiki/agent-tooling/aposd-structure-metrics-and-human-review-tools.md; wiki/index.md
+- 要点：盘点 26 款防大泥球审查工具（21 开源 2026-12-27 GitHub API 元数据 + 5 闭源商业）与真实 CI 采用/共变误报反例；记录 7 款纯本地工具在 copilot-api 与 agc 上的同仓实跑及隔离工作树注入测试（ast-metrics v0.45.0 单工具双杀注入环与复制粘贴、@ivlad003/archdiff 0.9.0 精度最高但 0 star 极新、jscpd 5.4.4 重命名零误报、crgraph 0.6.0 造 224 文件假环且漏 tsconfig 别名淘汰、deslop-please 0.3.0 跳过 TS workspace 根 src/）；同步纠偏既有 APOSD 文章的 v0.45.0 与 SonarQube 时点口径。
