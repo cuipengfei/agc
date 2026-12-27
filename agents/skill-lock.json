@@ -268,6 +268,16 @@
       "sourceUrl": "https://github.com/hughyau/qiushi-skill.git",
       "updatedAt": "2026-09-06T09:50:18.623Z"
     },
+    "da-fo-ye-detector": {
+      "commit": "fe5717e2b4646cd1a770458ca54f9188e9cb5572",
+      "installedAt": "2026-12-27T06:44:25.470Z",
+      "skillFolderHash": "dff1d07a67ca35a3a332ed6b4eac4a444b4e7e5e",
+      "skillPath": "skills/da-fo-ye-detector/SKILL.md",
+      "source": "cuipengfei/prompts",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/cuipengfei/prompts.git",
+      "updatedAt": "2026-12-27T06:44:25.470Z"
+    },
     "data-visualization": {
       "installedAt": "2026-10-27T14:31:04.079Z",
       "skillFolderHash": "cc2b5235344f14558b0da842510e87952cc9063b",
@@ -748,14 +758,14 @@
       "updatedAt": "2026-09-09T13:39:49.666Z"
     },
     "no-bs": {
-      "commit": "0eddab67e1dd14279b0cf8e7986abee6c8cee9e0",
+      "commit": "3dfc61f8c224a4bfcb7f65a43844d05f4063ffc5",
       "installedAt": "2026-08-13T16:12:33.065Z",
-      "skillFolderHash": "35e1cceea0069a96c6abcb53269c4e6fdb16779d",
+      "skillFolderHash": "883178d46adca2b799b872215d849b7377d490d2",
       "skillPath": "skills/no-bs/SKILL.md",
       "source": "cuipengfei/prompts",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cuipengfei/prompts.git",
-      "updatedAt": "2026-12-18T16:13:09.966Z"
+      "updatedAt": "2026-12-27T07:24:11.016Z"
     },
     "no-comments": {
       "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
@@ -1380,13 +1390,14 @@
       "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "talk-behavior": {
+      "commit": "3dfc61f8c224a4bfcb7f65a43844d05f4063ffc5",
       "installedAt": "2026-10-01T16:50:26.236Z",
-      "skillFolderHash": "a33fc89d13368a447e6f1cea315246a1c286f130",
+      "skillFolderHash": "3bcbe36bd348b22134f01b1362737a5e53f89372",
       "skillPath": "skills/talk-behavior/SKILL.md",
       "source": "cuipengfei/prompts",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cuipengfei/prompts.git",
-      "updatedAt": "2026-10-25T10:39:23.417Z"
+      "updatedAt": "2026-12-27T07:24:11.026Z"
     },
     "tdd": {
       "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",

@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@alibaba-group/open-code-review": "1.15.2",
+    "@alibaba-group/open-code-review": "1.15.3",
     "@anthropic-ai/claude-code": "2.1.358",
     "@biomejs/biome": "2.6.12",
     "@colbymchenry/codegraph": "1.6.7",
@@ -30,8 +30,8 @@
     "npm-check-updates": "23.1.1",
     "oc-tweaks": "0.11.3",
     "oh-my-claude-sisyphus": "5.29.2",
-    "oh-my-codex": "0.31.3",
-    "oh-my-openagent": "5.1.195",
+    "oh-my-codex": "0.31.4",
+    "oh-my-openagent": "5.1.196",
     "omo-ai": "5.1.164",
     "opencode-acp-client": "git+https://github.com/pi-is314/opencode-acp-client.git",
     "pyright": "1.1.414",

@@ -1,13 +1,20 @@
 ---
 name: rtfm
-description: 用户消息出现“RTFM”（大小写不限）时使用；或者需要翻看本地代码、配置、日志来排查，或者准备上网查官方文档但底细没把握时使用。
+description: 消息含 RTFM，或遇库/工具版本差异需查在线官方文档、release notes、上游源码核对本地代码时使用
+x-omp-provenance:
+  generator: manage_skill
+  updated: 2026-12-27T08:09:15.203Z
+  sessions:
+    - 01a2b64b-9095-7422-8ad3-4d7076d57cdb
+  projects:
+    - /home/cpf/.omp/agent/managed-skills
 ---
 
 # RTFM
 
 RTFM 即 **Read The Fucking Manual**：拿着手头的线索在官方资料和本地代码之间来回核对，对上号再动手。
 
-用户说出 RTFM，或者模型准备查文档、翻本地代码时：
+用户说出 RTFM，或涉及第三方库、CLI、配置与版本差异需要查在线官方资料核对本地代码时：
 
 1. 停下凭空猜测、盲改代码试错、monkey patch 和来回换版本。读本地报错、配置和代码是正常取证，照常进行。
 2. 顺着线索在官方资料和本地代码之间来回查（用户指定了文档、来源或工具时，先用用户指定的）：
