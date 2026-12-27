@@ -1051,3 +1051,11 @@ Apache 基金会（ASF）在 Rust 基础设施与 Agentic 时代的新项目、�
 | [数据库形态、访问模式与多存储同步边界](database-storage/database-shapes-and-access-patterns.md) | ByteByteGo（2026-12-24，含 7 图实读）以 access pattern 驱动的 10 种存储形态框架、代表产品与 DB-Engines 2026-12 对象/向量榜口径（InterSystems IRIS 2.22；Pinecone 9.10 专职第 1 / 多模前三为 Elasticsearch/OpenSearch/Couchbase）；反向索引、关系快照 vs 文档、3 副本 quorum、时序均值掩盖 80°C 尖峰、图多路径去重、80% recall@10 及双库 Transactional Outbox + 版本号防乱序机制 | 2026-12-25 |
 | [对象存储底层机制、POSIX 边界与消费级网盘架构](database-storage/object-storage-internals-posix-and-cloud-drives.md) | Blob（Azure Blob，Block/Append/Page Blob 与 512-byte 页）、Object（Amazon S3，3+ AZ 99.999999999% durability、1,000 键分页、last-writer-wins）与 Block（Amazon EBS）辨析；SMR 顺序追加、Ceph BlueStore 直管裸盘加 RocksDB（2.5%/4%/1%–2%）、Linux Zoned 现状（XFS 6.15 合入/7.2 转稳定且保留约 1% 常规区，ext4 仍需 dm-zoned）；POSIX 语义与 GCP HNS / Mountpoint for S3 边界；Google Drive（Colossus/Blob Storage 已证实，元数据选型未证实）与 Microsoft OneDrive（M365 SharePoint 官方 Azure SQL + Azure Blob + 逐块 AES 256-bit，个人版沿用范围未核实）架构边界 | 2026-12-25 |
 | [VictoriaMetrics、VictoriaStack 与可观测性常见组合](database-storage/victoriametrics-and-observability-stacks.md) | VictoriaMetrics 起源（2018-01 开发、2019-05-22 Apache-2.0 开源、命名由来未查明）与单机/三角色集群架构（insert/storage/select + vmauth）；Metrics/Logs/Traces 三支柱分工及 VictoriaLogs/VictoriaTraces；原生采集器按信号拆分（vmagent/vlagent/vtagent）与 OpenTelemetry Collector 统一单探针边界；四种生产搭配栈与官方扩展标称边界 | 2026-12-26 |
+
+## operations-research
+
+运筹学、组合优化与数学求解器套件的定位、能力边界与工程实践。
+
+| Article | Summary | Updated |
+|---------|---------|---------|
+| [Google OR-Tools：组合优化求解套件与运筹学边界](operations-research/google-or-tools.md) | Google 开源组合优化求解套件（Apache License 2.0，2026-12-27 快照 15392 Stars/2690 Forks，C++ 核心与 Python/C#/Java 包）：六大能力块（CP*/CP-SAT、Glop/PDLP、MPSolver/MathOpt、装箱/背包/集合覆盖、TSP/VRP、图算法）、MiniZinc 自 2013 年起夺金记录、与运筹学及机器学习/选算法工具的界线、四类典型场景、原生模块与统一封装层切换边界及未核实一手项 | 2026-12-27 |

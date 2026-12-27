@@ -4970,3 +4970,13 @@
 - 写入 5 份新 `raw/aws-quick2api/`（4 份）与 `raw/proxy-ops/`（1 份）、新建 4 篇 `wiki/aws-quick2api/` 文章、新建 1 篇 `wiki/proxy-ops/` 文章、更新 1 篇既有 `wiki/omp-config/compaction-threshold.md` 并同步 `wiki/index.md`、`wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py .`：全库 `779 fidelity suspect(s)`（上一基线 `777`，新增 2 项，均在定向检查中核实为既有内容，非新增偏差）、`0 evidence error(s)`、`0 unreferenced raw file(s)`。
 - 定向运行 `python3 tools/wiki-check/check_evidence.py .` 核对本次涉及的 6 篇 `wiki/` 文章：`deployment-and-model-routing.md`、`routed-header-injection-mechanism.md`、`native-outpost-client-tools-bridge.md`、`aws-quick-domain-routing-for-us-access.md` 均为 `0` suspect（其中 `deployment-and-model-routing.md` 原有 1 项非直引表述已改写消除）；`task-stream-ttft-batching.md` 的 `6` 项（`4.0`/`7.2`/`8.3`/`8.6`/`0.4`/`0.6`）为检查器截断小数位的已知误报类别（对应原值 `4.09s`/`7.21s`/`8.39s`/`8.61s`/`0.44s`/`0.65s` 均逐字存在于关联 raw）；`compaction-threshold.md` 的 `2` 项（`40800`/`231200`）为该文件未改动的既有旧段落计算示例，非本次新增。本次新增与改动正文实际 `0` 真实事实偏差、`0` evidence error、`0` unreferenced raw。
 - 凭据、格式与 Git 边界：对全部 12 个新建与修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`raw/` 与 `wiki/` 下 symlink 数为 `0`；未提交 Git，工作区既有无关改动均原样保留。
+
+## [2026-12-27] ingest | Google OR-Tools：组合优化求解套件与运筹学边界
+- Disposition: New
+- Raw: raw/operations-research/2026-12-27-google-or-tools-overview.md
+- Created: wiki/operations-research/google-or-tools.md
+- 要点：基于 `google/or-tools` 仓库元数据与 `README.md`、`https://developers.google.com/optimization.md` 及 `https://developers.google.com/optimization/introduction.md.txt` 三份一手源，建立新主题目录 `operations-research/`；明确 OR-Tools 为运筹学数学优化/组合优化开源软件套件（非机器学习模型、非算法选择器），汇总六大组件、语言生态、MiniZinc 夺金记录与四类场景，区分已核实事实与工程推断，并单列 MathOpt 求解器兼容矩阵与 CP-SAT 状态码/超时参数等未核实边界。
+
+## [2026-12-27] lint | 778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 写入 `raw/operations-research/2026-12-27-google-or-tools-overview.md` 与 `wiki/operations-research/google-or-tools.md`，更新 `wiki/index.md` 与 `wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py . wiki/operations-research/google-or-tools.md`（首轮因 raw 中 GitHub 元数据位于 fenced code block 内误报 `15392`/`2690`，改为普通 Markdown 列表后复跑）：定向结果 `0 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)`；全库 `bash tools/wiki-check/check.sh` 输出 `778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)` 并通过门禁。
+- 凭据与仓库卫生检查：对 4 个新建/修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`raw/` 与 `wiki/` 下 symlink 数为 `0`；`git diff --check` 退出码 `0`；未提交 Git。
