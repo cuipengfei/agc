@@ -1,7 +1,7 @@
 # OMP @smol 角色：直接使用、后级回退与本机模型
 
-> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与配置, 2026-11-23; 本机 OMP 19.8.14 源码、cfg:// 与 vibe_spawn 冒烟取证, 2026-12-27
-> Raw: [OMP @smol 角色消费方与本机 gpt-6.1-terra 配置](../../raw/omp-config/2026-11-23-smol-role-consumers-and-terra-config.md); [OMP 技能简介压缩、缓存与 Optimizing skills 进度显示取证](../../raw/omp-config/2026-11-24-skill-description-optimization.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md)
+> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与配置, 2026-11-23; 本机 OMP 19.8.14 源码、cfg:// 与 vibe_spawn 冒烟取证, 2026-12-27; 本会话 Magic Edit 7 档候选（含 Terra 与 Luna）两阶段对照实测, 2026-12-27
+> Raw: [OMP @smol 角色消费方与本机 gpt-6.1-terra 配置](../../raw/omp-config/2026-11-23-smol-role-consumers-and-terra-config.md); [OMP 技能简介压缩、缓存与 Optimizing skills 进度显示取证](../../raw/omp-config/2026-11-24-skill-description-optimization.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md); [OMP Magic Edit 7 档候选模型两阶段基准对照与本地网关冒烟实测](../../raw/omp-tools/2026-12-27-magic-edit-7-variant-benchmark-and-gateway-smoke.md)
 > Updated: 2026-12-27
 
 ## Overview
@@ -48,6 +48,9 @@
 ## thinkingLevel 的来源
 
 Magic Edit 在未设置 `edit.magic.model` 时通过 `resolveRoleSelection(["smol"], ...)` 取得模型，并用解析后的 `thinkingLevel` 生成 `reasoning.effort`。当前选择器后缀为 `:low`，所以可确认它按 `low` 请求；尚无 Terra 与 Luna 的对照实测。
+
+> **Status: Outdated** (2026-12-27)
+> 已补齐同轮 16 题 × 2 次 `EditTool` 对照：`gpt-6.1-terra:low` 通过 `32/32`（中位 `4.43s`、`0.272 AI Credits/次`），`gpt-6-luna:low` 通过 `30/32`（中位 `6.96s`、`0.046 AI Credits/次`，在 `reconcile` 两次误删受保护函数），仍保留 `gpt-6.1-terra:low`；完整对照见 [Magic Edit：主模型描述、辅助模型修改](../omp-tools/magic-edit.md)。
 
 本机 `librarian` frontmatter 另写 `thinkingLevel: high`，但 `@smol` 选择器本身带 `:low`。按既有 selector 后缀优先规则，角色选择器后缀优先于 frontmatter 的独立档位字段。
 

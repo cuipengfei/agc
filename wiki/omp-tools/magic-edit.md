@@ -1,7 +1,7 @@
 # Magic Edit：主模型描述、辅助模型修改
 
-> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与工具提示词, 2026-11-23; 本机配置读取与临时文件实测, 2026-11-23; can1357/oh-my-pi Magic Edit 三次实现提交与 Can Bölük Hashline 博客, 2026-11-20 至 2026-11-23; 本机 model_usage 十二轮轨迹, 2026-11-23; 本机 19.5.0 源码与 release notes, 2026-12-11; 本机 OMP 19.8.14 源码与 cfg:// 取证, 2026-12-27
-> Raw: [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md); [Magic Edit 实现演进与真实十二轮轨迹](../../raw/omp-tools/2026-11-23-magic-edit-evolution-and-twelve-turn-trace.md); [Hashline 公开基准](../../raw/omp-tools/2026-11-23-harness-problem-hashline-public-evidence.md); [OMP 19.4.11→19.5.0 配置增量与消费方源码核查摘录](../../raw/omp-config/2026-12-11-omp-19-5-0-config-delta-and-source-audit.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md)
+> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与工具提示词, 2026-11-23; 本机配置读取与临时文件实测, 2026-11-23; can1357/oh-my-pi Magic Edit 三次实现提交与 Can Bölük Hashline 博客, 2026-11-20 至 2026-11-23; 本机 model_usage 十二轮轨迹, 2026-11-23; 本机 19.5.0 源码与 release notes, 2026-12-11; 本机 OMP 19.8.14 源码与 cfg:// 取证, 2026-12-27; 本会话 7 档候选模型 Magic Edit 两阶段对照与 :4142 网关冒烟实测, 2026-12-27
+> Raw: [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md); [Magic Edit 实现演进与真实十二轮轨迹](../../raw/omp-tools/2026-11-23-magic-edit-evolution-and-twelve-turn-trace.md); [Hashline 公开基准](../../raw/omp-tools/2026-11-23-harness-problem-hashline-public-evidence.md); [OMP 19.4.11→19.5.0 配置增量与消费方源码核查摘录](../../raw/omp-config/2026-12-11-omp-19-5-0-config-delta-and-source-audit.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md); [OMP Magic Edit 7 档候选模型两阶段基准对照与本地网关冒烟实测](../../raw/omp-tools/2026-12-27-magic-edit-7-variant-benchmark-and-gateway-smoke.md)
 > Updated: 2026-12-27
 
 ## Overview
@@ -133,6 +133,9 @@ Magic Edit 的范围固定在单文件内存草稿，只有三种内部操作，
 
 「减少主模型输出和中间上下文」可以由调用结构解释；「一定更便宜、一定更快」仍未经过本会话的对照测量。
 
+> **Status: Outdated** (2026-12-27)
+> 已于 2026-12-27 补齐 7 档 apply model 候选在真实 OMP `EditTool` 下的两阶段对照（共 240 次独立任务编辑）及 `4142` 网关单次冒烟，结果仍支持保留 `gpt-6.1-terra:low`；详情见下文「2026-12-27：七档候选模型两阶段对照实测」。
+
 ## 19.5.0 的默认变化与 Sub-agent 继承
 
 19.5.0 把 `edit.mode` 的默认值从 `hashline` 换成 `sloppy`。sloppy 用 `@@:open path`、`@@:find`、`@@:rep` / `@@:repn` / `@@:before` / `@@:after` 定位，不依赖行号与快照哈希；`utils/edit-mode.ts` 在 `hashline` 下对 kimi、deepseek、mimo、minimax、stepfun、`codex-spark`、GLM flash 5.3.0、Qwen 3.8.0 自动退回 `replace`，说明这些模型难以稳定产出 hashline 锚点。
@@ -149,6 +152,36 @@ Sub-agent 跟随父会话的 `edit.mode`：`createSubagentSettings` 的覆写项
 
 临时文件 `/tmp/magic-edit-test.py` 接受两条自然语言修改后，`greet()` 的问候语和 `add()` 的函数名都按请求改变。临时文件随后删除。这次实测只覆盖一个短文件的两项修改，没有测量长文件、多文件失败或十二轮耗尽的实际耗时。
 
+### 2026-12-27：七档候选模型两阶段对照实测
+
+最初的 10 次调用内存试验中，`mai-code-2:low` 一度以约半价显得有吸引力，`gpt-41-copilot` 的 `/responses` 工具调用则返回 HTTP 400。但长文件提示词直接点名 `shouldRetry`，使 OMP 能预先裁出目标上下文，因此该试验结论撤回。
+
+随后使用 OMP 19.8.14 的真实 `EditTool` 交错运行两阶段基准：`edit.mode: "magic"`、`tools.textToolCalls: false`、`edit.autoRepair.enabled: false`、`enableLsp: false`。`cases.mjs` / `run.mjs` 写入真实文件，验证运行时行为及受保护区域；12 个发现任务各运行两次，另有 4 个 holdout 任务各运行两次。
+
+**第一阶段**：5 档候选直连上游，共 144 次编辑、17.761464 AI Credits。为 `reconcile#1` 的断言沙箱放行 `node:util` 后：
+
+| 候选 | 发现任务 | Holdout | 观察 |
+|---|---|---|---|
+| `gpt-6.1-terra:low` | 24/24，5.222 秒，0.28112 AI Credits | 8/8，5.053 秒，0.31596 AI Credits | 全部通过 |
+| `mai-code-2:low` | 23/24，7.509 秒，0.26373 AI Credits | 8/8，8.030 秒，0.22807 AI Credits | 一次删掉受保护的 `serialize` |
+| `gpt-5.4-nano:low` | 23/24 | 6/8 | `cleanup-order` 两次出现重复 `close()`；0 AI Credits |
+| `mai-code-2-flash:low` | 21/24 | — | `no-legacy` 两次、`reconcile` 一次错误写入，首轮淘汰 |
+| `gpt-5.4-nano:none` | 18/24 | — | 首轮淘汰 |
+
+合并 16 个任务，Terra 在 14/16 个任务上快于 MAI，配对耗时差中位数为 3.41 秒、速度为 1.66 倍；MAI 节省 12.2% AI Credits，在 holdout 上节省 27.8%。
+
+**第二阶段**：3 档候选同轮交错，共 96 次编辑、42.460717 AI Credits。
+
+| 候选 | 通过 | 耗时中位数（范围） | 调用 | 每次调用 | 每次通过成本 | 观察 |
+|---|---|---|---|---|---|---|
+| `gpt-6.1-terra:low` | 32/32 | 4.43 秒（2.46–14.15 秒） | 110 | 1.95 秒/次 | 0.272 AI Credits | 全部通过 |
+| `gpt-5.3-codex:low` | 32/32 | 5.43 秒（2.98–29.57 秒） | 125 | 2.44 秒/次 | 1.012 AI Credits | 成本为 Terra 的 3.7 倍，14/16 个任务慢于 Terra |
+| `gpt-6-luna:low` | 30/32 | 6.96 秒（3.19–34.80 秒） | 161 | 1.86 秒/次 | 0.046 AI Credits | 比 Terra 便宜约 83%；两次 `reconcile` 均因删掉 `serialize` 失败；共同通过的 15 个任务中 13 个慢于 Terra，调用次数多 46% |
+
+**网关验证**：`gpt-6.1-terra:low` 经本地 `http://127.0.0.1:4142/v1` 通过三文件 `replay` holdout，耗时 5.355 秒，6 轮 HTTP 200，消耗 0.33369 AI Credits。
+
+**决定与边界**：`@smol` 保持 `copilot-api/gpt-6.1-terra:low` 不变。尚未测量 `gpt-6-luna:none`、`expires` / `import-row` holdout、本地 `4142` 网关的多模型并发、大型真实仓库文件，以及每任务至少 5 次重复。
+
 ## See Also
 
 - [OMP 19.1.1–19.0.1 配置项增量](../omp-config/release-config-changes-19-1-1-to-19-0-1.md)
@@ -156,3 +189,4 @@ Sub-agent 跟随父会话的 `edit.mode`：`createSubagentSettings` 的覆写项
 - [OMP 19.5.0：按使用行为看变化](../omp/release-19-5-0.md)
 - [OMP 工作模式与 Magic Keywords](../omp-modes/modes-and-magic-keywords.md)
 - [OMP @smol 角色：直接使用、后级回退与本机模型](../omp-config/smol-role-consumers.md)
+- [Copilot Business 上游全量目录、本地过滤与新模型实测定位](../copilot-gateway/copilot-business-catalog-hidden-models-and-mai-code-2.md)

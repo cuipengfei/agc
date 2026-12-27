@@ -90,3 +90,8 @@ OMO 独立版（omo-ai）的 `~/.omo/agent/models.json` 同样按 API 协议分�
 `gpt-6.2-sol` 的目录外层字段 `supports_parallel_tool_calls` 为 `false`，来源是内层 `capabilities.supports` 缺 `parallel_tool_calls` 后由 `http://localhost:4140` 背后的 copilot-api 用 `?? false` 补值，详见 [Gateway catalog 是客户端配置的权威源](../model-gateway-mismatch/gateway-catalog-as-config-authority.md)。本机 OMP 默认的 `plan`、`slow`、`architect` 角色继续使用 `gpt-6.1-sol:high`，`gpt-6.2-sol` 只加入列表供手选；依据为第三方评测中代码库问答项退步的摘要，未做本机同任务对照。
 
 2026-12-19 核对实例与路由目录：`mai-code-1.1-flash` 已按计划从 `4142`–`4146` 实时 `/v1/models` 移除（各返回 `18` 项），未重启的 `4140` 路由器仍保留启动时的 `19` 项快照，详见 [sticky-router 模型目录与重启状态](sticky-router-model-discovery-and-restart.md)。
+
+## See Also
+
+- [Copilot Business 上游全量目录、本地过滤与新模型实测定位](copilot-business-catalog-hidden-models-and-mai-code-2.md)
+- [Magic Edit：主模型描述、辅助模型修改](../omp-tools/magic-edit.md)

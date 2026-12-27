@@ -5089,3 +5089,15 @@
 - Raw: raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md
 - Updated: wiki/omp-modes/modes-and-magic-keywords.md; wiki/omp-config/smol-role-consumers.md; wiki/omp-tools/magic-edit.md; wiki/omp-prewalk/prewalk.md
 - 要点：Vibe fast（sonic）与 Magic Edit（@smol）解耦配置边界、cleanse 宿主 requestModel 豁免、edit.magic.model 按解析后档位判定推理开关、Vibe good 的 agentPrewalkAuto 持久继承与真机启动冒烟。
+
+## [2026-12-27] ingest | Copilot Business 上游全量目录、本地过滤与新模型实测定位
+- Disposition: New
+- Raw: raw/copilot-gateway/2026-12-27-business-upstream-models-vscmodelf-nano-and-41-copilot.md
+- Created: wiki/copilot-gateway/copilot-business-catalog-hidden-models-and-mai-code-2.md
+- Updated: wiki/copilot-gateway/gpt-6-luna-sol-config.md (See Also cross-links only)
+
+## [2026-12-27] ingest | OMP Magic Edit 7 档候选两阶段基准对照与本地网关冒烟
+- Disposition: Update
+- Raw: raw/omp-tools/2026-12-27-magic-edit-7-variant-benchmark-and-gateway-smoke.md
+- Updated: wiki/omp-tools/magic-edit.md; wiki/omp-config/smol-role-consumers.md
+- 要点：撤回长文件点名试测初判，补充 12 发现题 + 4 盲测难题两阶段 240 次真实 EditTool 对照（保留 gpt-6.1-terra:low 32/32，排除 mai-code-2:low、gpt-5.3-codex:low、gpt-6-luna:low、mai-code-2-flash:low 与 gpt-5.4-nano）及 127.0.0.1:4142/v1 网关三文件冒烟实测。
