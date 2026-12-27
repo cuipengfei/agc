@@ -59,6 +59,7 @@ AI 编码工具把初稿代码生产成本压低后，行业人物纷纷呼吁�
 
 ## See Also
 
+- [《A Philosophy of Software Design》精读：深模块、设计取舍与事实核查](../software-architecture/aposd-critical-synthesis-and-fact-checks.md)
 - [AI 时代软件工程基本功书单（全量 95 本重排）](ai-era-fundamentals-book-list.md) — 完整 95 本选书池与出版社核验日期
 - [AI 时代新锐人物全量书单与非书学习载体清单](new-era-builders-reading-and-learning-catalog.md) — 新时代全量书目差集、跨界读物与四类 18 项非书学习载体
 - [AI 时代新锐人物的基本功立场：63 位样本双轴对照、反方实证与归因纠正](new-era-builders-fundamentals-stances-and-counterevidence.md) — 63 位新时代人物双轴 MECE 定位、无人审码与 vibe coding 复盘及数据源纠正

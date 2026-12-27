@@ -62,6 +62,7 @@ Gergely Orosz 于 2026-06-16 的长文记录了 AI 指标叠加激进重组如�
 
 ## See Also
 
+- [《A Philosophy of Software Design》精读：深模块、设计取舍与事实核查](aposd-critical-synthesis-and-fact-checks.md) — 何时投入模块设计，何时先验证问题
 - [The Pragmatic Engineer 2026 年度全景、实战切片与可执行做法](../software-factory/pragmatic-engineer-2026-landscape-and-actionables.md) — 2026 年度主线、OpenAI/Codex/Inference/Optiver 切片与 4 组可执行做法
 - [System Design 与 Software Architecture 的界线及代表流派](system-design-vs-software-architecture.md) — 架构边界、团队认知负荷与组织设计对照
 - [文档、测验与 AI 代码库的认知债务](../harness-engineering/documentation-and-cognitive-debt.md) — 文档、测验与轨迹视图治理认知债的具体实证

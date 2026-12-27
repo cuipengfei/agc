@@ -42,5 +42,6 @@
 
 ## See Also
 
+- [《A Philosophy of Software Design》精读：深模块、设计取舍与事实核查](aposd-critical-synthesis-and-fact-checks.md)
 - [交付提速的组织上限：认知债、3X 错配与文化天花板](delivery-velocity-vs-cognitive-debt-and-culture.md) — 平台工程与 AI 提速撞上认知债、3X 阶段错配与病理型组织文化的实证对照
 - [多 Agent 黑板交接、反编排论点与基础软件信任瓶颈](../harness-engineering/blackboard-handover-and-verification-bottleneck.md) — 黑板模式（HEARSAY-II / Nii / POSA1）与 POSA 五卷书目核验及多 Agent 共享黑板对照

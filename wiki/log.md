@@ -5048,3 +5048,19 @@
 
 ## [2026-12-27] lint | 779 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/agent-tooling/aposd-structure-metrics-and-human-review-tools.md wiki/agent-tooling/graphify-output-surfaces.md wiki/software-fundamentals-reading/read-book-skill-design-rationale.md wiki/herdr-plannotator/plannotator-omp-plugin-mechanism.md`：2 篇新/补写段落均 `0` 新增 fidelity suspect；全库 `bash tools/wiki-check/check.sh` 门禁通过（`0 evidence error(s), 0 unreferenced raw file(s)`）；4 份新建 raw/wiki 文件 `gitleaks` 均 `no leaks found`，`git diff --check` 通过，无 symlink。
+
+## [2026-12-27] ingest | 《A Philosophy of Software Design》精读：深模块、设计取舍与事实核查
+- Disposition: New
+- Raw: raw/software-architecture/2026-12-27-aposd-full-reading-primary-sources-and-fact-checks.md
+- Created: wiki/software-architecture/aposd-critical-synthesis-and-fact-checks.md
+- Updated: wiki/software-architecture/system-design-vs-software-architecture.md; wiki/software-architecture/delivery-velocity-vs-cognitive-debt-and-culture.md; wiki/software-fundamentals-reading/evidence-contradictions-and-limits.md (cross-links only)
+
+## [2026-12-27] ingest | APOSD 结构审查工具补查与三款本地候选
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-27-aposd-polyglot-tools-deep-profiles-and-codemaat-audit.md
+- Updated: wiki/agent-tooling/aposd-structure-metrics-and-human-review-tools.md
+- 要点：补充改名归并、Code Maat 阈值及三款工具的使用入口；区分文档能力、自写原型和待试跑行为。
+
+## [2026-12-27] lint | APOSD 精读与结构审查工具
+- 全库 Wiki 门禁：0 evidence error(s)、0 unreferenced raw file(s)；五篇受影响文章的定向检查均无 fidelity suspect。
+- 变更的 raw/wiki 文件逐文件运行 gitleaks 模式扫描，无命中；git diff --check 通过，raw/ 与 wiki/ 无 symlink。

@@ -60,7 +60,7 @@
 
 ## 4. 本机两座真实仓库内存只读原型实测（2026-12-27）
 
-### 实验 A：`src/agc_sync/`（Python，总耗时 155 ms）+ 构造的 4 方法浅透传壳对比 `crapper --no-coverage`
+### 实验 A：`src/agc_sync/`（Python，总耗时 155 ms）：目录上的 crapper 与内存透传样例
 
 - `policy.py`（深模块正例）：SLOC = 159、公开符号 = 2、私有 = 4、参数 = 1、分支 = 26、`SLOC/pub = 79.5`、`br/pub = 13.0`、透传 = 0；`crapper --no-coverage` 将 `redact`（CC = 12）排在风险第 2 位。
 - `manifest.py`：SLOC = 94、公开 = 5、分支 = 11、`SLOC/pub = 18.8`、透传 = 0；`crapper` 将 `_iter_files`（CC = 16）排在第 1 位。
@@ -68,12 +68,12 @@
 - `pull.py`：SLOC = 39、公开 = 1、分支 = 8、`SLOC/pub = 39.0`、透传 = 0；`run` CC = 6。
 - `sync_plan.py`：SLOC = 11、公开 = 1、分支 = 1、`SLOC/pub = 11.0`、透传 = 0；CC = 2。
 - `transfer.py`：SLOC = 32、公开 = 3、分支 = 9、`SLOC/pub = 10.7`、透传 = 0。
-- 构造反例 `SyncFacade`（`seeded_shallow_facade.py`）：SLOC = 11、1 类 4 方法、分支 = 0、透传命中 4 / 4（`run_pull`、`run_status`、`run_diff`、`load_manifest`）；`crapper` 下每方法 CC = 1 全绿放行。
+- 构造反例 `SyncFacade`（`seeded_shallow_facade.py`）：SLOC = 11、1 类 4 方法、分支 = 0、透传命中 4 / 4（`run_pull`、`run_status`、`run_diff`、`load_manifest`）；此反例只在 Python AST 探针中运行，未传给 `crapper`。
 
 ### 实验 B：`copilot-api/src`（TypeScript，285 个 `.ts` 文件，总耗时 303.9 ms，其中 Git 共变耗时 135.7 ms）
 
 - 文件级内部导入边：1,187 条（平均节点度 8.3）。
-- 折叠到子系统目录组：41 个目录组、252 条有向边，检出 11 对双向子系统循环依赖（含 `services <-> services/copilot` 3 vs 14 条导入、`lib/auth <-> lib/token-usage` 4 vs 8 条、`lib/http <-> lib/token-usage` 4 vs 5 条、`routes/messages <-> routes/provider` 2 vs 4 条等）。
+- 折叠到子系统目录组：41 个目录组、252 条有向边，检出 11 对双向目录组依赖（含 `services <-> services/copilot` 3 vs 14 条导入、`lib/auth <-> lib/token-usage` 4 vs 8 条、`lib/http <-> lib/token-usage` 4 vs 5 条、`routes/messages <-> routes/provider` 2 vs 4 条等）。
 - 简单 `SLOC / export` 比值的双向误报实证：
   - 排在最浅前列的几乎均为纯类型或常量文件：`services/telemetry/types.ts`（SLOC 101 / 32 exports，比值 3.2）、`protocols/messages-responses/responses-adapter/shared.ts`（36 / 7，比值 5.1）、`lib/types/codex-models.ts`（135 / 21，比值 6.4）、`protocols/messages-responses/messages-adapter/constants.ts`（119 / 18，比值 6.6）、`lib/types/responses.ts`（569 / 81，比值 7.0）、`lib/types/decisions.ts`（153 / 21，比值 7.3）。
   - 排在最深前列的文件含 `protocols/messages-responses/messages-stream-to-responses.ts`（SLOC 873 / 2 exports，比值 436.5）与 `routes/messages/api-flows.ts`（SLOC 1,211 / 4 exports，比值 302.8），单靠该比值无法区分健康深模块与低内聚上帝文件。

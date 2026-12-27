@@ -96,7 +96,7 @@ Agent 周边工具、安装配置与工作流 Skill。
 | [px0 在 WSL2 中的安装、自启部署与 uv-bun 维护](agent-tooling/px0-wsl-setup-and-uv-bun-updates.md) | px0 v0.1.21 在 mirrored 网络 WSL2 的安装校验差异（install.sh 无 SHA-256）、systemd 用户服务自启、AutoUpdate/遥测/agent 默认参数/workbench 机制、本机 harness 与 LSP 盘点，及 uv-bun 第 3 层升级与回归测试 | 2026-12-24 |
 | [MLflow 3.x 平台能力、OMP OTLP 接入与 /stats 边界](agent-tooling/mlflow-3-vs-omp-observability.md) | MLflow 3.0–3.19.0（Apache-2.0、29.7k stars）向 GenAI/Agent 平台演进（Tracing、LLM-as-a-Judge/隔离评测、Prompt/MCP/Skill Registry、AI Gateway）、开源与 Databricks 托管边界及与 Langfuse 对比；OMP 通过 `telemetry.otlpExportEnabled` + `OTEL_EXPORTER_OTLP_*` 接入 OTLP 与 `#10840` 多进程 metrics 碰撞规避（`OTEL_METRICS_EXPORTER=none`），以及 OMP 原生 `/stats`、`/trace`、`/debug`、`/dump` 与 MLflow 的分工边界 | 2026-12-24 |
 | [Ghostty AI 贡献治理与 Vouch 确定性信任机制](agent-tooling/ghostty-ai-policy-and-vouch-trust-gate.md) | Ghostty（65,480 stars）不反 AI 但以 5 条外部贡献规则对抗努力成本 backpressure 消失；现行 Vouch Request Discussion + `!vouch`/`!denounce` 写入 `.github/VOUCHED.td` 流程；`mitchellh/vouch`（5,258 stars）纯 Nushell 源码零 LLM 核查；附 `git-ai`、`mcporter`、`oraios/serena`（GPL-3.0-or-later + SolidLSP MIT）、`harbor-framework/harbor`（Terminal-Bench 2.0）与 `remotion` 双轨许可原件核对 | 2026-12-27 |
-| [APOSD 代码结构度量、`graphify` 审码边界与人类审查工具全景](agent-tooling/aposd-structure-metrics-and-human-review-tools.md) | `graphify` 不适合人类审代码结构的四项实测硬伤（`code` 仅 14.4%、Leiden 打散模块墙）；APOSD 三档可测性与 `ub-mode`（`crapper`）目标冲突；`deslop-please`（2,110 stars，7 条规则）+ DSM/CodeCharta + Git 时间耦合工具矩阵；`src/agc_sync/` 与 `copilot-api/src`（285 文件、11 对双向环、6 对零 import 共变）双仓实测及未安装实跑边界 | 2026-12-27 |
+| [APOSD 代码结构度量、`graphify` 审码边界与人类审查工具全景](agent-tooling/aposd-structure-metrics-and-human-review-tools.md) | 本仓 graphify 的审查边界、可计算信号与人审判断、Git 共变改名归并和 Code Maat 阈值；deslop-please、AST Metrics、CodeCharta 的来源、界面、操作流与未试跑范围 | 2026-12-27 |
 
 ## gateway-maintenance
 
@@ -1006,6 +1006,7 @@ Karpathy LLM Wiki 模式的结构、论证与标准化（OKF），以及沿该�
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [System Design 与 Software Architecture 的界线及代表流派](software-architecture/system-design-vs-software-architecture.md) | Fowler、Uncle Bob、Neal Ford 对两词的界定；多视图缩放（4+1、C4）、代码复杂度（Parnas、Ousterhout）、分布式数据（Kleppmann）、系统评审与组织拓扑（ATAM、Team Topologies、Hohpe、Brooks）四派对照；阻力来源分化、三项现实约束与三个邻近领域 | 2026-12-13 |
+| [《A Philosophy of Software Design》精读：深模块、设计取舍与事实核查](software-architecture/aposd-critical-synthesis-and-fact-checks.md) | 全书精读：复杂性、投资时机、深模块和出错边界；与 Parnas、Fowler、Uncle Bob 等对照，归纳课程、工程案例、研究口径与命名核查 | 2026-12-27 |
 | [交付提速的组织上限：认知债、3X 错配与文化天花板](software-architecture/delivery-velocity-vs-cognitive-debt-and-culture.md) | DX（>90% 采用率、每周 3h45m 中位数）、LDX3 一手全文（GitHub 8 月 agent PR 超人类、五大迁移、高管回 IC、two-pizza 与发布权底线）、Meta 2026 强制转岗 ADO/60.2 万亿 token 刷量/IG 事故反例与 Hashimoto 韧性警示、Fowler & Beck（3X/认知债/BPlusTree3）与 Randy Shoup eBay Velocity（2x 产出撞上 Westrum 文化） | 2026-12-23 |
 | [Sean Goedecke：2026 复盘、大厂工程动力学与十篇代表作精要](software-architecture/seangoedecke-big-tech-engineering-and-ai-essays.md) | GitHub Staff 工程师（前 Zendesk）2026 博客复盘（121 篇/47 篇上热门/约 1.5M UV/+30%）与十篇代表作精要：Legibility 与模糊后门、工期反推方案、高流动致大厂烂代码、利率 0%→5% 终结好日子、80% 负荷与避黏合活、无聊系统与 API 铁律、LLM 奖励内行及 15 年职业周期警示 | 2026-12-22 |
 

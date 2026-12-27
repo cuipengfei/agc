@@ -1,91 +1,107 @@
 # APOSD 代码结构度量、`graphify` 审码边界与人类审查工具全景
 
-> Sources: 本仓 `graphify-out/graph.json`（v0.9.112）实测、`src/agc_sync/` 与 `copilot-api/src` 只读原型实测、GitHub 元数据与 `deslop-please`/`CodeCharta`/`Archy` 源码核查，2026-12-27
-> Raw: [APOSD 代码结构度量、graphify 审码实测与人类审查工具全景](../../raw/agent-tooling/2026-12-27-aposd-code-structure-metrics-and-review-tools.md)
+> Sources: 本仓 graphify v0.9.112 产物、双仓 Python/Git 原型，2026-12-27；deslop-please、AST Metrics、CodeCharta、Code Maat 等项目源码、官方文档、GitHub API 与发布公告，2026-12-27
+> Raw: [初查：本机产物、双仓原型与工具资料](../../raw/agent-tooling/2026-12-27-aposd-code-structure-metrics-and-review-tools.md); [多语言工具、三款候选与 Code Maat 核查](../../raw/agent-tooling/2026-12-27-aposd-polyglot-tools-deep-profiles-and-codemaat-audit.md)
 > Updated: 2026-12-27
 
 ## Overview
 
-在 AI 高速生成代码的场景下，逐行审查 diff 容易漏掉模块变浅、透传层堆叠、信息泄漏与隐性变更放大。基于《A Philosophy of Software Design》（APOSD）的结构标准，实测表明 `graphify` 不适合人类做代码结构审查；与本机现有 `ub-mode`（`crapper`/`dryer`/`mutator`）按短函数思路运作相反，直接按 APOSD「深模块、窄接口」构建的静态分析器 `deterministic-machines/deslop-please` 配合依赖结构矩阵（DSM）/ CodeCharta 及 Git 时间耦合，才能覆盖可客观度量的结构腐化信号。
+AI 交付改动后，先找接口变宽、跨边界依赖增加或多个文件总得一起改的地方，再打开具体 diff。`codegraph` MCP 可以给 agent 查源码和调用链；本仓 `graphify` 混合图适合探索，缺少人类做结构审查需要的模块与基线视图。优先试跑三款纯本地、零 LLM 的多语言候选：`deslop-please` 查书中的结构坏味道，AST Metrics 查相对基线变差的地方，CodeCharta 把结构、热点和前后变化画出来。语言覆盖以每个解析器为准；Git 共变本身与语言无关。
 
-## 一、为何 `graphify` 不适合人类审代码结构
+## 一、本仓 `graphify` 图适合探索，难做结构审查
 
-结合本仓 `graphify-out/graph.json`（v0.9.112，16,320 个节点、21,318 条边）的直接检验与 [graphify 的图谱产物形态与导出限制](graphify-output-surfaces.md)，`graphify` 在人类代码结构审查上存在四项结构性缺陷：
+`graphify-out/graph.json`（v0.9.112）有 16,320 个节点、21,318 条边，其中 `code` 为 2,343 个，占 14.4%。同在 `manifest.py` 的 `FilePair` 与 `Entry` 被分到不同语义社区；这样的聚类有利于跨文件找主题，却不能原样展示模块封装边界。现有输出没有可直接用于审查的接口暴露、字段泄漏或基线增量视图。
 
-1. **按语义社区聚类，打散模块边界**：图谱中 `code` 节点仅占 14.4%（2,343 / 16,320，其余为 `document` 8,077、`rationale` 3,707、`concept` 2,170、`paper` 23）。即使在纯代码目录 `src/agc_sync/`（38 节点、198 边）内，Leiden 聚类也将同文件 `src/agc_sync/manifest.py` 的 `FilePair` 与 `Entry` 分进 community 40 与 78，把 `src/agc_sync/cli.py` 的 `diff()` 与 `_diff_text()` 分进 community 207 与 40，把 `src/agc_sync/policy.py` 的 `Slot` 分进 community 596，破坏了模块封装墙视角。
-2. **缺少 APOSD 核心信号**：边类型以 `contains`（8,968）、`references`（8,608）、`conceptually_related_to`（990）、`implements`（793）、`calls`（719）为主，不区分公开接口与内部私有实现，不算模块深度、透传包装、字段泄漏或 Git 共变，也不提供两次提交间的结构增量视图。
-3. **大规模可读性与导出退化**：`graph.html` 默认 `--node-limit 5000`，超过阈值自动折叠成 1,347 个社区节点与 1,649 条跨社区边（且依赖外部 `unpkg.com` CDN）；`graph.svg` 耗时 265 秒、体积达 56,459,877 bytes 且缺失中文字形；`agc-callflow.html` 套用了默认模板分节名。
-4. **构图成本偏高**：全仓语料在 `GRAPH_REPORT.md` 中消耗约 3,983 万 input tokens，不适合嵌入高频「AI 改码 → 人审结构 → 返工」循环。
+这份图的 HTML 在节点上限 5,000 下折叠到 1,347 个社区节点，图形页面依赖 `unpkg.com` CDN；SVG 导出耗时 265 秒，文件为 56,459,877 bytes，并缺失中文字形。`agc-callflow.html` 也沿用了通用模板分节。完整构图报告记载约 3,983 万 input tokens。这些数字只描述本仓混合图与当时的导出设置；[产物专文](graphify-output-surfaces.md)记录具体入口。
 
-分工界线：`codegraph` MCP 留给 LLM 查精确调用链与源码；`graphify` 留给文档、论文与代码混合仓的宏观漫游；人类审 AI 产出的代码结构需改用结构分析器与依赖矩阵工具。
+## 二、哪些信号能算，哪些要读代码
 
-## 二、APOSD 概念的可测性分诊与 `ub-mode` 冲突
+| 审查问题 | 程序能提供的线索 | 人要决定什么 |
+|---|---|---|
+| 有没有循环、反向依赖、重复或透传 | AST（按语言语法组织的源码结构）、有向依赖图与引用计数 | 反向依赖是否违反团队边界，包装层有没有独立职责 |
+| 模块有多深，有没有信息泄漏 | 暴露函数数量、外部字段操作、各模块经常一起改的记录 | 调用者要理解多少业务规则，共变是否源于重复私有知识 |
+| 抽象是否通用、错误能否按正常结果定义 | 签名、异常路径和用法位置 | 入口语义、错误边界、注释与命名是否足够清楚 |
 
-| 可测档位 | APOSD 对应概念与危险信号 | 客观计算信号 | 误报盲区与 `ub-mode` 冲突 |
-|---|---|---|---|
-| **可直接计算** | 透传方法、透传参数、模块循环依赖、跨层违规、重复代码、变更放大 | AST 单跳转发、导入/调用图强连通分量、AST 相似度、`git log` 共变率 | 与 `dryer` 互补；纯静态导入图看不到无 import 的变更放大，须补 Git 共变 |
-| **仅代理近似** | 深/浅模块、信息泄漏（`field-leak`）、联合方法（`tangle`）、过度暴露 | 对外暴露函数 vs 隐藏实现、外部操作内部字段、跨模块符号环、参数宽度 | 简单 `SLOC/export` 会误伤纯类型/常量文件，也可能把低内聚上帝文件误判为深模块 |
-| **人审为主** | 通用 vs 专用边界、通过定义规避错误、注释信息增量、命名心智图像 | 静态工具仅能给长签名或位置提示，无法裁定语义优劣 | 靠结构视图缩小阅读范围，把判断权留给人 |
+对外函数少、实现代码多，这两个容易统计的数字只能提示「可能是深模块」。类型声明和常量文件可能对外名字很多却很容易用；一个什么都往里塞的文件也可能只暴露少数入口。`crapper` 提示复杂度与覆盖率，`dryer` 找重复，`mutator` 测断言是否约束行为。只为降低复杂度分数把内聚逻辑拆成透传层，会增加阅读跳转；结构规则与测试度量各自提供线索。
 
-**与 `ub-mode`（`crapper`）的目标冲突**：`crapper` 要求把函数复杂度压低；当深模块内部逻辑复杂时，AI 为让 `crapper` 变绿最容易把内聚模块切成一堆无新抽象的浅包装方法，直接踩中 APOSD 的 `classitis` 与浅模块红灯。两者需要明确分工：`crapper` / `mutator` 盯测试覆盖缺口，APOSD 结构检查拦浅封装与字段泄漏。
+依赖结构矩阵（DSM）把同一批模块放在行和列，交叉格记录从行模块到列模块的依赖。线条不会相互遮挡；模块很多时仍要先按目录或系统边界分组。Git 时间耦合看另一件事：哪些文件经常在同一次提交一起改，即便代码图里没有直接的边。最终应打开具体提交查原因。
 
-## 三、本机双仓只读原型实测（2026-12-27）
+## 三、本机两组只读原型观察
 
-### 1. `src/agc_sync/`（Python，155 ms）：实证 `crapper` 与 APOSD 的分歧
+### Python：函数复杂度和透传分别测什么
 
-| 样例 | SLOC | 公开符号 | 分支数 | `SLOC / 公开` | 透传命中 | `crapper --no-coverage` 表现 |
-|---|---:|---:|---:|---:|---:|---|
-| `policy.py`（深模块正例） | 159 | 2 | 26 | 79.5 | 0 | `redact`（CC = 12）排风险第 2 |
-| `manifest.py` | 94 | 5 | 11 | 18.8 | 0 | `_iter_files`（CC = 16）排风险第 1 |
-| `cli.py` | 79 | 3 | 18 | 26.3 | 0 | `diff`（CC = 7） |
-| `pull.py` | 39 | 1 | 8 | 39.0 | 0 | `run`（CC = 6） |
-| `sync_plan.py` | 11 | 1 | 1 | 11.0 | 0 | CC = 2 |
-| `SyncFacade`（构造 4 方法浅透传反例） | 11 | 1 类 4 方法 | 0 | 11.0 | 4 / 4 | 每方法 CC = 1，全绿放行 |
+| 输入 | 结果 |
+|---|---|
+| `crapper --no-coverage src/agc_sync` | `_iter_files` 的 CC 为 16，`redact` 为 12；覆盖率与 CRAP 均 `N/A` |
+| Python `ast` 探针检查同一真实目录 | `policy.py` 没有命中单跳转发规则；以本探针口径计算的行数 / 公开符号为 79.5 |
+| 同一探针检查内存 `SyncFacade` fixture | 4 个方法全命中只转发参数的规则；该 fixture 未传给 `crapper` |
 
-结论：单靠 `crapper` 会重点告警对外仅 1 参数、内部扛 26 分支的 `policy.py`，却放过纯转发参数的浅外壳；加入透传检测与接口/实现深度比才能区分两类设计。
+探针只识别单条 `return` 中直接转发了足量原参数的函数。这个小实验分别展示复杂度信号和透传形状，未测 `crapper` 会怎样报告这份样例。
 
-### 2. `copilot-api/src`（TypeScript，285 `.ts` 文件，总耗时 303.9 ms）
+### TypeScript：目录依赖与改名归并
 
-1. **目录级 DSM vs 平铺连线图**：285 个文件存在 1,187 条内部导入边（平均节点度 8.3），平铺节点图已不可读；折叠到 41 个子系统目录组（252 条有向边）后，直接暴露 11 对双向循环依赖（如 `services <-> services/copilot` 3 vs 14 条导入、`lib/auth <-> lib/token-usage` 4 vs 8 条、`lib/http <-> lib/token-usage` 4 vs 5 条、`routes/messages <-> routes/provider` 2 vs 4 条）。
-2. **简单深度比的双向误报**：按 `SLOC / export` 排序，排在最浅前列的几乎全是纯类型/常量文件（`services/telemetry/types.ts` 101 / 32 = 3.2、`lib/types/responses.ts` 569 / 81 = 7.0、`protocols/messages-responses/messages-adapter/constants.ts` 119 / 18 = 6.6）；排在最深前列的文件含 `protocols/messages-responses/messages-stream-to-responses.ts`（873 / 2 = 436.5）与 `routes/messages/api-flows.ts`（1,211 / 4 = 302.8），单看比值无法区分深模块与上帝文件。
-3. **Git 时间耦合抓出零 import 隐性共变**（扫描最近 200 次提交、过滤 >25 文件大批量改动，耗时 135.7 ms）：在共变 >= 4 次、耦合率 >= 0.4 条件下检出 6 对无直接 import 的跨子系统共变文件对——`routes/admin/auth/route.ts` <-> `start.ts`（4 次，ratio = 1.00）、`lib/http/messages-safeguards.ts` <-> `routes/messages/handler.ts`（4 次，ratio = 1.00）、`routes/messages/handler.ts` <-> `routes/provider/messages/handler.ts`（4 次，ratio = 1.00）、`routes/messages/safeguards-route.ts` <-> `routes/provider/messages/handler.ts`（4 次，ratio = 0.80）、`lib/token-usage/runtime.ts` <-> `server.ts`（4 次，ratio = 0.67）、`routes/admin/api-keys/route.ts` <-> `start.ts`（4 次，ratio = 0.40）。静态依赖图工具无法发现这类隐性变更放大。
+Python 正则提取 `copilot-api/src` 内相对路径与 `~/` 别名导入。285 个 `.ts` 文件得到 1,187 条内部导入边；压缩到 41 个目录组后有 252 条目录有向边、11 对双向目录组关系。组间双向依赖可引导读者下钻，不等于已经查到文件级调用环。
 
-## 四、工具全景与选型矩阵（2026-12-27 快照）
+用 `SLOC / export` 排序，`lib/types/responses.ts` 为 569 / 81 = 7.0，而 `routes/messages/api-flows.ts` 为 1,211 / 4 = 302.8。数字可以用来挑样本，不能单凭高低确定深浅。
 
-### 1. APOSD 原生确定性分析器：`deterministic-machines/deslop-please`
+复测取 `git log -n 200 -M --name-status`，从较新的提交往回，把 Git 识别为 rename 的旧路径归到较新路径。脚本只算归入 `src/` 的 `.ts` 文件，跳过其中超过 25 个文件的提交；以共变次数除以两文件各自修改次数的较小者。以共变至少 4 次且比值至少 0.4 筛选时，检测到 87 条改名，归并前后仍各有 6 对不同目录组、未匹配到直接导入的文件对，每对共有 4 次共同修订。复测脚本单次总耗时 256.3 ms。大批量迁移、必要路由注册和重复知识都可能产生共变，需逐对区分。复跑时应记录历史窗口、路径归并、分母与阈值。
 
-- **基础事实**：2,110 stars（2026-12-17 活跃），MIT，Rust 单二进制，基于 Tree-sitter 支持 Rust、TS、JS、Go、Python、Swift、Java、Kotlin、C++ 9 门语言，零 LLM，支持 `--allow .deslop-please.allow` 老债基线、`--ignore`、文本/JSON/SARIF 与 `--write-ir`/`--from-ir` JSONL。
-- **7 条源码规则（`src/lint/*.rs`）**：
-  - `shallow-module`：跳过透传 wrapper 与 trait `impl`，仅统计干活的函数；同时满足暴露数 > `HELD_IN_MIND`（7）、暴露数 >= 隐藏数（`BREAK_EVEN = 1`）且单张认知清单超 7 项才告警，避免误杀深模块或纯类型文件。
-  - `field-leak`：针对至少隐藏 1 字段且有 `self` 方法守护状态的 struct，追踪外部写、借用、索引或方法调用（含经由 getter/setter），放行纯值读取以压低误报，并输出 ASCII 扇入图。
-  - `tangle`：跨模块或超 7 成员的符号级循环依赖（可抓无文件级 import 环的联合方法）。
-  - `module-cycle`（同级模块环）、`wide-directory`（目录成员 > 15）、`long-file`（单文件 > 2,000 行）、`time-in-test`（测试用 sleep 或真实时钟）。
-- 同源低星衍生品仅作参考：`olahol/deepmodules`（2 stars）、`echohtp/deslop-please-ts`（1）、`KrzysztofStaron/deslop-please-py`（1）、`PSilvestre/deslopy`（0）、`skarm/deslop-please`（0）。
+## 四、按审查问题选工具
 
-### 2. 依赖结构矩阵（DSM）、可视化与时间耦合工具
+| 想找什么 | 相应工具 | 关键限制 |
+|---|---|---|
+| 浅模块、字段访问、符号纠缠 | `deslop-please` | 源码规则给出形状线索；没有独立透传告警 |
+| 增量复核、沿依赖找影响 | AST Metrics；按语言也可看 Fallow | 导出与依赖解析能力随语言而异 |
+| 架构图、共变、版本地图 | CodeCharta | 依赖解析为 Experimental；Compare 比较地图指标 |
+| 分层准入、循环与接口边界 | `dependency-cruiser`、`eslint-plugin-boundaries`、`ts-arch`、`ArchUnitTS`（JS/TS）；`tach`、`import-linter`、`pytest-archon`（Python）；ArchUnit（Java） | 先定义实际模块与允许方向 |
+| 未使用代码或导出 | Knip / Fallow（JS/TS）；Vulture（Python） | 库消费者与动态入口要另查 |
+| 实际运行路径 / 静态调用导航 | AppMap、VizTracer / `code2flow`、Crabviz | 录制受运行路径限制，静态图受语言解析限制 |
+| Git 历史和热点 | Git Truck、Code Maat、Hercules | 语言无关；单看历史无法读出接口 |
 
-| 工具 | Stars / 授权（2026-12-27） | 语言范围 | 核心形态与 APOSD 对应点 | 边界 |
-|---|---|---|---|---|
-| **Sonargraph-Explorer** | 经典免费闭源桌面工具（hello2morrow） | Java、Kotlin、Python 3、TS/JS、C#、C++ | 标准二维 DSM 矩阵、循环依赖组、分层指标 | Explorer 免费含商用；架构 DSL 与 CI 门禁需付费 Architect |
-| **Structure101** | 已停售（被 SonarSource 收购） | Java 等 | 原经典 DSM 标杆 | 独立产品已停售 |
-| **Lattix / Understand / NDepend** | 商业付费（Understand 起价 $100/月按年付） | 多语言 / .NET | 成熟 DSM 与基线对比 | 个人高频审 AI 代码过重 |
-| **CodeCharta**（`MaibornWolff/codecharta`） | 613 / BSD-3-Clause | 多语言 | 3D 代码城市 + 分层依赖图 + 时间耦合连线 + Compare 版本对比 | 需 `ccsh` 生成 `.cc.json` |
-| **dependency-cruiser** | 7,579 / MIT | JS / TS | 目录级 `archi` 图、Ca/Ce/I 稳定性指标、自定义规则 | 仅 JS/TS |
-| **tach** / **import-linter** / **Archy** | 2,912 / 1,308 / 13 | Python | `tach` 强制公开接口；`import-linter` 守分层；`Archy` 支持 `diff --strict`、`coupling` 与 MCP | 仅 Python；`Archy` 尚处早期 |
-| **dep-tree** | 1,728 / MIT | TS/JS、Python、Rust、Go | 结构熵值 3D 图 + 规则校验 | 文件级，不算深浅模块或字段泄漏 |
-| **code-maat**（`adamtornhill/code-maat`） | 2,666 / Clojure | 语言无关（读 `git log`） | 变更热点与时间耦合 | 纯 CLI 报表，无图形界面 |
-| **emerge** / **skott** / **cargo-modules** | 1,210 / 882 / 1,301 | 12 语言 / JS-TS / Rust | 交互依赖图与可见性树 | 百文件以上节点连线仍易密集 |
+**还可交叉查看。** ArchGuard 是多语言架构工作台，jscpd 查重复，Lizard 查复杂度和参数；`dep-tree`、`emerge`、`skott`、`cargo-modules`、Madge 提供不同粒度的依赖导航。Sonargraph-Explorer 可检出循环依赖组；hello2morrow 公告称免费版移除了 `cycle view` 和 `exploration view`。Lattix、Understand、NDepend 是商业桌面方案，其中 NDepend 面向 .NET。按「透传方法」「多语言结构 diff」等关键词，也找到 `sloplint` 等小型项目；搜索命中与星数用来发现候选，不能裁定谁覆盖得更全。
 
-另查 2025–2026 年新兴 PR/Diff 架构可视化仓库（`mdhUser/diff-viz` 6、`saurabh-oss/archilens` 3、`lukisk/crgraph` 2、`ioleit/nolli` 2、`pablocm90/visual-review` 1、`RaCzKoViC/CodeMap` 0、`polymathik/FlowLens` 0、`aiwithvd/svarupa` 0），目前均处于极早期个人实验阶段，暂不宜作为主力工具依赖。
+**图、录制与叙述各有所长。** CodeFlow 可在浏览器选本地文件看文件依赖。CodeBoarding 先静态抽关系，再用 LLM 给组件命名和描述；可以比较两份分析，但不满足零 LLM。GitDiagram、PR-Agent 与 CodeRabbit 属相邻的图或 PR 审查工具。Sourcetrail 原仓及 GitHub `repo-visualizer` 已归档；本次采样时社区分支 `petermost/Sourcetrail` 仍有推送。 [CodeSee 创始人](https://www.linkedin.com/posts/shaneak_update-codesee-has-been-acquired-by-gitkraken-activity-7163970333912289281-p4YG)另行公布停止商业运营；[GitKraken](https://www.gitkraken.com/press/gitkraken-acquires-codesee-launches-devex-platform)于 2024-05-14 发布收购公告。AppMap Community 的当前定价页仅列个人项目、学生作业和非商业使用。
 
-## 五、未验证边界
+**两则独立公告。** [hello2morrow](https://www.hello2morrow.com/news) 于 2024-11-24 称 Structure101 已被 SonarSource 收购，且原形态不再提供。[SonarSource 社区](https://community.sonarsource.com/t/architecture-is-now-available-for-everyone-on-sonarqube-cloud/179844) 于 2026-03-19 宣布 SonarQube Cloud 全部套餐均可使用 Architecture 功能，包括 Free 和 Open Source。
 
-- 上述外部工具（`deslop-please`、`CodeCharta`、`Sonargraph-Explorer`、`dependency-cruiser`、`tach`）本轮仅核查源码、文档与元数据，尚未在本机安装实跑。
-- `copilot-api/src` 检出的 6 对无直接 import 共变文件仅证实了时间共变，未逐行区分必要路由注册布线（如 `start.ts`）与应重构的信息泄漏。
+### Code Maat 什么时候值得保留
+
+Adam Tornhill 为《Your Code as a Crime Scene》和《Software Design X-Rays》配套开发 Code Maat。它读导出的版本库历史，输出 CSV；不读源码，也没有图形界面。它仍适合已有 CSV 流程或需要 Git 以外的版本库分析。作者在 README 指向后续演进的 CodeScene；本次查到的最新正式版为 v1.0.4（2023-02-20），近期可见提交以 README 为主。前一本书见[书目索引](../software-fundamentals-reading/classified-master-reading-index.md)。
+
+CodeCharta 有两条路：用自己的 Git Log Parser 扫仓库，或把已经算好的 Code Maat CSV 导入地图。Archy 的文档也提到共变分析。三者的共变公式、过滤与改名口径应分别核查。Code Maat v1.0.4 默认 `-n 5 -m 5 -i 30`，分别约束文件修订、共同修订与耦合百分比。按共同修订默认门槛，本机原型的六对各只有 4 次，会被该项筛掉；这是源码推断，本机没有运行 JAR。README 推荐的 `git2` 导出还显式用了 `--no-renames`，与本机归并旧路径的实验设定不同。
+
+## 五、三款本地候选：从命令到人看到的结果
+
+### `deslop-please`：在终端找结构告警
+
+Xiangpeng Hao 是 GitHub API 所列首位贡献者，项目由 Deterministic Machines 维护。发版快照为 v0.3.0。README 明说遵循 Ousterhout 的深模块、窄接口思想。分析端用 Rust、Tree-sitter 和 Rayon 扫源码，JS/TS 的模块路径交给 `oxc_resolver`。内置解析覆盖 Rust、TS、JS、Go、Python、Swift、Java、Kotlin、C++；静态运行，无须模型或执行业务代码。
+
+CLI 的七条规则分别处理浅模块、字段泄漏、符号依赖纠缠、模块环、目录过宽、文件过长，以及测试使用真实时钟。浅模块规则跳过纯转发后统计函数暴露情况；字段泄漏规则关心外部对内部状态的操作。终端文字可带 ASCII 关系图，同一次检查也可输出 JSON 或 SARIF。`--write-ir` / `--from-ir` 可交换统一的模块、符号与关系清单，格式是每行一条 JSON；给其他语言接入仍需自己的解析和映射。
+
+接入已有项目时，先审查一次全量结果，再用 `deslop-please --update-allow .deslop-please.allow` 保存准备接受的旧告警。后续跑 `deslop-please --allow .deslop-please.allow`，查看其余告警及位置。这一步按诊断基线过滤，不计算 Git diff；也不出浏览器架构总图。维护组织的公开仓库列表另有 `sdk`，定位为可回放的 agent 运行时。
+
+### AST Metrics：先看这次改动，再追波及范围
+
+核心作者 Jean-François Lépine（`Halleck45`）也做过 PhpMetrics。发版快照为 v0.45.0。工具由 Go 与 Tree-sitter 采集结构指标，Bubble Tea/Lipgloss 提供全屏终端 TUI，Pongo2 生成静态 HTML；同一个 CLI 还有可选 MCP 入口。语法解析覆盖 Go、Python、Rust、TS、Java、C#、C++、PHP、Ruby；各语言提供的精细影响结果不同。
+
+未提交改动可用 `ast-metrics review --base HEAD`：默认给建议，列新增或恶化的复杂度、耦合等发现，解析失败的受改动文件会另列。用 `ast-metrics impact --explain` 沿依赖看可能受影响的文件与测试；Go 和 TS 的导出声明检查不应外推到每种语言。想看全仓，用 `ast-metrics analyze . --tui` 或 `ast-metrics analyze . --report-html=report`。需要存量基线和固定规则时再用 `baseline` / `lint`。
+
+README 明说 `review` 缓存在 Git 公共目录下的 `ast-metrics-review`，可能留有未提交代码的标识符和片段。需要跳过该缓存时设 `AST_METRICS_REVIEW_CACHE=off`。其复杂度、耦合与 Git 热点有助于定位，和 APOSD 专用的浅模块/字段规则、按文件对计算的 Git 共变是不同指标。
+
+### CodeCharta：采集成地图，再用浏览器或桌面查看
+
+德国 MaibornWolff 的开源项目，2017 年建仓；分析端发版快照 ana-2.5.0，展示端 vis-2.12.0。Kotlin/JVM 的 `ccsh` 读源码与 Git，生成地图文件；npm 安装 Shell 的说明要求 Node ≥ 22.19 和 Java 22 或更新。Angular、Three.js、D3 的展示端可在 Web Studio 或 Electron 桌面版使用，这两项帮浏览地图的人无需直接操作 JVM Shell。维护者声明不上传数据或采集遥测，本机未抓包验证。
+
+从 `ccsh analyse` 开始，或分别跑源码、Git 与依赖解析后合并；用 Web Studio 的文件入口加载 `.cc.json.gz`。Metric View 把文件画成楼，选择面积、高度和颜色分别显示体积、复杂度与热度。Dependency View 在地图包含相应数据时可看环和推算出的反向边；若要判定违反团队规定，仍需拿它与明示的允许方向对照。Git Log Parser 可追踪改名并给出时间耦合边。前后各做一份地图，用 Compare 查看指标上升或下降：绿色为增长、红色为缩减，颜色不代表好坏。
+
+## 六、试跑需要回答什么
+
+三款候选的能力来自公开源码和文档，它们尚未在本机安装试跑。下一次用同一批改动与稳定基线，核对可定位的已知好坏样本：新增的结构告警是否找得准、增量报告是否把老问题过滤掉、地图能否从显眼处点回相关代码。记录误报、漏报、首张可读结果的时间和查一项需要跳几次工具；TS 与 Python 可作为第一批测试输入，日常方案不预绑这两门语言。
 
 ## See Also
 
-- [graphify 的图谱产物形态与导出限制](graphify-output-surfaces.md) — `graphify-out/` 产物实测与导出阈值
-- [codegraph 与 graphify 的分工边界](codegraph-vs-graphify.md) — 代码精确查询与知识图谱漫游的定位区分
-- [ub-mode 配套质量工具链](ub-mode-companion-tools.md) — 本机 `crapper`、`dryer`、`mutator`、`uml-viewer` 的行为与限制
-- [基本功重排的实证依据、核心矛盾与边界](../software-fundamentals-reading/evidence-contradictions-and-limits.md) — Ousterhout 与 Uncle Bob 路线分歧的实证背景
+- [《A Philosophy of Software Design》精读：深模块、设计取舍与事实核查](../software-architecture/aposd-critical-synthesis-and-fact-checks.md)
+- [graphify 的图谱产物形态与导出限制](graphify-output-surfaces.md)
+- [codegraph 与 graphify 的分工边界](codegraph-vs-graphify.md)
+- [ub-mode 配套质量工具链](ub-mode-companion-tools.md)
+- [基本功重排的实证依据、核心矛盾与边界](../software-fundamentals-reading/evidence-contradictions-and-limits.md)
