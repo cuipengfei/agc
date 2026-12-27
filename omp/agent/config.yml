@@ -643,6 +643,7 @@ task:
   disabledAgents: []
   agentModelOverrides:
     task: "@architect"
+    sonic: copilot-api/gpt-6.2-sol:high
   agentPrewalk: {}
   agentPrewalkAuto:
     builder: "@balanced"
