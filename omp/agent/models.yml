@@ -9,6 +9,14 @@ providers:
       supportsLongPromptCacheRetention: true
       officialEndpoint: true
       statefulResponses: false
+    modelOverrides:
+      "*":
+        input:
+          - text
+      gpt-6-luna-decisions:
+        input:
+          - text
+          - image
     models:
       - id: gpt-5.3-codex
         compactionModel: copilot-api/gpt-6.1-terra
@@ -163,6 +171,10 @@ providers:
       supportsLongPromptCacheRetention: true
       thinkingFormat: openai
       supportsReasoningEffort: true
+    modelOverrides:
+      "*":
+        input:
+          - text
     models:
       - id: gemini-4-hydrogen
         compactionModel: copilot-api/gpt-6.1-terra
