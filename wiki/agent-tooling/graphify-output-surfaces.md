@@ -1,8 +1,8 @@
 # graphify 的图谱产物形态与导出限制
 
-> Sources: graphify 0.9.100 extras 与可视化产物实测, 2026-11-02; graphify 0.9.112 本机升级与 AGC 全量图谱刷新实测, 2026-11-18
-> Raw: [graphify 0.9.100 extras 清单与可视化产物实测](../../raw/agent-tooling/2026-11-02-graphify-extras-and-visual-outputs.md); [graphify 0.9.112 本机升级与 AGC 全量图谱刷新实测](../../raw/agent-tooling/2026-11-18-graphify-0-9-112-agc-full-refresh.md)
-> Updated: 2026-11-18
+> Sources: graphify 0.9.100 extras 与可视化产物实测, 2026-11-02; graphify 0.9.112 本机升级与 AGC 全量图谱刷新实测, 2026-11-18; graphify 人类代码结构审查边界实测, 2026-12-27
+> Raw: [graphify 0.9.100 extras 清单与可视化产物实测](../../raw/agent-tooling/2026-11-02-graphify-extras-and-visual-outputs.md); [graphify 0.9.112 本机升级与 AGC 全量图谱刷新实测](../../raw/agent-tooling/2026-11-18-graphify-0-9-112-agc-full-refresh.md); [APOSD 代码结构度量、graphify 审码实测与人类审查工具全景](../../raw/agent-tooling/2026-12-27-aposd-code-structure-metrics-and-review-tools.md)
+> Updated: 2026-12-27
 
 ## Overview
 
@@ -53,7 +53,12 @@ ParseException: Expected end of text, found '$'  (at char 16), (line:1, col:17)
 
 产物是自包含 HTML，直接浏览器打开，不需要服务器。WSL2 下用 `wslview graphify-out/graph.html` 或 `explorer.exe`。
 
+## 人类代码结构审查边界（2026-12-27 补记）
+
+在 16,320 节点的本仓 `graph.json` 中，`code` 节点仅占 14.4%（2,343 个）；即便在纯代码目录 `src/agc_sync/` 内，Leiden 聚类也会把同文件符号打散到不同社区（如 `manifest.py` 的 `FilePair` 在 community 40、`Entry` 在 community 78），且缺少公开接口/内部实现边界、透传与 diff 增量视角。因此 `graphify` 适合跨文档与代码的宏观知识漫游，不适合人类审 AI 产出的代码结构；替代工具与实测见 [APOSD 代码结构度量、graphify 审码边界与人类审查工具全景](aposd-structure-metrics-and-human-review-tools.md)。
+
 ## See Also
 
 - [graphifyy 工作机制](graphify-mechanics.md)
 - [codegraph 与 graphify 的分工边界](codegraph-vs-graphify.md)
+- [APOSD 代码结构度量、graphify 审码边界与人类审查工具全景](aposd-structure-metrics-and-human-review-tools.md)

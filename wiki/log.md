@@ -5030,3 +5030,21 @@
 
 ## [2026-12-27] lint | 781 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/copilot-gateway/neon-vs-sol-usage-cost-decomposition.md wiki/ai-coding-agents/copilot-fusion.md wiki/prompt-caching/gemini-4-implicit-caching-status-and-rules.md` 与全库 `bash tools/wiki-check/check.sh`，`0 evidence error(s), 0 unreferenced raw file(s)` 门禁通过；7 个触碰文件 `gitleaks` 全通过、`git diff --check` 通过、`raw/` 与 `wiki/` 无 symlink。
+
+## [2026-12-27] ingest | APOSD 代码结构度量、graphify 审码边界与人类审查工具全景
+- Disposition: New; Update
+- Raw: raw/agent-tooling/2026-12-27-aposd-code-structure-metrics-and-review-tools.md
+- Updated: wiki/agent-tooling/graphify-output-surfaces.md
+
+## [2026-12-27] ingest | read-book 技能的设计依据与验证边界（首本整书端到端实测与五项演化）
+- Disposition: Update
+- Raw: raw/software-fundamentals-reading/2026-12-27-read-book-aposd-end-to-end-run.md
+- Updated: wiki/software-fundamentals-reading/read-book-skill-design-rationale.md
+
+## [2026-12-27] ingest | Plannotator OMP 插件运行机制（v0.29.56 Markdown 视觉块、升版 CLI 绕行与内置 skill 覆写边界）
+- Disposition: Update
+- Raw: raw/herdr-plannotator/2026-12-27-plannotator-markdown-alerts-and-html-sanitization.md
+- Updated: wiki/herdr-plannotator/plannotator-omp-plugin-mechanism.md
+
+## [2026-12-27] lint | 779 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/agent-tooling/aposd-structure-metrics-and-human-review-tools.md wiki/agent-tooling/graphify-output-surfaces.md wiki/software-fundamentals-reading/read-book-skill-design-rationale.md wiki/herdr-plannotator/plannotator-omp-plugin-mechanism.md`：2 篇新/补写段落均 `0` 新增 fidelity suspect；全库 `bash tools/wiki-check/check.sh` 门禁通过（`0 evidence error(s), 0 unreferenced raw file(s)`）；4 份新建 raw/wiki 文件 `gitleaks` 均 `no leaks found`，`git diff --check` 通过，无 symlink。

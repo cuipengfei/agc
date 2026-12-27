@@ -1,8 +1,8 @@
 # Plannotator OMP 插件运行机制：slash command 归属、浏览器服务链路与 node-pty 编译门
 
-> Sources: 本机诊断与源码阅读，2026-09-27；本机 OMP pi-extension 0.28.12 实测，2026-10-11；本会话 OMP 19.2.0 与 pi-extension 0.29.3/0.29.4 实测，2026-11-25；本机 OMP 19.2.1 与 pi-extension 0.29.5 实测，2026-11-27；本机 `omp/19.8.14` ACP 模式配 `oc-acp-client` 实机观察与源码核对，2026-12-25
-> Raw: [Plannotator OMP 插件升级失败：node-pty 编译门与 node-gyp 修复](../../raw/herdr-plannotator/2026-09-27-plannotator-node-pty-node-gyp-upgrade-failure.md); [Plannotator OMP 插件 slash command 归属与浏览器服务链路](../../raw/herdr-plannotator/2026-09-27-plannotator-omp-plugin-slash-command-and-serving.md); [Plannotator agent tool 注入、Quick Labels 与 config.json 键清单](../../raw/herdr-plannotator/2026-10-11-plannotator-agent-tool-and-quick-labels.md); [OMP 19.2 legacy pi-tui 拒绝与本机补丁](../../raw/herdr-plannotator/2026-11-25-omp-19-2-pi-tui-rejection-and-local-patch.md); [0.29.5 加载恢复](../../raw/herdr-plannotator/2026-11-27-plannotator-0-29-5-omp-loader-recovery.md); [Plannotator OMP 扩展命令面、参数解析器与本地原型实测](../../raw/herdr-plannotator/2026-12-12-omp-command-surface-and-probe-results.md); [OMP ACP 实机交互边界与 Context7 HTTP 迁移实录](../../raw/omp/2026-12-25-omp-acp-live-boundaries-and-context7-http.md)
-> Updated: 2026-12-25
+> Sources: 本机诊断与源码阅读，2026-09-27；本机 OMP pi-extension 0.28.12 实测，2026-10-11；本会话 OMP 19.2.0 与 pi-extension 0.29.3/0.29.4 实测，2026-11-25；本机 OMP 19.2.1 与 pi-extension 0.29.5 实测，2026-11-27；本机 `omp/19.8.14` ACP 模式配 `oc-acp-client` 实机观察与源码核对，2026-12-25；本机 Plannotator 0.29.56 Markdown 渲染与升版 CLI 绕行实测，2026-12-27
+> Raw: [Plannotator OMP 插件升级失败：node-pty 编译门与 node-gyp 修复](../../raw/herdr-plannotator/2026-09-27-plannotator-node-pty-node-gyp-upgrade-failure.md); [Plannotator OMP 插件 slash command 归属与浏览器服务链路](../../raw/herdr-plannotator/2026-09-27-plannotator-omp-plugin-slash-command-and-serving.md); [Plannotator agent tool 注入、Quick Labels 与 config.json 键清单](../../raw/herdr-plannotator/2026-10-11-plannotator-agent-tool-and-quick-labels.md); [OMP 19.2 legacy pi-tui 拒绝与本机补丁](../../raw/herdr-plannotator/2026-11-25-omp-19-2-pi-tui-rejection-and-local-patch.md); [0.29.5 加载恢复](../../raw/herdr-plannotator/2026-11-27-plannotator-0-29-5-omp-loader-recovery.md); [Plannotator OMP 扩展命令面、参数解析器与本地原型实测](../../raw/herdr-plannotator/2026-12-12-omp-command-surface-and-probe-results.md); [OMP ACP 实机交互边界与 Context7 HTTP 迁移实录](../../raw/omp/2026-12-25-omp-acp-live-boundaries-and-context7-http.md); [Plannotator 0.29.56 Markdown 视觉块渲染、HTML 清洗边界与升版 CLI 绕行实测](../../raw/herdr-plannotator/2026-12-27-plannotator-markdown-alerts-and-html-sanitization.md)
+> Updated: 2026-12-27
 
 ## Overview
 
@@ -87,6 +87,12 @@ Plannotator 以两条互不依赖的通道存在于本机：OMP 插件 `@plannot
 - `--patch-file -` 在 `plannotator-browser.ts:774-782` 被拒绝。
 - 内置 `plannotator` 工具的 `options` 只含 `base`、`markdown`、`guide`。
 - 多文件 bundle 与自然语言容错已在 Bun 原型中实测；浏览器点击交互未实测。
+
+## 2026-12-27 补记：Markdown 视觉块边界、升版 CLI 绕行与内置 skill 覆写
+
+- **HTML 清洗与原生彩色块（v0.29.56 实测）**：前端 DOMPurify 白名单 `ALLOWED_ATTR` 不包含 `style`（仅通过 hook 对受限 `SPAN`/`FONT` 颜色做特判），在 Markdown 审阅文档里需要分色高亮段落时应直接使用原生 GitHub Alerts（`> [!NOTE|TIP|WARNING|CAUTION|IMPORTANT]`，第二行支持可选 emoji 加粗自定义标题并空一行写正文，内部完整渲染嵌套引用与列表）或 `:::tip` 类 directive 容器。5 份双语章节内实测 15 处 Alert（`badHeaders=0`）均正常着色并回传 11 条批注。
+- **中途升版需 `/restart` 的 CLI 绕行**：本机 `/home/cpf/.local/bin/plannotator` 在会话进行中升级（如 `0.29.51 -> 0.29.52`、`0.29.55 -> 0.29.56`）后，OMP 内置 `plannotator` 工具会以退出码 1 拒绝启动并要求 `/restart`。不愿打断会话时，可直接用独立 CLI 后台拉起有序多文件会话：`/home/cpf/.local/bin/plannotator annotate <file1> <file2> ... --gate --json`，提交后读取 stdout JSON。
+- **内置 skill 覆写边界**：`/home/cpf/.agents/skills/plannotator-annotate/SKILL.md` 与 `/home/cpf/.claude/skills/plannotator-annotate/SKILL.md` 虽未登记在 `~/.agents/.skill-lock.json`，但由 `plannotator` 二进制升级器同步写入（与二进制更新时间戳紧邻 10 秒内），手工修改会在下次升级时被覆写。
 
 ## See Also
 

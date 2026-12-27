@@ -1,8 +1,8 @@
 # `read-book` 技能的设计依据与验证边界
 
-> Sources: 2026-12-20 用户批注 `pn-db48b1` 与 Q1–Q12 确认记录、`git show --stat dd92e39 83b3077 6c8c889 bd64046`；2026-12-21 选书书架分支实现、`local-diagram-skill-spectrum.md`、`.agents/skills/read-book/` 源码与实测结果（14 项单元测试与 Chromium CDP 回归）
-> Raw: [`.agents/skills/read-book/` 设计决策、用户反馈与验证记录](../../raw/software-fundamentals-reading/2026-12-20-read-book-skill-design-decisions.md); [`.agents/skills/read-book/` 选书书架分支、结构化校验与浏览器回归记录](../../raw/software-fundamentals-reading/2026-12-21-read-book-shelf-skill-and-browser-verification.md)
-> Updated: 2026-12-21
+> Sources: 2026-12-20 用户批注 `pn-db48b1` 与 Q1–Q12 确认记录、`git show --stat dd92e39 83b3077 6c8c889 bd64046`；2026-12-21 选书书架分支实现、`local-diagram-skill-spectrum.md`、`.agents/skills/read-book/` 源码与实测结果（14 项单元测试与 Chromium CDP 回归）；2026-12-27 首本整书（《A Philosophy of Software Design》23 节）端到端精读实测与技能演化记录
+> Raw: [`.agents/skills/read-book/` 设计决策、用户反馈与验证记录](../../raw/software-fundamentals-reading/2026-12-20-read-book-skill-design-decisions.md); [`.agents/skills/read-book/` 选书书架分支、结构化校验与浏览器回归记录](../../raw/software-fundamentals-reading/2026-12-21-read-book-shelf-skill-and-browser-verification.md); [`read-book` 技能首本整书端到端实测与流程演化记录](../../raw/software-fundamentals-reading/2026-12-27-read-book-aposd-end-to-end-run.md)
+> Updated: 2026-12-27
 
 ## Overview
 
@@ -50,6 +50,9 @@
 - **已验证**：`python3 -m unittest discover -s .agents/skills/read-book/tests -v` 运行 6 个单元测试全部通过（`0.019s`），覆盖 EPUB 切章与代码块保留、PDF 书签切章、无书签分页分块、扫描空 PDF fast-fail、Markdown 目录导入与 `--overwrite` 保护、`docling` 导出后的标题切分与空目录拒绝；`py_compile` 通过；CLI `--help` 正常、缺失输入路径返回码 `2`；`gitleaks` 模式扫描 `.agents/skills/read-book` 无泄露；目录内无 symlink。
 - **未验证（推断与待实测）**：尚未用 95 本书单里的真实 EPUB 或 PDF 端到端跑完阶段 0–3；尚未实跑 `--pdf-engine docling` 的 `uv run --with docling` 外部拉包转换；4 条对线细则、行号锚点与读前立场卡能否提升实际理解留存，未经对照实测。
 
+> **Status: Outdated** (2026-12-27)
+> 阶段 0–3 整本端到端流程已于 2026-12-21 至 2026-12-27 通过《A Philosophy of Software Design》（23 节，双语切章）跑通，详见下方第五节；`--pdf-engine docling` 与理解留存对照实验仍属未验证项。
+
 ## 四、选书书架分支、结构化校验与浏览器回归（2026-12-21）
 
 ### 技能归属与工具分工
@@ -88,6 +91,18 @@
 
 - **已验证**：`python3 -m unittest discover -s .agents/skills/read-book/tests -v` 运行 14 项全部通过（`0.942s`）；`py_compile` 通过；224 行真实索引渲染与 `eras`（`79 / 77 / 66 / 1 / 1`）、`layers`（`41 / 32 / 48 / 25 / 45 / 33`）、`uncertain_years: 14` 口径核对一致；`gitleaks` 模式扫描无泄露；`git diff --check -- .agents/skills/read-book` 无输出；无 symlink。
 - **未验证与待办**：未在桌面 GUI 浏览器手动执行跨应用粘贴；未实测 `plannotator annotate` 直接打开 `local/reading/shelf.html` 时是否拦截筛选与折叠控件；未实际委托 `plannotator-visual-explainer` 完成一次 10–15 条候选对比；未执行 `no-prose` 第 3 步三组模型盲测消融；`.agents/skills/read-book/` 上述四处代码改动（`2 files changed, 23 insertions(+), 22 deletions(-)` 及 2 个新增文件）当前尚未提交 Git。
+
+## 五、首本整书端到端实测与流程演化（2026-12-27）
+
+2026-12-21 至 2026-12-27 期间，使用本技能完整精读《A Philosophy of Software Design》（1st ed., 2018，双语切章，共 23 节，全部 A 级 23/23 `done`，提交链 `cb0e843` 至 `2d5f3bb`），跨越 12 轮上下文压缩、67 轮消息与 79 次外部一手查证。实战中对技能做了五项迭代：
+
+1. **译本读前纠错与编辑边界**（`efcc29c` 起引入，2026-12-27 细化）：双语译本存在明显错译与术语反转，阶段 1 改为打开 Plannotator 前用 `:raw:A-B` 分段通读全章并就地修正，同时核对 H1 标题与相对配图路径；长章按每批约 8 处分批 `edit` 且同文件不并发，避免触发 12 轮超时失败（实战中出现 4 次）。
+2. **从批注默认起草 takeaways**（`efcc29c`）：阶段 3 不再强求每章手写 3 条，默认直接从用户的 Plannotator 批注、查证问题与阶段 2 确认判断起草 1–3 条候选，零批注复盘章允许仅记 `memo.md` 与 `map.md`。
+3. **多章合批审读与重复段落视觉标注**：后半本自第 6 章起支持 3 章或 5 章按顺序合批在同一个 Plannotator 会话审读；面对低增量章节，在本地 `.md` 中用 Plannotator 原生 GitHub Alert（`> [!WARNING]` 标复述前文、`> [!NOTE]` 标全书速查/收尾感言）视觉区分，保留全部原文块。
+4. **对线排版与跨压缩状态摘要**：`references/formats.md` 新增两项规则——上一章「带去下一章的未决问题」必须单开小节显式回测，单批超 10 条批注按主题分组留白；`render_shelf.py` 新增 `status <slug>` 输出紧凑进度与未决问题，减少跨压缩后反复全文重读 `memo.md`（15 次）、`formats.md`（14 次）与 `SKILL.md`（13 次）的上下文损耗。
+5. **Plannotator 升版 CLI 绕行**：宿主内扩展因二进制升级报需 `/restart` 时，阶段 1 可直接用 `/home/cpf/.local/bin/plannotator annotate <files...> --gate --json` 后台拉起有序会话，不打断当前上下文。
+
+剩余未验证边界：`--pdf-engine docling` 转换、跨书主题对读、`plannotator annotate` 直接打开 `shelf.html` 的交互及 `plannotator-visual-explainer` 候选对比页仍未实测。
 
 ## See Also
 
