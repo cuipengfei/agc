@@ -1,7 +1,7 @@
 # Copilot Fusion：effort 档位、按计划可用性与计费
-> Sources: GitHub Docs《About GitHub Copilot Fusion》, 2026-11-10 抓取; GitHub Changelog《Route and orchestrate models with GitHub Copilot Fusion》, 2026-10-28; 本机 `/auto` 与 `/models` 实测, 2026-11-10; 本机网关扣费核验, 2026-11-11; 上游 `/auto` 与 `/model/fusion` 端点实测, 2026-11-14; Copilot Business 上游 Auto/Fusion 直连探测, 2026-12-15
-> Raw: [copilot-fusion-ga-effort-levels](../../raw/ai-coding-agents/2026-10-28-copilot-fusion-ga-effort-levels.md); [auto-routing-response-probe](../../raw/ai-coding-agents/2026-11-10-auto-routing-response-probe.md); [copilot-fusion-discount-live-verification](../../raw/ai-coding-agents/2026-11-11-copilot-fusion-discount-live-verification.md); [copilot-auto-fusion-behavior](../../raw/ai-coding-agents/2026-11-14-copilot-auto-fusion-behavior.md); [auto-fusion-coverage-probe-and-standard-path](../../raw/copilot-gateway/2026-12-15-auto-fusion-coverage-probe-and-standard-path.md)
-> Updated: 2026-12-15
+> Sources: GitHub Docs《About GitHub Copilot Fusion》, 2026-11-10 抓取; GitHub Changelog《Route and orchestrate models with GitHub Copilot Fusion》, 2026-10-28; 本机 `/auto` 与 `/models` 实测, 2026-11-10; 本机网关扣费核验, 2026-11-11; 上游 `/auto` 与 `/model/fusion` 端点实测, 2026-11-14; Copilot Business 上游 Auto/Fusion 直连探测, 2026-12-15; GitHub Docs《About GitHub Copilot Fusion》与本机 :4142 跨 5 账号 7 天实账核验, 2026-12-27
+> Raw: [copilot-fusion-ga-effort-levels](../../raw/ai-coding-agents/2026-10-28-copilot-fusion-ga-effort-levels.md); [auto-routing-response-probe](../../raw/ai-coding-agents/2026-11-10-auto-routing-response-probe.md); [copilot-fusion-discount-live-verification](../../raw/ai-coding-agents/2026-11-11-copilot-fusion-discount-live-verification.md); [copilot-auto-fusion-behavior](../../raw/ai-coding-agents/2026-11-14-copilot-auto-fusion-behavior.md); [auto-fusion-coverage-probe-and-standard-path](../../raw/copilot-gateway/2026-12-15-auto-fusion-coverage-probe-and-standard-path.md); [本机 :4142 7 天账单实测与乘法拆解](../../raw/copilot-gateway/2026-12-27-4142-neon-vs-sol-7d-cost-decomposition.md)
+> Updated: 2026-12-27
 
 ## Overview
 
@@ -74,6 +74,10 @@ Fusion 已正式可用的客户端：Visual Studio Code、Copilot CLI、GitHub C
 ## 计费与 30% 折扣
 
 - 2026-11-30 之前，付费计划用户在使用 Fusion 时享受模型费用 30% 折扣。文档把这条写在内嵌 `<!-- expires 2026-11-30 -->` 注释里，说明是限时条款。
+
+> **Status: Outdated** (2026-12-27)
+> 官方《About GitHub Copilot Fusion》已将 30% 折扣期限延至 `2026-12-31`（原文 `Through December 31, 2026, users on paid Copilot plans receive a 30% discount on model costs when using Copilot Fusion.`）。本机 `:4142` `copilot-api.sqlite` 跨 5 个账号的 7 天实账（`2026-12-20T16:00:00.000Z` 至 `2026-12-27T04:11:20.088Z`）证实折扣持续入账：`gpt-6.1-sol`（`1,685` 笔，含 ≤272K `1,569` 笔 `$1.40 / $1.75 / $0.07 / $7.00` 与 >272K `116` 笔 `$2.80 / $3.50 / $0.14 / $10.50`）、`gpt-6.1-terra`、`gpt-6.2-sol`、`gpt-6-luna` 均稳定按目录价 `0.70×` 结算；同期 `gemini-4-neon`（`275` 笔）与 `gemini-4-hydrogen` 不在 Auto/Fusion 覆盖池内，全部按 `1.00×` 原价结算。详见 [本机 `:4142` 账单实证拆解](../copilot-gateway/neon-vs-sol-usage-cost-decomposition.md)。
+
 - 2026-12-15 实测确认，在 `2026-11-30` 之后上游 `POST /model/fusion`（`hydrafusion` v1/v2）与 `POST /auto`（`fusion: true`）仍继续返回有效 `session_token` 与 `expires_at`（本次未运行 `--with-inference` 计费生成对照，实际折扣率仍须以 `copilot_usage.token_details` 核验为准）。
 - 2026-11-11 本机实测折扣真实入账：经 copilot-api 网关附 Fusion session token 的请求，`gpt-6.1-sol` 与 `gpt-6-luna` 的 input、output、cache read、cache write 四分项单价均为目录价的 70%，`long_context` 档同折；分项之和与上游 `total_nano_aiu` 逐条一致。见下节。
 - 对照链：`/auto` 响应的 `discounted_costs: {"gpt-6-luna": 0.1}` 与 Auto 10% 实际入账（目录价 90%）一致；Fusion 选择响应没有 `discounted_costs` 字段，30% 的证据链是官方条款加四分项 0.7 比例实测。

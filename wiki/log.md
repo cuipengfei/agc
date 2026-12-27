@@ -5020,3 +5020,13 @@
 ## [2026-12-27] lint | 778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/terminal-multiplexers/go-and-sip-install-upgrade.md wiki/horizon/horizon-architecture-and-deployment.md`：`0 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)`。
 - 全库运行 `bash tools/wiki-check/check.sh`：`778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)`，与基线持平，门禁通过；6 个新建与修改文件 `gitleaks` 均 `no leaks found`，`git diff --check` 通过，`raw/` 与 `wiki/` 无 symlink。
+
+## [2026-12-27] ingest | 本机 :4142 账单实证拆解：Gemini 4 Neon 与 GPT-6.1 Sol 的 3.2241× 单请求成本差
+- Disposition: New; Update
+- Raw: raw/copilot-gateway/2026-12-27-4142-neon-vs-sol-7d-cost-decomposition.md; raw/prompt-caching/2026-12-27-copilot-neon-xhigh-active-cache-drops-and-forum-update.md
+- Created: wiki/copilot-gateway/neon-vs-sol-usage-cost-decomposition.md
+- Updated: wiki/ai-coding-agents/copilot-fusion.md; wiki/prompt-caching/gemini-4-implicit-caching-status-and-rules.md
+- 要点：以 2026-12-20 至 12-27 本机 `:4142` 实测数据完成 Neon vs Sol `3.2241×` 单请求均价差的三因子无误差拆解（表价混合差 `1.3270×` × Fusion 30% 折扣不对称 `1.3107×` × 体量与掉缓存构成差 `1.8536×`），更新 Fusion 30% 折扣期限至 `2026-12-31` 并补齐 5 账号实账核验，扩样 Gemini 4 隐式缓存本机 Neon `xhigh` 观测至 `275` 条（23 次缓存跌落烧 `$7.58` / 占总账 `28.5%`）并补论坛 `#207624` 12 月中旬跟进。
+
+## [2026-12-27] lint | 781 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/copilot-gateway/neon-vs-sol-usage-cost-decomposition.md wiki/ai-coding-agents/copilot-fusion.md wiki/prompt-caching/gemini-4-implicit-caching-status-and-rules.md` 与全库 `bash tools/wiki-check/check.sh`，`0 evidence error(s), 0 unreferenced raw file(s)` 门禁通过；7 个触碰文件 `gitleaks` 全通过、`git diff --check` 通过、`raw/` 与 `wiki/` 无 symlink。
