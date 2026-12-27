@@ -4980,3 +4980,10 @@
 ## [2026-12-27] lint | 778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 写入 `raw/operations-research/2026-12-27-google-or-tools-overview.md` 与 `wiki/operations-research/google-or-tools.md`，更新 `wiki/index.md` 与 `wiki/log.md` 后运行 `python3 tools/wiki-check/check_evidence.py . wiki/operations-research/google-or-tools.md`（首轮因 raw 中 GitHub 元数据位于 fenced code block 内误报 `15392`/`2690`，改为普通 Markdown 列表后复跑）：定向结果 `0 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)`；全库 `bash tools/wiki-check/check.sh` 输出 `778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)` 并通过门禁。
 - 凭据与仓库卫生检查：对 4 个新建/修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认规则与 `.gitleaks.toml` 扩展规则），全部 `no leaks found`；`raw/` 与 `wiki/` 下 symlink 数为 `0`；`git diff --check` 退出码 `0`；未提交 Git。
+
+## [2026-12-27] ingest | AWS Quick Opus 可用性与 Claude 模型评测
+- Disposition: New; Update
+- Raw: raw/aws-quick2api/2026-12-27-free-tier-opus-access-audit.md; raw/aws-quick2api/2026-12-27-model-lineage-and-bench-positioning.md; raw/aws-quick2api/2026-12-27-anthropic-release-and-benchmark-sources.md
+- Created: wiki/aws-quick2api/free-tier-opus-access-audit.md; wiki/aws-quick2api/model-lineage-and-bench-positioning.md
+- Updated: wiki/aws-quick2api/deployment-and-model-routing.md
+- 要点：区分套餐声明、历史路由与本机样本；整理 Claude 发布日期、厂商评测与 AA-Briefcase 榜单快照；注明 Quick Fast 关闭扩展思考。

@@ -468,10 +468,12 @@ AWS Quick（原 Amazon Quick）的本机反向工程 API 网关 aws-quick2api：
 
 | Article | Summary | Updated |
 | --- | --- | --- |
-| [aws-quick2api 本机部署与模型路由实测](aws-quick2api/deployment-and-model-routing.md) | 本机部署形态；4 档模型实测路由（均落到 haiku-5-5/sonnet-5，quick-advanced 403）；隔离出口对照实验排除 IP 地区因素；服务端路由收紧的社区旁证；OMP 侧 contextWindow/maxTokens 未声明时默认回退 128000/16384 的接入事故 | 2026-12-27 |
+| [aws-quick2api 本机部署与模型路由实测](aws-quick2api/deployment-and-model-routing.md) | 本机部署与底层模型实测；Advanced 错误由网关分类；两个出口的对照范围；OMP 上下文默认值回退 | 2026-12-27 |
 | [quick-opus55 首字延迟与批量吐出现象](aws-quick2api/task-stream-ttft-batching.md) | task_stream 通道首包慢、批量吐出的实测时间轴；已核实的网关侧无缓冲证据与未坐实的上游归因推断；配对计时方法论缺口 | 2026-12-27 |
 | [SHOW_ROUTED_MODEL_IN_THINKING：思考块首行路由标注注入机制](aws-quick2api/routed-header-injection-mechanism.md) | 网关主动注入的路由标注行机制；routed=/routed≈/actual_routed= 三态；三档开关与切换方式 | 2026-12-27 |
 | [native outpost client_tools 工具桥接](aws-quick2api/native-outpost-client-tools-bridge.md) | putOutpost/mcp__client_tools/preload_skills 机制；按数量不按前缀过滤的边界；本机 trace 对照（18 工具 vs 含第三方 MCP 的 35 工具） | 2026-12-27 |
+| [AWS Quick 个人与组织账号的 Opus 可用性](aws-quick2api/free-tier-opus-access-audit.md) | Free、Plus 试用及付费档的官方声明；本机与社区路由样本；如何核对实际模型 | 2026-12-27 |
+| [Claude 模型发布日期、公开评测与 Quick 路由](aws-quick2api/model-lineage-and-bench-positioning.md) | Sonnet 5、5.5、5.6 与 Haiku 5.5 发布日期；Terminal-Bench、SWE-bench Pro 与 AA-Briefcase 同榜对照；Fast 档的思考设置 | 2026-12-27 |
 
 ## omp-background-agents
 

@@ -1,6 +1,6 @@
 # AWS Quick2API 本机部署与模型路由实测
 
-> Raw: [aws-quick2api 本机部署与模型路由实测](../../raw/aws-quick2api/2026-12-27-deployment-and-model-routing.md)
+> Raw: [aws-quick2api 本机部署与模型路由实测](../../raw/aws-quick2api/2026-12-27-deployment-and-model-routing.md); [Opus 可用性查证记录](../../raw/aws-quick2api/2026-12-27-free-tier-opus-access-audit.md)
 > Updated: 2026-12-27
 
 ## 部署形态
@@ -13,19 +13,21 @@ OMP 侧配置的 4 个模型 ID 实际全部落到两个底层模型，第 5 档
 
 | OMP 模型 ID | 实测路由 |
 | --- | --- |
-| `quick-fast` | `claude-haiku-5-5` |
+| `quick-fast` | `claude-haiku-5-5`（Fast 关闭扩展思考） |
 | `quick-balanced` | `claude-sonnet-5` |
 | `quick-smart` | `claude-sonnet-5`（`effort=high` 也不改变） |
 | `quick-opus55` | `claude-sonnet-5`（`task_stream` 实验性通道，`effort=high` 也不改变） |
-| `quick-advanced` | HTTP `403 model_not_available` |
+| `quick-advanced` | HTTP `403 model_not_available`（网关分类） |
 
-## IP 出口地区不是 Opus 5.5 不可用的原因
+## 两个出口的任务流对照
 
-用临时隔离的 mihomo+网关克隆进程分别把出口切到香港与美国 Virginia，两次 `quick-opus55` 均仍路由到 `sonnet-5`，未解锁 Opus 5.5。这排除了换个地区出口就能拿到 Opus 5.5 的猜测。
+用临时隔离的 mihomo+网关克隆进程分别把出口切到香港与美国 Virginia，两次 `quick-opus55` 均仍路由到 `sonnet-5`，未解锁 Opus 5.5。
 
-## 根因是服务端路由收紧（社区二手证据，非一手公告）
+## 服务端路由变化的社区记录
 
-`aws-quick2api` 仓库 2026-12-09（`81dbb21`）与 2026-12-18（`40d8699`/v0.1.44）两次提交、及其 issue #33/#34，与 `magpie-aws-quick` issue #66，都指向 AWS Quick 在 2026-12 收紧了服务端模型路由，社区观察普遍只能拿到 haiku5.5 和 sonnet5。这是社区观察汇总，不是对 AWS Quick 官方公告的直接核实。
+`aws-quick2api` 维护者在 issue #33 报告，多数档位在 `2026-12-18` 切到 `claude-sonnet-5`。issue #34 与 `magpie-aws-quick` issue #66 也有未命中 Opus 或只见 Haiku 与 Sonnet 的报告，发帖人没有提供足以跨套餐比较的记录。
+
+所查 AWS 官方定价与套餐文档未列出 Opus 权益。付费 Plus / Max 或组织账号在 12 月下旬的实际模型仍待实测，详见 [AWS Quick 个人与组织账号的 Opus 可用性](free-tier-opus-access-audit.md)。
 
 ## OMP 侧接入事故：未声明 contextWindow/maxTokens 时默认回退 128000/16384
 
@@ -36,3 +38,5 @@ OMP 侧配置的 4 个模型 ID 实际全部落到两个底层模型，第 5 档
 - [quick-opus55 首字延迟与批量吐出现象](task-stream-ttft-batching.md) — 同一部署下 `task_stream` 通道的延迟实测
 - [SHOW_ROUTED_MODEL_IN_THINKING 注入机制](routed-header-injection-mechanism.md) — 本文路由结果在思考块里如何展示
 - [native outpost client_tools 工具桥接](native-outpost-client-tools-bridge.md) — 同一网关的工具调用链路
+- [AWS Quick 个人与组织账号的 Opus 可用性](free-tier-opus-access-audit.md) — 套餐说明与路由证据
+- [Claude 模型发布日期、公开评测与 Quick 路由](model-lineage-and-bench-positioning.md) — Sonnet 与 Haiku 的公开评测及本机设置
