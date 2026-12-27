@@ -5120,3 +5120,9 @@
 - Created: wiki/agent-tooling/ai-era-big-ball-of-mud-review-tools-catalog.md
 - Updated: wiki/agent-tooling/aposd-structure-metrics-and-human-review-tools.md; wiki/index.md
 - 要点：盘点 26 款防大泥球审查工具（21 开源 2026-12-27 GitHub API 元数据 + 5 闭源商业）与真实 CI 采用/共变误报反例；记录 7 款纯本地工具在 copilot-api 与 agc 上的同仓实跑及隔离工作树注入测试（ast-metrics v0.45.0 单工具双杀注入环与复制粘贴、@ivlad003/archdiff 0.9.0 精度最高但 0 star 极新、jscpd 5.4.4 重命名零误报、crgraph 0.6.0 造 224 文件假环且漏 tsconfig 别名淘汰、deslop-please 0.3.0 跳过 TS workspace 根 src/）；同步纠偏既有 APOSD 文章的 v0.45.0 与 SonarQube 时点口径。
+
+## [2026-12-28] ingest | VS Code Copilot 隐藏上游 API、proxy/models 与 FIM / 配额头实测评估
+- Disposition: New; Update
+- Raw: raw/copilot-gateway/2026-12-28-vscode-copilot-hidden-apis-proxy-models-fim-and-quota-probe.md
+- Updated: wiki/copilot-gateway/copilot-business-catalog-hidden-models-and-mai-code-2.md; wiki/omp/predictive-text-engine.md; wiki/omp-tools/magic-edit.md
+- 要点：盘点 VS Code cf7f2fc4（copilot-chat 0.80.0）31 种 RequestType、proxy/models 7 个专用模型（NES/Fast Apply/Cursor Jump）及与 copilot-api 增量差距；实测 Copilot Business 上游暂未返回 x-quota-snapshot-premium_models、gpt-41-copilot FIM 仅支持流式（热测 556–630ms）且缺标准 OpenAI 元数据与计费字段；确认 FIM 不适配 OMP 本地 ngram/SmolLM 输入预测及 Fast Apply 与 Magic Edit 工具循环不匹配（整文件改写收益未测），并沉淀全脱敏与响应头白名单规范。

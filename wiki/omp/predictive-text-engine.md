@@ -1,8 +1,8 @@
 # OMP predictive text engine (18.3.3)
 
-> Sources: OMP changelog 18.3.3, 2026-09-27; OMP source code inspection, 2026-09-27
-> Raw: [OMP 18.3.3 predictive text engine changelog and settings source](../../raw/omp/2026-09-27-omp-18-3-3-predictive-text-engine.md); [OMP pi-natives Rust crate inventory and N-API binding evidence](../../raw/omp/2026-09-27-omp-pi-natives-crate-inventory.md)
-> Updated: 2026-09-27
+> Sources: OMP changelog 18.3.3, 2026-09-27; OMP source code inspection, 2026-09-27; OMP src/daemon/modules/predict.ts 与 src/session/composer-prediction.ts 核查及 Copilot FIM 实测, 2026-12-27 至 2026-12-28
+> Raw: [OMP 18.3.3 predictive text engine changelog and settings source](../../raw/omp/2026-09-27-omp-18-3-3-predictive-text-engine.md); [OMP pi-natives Rust crate inventory and N-API binding evidence](../../raw/omp/2026-09-27-omp-pi-natives-crate-inventory.md); [VS Code Copilot 隐藏上游 API 盘点、proxy/models、配额头与 FIM 实测记录](../../raw/copilot-gateway/2026-12-28-vscode-copilot-hidden-apis-proxy-models-fim-and-quota-probe.md)
+> Updated: 2026-12-28
 
 ## Overview
 
@@ -66,7 +66,12 @@ daemon 行为（`daemon.ts:1-11` 文件头注释原文描述）：
 
 changelog 提到 `omp predict` 命令用于评估补全性能，`omp tiny-models download` 支持下载单词补全模型。这两个命令的详细行为未在本轮调查中验证。
 
+## 与远端 Copilot FIM 的适配边界
+
+`spelling.autocomplete`（`src/daemon/modules/predict.ts`）只支持本地 `auto`、`ngram`、`smollm`、`apple` 引擎，没有外部 HTTP 补全接入点；它在自然语言单词末尾触发，并跳过代码、路径和 slash 命令。相比之下，`composer.predictions`（`src/session/composer-prediction.ts`）使用多轮对话上下文调用当前聊天模型。因此，Copilot `gpt-41-copilot` FIM 的热请求延迟为 `556ms`–`630ms`，且续写偏文档风格，并不适合 OMP 的这两条预测路径。
+
 ## See Also
 
+- [VS Code Copilot 隐藏上游 API、proxy/models 与 FIM / 配额头实测评估](../copilot-gateway/vscode-copilot-hidden-apis-proxy-models-and-fim.md)
 - [OMP Rust/TS architecture and pi-natives](rust-ts-architecture.md)
 - [Node-API and napi-rs in OMP](napi-node-api.md)

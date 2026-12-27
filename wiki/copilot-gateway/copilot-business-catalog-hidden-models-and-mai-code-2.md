@@ -1,8 +1,8 @@
 # Copilot Business 上游全量目录、本地过滤与新模型实测定位
 
-> Sources: 本机 `:4142` 对应的 GitHub Copilot Business 上游 `/models` 与本地 `/v1/models` 探测, 2026-12-27; `gpt-5.4-nano` 与 `gpt-41-copilot` 实时请求实测, 2026-12-27; Microsoft MAI Code 2 Model Card / 公告 / Satyajit Ghana 拆解与 `microsoft/vscode#338809`, 2026-11-17 至 2026-12-27; GitHub Changelog, 2025-08-27
-> Raw: [GitHub Copilot Business 上游 33 模型目录、vscModelF、gpt-5.4-nano 与 gpt-41-copilot 实测记录](../../raw/copilot-gateway/2026-12-27-business-upstream-models-vscmodelf-nano-and-41-copilot.md)
-> Updated: 2026-12-27
+> Sources: 本机 `:4142` 对应的 GitHub Copilot Business 上游 `/models` 与本地 `/v1/models` 探测, 2026-12-27; `gpt-5.4-nano` 与 `gpt-41-copilot` 实时请求实测, 2026-12-27; Microsoft MAI Code 2 Model Card / 公告 / Satyajit Ghana 拆解与 `microsoft/vscode#338809`, 2026-11-17 至 2026-12-27; GitHub Changelog, 2025-08-27; gpt-41-copilot FIM 与 OMP 适配核查, 2026-12-27 至 2026-12-28
+> Raw: [GitHub Copilot Business 上游 33 模型目录、vscModelF、gpt-5.4-nano 与 gpt-41-copilot 实测记录](../../raw/copilot-gateway/2026-12-27-business-upstream-models-vscmodelf-nano-and-41-copilot.md); [VS Code Copilot 隐藏上游 API 盘点、proxy/models、配额头与 FIM 实测记录](../../raw/copilot-gateway/2026-12-28-vscode-copilot-hidden-apis-proxy-models-fim-and-quota-probe.md)
+> Updated: 2026-12-28
 
 ## Overview
 
@@ -38,6 +38,8 @@
 
 实测确认其流式代码补全请求可返回 `a + b`，但携带工具调用的 `/responses` 请求被上游直接以 HTTP `400` 拒绝（不支持），因此不能用于对话或 OMP Magic Edit，`copilot-api` 对其进行过滤符合协议能力边界。
 
+直连 `${proxy}/v1/engines/gpt-41-copilot/completions` 在 `stream: true` 时成功（热请求 `556ms`–`630ms`，冷请求 `1820ms` / `1916ms`），`stream: false` 时返回 HTTP `400`；响应缺少标准 OpenAI 元数据、usage 字段及配额头，也不适合 OMP 本地输入预测（`spelling.autocomplete`）。详见 [VS Code Copilot 隐藏上游 API、proxy/models 与 FIM / 配额头实测评估](vscode-copilot-hidden-apis-proxy-models-and-fim.md)。
+
 ## `vscModelF` 与 MAI Code 2 系列规格定位
 
 - **`family: "vscModelF"` 的含义**：它是 VS Code Copilot Chat 源码（`microsoft/vscode#338809`）用来为内部/新上线模型挂载专属提示词与工具格式的代号（类似 `vscModelA`、`vscModelC`、`vscModelD`、`vscModelF`），并非模型架构名。服务端返回该 `family` 时，客户端 `isVSCModelF()` 会自动匹配 `VSCModelPromptF` 提示词并让 `mai-code-2` 与 `mai-code-2-flash` 共用同一套模板。
@@ -47,6 +49,7 @@
 
 ## See Also
 
+- [VS Code Copilot 隐藏上游 API、proxy/models 与 FIM / 配额头实测评估](vscode-copilot-hidden-apis-proxy-models-and-fim.md)
 - [GPT-6 Luna 与 Sol 三宿主接入记录](gpt-6-luna-sol-config.md)
 - [sticky-router 模型目录与重启状态](sticky-router-model-discovery-and-restart.md)
 - [Magic Edit：主模型描述、辅助模型修改](../omp-tools/magic-edit.md)

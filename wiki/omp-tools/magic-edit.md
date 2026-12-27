@@ -1,8 +1,8 @@
 # Magic Edit：主模型描述、辅助模型修改
 
 > Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与工具提示词, 2026-11-23; 本机配置读取与临时文件实测, 2026-11-23; can1357/oh-my-pi Magic Edit 三次实现提交与 Can Bölük Hashline 博客, 2026-11-20 至 2026-11-23; 本机 model_usage 十二轮轨迹, 2026-11-23; 本机 19.5.0 源码与 release notes, 2026-12-11; 本机 OMP 19.8.14 源码与 cfg:// 取证, 2026-12-27; 本会话 7 档候选模型 Magic Edit 两阶段对照与 :4142 网关冒烟实测, 2026-12-27
-> Raw: [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md); [Magic Edit 实现演进与真实十二轮轨迹](../../raw/omp-tools/2026-11-23-magic-edit-evolution-and-twelve-turn-trace.md); [Hashline 公开基准](../../raw/omp-tools/2026-11-23-harness-problem-hashline-public-evidence.md); [OMP 19.4.11→19.5.0 配置增量与消费方源码核查摘录](../../raw/omp-config/2026-12-11-omp-19-5-0-config-delta-and-source-audit.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md); [OMP Magic Edit 7 档候选模型两阶段基准对照与本地网关冒烟实测](../../raw/omp-tools/2026-12-27-magic-edit-7-variant-benchmark-and-gateway-smoke.md)
-> Updated: 2026-12-27
+> Raw: [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md); [Magic Edit 实现演进与真实十二轮轨迹](../../raw/omp-tools/2026-11-23-magic-edit-evolution-and-twelve-turn-trace.md); [Hashline 公开基准](../../raw/omp-tools/2026-11-23-harness-problem-hashline-public-evidence.md); [OMP 19.4.11→19.5.0 配置增量与消费方源码核查摘录](../../raw/omp-config/2026-12-11-omp-19-5-0-config-delta-and-source-audit.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md); [OMP Magic Edit 7 档候选模型两阶段基准对照与本地网关冒烟实测](../../raw/omp-tools/2026-12-27-magic-edit-7-variant-benchmark-and-gateway-smoke.md); [VS Code Copilot 隐藏上游 API 盘点、proxy/models、配额头与 FIM 实测记录](../../raw/copilot-gateway/2026-12-28-vscode-copilot-hidden-apis-proxy-models-fim-and-quota-probe.md)
+> Updated: 2026-12-28
 
 ## Overview
 
@@ -182,6 +182,10 @@ Sub-agent 跟随父会话的 `edit.mode`：`createSubagentSettings` 的覆写项
 
 **决定与边界**：`@smol` 保持 `copilot-api/gpt-6.1-terra:low` 不变。尚未测量 `gpt-6-luna:none`、`expires` / `import-row` holdout、本地 `4142` 网关的多模型并发、大型真实仓库文件，以及每任务至少 5 次重复。
 
+### 与 VS Code Fast Apply 的适配边界
+
+VS Code `proxy/models` 暴露 `gpt-4o-instant-apply-full-ft-v66` 和 `gpt-4o-instant-apply-full-ft-v66-short`：`InstantApplyChat` 使用 `prediction: true` 进行整文件重写，带 `Copilot-Edits-Session`，客户端能力声明为 `tool_calls: false`。这与 OMP `magic` 模式的 `read` / `search` / `replace` 工具调用循环不匹配（`src/edit/magic.ts`、`src/edit/magic-tools.ts`）。整文件 `prediction` 重写适配器相对于 `gpt-6.1-terra:low` 的通过率、延迟和 AI Credits 成本仍未测试。
+
 ## See Also
 
 - [OMP 19.1.1–19.0.1 配置项增量](../omp-config/release-config-changes-19-1-1-to-19-0-1.md)
@@ -190,3 +194,4 @@ Sub-agent 跟随父会话的 `edit.mode`：`createSubagentSettings` 的覆写项
 - [OMP 工作模式与 Magic Keywords](../omp-modes/modes-and-magic-keywords.md)
 - [OMP @smol 角色：直接使用、后级回退与本机模型](../omp-config/smol-role-consumers.md)
 - [Copilot Business 上游全量目录、本地过滤与新模型实测定位](../copilot-gateway/copilot-business-catalog-hidden-models-and-mai-code-2.md)
+- [VS Code Copilot 隐藏上游 API、proxy/models 与 FIM / 配额头实测评估](../copilot-gateway/vscode-copilot-hidden-apis-proxy-models-and-fim.md)
