@@ -1,12 +1,12 @@
 # 读书选材分类方案：浅目录、分面与按需视图
 
-> Sources: Glushko（*The Discipline of Organizing*，第四专业版）；Nielsen Norman Group（*Taxonomy 101*）；Usman 等（2017）；Diátaxis 官方；Thoughtworks Technology Radar FAQ 与第 34 期；Raspberry Pi Foundation；Adler、Van Doren；Bergman 等；Civan 等；Toby Ord；Christian Tietze（核验日期 2026-12-21）
-> Raw: [读书选材分类方案、非书学习载体与 Thoughtworks 社区 AI 时代观点核验记录](../../raw/software-fundamentals-reading/2026-12-21-reading-taxonomy-design-and-ai-era-commentary.md)
-> Updated: 2026-12-21
+> Sources: Glushko（*The Discipline of Organizing*，第四专业版）；Nielsen Norman Group（*Taxonomy 101*）；Usman 等（2017）；Diátaxis 官方；Thoughtworks Technology Radar FAQ 与第 34 期；Raspberry Pi Foundation；Adler、Van Doren；Bergman 等；Civan 等；Toby Ord；Christian Tietze（核验日期 2026-12-21）；个人待读池毕业增补核验记录（2026-12-27）
+> Raw: [读书选材分类方案、非书学习载体与 Thoughtworks 社区 AI 时代观点核验记录](../../raw/software-fundamentals-reading/2026-12-21-reading-taxonomy-design-and-ai-era-commentary.md); [个人待读池（wishlist）16 本专著毕业入主书架核验记录（W1–W16）](../../raw/software-fundamentals-reading/2026-12-27-wishlist-books-graduation-bibliography.md)
+> Updated: 2026-12-27
 
 ## Overview
 
-选书池现涵盖英文老派、AI 时代新锐、中文原创和 Thoughtworks 社区（共 188 个书目条目与 34 个非书学习载体，合计 222 项），混着纸书、在线书、专栏、文章和源码仓库。本库采纳 **8 个浅主题目录 + 5 个分面标签 + 年份元数据 + 按需视图** 方案，并以 **出版／发布时间（旧 ↔ 新） × 技术层次（底层 ↔ 上层）** 作为挑书四象限的默认坐标轴；四象限与雷达仅作候选选书视图，不当作全量目录。分面增加检索入口的同时也增加维护成本，各项上限均为试用设定，未在本库实测。[likely] 推断。
+选书池现涵盖英文老派、AI 时代新锐、中文原创、Thoughtworks 社区以及个人待读池毕业增补书目（共 204 个书目编目项与 34 个非书学习载体，合计 238 项；按一作品一主记录展开 `C5` 与 `C28` 后共 240 条主记录），混着纸书、在线书、专栏、文章和源码仓库。本库采纳 **8 个浅主题目录 + 5 个分面标签 + 年份元数据 + 按需视图** 方案，并以 **出版／发布时间（旧 ↔ 新） × 技术层次（底层 ↔ 上层）** 作为挑书四象限的默认坐标轴；四象限与雷达仅作候选选书视图，不当作全量目录。分面增加检索入口的同时也增加维护成本，各项上限均为试用设定，未在本库实测。[likely] 推断。
 
 ## 为什么不只用四象限或雷达
 
@@ -35,10 +35,10 @@
 
 ## 最小可行设计
 
-1. **主书架与去重口径**：按 8 个浅主题目录归位（最多两层），每部独立作品只建一条主记录并放进最核心的一格，不复制。同一作品的不同版次、改名版或译本挂在对应主记录下（例如把 `C5` 赵炯系列、`C28` 李航系列分开立为独立作品主记录时，各版本分别挂在对应作品下）。前缀编号（`#`、`N`、`E`、`S`、`C`、`T`、`R`、`G`、`P`）只负责定位与检索，单靠编号不保证去重。
+1. **主书架与去重口径**：按 8 个浅主题目录归位（最多两层），每部独立作品只建一条主记录并放进最核心的一格，不复制。同一作品的不同版次、改名版或译本挂在对应主记录下（例如把 `C5` 赵炯系列、`C28` 李航系列分开立为独立作品主记录时，各版本分别挂在对应作品下）。前缀编号（`#`、`B`、`N`、`E`、`S`、`C`、`T`、`R`、`G`、`P`、`W`）只负责定位与检索，单靠编号不保证去重。
 2. **5 个分面标签**：
    - **主题**：1–3 个，处理跨领域条目。
-   - **技术层次（`layer`）**：`底层（bottom）`、`中层（middle）`、`上层（top）`、`不适用`。只按讨论内容处于计算机与软件系统的哪一抽象层次划分（硬件／内核／网络协议／编译／存储为底层，软件设计／中间件／应用架构为中层，工程流程／测试交付／团队组织／代理工作流为上层），**不代表内容难易或讲解深浅**；跨层条目允许多选（如 DDIA 同时挂底层与中层），非软件或非计算系统层次的跨界读物（心理、历史、系统论通识、管理通识、科幻、纪实、机械手册）如实标为 `不适用`。
+   - **技术层次（`layer`）**：`底层（bottom）`、`中层（middle）`、`上层（top）`、`不适用`。只按讨论内容处于计算机与软件系统的哪一抽象层次划分（硬件／内核／网络协议／编译／存储为底层，软件设计／中间件／应用架构为中层，工程流程／测试交付／团队组织／代理工作流为上层），**不代表内容难易或讲解深浅**；跨层条目允许多选（如 DDIA 同时挂底层与中层），非软件或非计算系统层次的跨界读物（心理、历史、系统论通识、管理通识、科幻、纪实、机械手册、建筑哲学与产业经济学）如实标为 `不适用`。
    - **载体形式**：纸书、在线书、付费专栏、文章、源码与仓库。
    - **阅读进度**：想读、在读（建议压在 1–3 项）、读完、搁置。
    - **阅读方式**：检视速览、逐章精读、当字典查、多本对照读（允许多选或留空，随任务变化）。
@@ -51,7 +51,7 @@
 
 ## 主书架 8 大主题与代表样例
 
-全部 222 个原清单编目项（按独立作品展开 `C5` 与 `C28` 后共 224 条主记录）的逐项清单见 [软件工程基本功选材全量分类索引](classified-master-reading-index.md)。以下列出 8 个主目录的定位与少量代表样例（每行一条完整作品名）：
+全部 238 个编目项（按独立作品展开 `C5` 与 `C28` 后共 240 条主记录，含 2026-12-27 毕业增补 `W1`–`W16`）的逐项清单见 [软件工程基本功选材全量分类索引](classified-master-reading-index.md)。以下列出 8 个主目录的定位与少量代表样例（每行一条完整作品名）：
 
 ### 1. 系统底层、硬件与操作系统（13 条，常见技术层次：底层）
 
@@ -59,20 +59,20 @@
 - `N1` *Code: The Hidden Language of Computer Hardware and Software* / 《编码：隐匿在计算机软硬件背后的语言》（1999 / 2版 2022）
 - `C1` 《程序员的自我修养：链接、装载与库》（2009）
 
-### 2. Linux、网络、编译与编程语言（24 条，常见技术层次：底层 / 中层）
+### 2. Linux、网络、编译与编程语言（27 条，常见技术层次：底层 / 中层）
 
 - `#32` *Crafting Interpreters* / 《打造解释器》（2021）
 - `C8` 《深入理解Linux网络：修炼底层内功，掌握高性能原理》（2022）
 - `C10` 《深入理解Java虚拟机：JVM高级特性与最佳实践》（2011 / 3版 2019）
 - `P2` 《编译原理之美》（2019，付费专栏）
 
-### 3. 数据库、存储与分布式系统（10 条，常见技术层次：底层 / 中层）
+### 3. 数据库、存储与分布式系统（11 条，常见技术层次：底层 / 中层）
 
 - `#5` *Designing Data-Intensive Applications* / 《数据密集型应用系统设计》（2017 / 2版 2026）
 - `#30` *Database Internals* / 《数据库内部原理》（2019）
 - `C17` 《MySQL是怎样运行的：从根儿上理解MySQL》（2020）
 
-### 4. 软件设计、代码结构与系统架构（41 条，常见技术层次：中层）
+### 4. 软件设计、代码结构与系统架构（49 条，常见技术层次：中层）
 
 - `#1` *A Philosophy of Software Design* / 《软件设计哲学》（2018 / 2版 2021）
 - `#2` *Refactoring: Improving the Design of Existing Code* / 《重构：改善既有代码的设计》（1999 / 2版 2018）
@@ -100,7 +100,7 @@
 - `P9` *Harness engineering for coding agent users*（2026，文章）
 - 新时代非书 `#5` *The Harness Playbook*（2026，文章）
 
-### 8. 思维模型、复杂系统与跨界读物（33 条，技术层次：不适用）
+### 8. 思维模型、复杂系统与跨界读物（37 条，技术层次：不适用）
 
 - `#36` *Thinking in Systems* / 《系统之美》（2008）
 - `C25` 《暗时间：思维改变生活》（2011 / 2版 2022）
@@ -137,11 +137,11 @@
 - `#72` *Frictionless* / 《无摩擦开发体验》（2025）
 - 新时代非书 `#5` *The Harness Playbook*（2026）
 
-中层作品（如 *A Philosophy of Software Design*、*Designing Data-Intensive Applications*、*Fundamentals of Software Architecture*、《凤凰架构：构建可靠的大型分布式系统》）摆放在中轴附近，不强行挤入四角；跨界标为 `不适用` 的 33 条不进入技术层次四象限。
+中层作品（如 *A Philosophy of Software Design*、*Designing Data-Intensive Applications*、*Fundamentals of Software Architecture*、《凤凰架构：构建可靠的大型分布式系统》）摆放在中轴附近，不强行挤入四角；跨界标为 `不适用` 的 37 条不进入技术层次四象限。
 
 ## 在本库里的对应
 
-- **全量分类索引已建成**：全部 222 个原清单编目项（188 个书目项 + 34 个非书项）已逐项归入 [软件工程基本功选材全量分类索引](classified-master-reading-index.md)（按一作品一主记录将 `C5` 与 `C28` 各展开为 2 条后共 224 条主记录），逐条标注主主题目录、辅助主题、技术层次（含 `不适用`）、载体形式、出版／发布年份（含 14 条未知／待核／未正式出版标记）及原清单位置。
+- **全量分类索引已建成并扩展**：全部 238 个编目项（含原三批 222 项与 2026-12-27 毕业增补 `W1`–`W16` 共 16 本专著）已逐项归入 [软件工程基本功选材全量分类索引](classified-master-reading-index.md)（按一作品一主记录将 `C5` 与 `C28` 各展开为 2 条后共 240 条主记录，其中书目 206 条、非书 34 条），逐条标注主主题目录、辅助主题、技术层次（含 `不适用`）、载体形式、出版／发布年份（含 14 条未知／待核／未正式出版标记）及原清单位置。
 - **交互筛选与队列已接入**：上述索引与个人队列 `reading/queue.md`（并合并 `reading/*/map.md` 进度）已由 `.agents/skills/read-book/scripts/render_shelf.py` 接入，设计与验证见 [read-book 技能的设计依据与验证边界](read-book-skill-design-rationale.md)。
 - 原四份按批次存放的明细清单继续保留为核验与归因档案（`ai-era-fundamentals-book-list.md`、`new-era-builders-reading-and-learning-catalog.md`、`cn-native-and-thoughtworks-book-catalog.md`、`non-book-materials-and-thoughtworks-ai-era-stances.md`），跨清单重合条目只补充信息、不重复计数。
 
@@ -151,7 +151,7 @@
 
 ## See Also
 
-- [软件工程基本功选材全量分类索引（224 条主记录，覆盖全部 222 项）](classified-master-reading-index.md)
+- [软件工程基本功选材全量分类索引（240 条主记录，覆盖全部 238 项）](classified-master-reading-index.md)
 - [Thoughtworks 中国《读书雷达》历史、点名书目与全球书籍](thoughtworks-reading-radar-history-and-books.md)
 - [中文原创技术书与 Thoughtworks 相关书目全量清单](cn-native-and-thoughtworks-book-catalog.md)
 - [read-book 技能的设计依据与验证边界](read-book-skill-design-rationale.md)

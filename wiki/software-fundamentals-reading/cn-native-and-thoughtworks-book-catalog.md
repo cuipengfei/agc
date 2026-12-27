@@ -182,7 +182,7 @@ Martin Fowler 的 Signature Series 选书标准是面向实践技术领导者、
 
 ## See Also
 
-- [软件工程基本功选材全量分类索引（224 条主记录，覆盖全部 222 项）](classified-master-reading-index.md) — 跨全部三批书单与非书载体的统一主题、技术层次与年份总索引
+- [软件工程基本功选材全量分类索引](classified-master-reading-index.md) — 跨全部批次书单与非书载体的统一主题、技术层次与年份总索引
 - [Thoughtworks 中国《读书雷达》历史、点名书目与全球书籍](thoughtworks-reading-radar-history-and-books.md)
 - [读书选材分类方案：浅目录、分面与按需视图](reading-list-classification-scheme.md)
 - [Thoughtworks 与中文社区的非书学习载体及 AI 时代立场](non-book-materials-and-thoughtworks-ai-era-stances.md)

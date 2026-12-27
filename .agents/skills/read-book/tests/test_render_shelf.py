@@ -177,8 +177,8 @@ class RenderShelfTests(unittest.TestCase):
     def test_real_master_index_matches_documented_counts(self) -> None:
         themes, items = shelf.parse_index(REAL_INDEX_PATH)
         self.assertEqual(len(themes), 8)
-        self.assertEqual(len(items), 224)
-        self.assertEqual(len({i.id for i in items}), 224)
+        self.assertEqual(len(items), 240)
+        self.assertEqual(len({i.id for i in items}), 240)
 
         era_counts: dict[str, int] = {}
         layer_counts: dict[str, int] = {}
@@ -191,8 +191,8 @@ class RenderShelfTests(unittest.TestCase):
         self.assertEqual(
             era_counts,
             {
-                "2014 及以前": 79,
-                "2015–2022": 77,
+                "2014 及以前": 91,
+                "2015–2022": 81,
                 "2023–2026": 66,
                 "未正式出版": 1,
                 "年份未单列": 1,
@@ -202,18 +202,18 @@ class RenderShelfTests(unittest.TestCase):
             layer_counts,
             {
                 "底层": 41,
-                "底层 / 中层": 32,
-                "中层": 48,
+                "底层 / 中层": 35,
+                "中层": 57,
                 "中层 / 上层": 25,
                 "上层": 45,
-                "不适用": 33,
+                "不适用": 37,
             },
         )
         self.assertEqual(
             medium_counts,
             {
-                "纸书": 176,
-                "纸书 / 在线书": 7,
+                "纸书": 191,
+                "纸书 / 在线书": 8,
                 "在线书": 8,
                 "预览书": 1,
                 "付费专栏": 4,
@@ -510,9 +510,10 @@ class RenderShelfTests(unittest.TestCase):
             )
         self.assertEqual(rc, 0)
         layer_ids = {item["id"] for item in json.loads(buf_layer.getvalue())}
-        self.assertEqual(len(layer_ids), 73)  # 41 底层 + 32 底层 / 中层
+        self.assertEqual(len(layer_ids), 76)  # 41 底层 + 35 底层 / 中层
         self.assertIn("#5", layer_ids)
         self.assertIn("#28", layer_ids)
+        self.assertIn("W2", layer_ids)
 
         buf_medium = io.StringIO()
         with redirect_stdout(buf_medium):
@@ -532,8 +533,9 @@ class RenderShelfTests(unittest.TestCase):
             )
         self.assertEqual(rc, 0)
         paper_ids = {item["id"] for item in json.loads(buf_medium.getvalue())}
-        self.assertEqual(len(paper_ids), 183)  # 176 纸书 + 7 纸书 / 在线书
+        self.assertEqual(len(paper_ids), 199)  # 191 纸书 + 8 纸书 / 在线书
         self.assertIn("#32", paper_ids)
+        self.assertIn("W2", paper_ids)
 
         buf_online = io.StringIO()
         with redirect_stdout(buf_online):
@@ -553,8 +555,9 @@ class RenderShelfTests(unittest.TestCase):
             )
         self.assertEqual(rc, 0)
         online_ids = {item["id"] for item in json.loads(buf_online.getvalue())}
-        self.assertEqual(len(online_ids), 15)  # 8 在线书 + 7 纸书 / 在线书
+        self.assertEqual(len(online_ids), 16)  # 8 在线书 + 8 纸书 / 在线书
         self.assertIn("#32", online_ids)
+        self.assertIn("W2", online_ids)
 
         # Compound filter still narrows to exact cross-layer intersection
         buf_cross = io.StringIO()
@@ -575,8 +578,9 @@ class RenderShelfTests(unittest.TestCase):
             )
         self.assertEqual(rc, 0)
         cross_ids = {item["id"] for item in json.loads(buf_cross.getvalue())}
-        self.assertEqual(len(cross_ids), 32)
+        self.assertEqual(len(cross_ids), 35)
         self.assertIn("#5", cross_ids)
+        self.assertIn("W2", cross_ids)
         self.assertNotIn("#28", cross_ids)
 
 
@@ -630,6 +634,10 @@ class RenderShelfTests(unittest.TestCase):
                 self.assertIsNotNone(target, "Chromium page target did not start")
                 cdp = _CdpClient(target["webSocketDebuggerUrl"])
                 cdp.call("Runtime.enable")
+                for _ in range(40):
+                    if cdp.eval_js('Boolean(document.querySelector("#chips-layer .chip"))'):
+                        break
+                    time.sleep(0.05)
                 cdp.eval_js("window.__prompts = 0; window.prompt = () => { window.__prompts++; return null; };")
 
                 # 1. Tag-membership filters include cross-layer #5 and dual-medium #32
@@ -669,13 +677,13 @@ class RenderShelfTests(unittest.TestCase):
                         };
                     })()"""
                 )
-                self.assertEqual(filter_res["lowCount"], 73)
+                self.assertEqual(filter_res["lowCount"], 76)
                 self.assertTrue(filter_res["has5Low"])
-                self.assertEqual(filter_res["quadLowCount"], 72)
+                self.assertEqual(filter_res["quadLowCount"], 75)
                 self.assertTrue(filter_res["has5Quad"])
-                self.assertEqual(filter_res["paperCount"], 183)
+                self.assertEqual(filter_res["paperCount"], 199)
                 self.assertTrue(filter_res["has32Paper"])
-                self.assertEqual(filter_res["onlineCount"], 15)
+                self.assertEqual(filter_res["onlineCount"], 16)
                 self.assertTrue(filter_res["has32Online"])
 
                 # 2. Manually expanded themes stay open across checkbox pick and shortlist unpick

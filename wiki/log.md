@@ -4987,3 +4987,20 @@
 - Created: wiki/aws-quick2api/free-tier-opus-access-audit.md; wiki/aws-quick2api/model-lineage-and-bench-positioning.md
 - Updated: wiki/aws-quick2api/deployment-and-model-routing.md
 - 要点：区分套餐声明、历史路由与本机样本；整理 Claude 发布日期、厂商评测与 AA-Briefcase 榜单快照；注明 Quick Fast 关闭扩展思考。
+
+## [2026-12-27] ingest | 软件工程基本功选材全量分类索引（wishlist 16 本专著毕业入主书架 W1–W16）
+- Disposition: Update
+- Raw: raw/software-fundamentals-reading/2026-12-27-wishlist-books-graduation-bibliography.md; raw/software-architecture/2026-12-26-blackboard-pattern-and-posa-series-bibliography.md
+- Updated: wiki/software-fundamentals-reading/classified-master-reading-index.md; wiki/software-fundamentals-reading/reading-list-classification-scheme.md
+- 要点：将 `reading/wishlist.md` 中 16 本专著（类型驱动设计 `W1`–`W3`、POSA 五卷 `W4`–`W8`、架构奠基/RDD/微服务模式 `W9`–`W12`、Alexander 著作与 Geroski 跨界 `W13`–`W16`）按一手出版社元数据正式编入全量主索引（224 → 240 条主记录，覆盖 238 项），并同步更新分类方案计数与 `W` 前缀；原 wishlist 保留 2 项非书延伸读物，16 本专著经 `render_shelf.py set` 迁入 `reading/queue.md` 并重渲染 `local/reading/shelf.html`。
+
+## [2026-12-27] lint | 778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/software-fundamentals-reading/classified-master-reading-index.md wiki/software-fundamentals-reading/reading-list-classification-scheme.md`：`0 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)`。
+- 全库运行 `bash tools/wiki-check/check.sh`：`778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)`，与上一基线持平，门禁通过。
+- 书架渲染与回归：`python3 .agents/skills/read-book/scripts/render_shelf.py render` 输出 `total=240, themes=8, queued=16, active_maps=1, uncertain_years=14`（`12.5 ms`）；`python3 -m unittest discover -s .agents/skills/read-book/tests -v` 14 项全绿（`0.978s`，含无头 Chromium CDP 页面筛选与剪贴板回读回归）。
+
+## [2026-12-27] ingest | 补齐 W1–W16 官方简体译名、日期口径与旧 See Also 链接
+- Disposition: Update
+- Raw: raw/software-fundamentals-reading/2026-12-27-wishlist-books-graduation-bibliography.md
+- Updated: wiki/software-fundamentals-reading/classified-master-reading-index.md; wiki/software-fundamentals-reading/ai-era-fundamentals-book-list.md; wiki/software-fundamentals-reading/cn-native-and-thoughtworks-book-catalog.md; wiki/software-fundamentals-reading/new-era-builders-reading-and-learning-catalog.md; wiki/software-fundamentals-reading/non-book-materials-and-thoughtworks-ai-era-stances.md
+- 要点：补齐 13 本官方简体中文译名与 3 本无主流简体译名标注，细化 `W2`/`W6`/`W11`/`W16` 日期与作者署名细节；去除四份历史批次清单 See Also 链接中的过时计数；同步刷新 `reading/queue.md` 与 `local/reading/shelf.html`。定向 6 篇 `check_evidence.py` 为 `0/0/0`，全库 `778/0/0`，14 项 `read-book` 测试全绿（`1.189s`）。

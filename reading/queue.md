@@ -1,0 +1,22 @@
+# 读书队列与进度
+
+按原编号关联 `wiki/software-fundamentals-reading/classified-master-reading-index.md`，由 `.agents/skills/read-book/scripts/render_shelf.py` 读写校验。
+
+| 原编号 | 完整作品名称 | 状态 | 读法 | 备注 | 更新日期 |
+|---|---|---|---|---|---|
+| `W5` | *Pattern-Oriented Software Architecture, Volume 2: Patterns for Concurrent and Networked Objects* / 《面向模式的软件架构 第2卷：并发和联网对象模式》 | 想读 | 速览 | 来自 wishlist：POSA 丛书（Vol. 1–5） | 2026-12-27 |
+| `W1` | *Type-Driven Development with Idris*（暂无主流简体译名） | 想读 |  | 来自 wishlist：类型驱动设计 / 代数数据类型 | 2026-12-27 |
+| `W2` | *Real World OCaml: Functional Programming for the Masses* / 《Real World OCaml（中文版）》（1版中译，2版暂无简体译本） | 想读 |  | 来自 wishlist：类型驱动设计 / 代数数据类型 | 2026-12-27 |
+| `W7` | *Pattern-Oriented Software Architecture, Volume 4: A Pattern Language for Distributed Computing* / 《面向模式的软件架构 卷4：分布式计算的模式语言》 | 想读 | 速览 | 来自 wishlist：POSA 丛书（Vol. 1–5） | 2026-12-27 |
+| `W9` | *Designing Object-Oriented Software* / 《面向对象软件设计经典》 | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
+| `W4` | *Pattern-Oriented Software Architecture, Volume 1: A System of Patterns* / 《面向模式的软件架构 第1卷：模式系统》 | 想读 | 速览 | 来自 wishlist：POSA 丛书（Vol. 1–5） | 2026-12-27 |
+| `W10` | *Software Architecture: Perspectives on an Emerging Discipline* / 《软件体系结构》 | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
+| `W11` | *Object Design: Roles, Responsibilities, and Collaborations* / 《对象设计：角色、责任和协作》 | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
+| `W6` | *Pattern-Oriented Software Architecture, Volume 3: Patterns for Resource Management* / 《面向模式的软件架构，卷3：资源管理模式》 | 想读 | 速览 | 来自 wishlist：POSA 丛书（Vol. 1–5） | 2026-12-27 |
+| `W8` | *Pattern-Oriented Software Architecture, Volume 5: On Patterns and Pattern Languages* / 《面向模式的软件架构 卷5：模式与模式语言》 | 想读 | 速览 | 来自 wishlist：POSA 丛书（Vol. 1–5） | 2026-12-27 |
+| `W3` | *Domain Modeling Made Functional: Tackle Software Complexity with Domain-Driven Design and F#*（暂无主流简体译名） | 想读 |  | 来自 wishlist：类型驱动设计 / 代数数据类型 | 2026-12-27 |
+| `W12` | *Microservices Patterns: With examples in Java* / 《微服务架构设计模式》 | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
+| `W13` | *A Pattern Language: Towns, Buildings, Construction* / 《建筑模式语言：城镇·建筑·构造》 | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
+| `W14` | *The Timeless Way of Building* / 《建筑的永恒之道》 | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
+| `W15` | *The Evolution of New Markets*（暂无主流简体译名） | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
+| `W16` | *The Nature of Order: An Essay on the Art of Building and the Nature of the Universe*（Volumes I–IV） / 《秩序的本质：建造的艺术与宇宙的本质》（中译 2025 起出第 1 卷） | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |

@@ -1,57 +1,57 @@
-# 软件工程基本功选材全量分类索引（224 条主记录，覆盖全部 222 项）
+# 软件工程基本功选材全量分类索引（240 条主记录，覆盖全部 238 项）
 
-> Sources: 本库全部三批书单与非书学习载体核验记录及本仓采纳的分类体系口径（核验日期 2026-12-20 至 2026-12-21）
-> Raw: [业界人物一手出处与 95 本书目核验记录](../../raw/software-fundamentals-reading/2026-12-20-industry-figures-and-95-books-catalog.md); [AI 时代新锐人物全量书目与非书学习载体核验摘录](../../raw/software-fundamentals-reading/2026-12-20-new-era-books-and-nonbook-catalog.md); [中文原创技术书与 Thoughtworks 中国社区作者书目核验记录](../../raw/software-fundamentals-reading/2026-12-21-cn-native-tech-books-bibliography.md); [Thoughtworks 中国《读书雷达》各期结构、点名书目与 Thoughtworks 全球书籍核验记录](../../raw/software-fundamentals-reading/2026-12-21-thoughtworks-reading-radar-and-global-books.md); [读书选材分类方案、非书学习载体与 Thoughtworks 社区 AI 时代观点核验记录](../../raw/software-fundamentals-reading/2026-12-21-reading-taxonomy-design-and-ai-era-commentary.md); [分类索引可读性整改与全量归类核对记录](../../raw/software-fundamentals-reading/2026-12-21-classification-landing-and-readability-rule.md)
-> Updated: 2026-12-21
+> Sources: 本库全部三批书单与非书学习载体核验记录、本仓采纳的分类体系口径及个人待读池毕业增补核验记录（核验日期 2026-12-20 至 2026-12-27）
+> Raw: [业界人物一手出处与 95 本书目核验记录](../../raw/software-fundamentals-reading/2026-12-20-industry-figures-and-95-books-catalog.md); [AI 时代新锐人物全量书目与非书学习载体核验摘录](../../raw/software-fundamentals-reading/2026-12-20-new-era-books-and-nonbook-catalog.md); [中文原创技术书与 Thoughtworks 中国社区作者书目核验记录](../../raw/software-fundamentals-reading/2026-12-21-cn-native-tech-books-bibliography.md); [Thoughtworks 中国《读书雷达》各期结构、点名书目与 Thoughtworks 全球书籍核验记录](../../raw/software-fundamentals-reading/2026-12-21-thoughtworks-reading-radar-and-global-books.md); [读书选材分类方案、非书学习载体与 Thoughtworks 社区 AI 时代观点核验记录](../../raw/software-fundamentals-reading/2026-12-21-reading-taxonomy-design-and-ai-era-commentary.md); [分类索引可读性整改与全量归类核对记录](../../raw/software-fundamentals-reading/2026-12-21-classification-landing-and-readability-rule.md); [黑板模式（Blackboard Pattern）历史溯源与 POSA 丛书五卷书目核验](../../raw/software-architecture/2026-12-26-blackboard-pattern-and-posa-series-bibliography.md); [个人待读池（wishlist）16 本专著毕业入主书架核验记录（W1–W16）](../../raw/software-fundamentals-reading/2026-12-27-wishlist-books-graduation-bibliography.md)
+> Updated: 2026-12-27
 
 ## Overview
 
-本文按 [读书选材分类方案](reading-list-classification-scheme.md) 的规则，把本库三批来源清单中的全部 **222 个原编目项**（188 个书目条目 + 34 个非书学习载体）一次性归入 **8 个浅主题目录**，逐项标注辅助主题、技术层次、载体形式、出版／发布年份与原清单位置，全部使用完整书名与完整来源名称，不使用自造简称。
+本文按 [读书选材分类方案](reading-list-classification-scheme.md) 的规则，把本库三批来源清单中的全部 **222 个原编目项**（188 个书目条目 + 34 个非书学习载体）以及由个人待读池毕业增补的 **16 本专著**（`W1`–`W16`），合计 **238 个编目项**，一次性归入 **8 个浅主题目录**，逐项标注辅助主题、技术层次、载体形式、出版／发布年份与原清单位置，全部使用完整书名与完整来源名称，不使用自造简称。
 
-- **覆盖与展开口径**：遵循一作品一主记录、版本下挂原则，原中文清单中合并计项的 `C5`（赵炯 Linux 内核系列）展开为 `C5a/b`（0.11 内核注释）与 `C5c/d/e`（0.12 内核剖析）两条主记录，`C28`（李航系列）展开为 `C28a`（《统计学习方法》）与 `C28b/c`（《机器学习方法》）两条主记录。全表共 **224 条主记录**（190 条书目主记录 + 34 条非书记录），与原全部 **222 个编目项** 逐项完全对应，零遗漏、零重复。
+- **覆盖与展开口径**：遵循一作品一主记录、版本下挂原则，原中文清单中合并计项的 `C5`（赵炯 Linux 内核系列）展开为 `C5a/b`（0.11 内核注释）与 `C5c/d/e`（0.12 内核剖析）两条主记录，`C28`（李航系列）展开为 `C28a`（《统计学习方法》）与 `C28b/c`（《机器学习方法》）两条主记录。2026-12-27 由 `reading/wishlist.md` 毕业增补 `W1`–`W16` 共 16 条书目后，全表共 **240 条主记录**（206 条书目主记录 + 34 条非书记录），与全部 **238 个编目项** 逐项完全对应，零遗漏、零重复。
 - **重合条目处理**：新时代书单 2E 的 11 项重合对照与中文与 Thoughtworks 书目清单第五节的 15 项重合补充均保留在原 95 本主记录上，不重复建行；`#22` *Architecture as Code* 已按更正后的 Early Release（计划 2027-03）状态记录。
-- **技术层次口径**：`底层`、`中层`、`上层` 只表示内容在计算机与软件系统中的抽象层次，不表示讲解难易；非软件工程或非计算系统层次的跨界读物（心理、历史、系统论通识、管理通识、科幻、纪实与机械手册，共 33 条）如实标为 `不适用`。
+- **技术层次口径**：`底层`、`中层`、`上层` 只表示内容在计算机与软件系统中的抽象层次，不表示讲解难易；非软件工程或非计算系统层次的跨界读物（心理、历史、系统论通识、管理通识、科幻、纪实、机械手册、建筑哲学与产业经济学，共 37 条）如实标为 `不适用`。
 - **时间与未知标记**：年份列保留首版与最新版（或最近更新／提交年）；含未知、待核、未单列、进行中或未正式出版状态的 14 条均在对应行如实写明，不作补全猜测。
 
 ## 全量分布统计
 
-### 按主主题目录（合计 224 条主记录）
+### 按主主题目录（合计 240 条主记录）
 
 | 主主题目录 | 条数 | 定位说明 |
 |---|---:|---|
 | 1. 系统底层、硬件与操作系统 | 13 | 硬件电路、CPU 体系结构、GPU 并行、OS 内核、链接装载与底层调试 |
-| 2. Linux、网络、编译与编程语言 | 24 | 网络协议与服务端、编译与解释器、语言运行时、类型系统与算法基础 |
-| 3. 数据库、存储与分布式系统 | 10 | 存储引擎、关系型与内存数据库、数据建模与分布式共识容错 |
-| 4. 软件设计、代码结构与系统架构 | 41 | 模块与耦合、重构、领域建模、单机与分布式应用架构及架构适应度 |
+| 2. Linux、网络、编译与编程语言 | 27 | 网络协议与服务端、编译与解释器、语言运行时、类型系统与算法基础 |
+| 3. 数据库、存储与分布式系统 | 11 | 存储引擎、关系型与内存数据库、数据建模与分布式共识容错 |
+| 4. 软件设计、代码结构与系统架构 | 49 | 模块与耦合、重构、领域建模、单机与分布式应用架构及架构适应度 |
 | 5. 测试、调试、交付与生产可靠 | 18 | 测试与验收、排障、CI/CD、可观测性、SRE、网络安全与形式化逻辑 |
 | 6. AI 原理、机器学习与推理系统 | 39 | 机器学习与深度学习、LLM 原理、GPU 训推系统、AI 应用工程与评测 |
 | 7. AI 时代研发流程、代理 Harness 与工程组织 | 46 | 代理循环与 harness、软件工程方法、研发度量、团队拓扑与工程管理 |
-| 8. 思维模型、复杂系统与跨界读物 | 33 | 系统论、风险不对称、认知心理、科技史、跨界管理与科幻心智模型（技术层次均为不适用） |
+| 8. 思维模型、复杂系统与跨界读物 | 37 | 系统论、风险不对称、认知心理、科技史、跨界管理、科幻与建筑／产业演化心智模型（技术层次均为不适用） |
 
-### 按技术层次与载体（合计 224 条主记录）
+### 按技术层次与载体（合计 240 条主记录）
 
 | 维度 | 分类 | 条数 |
 |---|---|---:|
 | 技术层次 | 底层 | 41 |
-| 技术层次 | 底层 / 中层 | 32 |
-| 技术层次 | 中层 | 48 |
+| 技术层次 | 底层 / 中层 | 35 |
+| 技术层次 | 中层 | 57 |
 | 技术层次 | 中层 / 上层 | 25 |
 | 技术层次 | 上层 | 45 |
-| 技术层次 | 不适用 | 33 |
-| 载体形式 | 纸书 | 176 |
-| 载体形式 | 纸书 / 在线书 | 7 |
+| 技术层次 | 不适用 | 37 |
+| 载体形式 | 纸书 | 191 |
+| 载体形式 | 纸书 / 在线书 | 8 |
 | 载体形式 | 在线书 | 8 |
 | 载体形式 | 预览书 | 1 |
 | 载体形式 | 付费专栏 | 4 |
 | 载体形式 | 文章 | 24 |
 | 载体形式 | 源码与仓库 | 4 |
 
-### 按最新已核实参考年份区间（合计 224 条主记录）
+### 按最新已核实参考年份区间（合计 240 条主记录）
 
 | 参考年份区间（按最新版／中译／更新或提交年） | 条数 | 备注 |
 |---|---:|---|
-| 2014 及以前 | 79 | 老经典与历史基础教材（含 2000–2014 年版次） |
-| 2015–2022 | 77 | 近十年主流工程、架构与系统书目（含 `R6`、`R11`、`C12`、`C29`、`P6` 等含部分待核／未知字段条目） |
+| 2014 及以前 | 91 | 老经典与历史基础教材（含 2000–2014 年版次） |
+| 2015–2022 | 81 | 近十年主流工程、架构与系统书目（含 `R6`、`R11`、`C12`、`C29`、`P6` 等含部分待核／未知字段条目） |
 | 2023–2026 | 66 | AI 时代近作与 2023–2026 年新版（含 `C31`、`P1`、`P5` 等在线或进行中条目） |
 | 未正式出版（Early Release） | 1 | `#22` *Architecture as Code*（计划 2027-03，未正式出版） |
 | 年份未单列／未知 | 1 | 新时代非书 #12（实验室技术报告与 LoRA 多篇合集，原清单未逐篇单列年份） |
@@ -78,7 +78,7 @@
 | `C5a/b` | 《Linux内核完全注释》（0.11 内核，含初版与 20 周年版） | 操作系统内核源码注释 | 底层 | 纸书 | 2004 / 20周年版 2024 | 中文与 Thoughtworks 书目清单 C5a–C5b（原编目项 C5 之一） |
 | `C5c/d/e` | 《Linux内核完全剖析：基于0.12内核》（含初版、15 周年版与 V5.0 电子稿） | 操作系统内核源码剖析 | 底层 | 纸书 / 在线书 | 2009 / 15周年版 2024（电子稿 2019） | 中文与 Thoughtworks 书目清单 C5c–C5e（原编目项 C5 之二） |
 
-## 2. Linux、网络、编译与编程语言（24 条）
+## 2. Linux、网络、编译与编程语言（27 条）
 
 | 原编号 | 完整作品名称 | 辅助主题 | 技术层次 | 载体 | 出版／发布年份 | 原清单位置 |
 |---|---|---|---|---|---|---|
@@ -88,11 +88,13 @@
 | `#82` | *The Art of Computer Programming, Vol. 1* / 《计算机程序设计艺术 第 1 卷》 | 算法、汇编与数学基础 | 底层 | 纸书 | 1968 / 3版 1997 | 老派 95 本书单 #82 |
 | `#45` | *Programming Pearls* / 《编程珠玑》 | 算法与问题界定、性能估算 | 底层 / 中层 | 纸书 | 1986 / 2版 1999 | 老派 95 本书单 #45 |
 | `C9` | 《程序设计语言——编译原理》 | 编译原理教材 | 底层 | 纸书 | 1984 起 / 3版 2000 | 中文与 Thoughtworks 书目清单 C9 |
+| `W5` | *Pattern-Oriented Software Architecture, Volume 2: Patterns for Concurrent and Networked Objects* / 《面向模式的软件架构 第2卷：并发和联网对象模式》 | 高并发网络、事件处理与同步模式 | 底层 / 中层 | 纸书 | 2000 | 个人待读毕业增补 W5 |
 | `C13` | 《STL源码剖析》 | C++ 标准库数据结构与源码 | 底层 / 中层 | 纸书 | 2002 | 中文与 Thoughtworks 书目清单 C13 |
 | `C24` | 《编程之美：微软技术面试心得》 | 算法问题集 | 底层 / 中层 | 纸书 | 2008 | 中文与 Thoughtworks 书目清单 C24 |
 | `C6` | 《Linux 多线程服务端编程：使用 muduo C++ 网络库》 | 高并发网络、C++ 服务端 | 底层 / 中层 | 纸书 | 2013 | 中文与 Thoughtworks 书目清单 C6 |
 | `C7` | 《Linux高性能服务器编程》 | Linux 网络编程与服务端 | 底层 / 中层 | 纸书 | 2013 | 中文与 Thoughtworks 书目清单 C7 |
 | `C23` | 《算法竞赛入门经典》 | 算法与数据结构训练 | 底层 | 纸书 | 2009 / 2版 2014（3版纸书未知） | 中文与 Thoughtworks 书目清单 C23 |
+| `W1` | *Type-Driven Development with Idris*（暂无主流简体译名） | 依赖类型、类型约束规避非法状态 | 中层 | 纸书 | 2017 | 个人待读毕业增补 W1 |
 | `C12` | 《Go 语言原本》 | Go 语言底层实现 | 底层 / 中层 | 在线书 | 在线 2018 起 / 纸书未知 | 中文与 Thoughtworks 书目清单 C12 |
 | `C10` | 《深入理解Java虚拟机：JVM高级特性与最佳实践》 | 虚拟机运行时、内存管理 | 底层 / 中层 | 纸书 | 2011 / 3版 2019 | 中文与 Thoughtworks 书目清单 C10 |
 | `#58` | *Programming TypeScript* / 《TypeScript 编程》 | 静态类型系统 | 中层 | 纸书 | 2019 | 老派 95 本书单 #58 |
@@ -104,14 +106,16 @@
 | `P6` | 《µGo语言实现——从头开发一个迷你语言编译器》 | 手写编译器实战 | 底层 | 在线书 | 首版上线日未知（2021-11-03 初始提交） | 中文与 Thoughtworks 非书清单 P6 |
 | `#76` | *Introduction to Algorithms* / 《算法导论》 | 算法与数据结构百科 | 底层 | 纸书 | 1990 / 4版 2022 | 老派 95 本书单 #76 |
 | `C8` | 《深入理解Linux网络：修炼底层内功，掌握高性能原理》 | Linux 内核网络协议与性能 | 底层 | 纸书 | 2022 | 中文与 Thoughtworks 书目清单 C8 |
+| `W2` | *Real World OCaml: Functional Programming for the Masses* / 《Real World OCaml（中文版）》（1版中译，2版暂无简体译本） | 代数数据类型、ML 函数式工程 | 底层 / 中层 | 纸书 / 在线书 | 2013（版权年 2014）/ 2版 2022 | 个人待读毕业增补 W2 |
 | `#27` | *Functional Programming in Scala* / 《Scala 函数式编程》 | 类型系统、软件设计 | 中层 | 纸书 | 2014 / 2版 2023 | 老派 95 本书单 #27 |
 | `P5` | Linux 网络编程培养计划 | Linux 网络编程练习与项目 | 底层 | 源码与仓库 | 创建日未知（页面 2025-02-28 更新） | 中文与 Thoughtworks 非书清单 P5 |
 
-## 3. 数据库、存储与分布式系统（10 条）
+## 3. 数据库、存储与分布式系统（11 条）
 
 | 原编号 | 完整作品名称 | 辅助主题 | 技术层次 | 载体 | 出版／发布年份 | 原清单位置 |
 |---|---|---|---|---|---|---|
 | `#26` | *Data and Reality* / 《数据与现实》（暂无主流简体新版） | 领域建模 | 中层 | 纸书 | 1978 | 老派 95 本书单 #26 |
+| `W7` | *Pattern-Oriented Software Architecture, Volume 4: A Pattern Language for Distributed Computing* / 《面向模式的软件架构 卷4：分布式计算的模式语言》 | 分布式系统架构、模式语言 | 中层 | 纸书 | 2007 | 个人待读毕业增补 W7 |
 | `C16` | 《MySQL技术内幕：InnoDB存储引擎》 | 关系型数据库存储引擎 | 底层 | 纸书 | 2010 / 2版 2013 | 中文与 Thoughtworks 书目清单 C16 |
 | `C18` | 《大规模分布式存储系统：原理解析与架构实战》 | 分布式存储、OceanBase 案例 | 底层 / 中层 | 纸书 | 2013 | 中文与 Thoughtworks 书目清单 C18 |
 | `C15` | 《Redis设计与实现》 | 内存数据库底层数据结构 | 底层 | 纸书 | 2013（网络）/ 2014（纸书） | 中文与 Thoughtworks 书目清单 C15 |
@@ -122,21 +126,27 @@
 | `#5` | *Designing Data-Intensive Applications* / 《数据密集型应用系统设计》 | 系统架构 | 底层 / 中层 | 纸书 | 2017 / 2版 2026 | 老派 95 本书单 #5 |
 | `#20` | *Building Resilient Distributed Systems* / 《构建弹性分布式系统》 | 系统架构、生产可靠 | 中层 | 纸书 | 2026 | 老派 95 本书单 #20 |
 
-## 4. 软件设计、代码结构与系统架构（41 条）
+## 4. 软件设计、代码结构与系统架构（49 条）
 
 | 原编号 | 完整作品名称 | 辅助主题 | 技术层次 | 载体 | 出版／发布年份 | 原清单位置 |
 |---|---|---|---|---|---|---|
 | `#74` | *Structured Design* / 《结构化设计》 | 内聚与耦合源头 | 中层 | 纸书 | 1975 / 1978 | 老派 95 本书单 #74 |
 | `#80` | *Structured Analysis and System Specification* / 《结构化分析与系统规格说明》 | 系统规格、数据流分析 | 中层 / 上层 | 纸书 | 1978 | 老派 95 本书单 #80 |
+| `W9` | *Designing Object-Oriented Software* / 《面向对象软件设计经典》 | 责任驱动设计（RDD）、对象职责建模 | 中层 | 纸书 | 1990 | 个人待读毕业增补 W9 |
 | `#67` | *Design Patterns: Elements of Reusable Object-Oriented Software* / 《设计模式》 | 面向对象模式目录 | 中层 | 纸书 | 1994 | 老派 95 本书单 #67 |
 | `#79` | *Analysis Patterns* / 《分析模式》 | 领域对象建模 | 中层 | 纸书 | 1996 | 老派 95 本书单 #79 |
+| `W4` | *Pattern-Oriented Software Architecture, Volume 1: A System of Patterns* / 《面向模式的软件架构 第1卷：模式系统》 | 架构模式总纲、Layers 与 Blackboard | 中层 | 纸书 | 1996 | 个人待读毕业增补 W4 |
+| `W10` | *Software Architecture: Perspectives on an Emerging Discipline* / 《软件体系结构》 | 架构风格、组件连接与学科奠基 | 中层 | 纸书 | 1996 | 个人待读毕业增补 W10 |
 | `#83` | *Object-Oriented Software Construction* / 《面向对象软件构造》 | 前置后置条件、面向对象 | 中层 | 纸书 | 1988 / 2版 1997 | 老派 95 本书单 #83 |
 | `#31` | *The Practice of Programming* / 《程序设计实践》 | 接口设计、调试、性能 | 底层 / 中层 | 纸书 | 1999 | 老派 95 本书单 #31 |
 | `#41` | *Software Fundamentals: Collected Papers by David L. Parnas* / 《软件基础：David Parnas 论文集》（无主流简体全译本） | 信息隐藏、模块化源头 | 中层 | 纸书 | 2001 | 老派 95 本书单 #41 |
 | `#78` | *Patterns of Enterprise Application Architecture* / 《企业应用架构模式》 | 企业应用模式 | 中层 | 纸书 | 2002 | 老派 95 本书单 #78 |
+| `W11` | *Object Design: Roles, Responsibilities, and Collaborations* / 《对象设计：角色、责任和协作》 | 角色职责协作建模、防贫血模型 | 中层 | 纸书 | 2002（作者页记 2003） | 个人待读毕业增补 W11 |
 | `#8` | *Domain-Driven Design* / 《领域驱动设计》 | 业务建模 | 中层 / 上层 | 纸书 | 2003 | 老派 95 本书单 #8 |
 | `G1` | *Enterprise Integration Patterns* | 消息集成、分布式架构模式 | 中层 | 纸书 | 2003 | 中文与 Thoughtworks 书目清单 G1 |
 | `#12` | *Code Complete* / 《代码大全》 | 编程实践、调试 | 中层 | 纸书 | 1993 / 2版 2004 | 老派 95 本书单 #12 |
+| `W6` | *Pattern-Oriented Software Architecture, Volume 3: Patterns for Resource Management* / 《面向模式的软件架构，卷3：资源管理模式》 | 资源管理、池化、缓存与租约模式 | 底层 / 中层 | 纸书 | 2004（作者页旧记 2003） | 个人待读毕业增补 W6 |
+| `W8` | *Pattern-Oriented Software Architecture, Volume 5: On Patterns and Pattern Languages* / 《面向模式的软件架构 卷5：模式与模式语言》 | 模式方法论、模式复合与语言组织 | 中层 | 纸书 | 2007 | 个人待读毕业增补 W8 |
 | `#25` | *Just Enough Software Architecture* / 《恰如其分的软件架构》 | 风险驱动设计 | 中层 | 纸书 | 2010 | 老派 95 本书单 #25 |
 | `#48` | *The Design of Design* / 《设计原本》 | 工程设计权衡 | 上层 | 纸书 | 2010 | 老派 95 本书单 #48 |
 | `R8` | 《实现领域驱动设计》 | 领域建模工程实现 | 中层 | 纸书 | 2013（中译 2014） | 中文与 Thoughtworks 书目清单 R8 |
@@ -147,6 +157,8 @@
 | `#2` | *Refactoring: Improving the Design of Existing Code* / 《重构：改善既有代码的设计》 | 代码质量、测试安全网 | 中层 | 纸书 | 1999 / 2版 2018 | 老派 95 本书单 #2 |
 | `#49` | *Practical Object-Oriented Design* / 《面向对象设计实践指南》 | 代码重构、抽象边界 | 中层 | 纸书 | 2012 / 2版 2018 | 老派 95 本书单 #49 |
 | `C20` | 《从零开始学架构：照着做，你也能成为架构师》 | 应用架构方法论 | 中层 | 纸书 | 2018 | 中文与 Thoughtworks 书目清单 C20 |
+| `W3` | *Domain Modeling Made Functional: Tackle Software Complexity with Domain-Driven Design and F#*（暂无主流简体译名） | 类型驱动设计、代数数据类型、领域驱动设计 | 中层 | 纸书 | 2018 | 个人待读毕业增补 W3 |
+| `W12` | *Microservices Patterns: With examples in Java* / 《微服务架构设计模式》 | 微服务模式语言、Saga、Transactional Outbox、CQRS | 中层 | 纸书 | 2018 | 个人待读毕业增补 W12 |
 | `#4` | *The Pragmatic Programmer* / 《程序员修炼之道》 | 工程手艺、研发流程 | 中层 / 上层 | 纸书 | 1999 / 20周年版 2019 | 老派 95 本书单 #4 |
 | `P4` | 《许式伟的架构课》 | 系统架构课程 | 中层 | 付费专栏 | 2019 | 中文与 Thoughtworks 非书清单 P4 |
 | `T3` | 《前端架构：从入门到微前端》 | 前端工程与微前端架构 | 中层 | 纸书 | 2019 | 中文与 Thoughtworks 书目清单 T3 |
@@ -286,13 +298,15 @@
 | `P15` | *AI killed the Agile Manifesto* | 敏捷宣言反思、代理上下文边界 | 上层 | 文章 | 2026 | 中文与 Thoughtworks 非书清单 P15 |
 | `P9` | *Harness engineering for coding agent users* | 代理 harness 事前指引与反馈传感器 | 上层 | 文章 | 2026 | 中文与 Thoughtworks 非书清单 P9 |
 
-## 8. 思维模型、复杂系统与跨界读物（33 条）
+## 8. 思维模型、复杂系统与跨界读物（37 条）
 
 | 原编号 | 完整作品名称 | 辅助主题 | 技术层次 | 载体 | 出版／发布年份 | 原清单位置 |
 |---|---|---|---|---|---|---|
 | `B3` | *An Introduction to Cybernetics* / 《控制论导论》 | 控制论、规约复杂度理论 | 不适用 | 纸书 | 1956 | 老派 95 本书单 B3 |
 | `新时代跨界 #5` | *The Selfish Gene* / 《自私的基因》 | 演化视角 | 不适用 | 纸书 | 1976 | 新时代书单 2D 第 5 项 |
 | `#38` | *Systemantics*（后改名 *The Systems Bible*） / 《系统论》（无主流简体新版） | 复杂系统失效规律 | 不适用 | 纸书 | 1975（私印）/ 1977（正式） | 老派 95 本书单 #38 |
+| `W13` | *A Pattern Language: Towns, Buildings, Construction* / 《建筑模式语言：城镇·建筑·构造》 | 建筑模式语言源头、整体性与空间关系 | 不适用 | 纸书 | 1977 | 个人待读毕业增补 W13 |
+| `W14` | *The Timeless Way of Building* / 《建筑的永恒之道》 | 模式语言哲学总纲、设计生成过程 | 不适用 | 纸书 | 1979 | 个人待读毕业增补 W14 |
 | `#86` | *The Soul of a New Machine* / 《新机器的灵魂》 | 计算机工程纪实文学 | 不适用 | 纸书 | 1981 | 老派 95 本书单 #86 |
 | `新时代跨界 #11` | *High Output Management* / 《格鲁夫给经理人的第一课》 / 《高产出管理》 | 管理与组织（跨界单列） | 不适用 | 纸书 | 1983 | 新时代书单 2D 第 11 项 |
 | `新时代跨界 #12` | *The Goal: A Process of Ongoing Improvement* / 《目标：简单而有效的常识管理》 | 瓶颈理论、流程管理（跨界单列） | 不适用 | 纸书 | 1984 | 新时代书单 2D 第 12 项 |
@@ -303,7 +317,9 @@
 | `新时代跨界 #15` | *A Fire Upon the Deep* / 《深渊上的火》 | 科幻心智模型 | 不适用 | 纸书 | 1992 | 新时代书单 2D 第 15 项 |
 | `#37` | *The Sciences of the Artificial* / 《人工科学》 | 复杂系统、设计科学 | 不适用 | 纸书 | 1969 / 3版 1996 | 老派 95 本书单 #37 |
 | `#70` | *Seeing Like a State* / 《国家的视角》 | 政治社会学、平台治理隐喻 | 不适用 | 纸书 | 1998 | 老派 95 本书单 #70 |
+| `W15` | *The Evolution of New Markets*（暂无主流简体译名） | 产业经济学、技术轨迹与主导设计 | 不适用 | 纸书 | 2003 | 个人待读毕业增补 W15 |
 | `#87` | *Expert Political Judgment* / 《专家的政治判断》 | 预测校准、思维方法 | 不适用 | 纸书 | 2005 | 老派 95 本书单 #87 |
+| `W16` | *The Nature of Order: An Essay on the Art of Building and the Nature of the Universe*（Volumes I–IV） / 《秩序的本质：建造的艺术与宇宙的本质》（中译 2025 起出第 1 卷） | 复杂整体结构（wholeness）与活的生成过程 | 不适用 | 纸书 | 2002–2005 | 个人待读毕业增补 W16 |
 | `新时代跨界 #13` | *I Am a Strange Loop* / 《我是个怪圈》 | 心智与自指哲学 | 不适用 | 纸书 | 2007 | 新时代书单 2D 第 13 项 |
 | `新时代跨界 #4` | *Complex Adaptive Systems: An Introduction to Computational Models of Social Life* / 《复杂适应系统：社会生活计算模型导论》 | 复杂系统建模 | 不适用 | 纸书 | 2007 | 新时代书单 2D 第 4 项 |
 | `#36` | *Thinking in Systems* / 《系统之美》 | 系统论、反馈回路 | 不适用 | 纸书 | 2008 | 老派 95 本书单 #36 |
