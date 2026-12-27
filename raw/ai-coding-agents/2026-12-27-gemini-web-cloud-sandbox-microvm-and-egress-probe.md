@@ -1,6 +1,6 @@
 # Gemini Web 云端 Linux 沙盒 MicroVM 架构、cgroup 边界与无网卡 TLS 审计实测（2026-12-27）
 
-> Source: Gemini 网页端云端 Linux 沙盒只读实测（2026-12-27，三轮探测，属 Google 服务端单边实测，OMP 宿主机 JSONL 不留存云端工具原始帧）；Google Cloud 官方文档 https://docs.cloud.google.com/compute/docs/cpu-platforms （2026-12-23）与 https://docs.cloud.google.com/ull-solution/participants/u4-machines （2026-12-17）
+> Source: Gemini 网页端云端 Linux 沙盒只读实测（2026-12-27，三轮探测，属 Google 服务端单边实测，OMP 宿主机 JSONL 不留存云端工具原始帧）；Google Cloud 官方文档 https://docs.cloud.google.com/compute/docs/cpu-platforms （Last updated 2026-12-23 UTC）、https://docs.cloud.google.com/ull-solution/participants/u4-machines （Last updated 2026-12-17 UTC）与 https://docs.cloud.google.com/ull-solution/participants/cpu-platforms-ull.md.txt （2026-12-27 抓取）
 > Collected: 2026-12-27
 > Published: 2026-12-27
 
@@ -82,9 +82,11 @@
 ## 5. 公开官方文档核对与未知边界
 
 - **Google Cloud 官方 CPU 文档核对**：
-  - `https://docs.cloud.google.com/compute/docs/cpu-platforms`（`2026-12-23`）列出 `Intel Xeon Platinum 6985P-C Processor` 对应 Google Cloud `C4` 系列（主频 `2.8` / `3.9` / `4.2` GHz）。
-  - `https://docs.cloud.google.com/ull-solution/participants/u4-machines`（`2026-12-17`）列出 `Intel Xeon Platinum 6985P-C Processor` 亦用于 Google Cloud `U4S` 超低延迟机型（主频 `2.8` / `3.9` / `4.2` GHz）。
+  - `https://docs.cloud.google.com/compute/docs/cpu-platforms`（HTML `Last updated 2026-12-23 UTC`，`.md.txt` 共 `363` 行，L110）列出 `Intel Xeon Platinum 6985P-C Processor` 对应 Google Cloud `C4` 系列（主频 `2.8` / `3.9` / `4.2` GHz）。
+  - `https://docs.cloud.google.com/ull-solution/participants/cpu-platforms-ull.md.txt`（`77` 行，L23）列出 `Intel Xeon Platinum 6985P-C Processor` 对应 Google Cloud `U4S` 超低延迟机型（主频 `2.8` / `3.9` / `4.2` GHz）；实测其 HTML 入口 `https://docs.cloud.google.com/ull-solution/participants/cpu-platforms-ull` 返回 `HTTP 301` 重定向至 `/ull-solution/participants/u4-machines#cpu-platforms-ull`。
+  - `https://docs.cloud.google.com/ull-solution/participants/u4-machines`（HTML `Last updated 2026-12-17 UTC`，`.md.txt` 共 `792` 行）仅说明 `U4S` 基于 Intel 第 6 代 Granite Rapids Xeon 可扩展处理器（L12–13、L160–161、L168），全文不含 `6985P-C` 或 `2.8` / `3.9` / `4.2` GHz 频率字面。
 - **仍未知 / 未验证范围**：
   - 沙盒物理宿主机真实机房标签及是否与 `europe-west4` Agent Gateway 跨区回源（出口 IP、`colo=AMS` 与审计 CA 区域均只能证实出站网关位于 `europe-west4` / 荷兰，不能单独坐实 MicroVM 本体机房）。
   - MicroVM 外层编排平面是 Google 内部 Borg、GKE/Kubernetes（节点运行 VM 并以 `runc` 跑容器的 Pod 编排），还是专用 VMaaS 调度器（`kvm` 加 `runc` 不足以排除外层 Kubernetes Pod 编排）。
   - 外层 `127.0.0.1:12345` 透明代理的具体内核拦截实现（TPROXY / nftables / eBPF），以及容器空闲回收的具体 TTL 时长。
+  - `https://1.1.1.1/cdn-cgi/trace` 在 `Client hello` 后收到 `TLS alert, handshake failure (552)` 的具体拒因尚未实测区分：仅凭单条 TLS alert 无法区分出站审计网关因缺少域名 SNI 中止握手，还是网关策略显式拒放裸 IP HTTPS 出站连接。
