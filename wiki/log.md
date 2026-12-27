@@ -5101,3 +5101,15 @@
 - Raw: raw/omp-tools/2026-12-27-magic-edit-7-variant-benchmark-and-gateway-smoke.md
 - Updated: wiki/omp-tools/magic-edit.md; wiki/omp-config/smol-role-consumers.md
 - 要点：撤回长文件点名试测初判，补充 12 发现题 + 4 盲测难题两阶段 240 次真实 EditTool 对照（保留 gpt-6.1-terra:low 32/32，排除 mai-code-2:low、gpt-5.3-codex:low、gpt-6-luna:low、mai-code-2-flash:low 与 gpt-5.4-nano）及 127.0.0.1:4142/v1 网关三文件冒烟实测。
+
+## [2026-12-27] ingest | OMP Gemini Web 双通道触发更正、工具分流与代理提示词诊断
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-27-gemini-web-v4370-prompt-routing-and-omp-diagnostics.md
+- Updated: wiki/ai-coding-agents/gemini-web-native-capabilities-in-omp.md; wiki/ai-coding-agents/gemini-web-reverse-proxy-ecosystem.md
+- 要点：以 v4.37.0 源码与本机运行态证伪旧「必有 message.txt」触发前提（完整界定 multi_turn=1 且无图片、modelCfg.Tool==0 多轮内联与单轮附件条件），补 messages.go 双锚与 OMP 预算边界、新版 gemini-web skill 11 场景分流、原生工具三层声明的 Google 服务端模型上下文单边直读边界（与缺原始输出的云端冒烟/测速分开分级）、WSL2 curl 基准及 jailbreak detection 思考摘要的宿主/网关取证与 Google 侧未知边界。
+
+## [2026-12-27] ingest | Gemini Web 云端沙盒 MicroVM 架构、cgroup 边界与无网卡 TLS 审计实测
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-27-gemini-web-cloud-sandbox-microvm-and-egress-probe.md
+- Updated: wiki/ai-coding-agents/gemini-web-native-capabilities-in-omp.md
+- 要点：补录 Gemini Web 云端沙盒三轮只读单边实测（Cloud Hypervisor KVM MicroVM + runc、8481C 与 6985P-C 跨代漂移及 GCP C4/U4S 文档对照、无 virtio_net 的 8 VirtIO 设备与 12 分区 COS pmem/XFS 盘片、cgroup v2 memory.max=max 与 /dev/shm 2.0G 动态上限纠偏、0.0.0.0/0 指向 lo 与 127.0.0.1:12345 透明拦截、europe-west4 Agent Gateway TLS 审计及 1.1.1.1 裸 IP 握手失败根因），同步拆细证据边界并增补 Model Armor Agent Gateway 互链。
