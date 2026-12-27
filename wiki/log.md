@@ -5004,3 +5004,19 @@
 - Raw: raw/software-fundamentals-reading/2026-12-27-wishlist-books-graduation-bibliography.md
 - Updated: wiki/software-fundamentals-reading/classified-master-reading-index.md; wiki/software-fundamentals-reading/ai-era-fundamentals-book-list.md; wiki/software-fundamentals-reading/cn-native-and-thoughtworks-book-catalog.md; wiki/software-fundamentals-reading/new-era-builders-reading-and-learning-catalog.md; wiki/software-fundamentals-reading/non-book-materials-and-thoughtworks-ai-era-stances.md
 - 要点：补齐 13 本官方简体中文译名与 3 本无主流简体译名标注，细化 `W2`/`W6`/`W11`/`W16` 日期与作者署名细节；去除四份历史批次清单 See Also 链接中的过时计数；同步刷新 `reading/queue.md` 与 `local/reading/shelf.html`。定向 6 篇 `check_evidence.py` 为 `0/0/0`，全库 `778/0/0`，14 项 `read-book` 测试全绿（`1.189s`）。
+
+## [2026-12-27] ingest | Go 与 sip 安装升级（本机 v0.10.1 核验与 v0.10.0→v0.10.1 变更）
+- Disposition: Update
+- Raw: raw/terminal-multiplexers/2026-12-27-sip-v0.10.1-version-check-and-diff.md
+- Updated: wiki/terminal-multiplexers/go-and-sip-install-upgrade.md
+- 要点：标注原 v0.10.0 记录为 Outdated，补记本机 `sip.service` 运行 v0.10.1（`/proc/555/exe` 与磁盘同 inode、`--version` 输出 `dev` 需以 `go version -m` 为准、上游仅打 tag 无 Release 对象）及 `v0.10.0...v0.10.1` 三项修复（触屏软键盘策略 `569e05a`、`bindNetwork` Host 校验 `e32b1f2`、托管 CA Name Constraints `bccb9e7`）与本机/旧 CA 影响边界。
+
+## [2026-12-27] ingest | Horizon 架构与部署方式（2026-12-27 v2.0.0 主分支演进同步）
+- Disposition: Update
+- Raw: raw/horizon/2026-12-27-horizon-v2-sources-hosting-and-channels.md
+- Updated: wiki/horizon/horizon-architecture-and-deployment.md
+- 要点：将 2026-11-04 旧文中的 OSS Insight、4 套 Profile 与 4 条投递渠道标为 Outdated，新增 v2.0.0 主分支演进同步（OSS Insight 移除、Bluesky 新增、GitHub Trending、Twitter Playwright 模式、OpenBB `fetch_filings`、5 套内置 Profile 与 `history_search`、Agent Skill、WeCom 原生 4096 字节切卡片/附件、Pages 分语言 Atom 订阅源及社区项目 MastHead/Hovq），并注明全为静态核对边界。
+
+## [2026-12-27] lint | 778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 定向运行 `python3 tools/wiki-check/check_evidence.py . wiki/terminal-multiplexers/go-and-sip-install-upgrade.md wiki/horizon/horizon-architecture-and-deployment.md`：`0 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)`。
+- 全库运行 `bash tools/wiki-check/check.sh`：`778 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)`，与基线持平，门禁通过；6 个新建与修改文件 `gitleaks` 均 `no leaks found`，`git diff --check` 通过，`raw/` 与 `wiki/` 无 symlink。

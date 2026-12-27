@@ -665,7 +665,7 @@ AI software factory 的概念判据、部署形态、真工厂短名单、机械
 | [TUIOS Tape 自动化与项目 tape 信任边界](terminal-multiplexers/tuios-tapes.md) | 录制式与项目 tape 的区别、七个子命令、路径加 SHA-256 双要素信任、四个资格条件、三种 autorun 模式行为、auto_review 与 show_status、头部与正文指令、Scope 语义、安全属性 | 2026-10-31 |
 | [ttyd Tokyo Night Storm 配色链接](terminal-multiplexers/ttyd-tokyo-night-storm-theme.md) | 用户认可的完整可复制 URL，字号14、完整调色板、Maple 字体继承、默认色与 ANSI/RGB 分层 | 2026-11-01 |
 | [浏览器终端链路的剪贴板路径](terminal-multiplexers/browser-terminal-clipboard-paths.md) | copy/paste 两条不对称路径（前端 paste 事件 vs 应用自读）；omp 剪贴板三条环境门控读取路线；WSL 会话环境缺口与 WAYLAND_DISPLAY 修复；herdr 一会话一 server；2026-12-18 补 sip v0.10.1 Worker engine `Copy on select` 鼠标追踪/`Shift` 生效边界、Herdr v0.9.5 WSL2 经 `is_wsl()` 跳过 `wl-copy`/`xclip` 直发 OSC 52，以及本机 WSLg 与 `~/.local/bin/xclip` → `win32yank.exe` 桥分工 | 2026-12-18 |
-| [Go 与 sip 安装升级](terminal-multiplexers/go-and-sip-install-upgrade.md) | Go 不归 apt 管与官方 tarball 升级路径、GOTOOLCHAIN 后续更新机制、go install 安装 sip 到 ~/go/bin 的行为、uv-bun 集成 sip 检查与升级的行为规则 | 2026-11-15 |
+| [Go 与 sip 安装升级](terminal-multiplexers/go-and-sip-install-upgrade.md) | Go 不归 apt 管与官方 tarball 升级路径、GOTOOLCHAIN 后续更新机制、go install 安装 sip 到 ~/go/bin 与 uv-bun 集成；2026-12-27 补本机运行 v0.10.1 核验（`--version` 显示 `dev` 需看 `go version -m`、上游仅打 tag 无 Release 对象）及 v0.10.0→v0.10.1 三项修复（触屏软键盘策略、单网卡绑定 Host 校验、托管 CA Name Constraints） | 2026-12-27 |
 | [sip v0.10.0 使用参考](terminal-multiplexers/sip-v0.10.0-usage-reference.md) | 三处入口优先级、CLI 与设置面板、Apply 重连结束旧 shell、字体名称与实际字形差异、Chrome Console 临时使用 Maple（限 xterm 系渲染器）、OSC52 与渲染器；2026-11-20 补六种渲染器的终端核心与绘制方式对照（Worker engine 为 libghostty-vt WebAssembly + Worker 内绘制）、Worker engine 在焦点重设期间保留鼠标松开、Worker engine 的字体集合分工、Kitty 支持与证据边界；2026-11-21 补传输与渲染回退顺序、18 种选项组合、QUIC 可靠流与实际状态；2026-12-16 补休眠重连状态复位与 Maple NFM 引用；2026-12-16 补 --font-family 逗号占位前缀持久化宿主字体（Worker engine 与 xterm.js 路径共用）与刷新/重启自动生效结论；2026-12-18 核实本机二进制为 v0.10.1，补 Worker engine `Copy on select` 鼠标追踪/`Shift` 边界与 OSC 52 写入链路 | 2026-12-18 |
 | [ttyd 与 sip 并存部署](terminal-multiplexers/ttyd-and-sip-side-by-side.md) | 7681/7682 双服务进程树归属、herdr 环境变量隔离、入口切换；sip 最终 ExecStart 含逗号占位 --font-family 持久化宿主字体与 \033c 启动前复位；两份服务均为 KillMode=process，2026-12-16 实测重启 sip 后 6 个 herdr/omp 进程存活、WS 首批输出 1b 63；2026-11-28 复核双服务随启动自动拉起、pid→会话映射与 OMP 跨 pane 迁移 | 2026-12-16 |
 | [焦点刷新期间的鼠标松开丢失](terminal-multiplexers/focus-refresh-mouse-release-loss.md) | 焦点进入时 Herdr 先清除再开启鼠标捕获，xterm 在该时序移除 document 级 `mouseup` 监听，松开丢失；随后滚轮走扩展选区分支，表现为选中文字。五组隔离对照（sip xterm、只重申启用、关闭焦点报告、ttyd 前端、Worker engine）、三步判定顺序、Worker engine 作为本机采用方案、滚轮步长 3→1、证据边界 | 2026-11-20 |
@@ -905,7 +905,7 @@ AI 驱动的新闻聚合器：多源抓取、profile 评分、双语简报与多
 
 | Article | Summary | Updated |
 |---------|---------|---------|
-| [Horizon 架构与部署方式](horizon/horizon-architecture-and-deployment.md) | 四阶段流水线（抓取→AI 分析过滤→补充→生成投递）、10 种信息源、4 个内置 profile、11 种 AI provider、三种定时方式（GitHub Actions / 本地 cron / Docker+主机 cron）、四条投递渠道在 GitHub Actions 下的实际可用性边界（模板默认仅 Pages+webhook 飞书，邮件需额外配置且订阅者状态不持久化，微信需交互式登录且会话文件无法跨 run 保留）、Actions 免费额度与模型 API 费用区分、MCP Server 7 个工具 | 2026-11-04 |
+| [Horizon 架构与部署方式](horizon/horizon-architecture-and-deployment.md) | 四阶段流水线、11 种 AI provider、定时与 Actions 计费边界、MCP 7 工具；2026-12-27 同步 v2.0.0 主分支变化：OSS Insight 关停移除与 Bluesky 新增、GitHub Trending、Twitter Playwright Cookie 模式、OpenBB `fetch_filings`、5 套内置 Profile 与 `history_search`、Agent Skill、WeCom 4096 字节自动切卡片/附件、Pages 分语言 Atom 订阅源及社区伴侣项目 MastHead/Hovq（旧口径已标 Outdated） | 2026-12-27 |
 
 ## ag-ui
 
