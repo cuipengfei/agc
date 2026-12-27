@@ -1,8 +1,8 @@
 # OMP @smol 角色：直接使用、后级回退与本机模型
 
-> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与配置, 2026-11-23; 本机 OMP 19.8.14 源码、cfg:// 与 vibe_spawn 冒烟取证, 2026-12-27; 本会话 Magic Edit 7 档候选（含 Terra 与 Luna）两阶段对照实测, 2026-12-27
-> Raw: [OMP @smol 角色消费方与本机 gpt-6.1-terra 配置](../../raw/omp-config/2026-11-23-smol-role-consumers-and-terra-config.md); [OMP 技能简介压缩、缓存与 Optimizing skills 进度显示取证](../../raw/omp-config/2026-11-24-skill-description-optimization.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md); [OMP Magic Edit 7 档候选模型两阶段基准对照与本地网关冒烟实测](../../raw/omp-tools/2026-12-27-magic-edit-7-variant-benchmark-and-gateway-smoke.md)
-> Updated: 2026-12-27
+> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与配置, 2026-11-23; 本机 OMP 19.8.14 源码、cfg:// 与 vibe_spawn 冒烟取证, 2026-12-27; 本会话 Magic Edit 7 档候选（含 Terra 与 Luna）两阶段对照实测, 2026-12-27; 本机 OMP 19.8.15 源码直读与本仓 omp/agent/config.yml 核对, 2026-12-28
+> Raw: [OMP @smol 角色消费方与本机 gpt-6.1-terra 配置](../../raw/omp-config/2026-11-23-smol-role-consumers-and-terra-config.md); [OMP 技能简介压缩、缓存与 Optimizing skills 进度显示取证](../../raw/omp-config/2026-11-24-skill-description-optimization.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md); [OMP Magic Edit 7 档候选模型两阶段基准对照与本地网关冒烟实测](../../raw/omp-tools/2026-12-27-magic-edit-7-variant-benchmark-and-gateway-smoke.md); [OMP Magic Edit 增补四档实测（SenseNova / aws-quick-local）、回退链源码审计与上游 #23630 反馈](../../raw/omp-tools/2026-12-28-magic-edit-sensenova-aws-quick-and-fallback-audit.md)
+> Updated: 2026-12-28
 
 ## Overview
 
@@ -62,6 +62,11 @@ Magic Edit 在未设置 `edit.magic.model` 时通过 `resolveRoleSelection(["smo
 - **继续留在 `@smol`**：Magic Edit（`edit.magic.model` 为 `null` 时回退 `@smol`）、`scout`、`librarian` 以及 `omp cleanse`——`cleanse/agent.ts:162-174` 虽派发 `sonic`，但显式传入宿主级 `model: modelSelector`（`cleanse/index.ts:19, 59` 默认 `"@smol"`），在 `task/structured-subagent.ts:597-604` 填入 `requestModel`，优先级高于 `task.agentModelOverrides`。
 - **实测范围**：2026-12-27 已通过零工具调用 `vibe_spawn` 冒烟确认 `smoke-fast` 实际运行 `copilot-api/gpt-6.2-sol:high`（`4.7s`）；Magic Edit、`commit` 文件分析与 `omp cleanse` 尚未在改配置后实跑复测。
 
+## `retry.fallbackChains.smol` 对 Magic Edit 无效与角色复用边界
+
+- **Magic Edit 不读取 `retry.fallbackChains.smol`**：在 OMP 19.8.14–19.8.15 中，`edit/magic.ts` 的 `resolveApplier` 只经 `resolveRoleSelection(["smol"])` 解析单个模型，不调用 `resolveRoleChain`，也不按 429 冷却剔除候选；给 `retry.fallbackChains` 增加 `smol` 链不会让 Magic Edit 运行时自动回退（详见 [OMP retry 预算与 fallback 链语义](retry-budget-and-fallback-chain-semantics.md) 与 [Magic Edit：主模型描述、辅助模型修改](../omp-tools/magic-edit.md)）。
+- **单独替换编辑模型应改 `edit.magic.model`**：本仓 `omp/agent/config.yml` 中 `smol` 同时被 `cycleOrder`（第 108–109 行）、`retry.fallbackChains.judge`（第 291 行）和 `mnemopi.llmMode`（第 412 行）复用；仅需更换 Magic Edit 辅助模型时，应直接配置 `edit.magic.model`（当前未设置），避免改动 `modelRoles.smol` 牵连其他消费方。
+
 ## See Also
 
 - [OMP 技能简介压缩：模型、缓存与 Optimizing skills](skill-description-optimization.md)
@@ -70,3 +75,4 @@ Magic Edit 在未设置 `edit.magic.model` 时通过 `resolveRoleSelection(["smo
 - [OMP 自定义 sub-agent：定义、工具名适配与验证](custom-subagent-deployment.md)
 - [OMP Prewalk：规划后切换模型](../omp-prewalk/prewalk.md)
 - [OMP 工作模式与 Magic Keywords](../omp-modes/modes-and-magic-keywords.md)
+- [OMP retry 预算与 fallback 链语义](retry-budget-and-fallback-chain-semantics.md)

@@ -1,7 +1,7 @@
 # Magic Edit：主模型描述、辅助模型修改
 
-> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与工具提示词, 2026-11-23; 本机配置读取与临时文件实测, 2026-11-23; can1357/oh-my-pi Magic Edit 三次实现提交与 Can Bölük Hashline 博客, 2026-11-20 至 2026-11-23; 本机 model_usage 十二轮轨迹, 2026-11-23; 本机 19.5.0 源码与 release notes, 2026-12-11; 本机 OMP 19.8.14 源码与 cfg:// 取证, 2026-12-27; 本会话 7 档候选模型 Magic Edit 两阶段对照与 :4142 网关冒烟实测, 2026-12-27
-> Raw: [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md); [Magic Edit 实现演进与真实十二轮轨迹](../../raw/omp-tools/2026-11-23-magic-edit-evolution-and-twelve-turn-trace.md); [Hashline 公开基准](../../raw/omp-tools/2026-11-23-harness-problem-hashline-public-evidence.md); [OMP 19.4.11→19.5.0 配置增量与消费方源码核查摘录](../../raw/omp-config/2026-12-11-omp-19-5-0-config-delta-and-source-audit.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md); [OMP Magic Edit 7 档候选模型两阶段基准对照与本地网关冒烟实测](../../raw/omp-tools/2026-12-27-magic-edit-7-variant-benchmark-and-gateway-smoke.md); [VS Code Copilot 隐藏上游 API 盘点、proxy/models、配额头与 FIM 实测记录](../../raw/copilot-gateway/2026-12-28-vscode-copilot-hidden-apis-proxy-models-fim-and-quota-probe.md)
+> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与工具提示词, 2026-11-23; 本机配置读取与临时文件实测, 2026-11-23; can1357/oh-my-pi Magic Edit 三次实现提交与 Can Bölük Hashline 博客, 2026-11-20 至 2026-11-23; 本机 model_usage 十二轮轨迹, 2026-11-23; 本机 19.5.0 源码与 release notes, 2026-12-11; 本机 OMP 19.8.14 源码与 cfg:// 取证, 2026-12-27; 本会话 7 档候选模型 Magic Edit 两阶段对照与 :4142 网关冒烟实测, 2026-12-27; 本会话 R3 四档增补实测、OMP 19.8.15 源码直读与 can1357/oh-my-pi #23630 反馈, 2026-12-28
+> Raw: [Magic Edit 源码与本机运行取证](../../raw/omp-tools/2026-11-23-magic-edit-source-and-runtime.md); [Magic Edit 实现演进与真实十二轮轨迹](../../raw/omp-tools/2026-11-23-magic-edit-evolution-and-twelve-turn-trace.md); [Hashline 公开基准](../../raw/omp-tools/2026-11-23-harness-problem-hashline-public-evidence.md); [OMP 19.4.11→19.5.0 配置增量与消费方源码核查摘录](../../raw/omp-config/2026-12-11-omp-19-5-0-config-delta-and-source-audit.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md); [OMP Magic Edit 7 档候选模型两阶段基准对照与本地网关冒烟实测](../../raw/omp-tools/2026-12-27-magic-edit-7-variant-benchmark-and-gateway-smoke.md); [VS Code Copilot 隐藏上游 API 盘点、proxy/models、配额头与 FIM 实测记录](../../raw/copilot-gateway/2026-12-28-vscode-copilot-hidden-apis-proxy-models-fim-and-quota-probe.md); [OMP Magic Edit 增补四档实测（SenseNova / aws-quick-local）、回退链源码审计与上游 #23630 反馈](../../raw/omp-tools/2026-12-28-magic-edit-sensenova-aws-quick-and-fallback-audit.md)
 > Updated: 2026-12-28
 
 ## Overview
@@ -182,9 +182,33 @@ Sub-agent 跟随父会话的 `edit.mode`：`createSubagentSettings` 的覆写项
 
 **决定与边界**：`@smol` 保持 `copilot-api/gpt-6.1-terra:low` 不变。尚未测量 `gpt-6-luna:none`、`expires` / `import-row` holdout、本地 `4142` 网关的多模型并发、大型真实仓库文件，以及每任务至少 5 次重复。
 
+### 2026-12-28：SenseNova 与 aws-quick-local 增补对照（R3）
+
+复用同一冻结题库（12 道发现题 + 4 道盲测难题，各重复 2 次，通过 18 题 `verify` 校验；`run-extra.mjs` 对 SenseNova 采用单并发加 500 ms 停顿，对 `aws-quick-local` 采用 2 并发，日志记录 `OMP 19.8.14`）。发现题阶段待 SenseNova 两档收齐 24/24 后按指示放弃并提前中止 `aws-quick-local`（停在 19/24 与 20/24）；盲测 4 题仅跑 SenseNova 两档（16 次编辑，墙钟约 217 秒）：
+
+| 候选 | 合计通过 | 耗时中位数（范围） | 调用与单次均值 | 非缓存输入 / 缓存读 / 输出 tokens | 观察 |
+|---|---|---|---|---|---|
+| `sensenova/deepseek-flash:low` | 31/32（发现 24/24，盲测 7/8） | 6.03 秒（1.92–41.06 秒） | 123 次（3.08 秒/次） | 85,043 / 82,176 / 21,367 | `replay#1` 坏写；5 轮 6 次掉线重试拖出 25.7–36.7 秒，另 `path-order#1` 全 200 耗时 41.06 秒 |
+| `sensenova/sensenova-6.9-flash:low` | 30/32（发现 24/24，盲测 6/8） | 8.63 秒（2.43–28.99 秒） | 115 次（2.62 秒/次） | 125,190 / 24,576 / 20,845 | `replay` 两次坏写；0 次掉线重试，同题最大差 11.36 秒 |
+| `aws-quick-local/quick-balanced:low` | 9/19（10 `no-write`，提前中止） | 23.48 秒（通过中位 19.01 秒） | 102 次（5.24 秒/次） | 10,222 / 3,568,629 / 16,895 | 10/10 失败均因 `DONE` 附带说明文字被拒 |
+| `aws-quick-local/quick-fast:none` | 10/20（9 `no-write` + 1 `bad-write`，提前中止） | 22.28 秒（通过中位 18.37 秒） | 114 次（5.38 秒/次） | 2,847 / 4,515,979 / 35,646 | 10/10 失败均因 `DONE` 协议冲突；`profile#1` 仅写入 2/3 文件 |
+
+- **SenseNova 表现与两类瓶颈**：16 题配对中位数 `deepseek-flash` 赢 11 题（`sensenova-6.9-flash` 赢 5 题）。两档全部 3 次 `bad-write` 均落在三文件题 `replay`：因 `magic.ts` 对每个 `# path` 运行隔离的单文件子调用，改写 `src/endpoint.js` 时看不到 `src/registry.js` 已改为直接返回数值 `return revision;`，模型在 `endpoint.js` 中解构或取属性（`const { revision } = insert(...)` / `result.revision`）拿到 `undefined`。尾延迟上，`deepseek-flash` 32 轮中有 5 轮出现 6 次无 HTTP 200 的掉线重连，触发 `retryTransientCompletion` 拉长至 25.7–36.7 秒，且 `path-order#1` 全 200 耗时 41.06 秒（同题 `#2` 仅 3.35 秒）；`sensenova-6.9-flash` 0 次掉线重试，抖动更小但中位耗时更高。
+- **`aws-quick-local` 不适配根因**：20 次失败全部满足 `calledReplace: true`、`lastText` 含 `DONE` 且收到同一纠错。模型在 `replace` 后总在 `DONE` 前后附带说明文字，无法匹配 `magic.ts:301` 的 `/^DONE[.!]?$/i`，重复触发相同 `correction` 后命中 `correction === lastFeedback`（`magic.ts:317`）在 4–14 轮中止丢弃草稿，叠加 5.24–5.38 秒单次延迟导致淘汰。
+- **跨 provider 费用口径与未测边界**：`run-extra.mjs` 将非 Copilot 模型 `nanoAIU` 记为 `null`，汇总中 `observedCredits` 计为 0 仅表示不消耗 Copilot AI Credits，不等于零成本；跨 provider 对比须分开报告 Copilot AI Credits 与第三方 token 消耗及实际单价。本轮与 R1/R2 属跨批次对比；未测 SenseNova 多并发 RPM、大型真实文件、真实账单单价换算，以及 `aistudio-local` / `gemini-web-local` 的 Magic Edit 实测。
+
 ### 与 VS Code Fast Apply 的适配边界
 
 VS Code `proxy/models` 暴露 `gpt-4o-instant-apply-full-ft-v66` 和 `gpt-4o-instant-apply-full-ft-v66-short`：`InstantApplyChat` 使用 `prediction: true` 进行整文件重写，带 `Copilot-Edits-Session`，客户端能力声明为 `tool_calls: false`。这与 OMP `magic` 模式的 `read` / `search` / `replace` 工具调用循环不匹配（`src/edit/magic.ts`、`src/edit/magic-tools.ts`）。整文件 `prediction` 重写适配器相对于 `gpt-6.1-terra:low` 的通过率、延迟和 AI Credits 成本仍未测试。
+
+## 单模型绑定与不支持运行时回退链（OMP 19.8.14–19.8.15 / #23630）
+
+核查本机安装的 OMP 19.8.15 源码（较测试时的 19.8.14 合入 `#24285` 新增 `SectionSession`，单模型绑定逻辑未变）：
+
+- **每次 `edit` 动态解析单个模型，不读 `retry.fallbackChains`**：`edit/index.ts:609-611, 813-822` 实时读取 `resolveEditMode(this.session) === "magic"` 并直调 `runMagicEdit`；`edit/magic.ts:367-389, 521` 的 `resolveApplier` 在设置 `edit.magic.model` 时调用 `resolveModelRoleValue`（`config/model-resolver.ts:1720`），未设置时调用 `resolveRoleSelection(["smol"], ...)`（`config/model-resolver.ts:2138` → `resolveConfiguredRolePattern` 第 1426 行），只返回单个 `model`，不调用读取 `retry.fallbackChains` 的 `resolveRoleChain`（`config/model-resolver.ts:1834`）。
+- **429 冷却与长时间限流行为**：`ModelRegistry.getAvailable()`（`config/model-registry.ts:5608`）按静态配置与凭据返回列表，不剔除 429 冷却模型。请求阶段 `edit/magic.ts:396-445` 仅对单模型走 `retryTransientCompletion`（`pi-ai/src/oneshot-retry.ts:34-44, 165-168, 200-235`：默认 3 次、退避起 500 ms、单次上限 30 秒；响应头或错误文本提示超过 30 秒直接放弃重试），外加 `APPLY_TIMEOUT_MS = 120_000`（120 秒，`magic.ts:58`）总预算；失败抛 `ToolError` 且原文件保持不变。遇到持续数小时 429 时，无法通过配置回退链自动切换，需修改 `edit.magic.model`、`smol` 或 `edit.mode`（下一次 `edit` 动态重读）。
+- **本仓配置约束**：`omp/agent/config.yml:466-476` 未设 `edit.magic.model`；`smol` 同时被 `cycleOrder`（第 108–109 行）、`retry.fallbackChains.judge`（第 291 行）和 `mnemopi.llmMode`（第 412 行）复用，单独替换编辑模型应改 `edit.magic.model`。另 `omp/agent/models.yml:376-446` 中 `gemini-web-local` 不含 `helium`（仅 `aistudio-local` 声明 `gemini-helium`）。
+- **上游进展**：`can1357/oh-my-pi#23630`（`2026-12-20`，`OPEN`）已提出两阶段方案（Stage 1 局部走 `retry.fallbackChains`，Stage 2 多次失败后切直接编辑模式），`@roboomp` 已确认当前单模型绑定；截至 `v19.8.15`（`2026-12-27`）尚无实现 PR（近期仅合并 `#24285`、未合并 `#24200`）。本会话已点赞 `+1` 并提交脱敏英文实测报告 [`#issuecomment-8125959145`](https://github.com/can1357/oh-my-pi/issues/23630#issuecomment-8125959145)。主模型遇持续 429 是否自动改用其他工具、`/settings` 热切体验及本地自定义扩展是否拦截 `edit` 尚未实测。
 
 ## See Also
 
@@ -195,3 +219,5 @@ VS Code `proxy/models` 暴露 `gpt-4o-instant-apply-full-ft-v66` 和 `gpt-4o-ins
 - [OMP @smol 角色：直接使用、后级回退与本机模型](../omp-config/smol-role-consumers.md)
 - [Copilot Business 上游全量目录、本地过滤与新模型实测定位](../copilot-gateway/copilot-business-catalog-hidden-models-and-mai-code-2.md)
 - [VS Code Copilot 隐藏上游 API、proxy/models 与 FIM / 配额头实测评估](../copilot-gateway/vscode-copilot-hidden-apis-proxy-models-and-fim.md)
+- [OMP retry 预算与 fallback 链语义](../omp-config/retry-budget-and-fallback-chain-semantics.md)
+- [aws-quick2api 本机部署与模型路由实测](../aws-quick2api/deployment-and-model-routing.md)

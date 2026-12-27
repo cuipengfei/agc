@@ -5126,3 +5126,9 @@
 - Raw: raw/copilot-gateway/2026-12-28-vscode-copilot-hidden-apis-proxy-models-fim-and-quota-probe.md
 - Updated: wiki/copilot-gateway/copilot-business-catalog-hidden-models-and-mai-code-2.md; wiki/omp/predictive-text-engine.md; wiki/omp-tools/magic-edit.md
 - 要点：盘点 VS Code cf7f2fc4（copilot-chat 0.80.0）31 种 RequestType、proxy/models 7 个专用模型（NES/Fast Apply/Cursor Jump）及与 copilot-api 增量差距；实测 Copilot Business 上游暂未返回 x-quota-snapshot-premium_models、gpt-41-copilot FIM 仅支持流式（热测 556–630ms）且缺标准 OpenAI 元数据与计费字段；确认 FIM 不适配 OMP 本地 ngram/SmolLM 输入预测及 Fast Apply 与 Magic Edit 工具循环不匹配（整文件改写收益未测），并沉淀全脱敏与响应头白名单规范。
+
+## [2026-12-28] ingest | Magic Edit 增补四档实测、回退链缺失源码审计与上游 #23630 反馈
+- Disposition: Update
+- Raw: raw/omp-tools/2026-12-28-magic-edit-sensenova-aws-quick-and-fallback-audit.md
+- Updated: wiki/omp-tools/magic-edit.md; wiki/omp-config/retry-budget-and-fallback-chain-semantics.md; wiki/omp-config/smol-role-consumers.md; wiki/aws-quick2api/deployment-and-model-routing.md; wiki/index.md
+- 要点：补录 SenseNova 两档（deepseek-flash:low 31/32、6.03s；sensenova-6.9-flash:low 30/32、8.63s；replay 单文件隔离坏写与断连长尾）及 aws-quick-local 两档（9/19 与 10/20、20/20 DONE 协议冲突提前中止）R3 实测与非 Copilot 费用口径纠偏；核实 OMP 19.8.14–19.8.15 magic.ts 单模型绑定、不读 retry.fallbackChains 与 oneshot-retry 3 次/30s/120s 退出边界；记录 can1357/oh-my-pi#23630 状态与已提交脱敏现场报告 #issuecomment-8125959145。
