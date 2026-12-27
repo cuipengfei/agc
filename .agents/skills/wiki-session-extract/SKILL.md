@@ -21,5 +21,6 @@ description: 当用户要求把本次会话沉淀到 wiki、做会话提炼、�
 
 ## 边界
 
-- 本 skill 不产生文件改动；用户批准后，写入阶段遵循 karpathy-llm-wiki 的 Grounding Invariant 与 raw 冻结规则。
+- 本 skill 不产生文件改动；用户批准后，写入阶段遵循 `karpathy-llm-wiki` 的 Grounding Invariant 与本仓 `AGENTS.md`（新证据另存新 raw，已有已核实错误可按 AGC 规则原地更正）。
+- **沉淀进 wiki 绝不自动写 Mnemopi**，也不自动启动 `auto-extract` 持久化流程；只有用户另行明确授权才写入长期记忆（wiki 授权不等于 Mnemopi 授权）。
 - 若用户随后要求存档查询结果，转用 karpathy-llm-wiki 的 Archive 流程。
