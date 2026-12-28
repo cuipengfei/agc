@@ -110,7 +110,7 @@ cycleOrder:
   - default
   - slow
 theme:
-  dark: dark-tokyo-night
+  dark: dark-gruvbox
   light: light-tokyo-night
 symbolPreset: nerd
 colorBlindMode: false

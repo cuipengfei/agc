@@ -33,14 +33,14 @@
       "updatedAt": "2026-12-10T12:44:57.626Z"
     },
     "archify": {
-      "commit": "b05877ee517da09a838e78574811d0fa4dd85945",
+      "commit": "e34325a0509413d9e69b4c7a51ad7d79e6f28ab8",
       "installedAt": "2026-07-11T15:33:28.854Z",
-      "skillFolderHash": "d30c4c1501229edfcdd598c1d9f96044c2c4e65e",
+      "skillFolderHash": "773b39bc84f300ccfeed319abd138aac99f6ac64",
       "skillPath": "archify/SKILL.md",
       "source": "tt-a1i/archify",
       "sourceType": "github",
       "sourceUrl": "https://github.com/tt-a1i/archify.git",
-      "updatedAt": "2026-12-19T03:41:09.249Z"
+      "updatedAt": "2026-12-27T16:14:25.872Z"
     },
     "architect": {
       "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
@@ -507,15 +507,15 @@
       "updatedAt": "2026-12-06T09:53:34.845Z"
     },
     "implement": {
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "installedAt": "2026-07-05T14:33:58.681Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "13f634ff0bde6f39cc7dc02bd775e9b685b70178",
+      "skillFolderHash": "7e91e521b65ef16ac637c5010151da9bf1f3ff72",
       "skillPath": "skills/engineering/implement/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-21T09:54:53.581Z"
+      "updatedAt": "2026-12-28T03:34:08.138Z"
     },
     "implement-spec": {
       "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
@@ -538,15 +538,15 @@
       "updatedAt": "2026-09-05T12:18:45.967Z"
     },
     "improve-codebase-architecture": {
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "installedAt": "2026-05-01T10:27:26.472Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "613f044467ff738b3478f4bf1cdd876f34db7f74",
+      "skillFolderHash": "6fd33fb3ca9ce1aaad77dcd78dad6de1dd22a92c",
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-21T09:54:53.581Z"
+      "updatedAt": "2026-12-28T03:34:08.149Z"
     },
     "improve-prompt": {
       "installedAt": "2026-05-04T12:45:51.092Z",
