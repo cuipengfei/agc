@@ -40,7 +40,7 @@ Herdr 同步主配置 `config.toml`（protected）和 `sys-status.ts` 状态脚�
 
 ## VS Code Web 目录命令
 
-`agents/vsc.py` 是本机 `/usr/local/bin/vsc` 的同步副本。运行 `vsc .`、`vsc ../project` 或 `vsc /absolute/path`，可以通过 `wslview` 在 Windows 默认浏览器中打开对应的 WSL 目录。命令需要 Python 3、`wslview` 和监听 `localhost:6688` 的 VS Code Web 服务。
+`agents/vsc.py` 是本机 `/usr/local/bin/vsc` 的同步副本。运行 `vsc .`、`vsc ../project` 或 `vsc /absolute/path`，可以通过本机脚本 `wsl-open` 在 Windows 默认浏览器中打开对应的 WSL 目录。命令需要 Python 3、PATH 中可执行的 `wsl-open` 和监听 `localhost:6688` 的 VS Code Web 服务。
 
 在新机器上按需安装：`sudo install -m 0755 agents/vsc.py /usr/local/bin/vsc`。修改时以 `/usr/local/bin/vsc` 为来源，再同步到仓库。
 

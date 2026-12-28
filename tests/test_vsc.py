@@ -25,7 +25,7 @@ class VscTests(unittest.TestCase):
             self.assertEqual(vsc.main(), 0)
 
         run.assert_called_once_with(
-            ["/usr/bin/wslview", "-s", f"http://localhost:6688/?folder={directory}"],
+            ["wsl-open", f"http://localhost:6688/?folder={directory}"],
             stdin=subprocess.DEVNULL,
         )
 
@@ -41,8 +41,7 @@ class VscTests(unittest.TestCase):
 
             run.assert_called_once_with(
                 [
-                    "/usr/bin/wslview",
-                    "-s",
+                    "wsl-open",
                     f"http://localhost:6688/?folder={temporary_directory}/space+%23%3F%26%25%2B",
                 ],
                 stdin=subprocess.DEVNULL,
