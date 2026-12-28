@@ -3,16 +3,22 @@ import argparse
 import hashlib
 import json
 import logging
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 from pathlib import Path
+from typing import cast
 
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import BeautifulSoup
 from ebooklib import ITEM_DOCUMENT, epub
+from markdown_it import MarkdownIt
 from pypdf import PdfReader
+
+from book_html import convert_html_to_markdown
 
 logger = logging.getLogger("split_book")
 
@@ -41,116 +47,10 @@ def _word_count(text: str) -> int:
     return len(latin_words) + len(cjk_chars)
 
 
-def _table_to_markdown(table: Tag) -> str:
-    rows: list[list[str]] = []
-    for tr in table.find_all("tr"):
-        cells = [
-            re.sub(r"\s+", " ", cell.get_text(" ", strip=True)).replace("|", "\\|")
-            for cell in tr.find_all(["th", "td"])
-        ]
-        if cells:
-            rows.append(cells)
-    if not rows:
-        return ""
-    col_count = max(len(r) for r in rows)
-    normalized = [r + [""] * (col_count - len(r)) for r in rows]
-    header = "| " + " | ".join(normalized[0]) + " |"
-    sep = "| " + " | ".join(["---"] * col_count) + " |"
-    body = ["| " + " | ".join(r) + " |" for r in normalized[1:]]
-    return "\n".join([header, sep, *body])
-
-
-def _inline_to_markdown(node: Tag | NavigableString) -> str:
-    if isinstance(node, NavigableString):
-        return str(node)
-    name = (node.name or "").lower()
-    if name in {"script", "style"}:
-        return ""
-    if name == "br":
-        return "\n"
-    if name == "code":
-        text = node.get_text()
-        return f"`{text}`" if text else ""
-    inner = "".join(_inline_to_markdown(child) for child in node.children)
-    if name in {"strong", "b"} and inner.strip():
-        return f"**{inner.strip()}**"
-    if name in {"em", "i"} and inner.strip():
-        return f"*{inner.strip()}*"
-    return inner
-
-
 def html_to_markdown(raw_html: str) -> tuple[str, str | None]:
-    soup = BeautifulSoup(raw_html, "html.parser")
-    for junk in soup.find_all(["script", "style", "nav"]):
-        junk.decompose()
-
-    root = soup.body or soup
-    first_heading: str | None = None
-    blocks: list[str] = []
-
-    def walk(container: Tag) -> None:
-        nonlocal first_heading
-        for child in container.children:
-            if isinstance(child, NavigableString):
-                text = re.sub(r"\s+", " ", str(child)).strip()
-                if text:
-                    blocks.append(text)
-                continue
-            if not isinstance(child, Tag):
-                continue
-            name = (child.name or "").lower()
-            if name in {"h1", "h2", "h3", "h4", "h5", "h6"}:
-                level = int(name[1])
-                title = re.sub(r"\s+", " ", child.get_text(" ", strip=True))
-                if title:
-                    if first_heading is None:
-                        first_heading = title
-                    blocks.append(f"{'#' * level} {title}")
-            elif name == "pre":
-                code_tag = child.find("code")
-                lang = ""
-                if code_tag and code_tag.get("class"):
-                    for cls in code_tag.get("class"):
-                        if cls.startswith("language-"):
-                            lang = cls.removeprefix("language-")
-                            break
-                code_text = (code_tag or child).get_text().strip("\n")
-                if code_text:
-                    blocks.append(f"```{lang}\n{code_text}\n```")
-            elif name == "blockquote":
-                quote_lines = [
-                    line.strip()
-                    for line in child.get_text("\n").splitlines()
-                    if line.strip()
-                ]
-                if quote_lines:
-                    blocks.append("\n".join(f"> {line}" for line in quote_lines))
-            elif name in {"ul", "ol"}:
-                items: list[str] = []
-                for idx, li in enumerate(child.find_all("li", recursive=False), start=1):
-                    text = re.sub(r"\s+", " ", _inline_to_markdown(li)).strip()
-                    if text:
-                        prefix = f"{idx}. " if name == "ol" else "- "
-                        items.append(f"{prefix}{text}")
-                if items:
-                    blocks.append("\n".join(items))
-            elif name == "table":
-                md_table = _table_to_markdown(child)
-                if md_table:
-                    blocks.append(md_table)
-            elif name == "p":
-                text = re.sub(r"\s+", " ", _inline_to_markdown(child)).strip()
-                if text:
-                    blocks.append(text)
-            elif name in {"div", "section", "article", "main", "header", "figure", "aside"}:
-                walk(child)
-            else:
-                text = re.sub(r"\s+", " ", _inline_to_markdown(child)).strip()
-                if text:
-                    blocks.append(text)
-
-    walk(root)
-    markdown = "\n\n".join(blocks).strip()
+    markdown, first_heading, warnings = convert_html_to_markdown(raw_html)
+    if warnings:
+        raise ValueError(f"HTML conversion reported warnings: {warnings}")
     return markdown, first_heading
 
 
@@ -397,6 +297,47 @@ def _extract_markdown_dir(input_dir: Path) -> tuple[str, list[dict]]:
     return input_dir.name, chapters
 
 
+def _copy_markdown_resources(input_dir: Path, destination: Path, chapters: list[dict]) -> None:
+    input_root = input_dir.resolve()
+    roots: set[str] = set()
+    if (input_dir / "figures").is_dir():
+        roots.add("figures")
+    renderer = MarkdownIt("commonmark", {"html": True}).enable("table")
+    for chapter in chapters:
+        soup = BeautifulSoup(renderer.render(chapter["content"]), "html.parser")
+        for tag in soup.find_all(["img", "a"]):
+            value = tag.get("src" if tag.name == "img" else "href")
+            if not value:
+                continue
+            url = urllib.parse.urlsplit(cast(str, value))
+            if url.scheme or url.netloc or not url.path:
+                continue
+            path = Path(urllib.parse.unquote(url.path))
+            if path.suffix.lower() == ".md":
+                continue
+            resolved = (input_root / path).resolve()
+            if path.is_absolute() or not resolved.is_relative_to(input_root):
+                raise ValueError(f"resource path escapes input directory: {value}")
+            if tag.name == "img" and (not resolved.is_file() or resolved.stat().st_size == 0):
+                raise FileNotFoundError(f"missing or empty image: {resolved}")
+            if resolved.is_file():
+                relative = Path(os.path.normpath(path))
+                roots.add(relative.parts[0])
+    for root in sorted(roots):
+        source = input_dir / root
+        if not source.resolve().is_relative_to(input_root):
+            raise ValueError(f"resource root escapes input directory: {source}")
+        if destination.resolve().is_relative_to(source.resolve()):
+            raise ValueError(f"destination is inside resource root: {source}")
+        destination.mkdir(parents=True, exist_ok=True)
+        target = destination / root
+        logger.info("copying markdown resource source=%s destination=%s", source, target)
+        if source.is_dir():
+            shutil.copytree(source, target, dirs_exist_ok=True)
+        else:
+            shutil.copy2(source, target)
+
+
 def split_book(
     input_path: Path,
     slug: str,
@@ -412,12 +353,10 @@ def split_book(
 
     book_dir = out_root / slug
     chapters_dir = book_dir / "chapters"
-    if chapters_dir.exists() and any(chapters_dir.iterdir()):
-        if not overwrite:
-            raise FileExistsError(
-                f"chapters directory already populated: {chapters_dir} (pass --overwrite to rebuild)"
-            )
-        shutil.rmtree(chapters_dir)
+    if chapters_dir.exists() and any(chapters_dir.iterdir()) and not overwrite:
+        raise FileExistsError(
+            f"chapters directory already populated: {chapters_dir} (pass --overwrite to rebuild)"
+        )
 
     source_sha256: str | None = None
     source_format: str
@@ -451,52 +390,84 @@ def split_book(
                 f"unsupported input format suffix={suffix!r}; expected .epub, .pdf, or markdown directory"
             )
 
-        source_dir = book_dir / "source"
-        source_dir.mkdir(parents=True, exist_ok=True)
-        dest_source = source_dir / input_path.name
-        if input_path.resolve() != dest_source.resolve():
-            shutil.copy2(input_path, dest_source)
-
-    chapters_dir.mkdir(parents=True, exist_ok=True)
-    total_words = sum(_word_count(ch["content"]) for ch in raw_chapters)
-    total_chars = sum(len(ch["content"]) for ch in raw_chapters)
-    width = max(2, len(str(len(raw_chapters))))
-
-    manifest_chapters: list[dict] = []
-    for idx, ch in enumerate(raw_chapters, start=1):
-        ch_slug = _slugify(ch["title"], fallback=f"chapter-{idx}")
-        filename = f"{idx:0{width}d}-{ch_slug}.md"
-        out_file = chapters_dir / filename
-        out_file.write_text(ch["content"].rstrip() + "\n", encoding="utf-8")
-        words = _word_count(ch["content"])
-        chars = len(ch["content"])
-        share_pct = round((words / total_words) * 100, 1) if total_words else 0.0
-        entry = {
-            "index": idx,
-            "title": ch["title"],
-            "file": filename,
-            "words": words,
-            "chars": chars,
-            "share_pct": share_pct,
-        }
-        if ch.get("page_range"):
-            entry["page_range"] = ch["page_range"]
-        manifest_chapters.append(entry)
-
-    toc = {
-        "slug": slug,
-        "title": book_title,
-        "source_file": source_name,
-        "source_format": source_format,
-        "source_sha256": source_sha256,
-        "engine": engine_used,
-        "total_chapters": len(manifest_chapters),
-        "total_words": total_words,
-        "total_chars": total_chars,
-        "chapters": manifest_chapters,
-    }
+    book_dir.mkdir(parents=True, exist_ok=True)
     toc_path = book_dir / "toc.json"
-    toc_path.write_text(json.dumps(toc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with tempfile.TemporaryDirectory(prefix=".split-", dir=book_dir) as tmp_dir:
+        staging = Path(tmp_dir)
+        staged_chapters = staging / "chapters"
+        staged_chapters.mkdir()
+        if input_path.is_dir():
+            _copy_markdown_resources(input_path, staged_chapters, raw_chapters)
+
+        total_words = sum(_word_count(ch["content"]) for ch in raw_chapters)
+        total_chars = sum(len(ch["content"]) for ch in raw_chapters)
+        width = max(2, len(str(len(raw_chapters))))
+        manifest_chapters: list[dict] = []
+        for idx, ch in enumerate(raw_chapters, start=1):
+            ch_slug = _slugify(ch["title"], fallback=f"chapter-{idx}")
+            filename = f"{idx:0{width}d}-{ch_slug}.md"
+            (staged_chapters / filename).write_text(ch["content"].rstrip() + "\n", encoding="utf-8")
+            words = _word_count(ch["content"])
+            chars = len(ch["content"])
+            share_pct = round((words / total_words) * 100, 1) if total_words else 0.0
+            entry = {
+                "index": idx,
+                "title": ch["title"],
+                "file": filename,
+                "words": words,
+                "chars": chars,
+                "share_pct": share_pct,
+            }
+            if ch.get("page_range"):
+                entry["page_range"] = ch["page_range"]
+            manifest_chapters.append(entry)
+
+        toc = {
+            "slug": slug,
+            "title": book_title,
+            "source_file": source_name,
+            "source_format": source_format,
+            "source_sha256": source_sha256,
+            "engine": engine_used,
+            "total_chapters": len(manifest_chapters),
+            "total_words": total_words,
+            "total_chars": total_chars,
+            "chapters": manifest_chapters,
+        }
+        staged_toc = staging / "toc.json"
+        staged_toc.write_text(json.dumps(toc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+        source_dir = book_dir / "source"
+        if input_path.is_dir():
+            if not input_path.resolve().is_relative_to(source_dir.resolve()):
+                dest_source = source_dir / input_path.name
+                dest_source.mkdir(parents=True, exist_ok=True)
+                for md_file in input_path.iterdir():
+                    if md_file.is_file() and md_file.suffix.lower() == ".md":
+                        shutil.copy2(md_file, dest_source / md_file.name)
+                _copy_markdown_resources(input_path, dest_source, raw_chapters)
+        else:
+            dest_source = source_dir / input_path.name
+            if input_path.resolve() != dest_source.resolve():
+                source_dir.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(input_path, dest_source)
+
+        old_chapters = staging / "old-chapters"
+        if chapters_dir.exists():
+            chapters_dir.rename(old_chapters)
+        published = False
+        try:
+            staged_chapters.rename(chapters_dir)
+            published = True
+            staged_toc.replace(toc_path)
+        except OSError:
+            logger.exception("split publication failed slug=%s path=%s", slug, input_path)
+            if published:
+                shutil.rmtree(chapters_dir)
+            if old_chapters.exists():
+                old_chapters.rename(chapters_dir)
+            raise
+
     logger.info(
         "split complete slug=%s format=%s engine=%s chapters=%d words=%d toc=%s",
         slug,

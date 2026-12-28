@@ -1,0 +1,5 @@
+beautifulsoup4==4.14.3
+ebooklib==0.20
+pypdf==6.9.2
+html-to-markdown==4.2.0
+markdown-it-py==4.4.0

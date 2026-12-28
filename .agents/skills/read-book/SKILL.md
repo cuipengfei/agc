@@ -40,8 +40,9 @@ disable-model-invocation: true
 
 ## 阶段 0：切章与验货砍页（Triage）
 
-1. **执行切章**：运行 `python3 .agents/skills/read-book/scripts/split_book.py <input-path> --slug <book-slug>`（PDF 引擎与覆盖选项见 `--help`）。
+1. **执行切章**：网页书先统一抓取：`uv run --with-requirements .agents/skills/read-book/requirements.txt python3 .agents/skills/read-book/scripts/fetch_web_book.py <manifest-or-urls> --out <source-md-dir>`，可选 `--content-selector`、可重复的 `--exclude-selector` 和 `--use-cache`。抓取会保存原始 HTML 快照与本地配图，并自动运行强校验；缺失正文、SVG、本地资源损坏或格式不匹配均会使命令失败。然后运行 `uv run --with-requirements .agents/skills/read-book/requirements.txt python3 .agents/skills/read-book/scripts/split_book.py <input-path> --slug <book-slug>`（PDF 引擎与覆盖选项见 `--help`）。
    - **完成条件**：脚本返回码 0，输出 `toc.json` 且 `local/reading/<slug>/chapters/` 存在全部章节文件。
+   - **网页抓书完整性校验**：输入目录由网页抓取生成（每篇含 `- **Source**: https://...`）时，执行切章前必须先跑 `uv run --with-requirements .agents/skills/read-book/requirements.txt python3 .agents/skills/read-book/scripts/verify_web_scrape.py <source-md-dir>`。校验优先使用 `../html/<stem>.html` 快照，支持 `--html-dir` 和 `--live`；抓取时使用的内容与排除选择器也必须传给独立校验。确认退出码为 0，且无缺失正文块或 SVG、无效本地图片路径、图片数不一致或格式退化后，才进切章与验货。
 2. **收集筛选标尺（ruler）**：若用户调用时未提供，用一条简短消息问齐 3 项——已熟领域、读这本书想解决的具体问题、愿意投入的时间预算。已提供则直接跳过。
 3. **逐章验货（不只看标题）**：读取 `toc.json` 获取准确篇幅占比（`share_pct`），并逐章抽读小节标题与正文中段，按 [`references/formats.md`](references/formats.md) 生成：
    - `reading/<slug>/map.md`（只放验货表与源文件指纹，不写剧透正文摘要）；

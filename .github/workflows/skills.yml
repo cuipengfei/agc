@@ -36,3 +36,5 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Release tracker
         run: uv run --with-requirements .agents/skills/info-tracker/requirements.txt python -m unittest discover -s tests -p 'test_info_tracker*.py' -v
+      - name: Read-book scripts
+        run: uv run --with-requirements .agents/skills/read-book/requirements.txt python -m unittest discover -s .agents/skills/read-book/tests -v

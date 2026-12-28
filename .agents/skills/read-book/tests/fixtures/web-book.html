@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><title>HEAD_ONLY_TITLE</title><style>.unused { color: red; }</style></head>
+<body><nav>OUTSIDE_NAVIGATION</nav><main>
+<h1>Offline Book</h1>
+<p>The chapter preserves <em>important emphasis</em> and every word in the middle of a paragraph.</p>
+<aside>This bare aside is necessary.</aside>
+<div>Mixed <span>inline text</span> and its tail.</div>
+<ol><li>Parent item<ol><li>Nested item</li></ol></li></ol>
+<table><tr><th>Name</th><th>Value</th></tr><tr><td>pipe | value</td><td>42</td></tr></table>
+<details open><summary>Prompt</summary><blockquote><p>Run this:</p><pre><code class="language-json">{"ok": true}</code></pre></blockquote></details>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="200" height="100" onclick="bad()"><title>Architecture diagram</title><script>bad()</script><rect x="1" y="1" width="198" height="98" fill="white"/><image href="image.png" x="5" y="5" width="20" height="20"/></svg><figcaption>Diagram caption.</figcaption></figure>
+<p><img src="image.png" alt="First image"><img src="image.png" alt="Repeated image"></p>
+<div class="appendix">Appendix material must not disappear.</div>
+</main><footer>OUTSIDE_FOOTER</footer></body></html>
