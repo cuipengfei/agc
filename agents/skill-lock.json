@@ -42,6 +42,17 @@
       "sourceUrl": "https://github.com/tt-a1i/archify.git",
       "updatedAt": "2026-12-27T16:14:25.872Z"
     },
+    "archify-pr": {
+      "commit": "4bf3d33a43a7f95e8c0af6c6194eafda4fcc8c87",
+      "installedAt": "2026-12-28T07:25:34.818Z",
+      "pluginName": "archify",
+      "skillFolderHash": "c61ed953709d7a2ee4334925cba581f20d243eb7",
+      "skillPath": "archify-pr/SKILL.md",
+      "source": "tt-a1i/archify",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/tt-a1i/archify.git",
+      "updatedAt": "2026-12-28T07:25:34.818Z"
+    },
     "architect": {
       "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
       "installedAt": "2026-10-04T15:35:43.277Z",
@@ -159,16 +170,6 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/humanlayer/skills.git",
       "updatedAt": "2026-09-05T12:18:45.962Z"
-    },
-    "chief-of-staff": {
-      "commit": "d65391149dbb5fe76478e76fa8d5122b2aa5a70e",
-      "installedAt": "2026-11-23T16:37:12.733Z",
-      "skillFolderHash": "8fc1744b18b8c241fc6ec6f633d9c701e9be58cf",
-      "skillPath": "skills/in-progress/chief-of-staff/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-11-24T16:01:48.480Z"
     },
     "code-review": {
       "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
@@ -1281,16 +1282,6 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-12-21T09:54:53.581Z"
-    },
-    "setup-pre-commit": {
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
-      "installedAt": "2026-11-23T16:37:12.732Z",
-      "skillFolderHash": "5b63f9f665bacc9be04cae51982e9ef1469d6699",
-      "skillPath": "skills/misc/setup-pre-commit/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-11-23T16:37:12.732Z"
     },
     "setup-pstack": {
       "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
