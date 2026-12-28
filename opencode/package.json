@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@opencode-ai/plugin": "1.19.6"
+  },
+  "trustedDependencies": [
+    "@ast-grep/cli",
+    "@code-yeongyu/comment-checker",
+    "oh-my-opencode"
+  ]
+}

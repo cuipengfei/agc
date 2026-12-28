@@ -17,6 +17,8 @@
 | --- | --- |
 | `codex/` | `~/.codex/` |
 | `opencode/` | `~/.config/opencode/` |
+| `uv-bun/bin/` | `~/.local/bin/` 中清单列出的入口及测试 |
+| `uv-bun/lib/` | `~/.local/lib/uv-bun/` 和 `~/.local/lib/uv-bun-tests/` 中的顶级 `*.js` 和 `*.test.ts`（分别对应源码与测试） |
 | `open-code-review/config.json`（受保护，同步时脱敏） | `~/.opencodereview/config.json` |
 | `omo/` | `~/.omo/` |
 | `omp/` | `~/.omp/` |
@@ -29,6 +31,12 @@
 仓库保存来源文件的副本，不使用 symlink。同步是单向的：来源 -> 仓库。要改配置就在来源处改，再 pull 进仓库并提交，仓库只作版本化备份与变更历史。实际同步范围由 `manifest.json` 控制。
 
 Herdr 同步主配置 `config.toml`（protected）和 `sys-status.ts` 状态脚本。
+
+恢复 OpenCode 时，只复制清单列出的文件，保留 `opencode/` 下的相对路径，放入 `~/.config/opencode/`。在该目录用 Bun 按 `bun.lock` 安装 `package.json` 声明的依赖；Herdr、Orca、TUIOS 和 Graphify 集成按需安装对应工具。
+
+恢复共享技能时，先在 `~/.agents/skills/` 安装 `hughyau/qiushi-skill`。按 `agents/skill-lock.json` 中该来源的技能名，在 `~/.config/opencode/skills/` 和 `~/.omo/agent/skills/` 分别链接到共享目录下的同名子目录。Graphify 用 `graphify install --platform agents` 和 `graphify install --platform opencode` 安装；仅将 OMO 的 `skills/graphify` 链接到 `~/.agents/skills/graphify`，保留 OpenCode 专用版本。
+
+恢复 uv-bun 时，把 `uv-bun/bin/` 中的文件放入 `~/.local/bin/`，把 `uv-bun/lib/` 下的两个目录放入 `~/.local/lib/`，保持 `bin/` 和 `lib/` 的相对位置。执行 `chmod +x ~/.local/bin/uv-bun`，并确认 `~/.local/bin` 和 Bun 都在 `PATH` 中。脚本面向 Linux/WSL，执行升级还需要 `flock`。
 
 ## VS Code Web 目录命令
 

@@ -1,0 +1,67 @@
+#!/usr/bin/env bun
+// Local WSL update report (--check) and executor (--up).
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { available, paint, run } from "../lib/uv-bun/runtime.js";
+import { printSummary } from "../lib/uv-bun/summary.js";
+import { aptPackages, globalPackages, miseTools, uvTools } from "../lib/uv-bun/packages.js";
+import { selfUpdate } from "../lib/uv-bun/self-update.js";
+import { tern } from "../lib/uv-bun/tern.js";
+import { goServices } from "../lib/uv-bun/go-services.js";
+import { projects, skills, tokscale } from "../lib/uv-bun/projects.js";
+import { codexPlugins, herdrPlugins, ompPlugins } from "../lib/uv-bun/plugins.js";
+import { opencodePlugins } from "../lib/uv-bun/opencode.js";
+import { omoPackages } from "../lib/uv-bun/omo.js";
+
+const mode = process.argv[2];
+if (!mode || ["-h", "--help"].includes(mode)) {
+  console.log("usage: uv-bun --check | --up | --tern-check | --tern-up | --gemini-check | --gemini-up");
+  console.log("  --check      read-only, print what is available + upgrade commands (linux tools/services + windows/WSL pairing client)");
+  console.log("  --up         check and actually upgrade everything, no confirmation (linux tools/services + windows/WSL pairing client)");
+  console.log("  --tern-check check only Tern against the latest official stable release");
+  console.log("  --tern-up    upgrade only Tern via signed release + daemon hot-switch, no confirmation");
+  console.log("  --gemini-check check only gemini-web2api-go and AIStudio2API (linux services + windows pairing client) against the latest GitHub release");
+  console.log("  --gemini-up    upgrade only gemini-web2api-go and AIStudio2API (linux services + windows pairing client), no confirmation");
+  process.exit(0);
+}
+if (!["--check", "--up", "--tern-check", "--tern-up", "--gemini-check", "--gemini-up"].includes(mode)) {
+  console.error(`uv-bun: unknown argument ${JSON.stringify(process.argv.slice(2))} (want --check, --up, --tern-check, --tern-up, --gemini-check or --gemini-up)`);
+  process.exit(2);
+}
+
+const upgrading = mode === "--up" || mode === "--tern-up" || mode === "--gemini-up";
+if (upgrading && process.env.UV_BUN_LOCKED !== "1") {
+  const result = spawnSync("flock", ["-n", "-E", "200", "/tmp/uv-bun.lock", process.execPath, fileURLToPath(import.meta.url), mode], {
+    env: { ...process.env, UV_BUN_LOCKED: "1" },
+    stdio: "inherit",
+  });
+  if (result.status === 200) console.error("uv-bun: another --up instance is running (rc=200)");
+  process.exit(result.status ?? 1);
+}
+
+if (mode.startsWith("--tern-")) {
+  tern(upgrading);
+} else if (mode.startsWith("--gemini-")) {
+  goServices(upgrading);
+} else {
+  if (available("figlet")) {
+    const title = run("figlet", ["uv-bun"]);
+    if (title.code === 0) console.log(paint(title.output, 96));
+  }
+  await globalPackages(upgrading);
+  uvTools(upgrading);
+  miseTools(upgrading);
+  selfUpdate(upgrading);
+  tern(upgrading);
+  aptPackages(upgrading);
+  projects(upgrading);
+  tokscale(upgrading);
+  skills(upgrading);
+  codexPlugins(upgrading);
+  ompPlugins(upgrading);
+  herdrPlugins(upgrading);
+  opencodePlugins(upgrading);
+  omoPackages(upgrading);
+}
+printSummary(mode, upgrading);
+console.log(`\n${paint(process.exitCode ? `== completed with errors (${mode.slice(2)}) ==` : `== done (${mode.slice(2)}) ==`, process.exitCode ? 91 : 92)}`);
