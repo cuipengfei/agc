@@ -10,7 +10,7 @@
 
 - `postgres`：根 `4.3.0` vs `packages/runtime/package.json` & `packages/cluster/package.json` 仍为 `3.4.7`
 - `ioredis`：根 `6.2.0` vs `packages/runtime` & `packages/cluster` 仍为 `5.8.2`
-- `@opencode-ai/models`：根 `0.0.168` vs `packages/core` 仍为 `0.0.166`
+- `@opencode-ai/models`：根 `0.0.168` vs `packages/runtime` 仍为 `0.0.166`
 
 `bun run typecheck` 暴露 2 处 `TS2345` 错误（`tests/postgres-usage-store.test.ts:146` 与 `tests/token-usage-postgres-queries.test.ts:159`）：根包导入的 `postgres@4.3.0` `Sql<{}>` 传给期待 `postgres@3.4.7` `Sql` 的 `packages/cluster` 函数时因 `ParsedOptions` 新增字段（`onnotice`/`onparameter`/`onclose`）报错。
 
@@ -20,7 +20,7 @@
 
 将根仓与 `packages/core`、`packages/cluster`、`packages/runtime`、`desktop` 共享的 17 个依赖统一移入根 `package.json` 的 `workspaces.catalog`（使用 `{ "packages": ["packages/*", "desktop", "website"], "catalog": { ... } }` 对象形式），各子包与根仓引用均改为 `"catalog:"`。
 
-收口清单（17 项）：`@opencode-ai/models`、`@types/bun`、`@types/node`、`consola`、`ioredis`、`postgres`、`zod`、`@eslint/js`、`@typescript-eslint/eslint-plugin`、`@typescript-eslint/parser`、`eslint`、`eslint-config-prettier`、`eslint-plugin-prettier`、`prettier`、`tsx`、`typescript`、`typescript-eslint`。
+收口清单（17 项）：`@eslint/js`、`@opencode-ai/models`、`@types/bun`、`consola`、`eslint`、`eslint-config-flat-gitignore`、`eslint-config-prettier`、`eslint-plugin-prettier`、`eslint-plugin-unused-imports`、`globals`、`happy-dom`、`ioredis`、`postgres`、`prettier`、`typescript`、`typescript-eslint`、`zod`。
 
 验证行为：
 

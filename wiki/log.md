@@ -5173,3 +5173,9 @@
 - Raw: raw/ai-coding-agents/2026-12-28-gpt-6-sol-reputation-follow-up.md
 - Updated: wiki/ai-coding-agents/frontier-coding-models-2026-12-comparison.md
 - 要点：并列 Cubic 新快照与既有基线，补 MarginLab 同设置对照、CodeRabbit 审查结果及 Codex 高档仍可能零工具提前结束的用户复现；标记 GPT-5.6 Sol 订阅端旧建议已过时，区分账户额度读数和实际扣费。
+
+## [2026-12-28] ingest | Bun workspaces.catalog 工作区统一与长耗时 pre-push SSH 断连（补充 ioredis v6 传递依赖与 isolated linker 假绿）
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-28-ioredis-v6-redis-parser-ci-failure-and-bun-isolated-linker.md（另原地更正 raw/agent-tooling/2026-12-28-bun-workspaces-catalog-postgres-v4-and-ssh-keepalive.md 两处已核实抄录错误：`@opencode-ai/models@0.0.166` 归属子包由 `packages/core` 更正为 `packages/runtime`；17 项 catalog 清单按根 package.json 逐项更正，删去误录的 `@types/node`、`@typescript-eslint/eslint-plugin`、`@typescript-eslint/parser`、`tsx`）
+- Updated: wiki/agent-tooling/bun-workspaces-catalog-and-prepush-ssh.md; wiki/index.md
+- 要点：`c671b616` 收口升级 `ioredis@6.2.0` 移除传递依赖 `redis-parser`（改内置 `./resp/decoder`），`packages/cluster/tests/redis-rate-limit-store.test.ts` 经 `createRequire` 借用该包致干净 CI 加载报 `Cannot find package 'redis-parser'`（runs `52275465767`、`52275465718`）；本地 `check:all` 全绿系 `node_modules/.bun` 旧软链残留遮蔽的假绿；`bunfig.toml` `linker = "isolated"` 下补 `devDependencies` 不解决 `.bun/ioredis@6.2.0` 基准路径解析，最终以内联 `createRespCommandParser`（18–80 行）+ 4 组边界测试（508–581 行）去依赖修复（`65e2f78e`，`+145/-27`），`pre-push` `check:all` 6,887 pass / 47 skip / 0 fail（224.42s）后 4 个 GitHub Actions workflow 全部转绿。
