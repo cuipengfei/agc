@@ -196,9 +196,16 @@
     "max_lines": 200,
   },
   "plugins": [
-    "oh-my-openagent@5.1.108",
+    "oh-my-openagent",
     "@tarquinen/opencode-dcp",
-    "@plannotator/opencode"
+    "@plannotator/opencode",
+    {
+      "package": "github:tanc/opencode-advisor",
+      "options": {
+        "enabled": true,
+        "model": "sensenova/deepseek-flash#high"
+      }
+    }
   ],
   "providers": {
     "copilot-api": {
@@ -914,50 +921,6 @@
     },
     "sensenova": {
       "models": {
-        "deepseek-v4.1-flash": {
-          "name": "DeepSeek V4.1 Flash",
-          "limit": {
-            "context": 1048576,
-            "output": 65536
-          },
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ],
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "medium",
-                "high"
-              ]
-            }
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            },
-            {
-              "id": "high",
-              "settings": {
-                "reasoningEffort": "high"
-              }
-            }
-          ]
-        },
         "glm-5.3": {
           "name": "GLM-5.3",
           "limit": {
@@ -1005,6 +968,185 @@
         "sensenova-6.8-flash": {
           "name": "SenseNova 6.8 Flash",
           "limit": {
+            "context": 1048576,
+            "output": 131072
+          },
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          },
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
+            },
+            {
+              "id": "medium",
+              "settings": {
+                "reasoningEffort": "medium"
+              }
+            },
+            {
+              "id": "high",
+              "settings": {
+                "reasoningEffort": "high"
+              }
+            }
+          ]
+        },
+        "deepseek-flash": {
+          "name": "DeepSeek V4.1 Flash",
+          "limit": {
+            "context": 1048576,
+            "output": 393216
+          },
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          },
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
+            },
+            {
+              "id": "medium",
+              "settings": {
+                "reasoningEffort": "medium"
+              }
+            },
+            {
+              "id": "high",
+              "settings": {
+                "reasoningEffort": "high"
+              }
+            }
+          ]
+        },
+        "kimi-k3": {
+          "name": "Kimi K3",
+          "limit": {
+            "context": 1048576,
+            "output": 131072
+          },
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          },
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
+            },
+            {
+              "id": "medium",
+              "settings": {
+                "reasoningEffort": "medium"
+              }
+            },
+            {
+              "id": "high",
+              "settings": {
+                "reasoningEffort": "high"
+              }
+            }
+          ]
+        },
+        "sensenova-6.9-flash": {
+          "name": "SenseNova 6.9 Flash",
+          "limit": {
+            "context": 1048576,
+            "output": 393216
+          },
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          },
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
+            },
+            {
+              "id": "medium",
+              "settings": {
+                "reasoningEffort": "medium"
+              }
+            },
+            {
+              "id": "high",
+              "settings": {
+                "reasoningEffort": "high"
+              }
+            }
+          ]
+        },
+        "sensenova-6.8-flash-lite": {
+          "name": "SenseNova 6.8 Flash Lite",
+          "limit": {
             "context": 262144,
             "output": 65536
           },
@@ -1047,49 +1189,20 @@
             }
           ]
         },
+        "deepseek-v4-pro": {
+          "disabled": true
+        },
+        "glm-5.2": {
+          "disabled": true
+        },
+        "deepseek-v4-flash": {
+          "disabled": true
+        },
+        "deepseek-v4.1-flash": {
+          "disabled": true
+        },
         "sensenova-u1.5-lite": {
-          "name": "SenseNova U1.5 Lite",
-          "limit": {
-            "context": 262144,
-            "output": 65536
-          },
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ],
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "medium",
-                "high"
-              ]
-            }
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            },
-            {
-              "id": "high",
-              "settings": {
-                "reasoningEffort": "high"
-              }
-            }
-          ]
+          "disabled": true
         }
       }
     },

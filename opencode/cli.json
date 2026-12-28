@@ -3,7 +3,7 @@
     "name": "tokyonight"
   },
   "plugins": [
-    "oh-my-openagent@5.1.108",
+    "oh-my-openagent",
     "./herdr-opencode"
   ],
   "scroll": {

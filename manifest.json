@@ -57,6 +57,18 @@
       "protected": true
     },
     {
+      "name": "opencode-package",
+      "source": "~/.config/opencode/package.json",
+      "repo": "opencode/package.json",
+      "protected": true
+    },
+    {
+      "name": "opencode-bun-lock",
+      "source": "~/.config/opencode/bun.lock",
+      "repo": "opencode/bun.lock",
+      "protected": true
+    },
+    {
       "name": "opencode-plugin",
       "source": "~/.config/opencode/plugin",
       "repo": "opencode/plugin",
@@ -70,15 +82,63 @@
       "protected": false
     },
     {
-      "name": "opencode-plugin-rtk",
-      "source": "~/.config/opencode/plugins/rtk.ts",
-      "repo": "opencode/plugins/rtk.ts",
+      "name": "opencode-herdr-tui",
+      "source": "~/.config/opencode/herdr-opencode/tui.js",
+      "repo": "opencode/herdr-opencode/tui.js",
       "protected": false
     },
     {
-      "name": "opencode-plugin-win-ntf-notify",
-      "source": "~/.config/opencode/plugins/win-ntf-notify.ts",
-      "repo": "opencode/plugins/win-ntf-notify.ts",
+      "name": "opencode-herdr-tui-session",
+      "source": "~/.config/opencode/herdr-tui-session.js",
+      "repo": "opencode/herdr-tui-session.js",
+      "protected": false
+    },
+    {
+      "name": "opencode-plugin-graphify",
+      "source": "~/.config/opencode/plugins/graphify.js",
+      "repo": "opencode/plugins/graphify.js",
+      "protected": false
+    },
+    {
+      "name": "opencode-plugin-orca-opencode-status",
+      "source": "~/.config/opencode/plugins/orca-opencode-status.js",
+      "repo": "opencode/plugins/orca-opencode-status.js",
+      "protected": false
+    },
+    {
+      "name": "opencode-plugin-orca-opencode-status-tui",
+      "source": "~/.config/opencode/plugins/orca-opencode-status-tui/tui.js",
+      "repo": "opencode/plugins/orca-opencode-status-tui/tui.js",
+      "protected": false
+    },
+    {
+      "name": "opencode-plugin-tuios-agent-state",
+      "source": "~/.config/opencode/plugins/tuios-agent-state.js",
+      "repo": "opencode/plugins/tuios-agent-state.js",
+      "protected": false
+    },
+    {
+      "name": "opencode-plugin-tuios-agent-state-index",
+      "source": "~/.config/opencode/plugins/tuios-agent-state/index.js",
+      "repo": "opencode/plugins/tuios-agent-state/index.js",
+      "protected": false
+    },
+    {
+      "name": "opencode-plugin-tuios-agent-state-tui",
+      "source": "~/.config/opencode/plugins/tuios-agent-state/tui.js",
+      "repo": "opencode/plugins/tuios-agent-state/tui.js",
+      "protected": false
+    },
+    {
+      "name": "opencode-watchdog",
+      "source": "~/.config/opencode/WATCHDOG.md",
+      "repo": "opencode/WATCHDOG.md",
+      "protected": false
+    },
+    {
+      "name": "opencode-watchdog-config",
+      "source": "~/.config/opencode/WATCHDOG.yml",
+      "repo": "opencode/WATCHDOG.yml",
       "protected": false
     },
     {
@@ -98,7 +158,13 @@
       "source": "~/.omo/agent/extensions",
       "repo": "omo/agent/extensions",
       "protected": false,
-      "directory": true
+      "directory": true,
+      "exclude": [
+        "diff.js",
+        "files.js",
+        "prompt-url-widget.js",
+        "tps.js"
+      ]
     },
     {
       "name": "omo-agent-npm",
@@ -117,6 +183,18 @@
       "source": "~/.omo/agent/mcp.json",
       "repo": "omo/agent/mcp.json",
       "protected": true
+    },
+    {
+      "name": "pi-agent-modes",
+      "source": "~/.pi/agent/modes.json",
+      "repo": "pi/agent/modes.json",
+      "protected": false
+    },
+    {
+      "name": "pi-agent-advisor-prompt",
+      "source": "~/.pi/agent/system-prompts/advisor.md",
+      "repo": "pi/agent/system-prompts/advisor.md",
+      "protected": false
     },
     {
       "name": "omp-config",
@@ -318,6 +396,44 @@
       "protected": true,
       "directory": true,
       "include": ["*/uv-receipt.toml"]
+    },
+    {
+      "name": "uv-bun",
+      "source": "~/.local/bin/uv-bun",
+      "repo": "uv-bun/bin/uv-bun",
+      "protected": false
+    },
+    {
+      "name": "uv-bun-test",
+      "source": "~/.local/bin/uv-bun.test.js",
+      "repo": "uv-bun/bin/uv-bun.test.js",
+      "protected": false
+    },
+    {
+      "name": "uv-bun-regression-test",
+      "source": "~/.local/bin/uv-bun-regression.test.js",
+      "repo": "uv-bun/bin/uv-bun-regression.test.js",
+      "protected": false
+    },
+    {
+      "name": "uv-bun-lib",
+      "source": "~/.local/lib/uv-bun",
+      "repo": "uv-bun/lib/uv-bun",
+      "protected": false,
+      "directory": true,
+      "include": [
+        "*.js"
+      ]
+    },
+    {
+      "name": "uv-bun-lib-tests",
+      "source": "~/.local/lib/uv-bun-tests",
+      "repo": "uv-bun/lib/uv-bun-tests",
+      "protected": false,
+      "directory": true,
+      "include": [
+        "*.test.ts"
+      ]
     },
     {
       "name": "plannotator-config",

@@ -1,0 +1,9 @@
+{
+  "modes": {
+    "advisor": {
+      "provider": "sensenova",
+      "modelId": "deepseek-flash",
+      "thinkingLevel": "high"
+    }
+  }
+}
