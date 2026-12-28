@@ -8,6 +8,12 @@
 
 ## Ch 06–08: TDD 反馈环、抽象距离与应对助手不可靠 (2026-12-28)
 
-- **澄清盲区**：MDD 是以元模型（形式语法 schema）+ 确定性代码生成器为核心的旧范式（含外部/图形 DSL，语言工作台如 MPS/Xtext 专做造 DSL 底座），因工具与维护成本高仅在嵌入式等稳定领域存活；`pass@1` 为单次生成直接跑通测试的概率；CSP（Content-Security-Policy）是浏览器资源白名单 HTTP 响应头；D&D 高 INT 低 WIS（番茄段子）指 LLM 读过海量文本（含公开事故复盘）却缺乏当前仓库私有上下文与现场情境判断；`touch the hot stove` 源自德语 *heiße Herdplatte* / *gebranntes Kind* 与马克·吐温热炉盖典故，意在吃亏练出手感而非因噎废食。
-- **核心争论与查证**：外部研究支持 06 篇「单元测试反馈比小时级评审/易过时文档更快更准」的限定前提，但 06 篇把人按在每步红绿中间与用户「极左 + 极右」主张存在张力；针对 AI 测试有效性，补充了测试预言（Test Oracle）、Meta ACH 定向变异测试，以及 PBT、蜕变测试、差分测试与 Contract/Stateful PBT 工具箱（详见 `takeaways.md`）；用户确认测试与变异测试主要管行为正确性，拦不住坏模式与高耦合架构。
+- **澄清盲区**：MDD 是以元模型（形式语法 schema）+ 确定性代码生成器为核心的旧范式（含外部/图形 DSL，语言工作台如 MPS/Xtext 专做造 DSL 底座），因工具与维护成本高仅在嵌入式等稳定领域存活；`pass@1` 为单次生成直接跑通测试的概率；CSP（Content-Security-Policy）是浏览器资源白名单 HTTP 响应头；D&D 高 INT 低 WIS（番茄段子）指 LLM 读过海量文本（含公开事故复盘）却缺乏当前仓库私有上下文与现场情境判断；`touch the hot stove` 在英语中有马克·吐温热炉盖典故，德语也有近似的 *heiße Herdplatte* / *gebranntes Kind* 意象，意在吃亏练出手感而非因噎废食。
+- **核心争论与查证**：外部研究支持 06 篇「单元测试反馈比小时级评审/易过时文档更快更准」的限定前提，但 06 篇把人按在每步红绿中间与用户「极左 + 极右」主张存在张力；针对 AI 测试有效性，补充了测试结果参照物／测试预言（Test Oracle）、Meta ACH 定向变异测试，以及 PBT、蜕变测试、差分测试与 Contract/Stateful PBT 工具箱（详见 `takeaways.md`）；用户确认测试与变异测试主要管行为正确性，拦不住坏模式与高耦合架构。
 - **带去下一章的未决问题**：在不逐行读中间代码的前提下，极右端行为测试（含变异测试）挡不住 AI 悄悄引入并复制扩散的坏架构模式，需要怎样的自动化静态结构 `guardrail` 把架构与设计约束也搬进快速反馈环？
+
+## Ch 09–11: 遗留仓上手、早期迁移代理与多文件编辑 (2026-12-28)
+
+- **澄清盲区与查证**：2024-08 跨仓提问缺口指多仓微服务/插件体系下 IDE 工具仅见单仓、难以跨仓定位工单对应仓库；Ch 10 公开 Gist 实证 Birgitta 使用 `pyautogen`（非裸调 HTTP）配 `gpt-4`，未挂载 AutoGen 0.2 的可选 `TransformMessages` 截断能力，且 `modify_code` 采用脆弱行号硬切片；核实了 Function Calling（2023-06-13）、Anthropic Tool Use GA（2024-05-30）、Copilot Edits（2024-10-29）、Windsurf/Cursor Agent（2024-11）、Copilot Agent Mode（2025-02-06）、Claude Code（2025-02-24）、Codex CLI（2025-04-16）、Codex 云端（2025-05-16）、OpenCode（2025-05-14）、OMO（2025-12-04）与 OMP（2026-01-02，分叉自 pi-mono）的一手发布时间线。
+- **核心争论**：SWE-Bench Pro（前沿模型从 Verified >70% 掉至 ~23%）提示万能解题器仍受限于复杂仓库与反馈质量；用户提出两大边界修正——① 环境卡点只在「真值不可达」时才成立（可达 `.m2/settings.xml` 与私仓/JAR 可由终端 agent 自查）；② 人负责圈定边界，确定性工具与验证脚手架也可让 AI 自己搭建，但业务真值（Test Oracle）与规则底线须由人把守，防止 AI 放松规则骗过检查。此外辨析了 Ch 11「先聊方案再选文件」属低抽象层的 Plan-then-Execute，而非高抽象层 Spec-Driven。
+- **带去下一章的未决问题**：工具动作空间（magic/sloppy/hashline/AST/LSP）、格式 linter 与多层行为测试已能拦住语法、风格和部分行为回归，且可让 AI 协助搭建；但面对「行为测试全绿、格式合规、却悄悄破坏架构边界或复制坏模式」的改动，需要怎样的自动化静态结构 `guardrail` 与架构审查机制？
