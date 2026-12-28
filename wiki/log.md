@@ -5139,3 +5139,17 @@
 - Created: wiki/omp/release-19-8-15.md; wiki/omp-config/release-config-changes-19-8-15.md
 - Updated: wiki/omp-slash-commands/builtin-slash-commands.md; wiki/index.md
 - 要点：汇总 v19.8.15（原生音视频输入与 :transcript、/reload 扩展热重载、工具定义变更保活 prompt cache、/btw 与 aside 只读检索与 btw.ternActions、--untrusted-project、多路缓存/Antigravity/并发 bash/Browser/Tern/Computer Use 修复）及 19.8.14→19.8.15 本机配置增量（727→728 键、5 项消费方源码路径、omp-configs 同步与 24 测试通过）；核查并记录 /extended-context 与 extendedContext 双档窗口及会话覆盖机制，标 builtin-slash-commands.md 旧「写持久设置」为 Outdated，标注 v19.8.15 release note 中 steeringTarget 默认方向与源码 default: "steer" 分歧为 Disputed。
+
+## [2026-12-28] ingest | Blood 与 Rattle：AI 时代新系统语言一手核查与既有 Blood 传闻纠偏
+- Disposition: New; Update
+- Raw: raw/software-factory/2026-12-28-blood-lang-open-source-docs-security-and-benchmarks.md; raw/software-factory/2026-12-28-anthropic-rattle-release-architecture-and-threat-model.md
+- Created: wiki/software-factory/blood-and-rattle-agent-era-systems-languages.md
+- Updated: wiki/software-factory/agent-native-languages-and-human-code-schism.md; wiki/opencode/opencode-v2-migration.md; wiki/index.md
+- 要点：整理 Anomaly Blood（v0.0.25、17.8k stars、5,288 commits，0.2s 增量检查、needs/provide、std.Tape 与 verify、std.Unsafe 与 2026-12-27 7 条 GHSA、BVR-41/CSV/Sulat bbtree 与 bjq 复测、Blood Hex 4.0.0-beta.8/9 公测）与 Anthropic Rattle（33.9k stars、单提交 3237c14 研究预览、MIR+AnTT 自举 O3 后端、zlib 预热 1.5x/冷态 4 KB 慢 3x–5x、4–6h 首次构建、7 层 TCB 及 #221 审计）一手资料；为 agent-native-languages-and-human-code-schism.md 补两处 Blood Outdated 标注（保留 2026-12-14 历史口径），并为 opencode-v2-migration.md 补 See Also 交叉链接。
+
+## [2026-12-28] ingest | 效应系统三类谱系与直接风格在 JVM/TS 生态的逃逸边界
+- Disposition: New; Disputed
+- Raw: raw/programming-languages/2026-12-28-effect-systems-jvm-ts-specs-and-escape-boundaries.md
+- Created: wiki/programming-languages/effect-systems-taxonomy-and-jvm-ts-boundaries.md
+- Updated: wiki/index.md
+- 要点：梳理单子蓝图、直接风格能力加单次退出与可恢复代数效应三类谱系及与受检异常/响应式编程边界；锚定 KEEP-0367 与 Kotlin 2.4.0 稳定范围（标注博客 2026-06-03 与文档 2026-07-14 双发布日期为 Disputed）、Arrow Raise 短路与运行时防逃逸（RaiseCancellationException、arrow.core.raise.catch；1.2.3 返回闭包检查经 #3391 与 4bd8694146be 于 1.2.4 回退，2.x Fold.kt 仅保留 RaiseLeakedException 与 raisedOrRethrow）、JDK 25 JEP 506 ScopedValue（不进签名、16 项缓存、不跨传统线程池继承）、JDK 27/28 JEP 533/543 StructuredTaskScope（受检 ExecutionException、Joiner.timeout、不可中断阻塞卡死 close()）及 Scala 3 experimental.captureChecking 静态捕获参照；显式记录未做本机编译、字节码与 JMH 实测缺口。

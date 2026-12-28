@@ -626,7 +626,7 @@ AI software factory 的概念判据、部署形态、真工厂短名单、机械
 | [Phodal 的 Loop 软件工厂](software-factory/phodal-loop-software-factory.md) | Coding Agent 通用化后的瓶颈迁移；Loop 与软件工厂定义；Managed Agent；任务、职责、项目三种上下文；Spec 生产订单；验证、指标与自治闭环；观点文章边界 | 2026-12-03 |
 | [软件工厂应该低产出：Goedecke 的判断力优先论](software-factory/low-output-volume-software-factory.md) | 反对“工厂必喷代码”的默认框架：100x/1000x PR 焦虑、一次性迁移波峰、高价值改动约两千行、好产品瓶颈在品味与判断力；理想形态内部多写、对外一天一个小而对的 PR；2026-12-12 补 Ryo Lu 访谈（软件工厂 vs 文艺复兴）与《敏捷这次真的死了》（Value-Loop-Trust、Impatient Programming）二手观点对照；2026-12-20 补 Poteto Pyramid 专文交叉链接 | 2026-12-20 |
 | [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](software-factory/software-factory-slop-and-verification-limits.md) | 综合 Dex Horthy（Slop Code Bench 16.3%、12 条实践、Anti-Slop Manifesto）、Armin & Mario（Lean 形式化验证局限、跨模型对抗审查、回路里的人）与 Steve Yegge（Wyvern 日产 50–100 功能、Trash Mountain、over-fencing、每两月重建）；2026-12-19 补 RPI→QRSPI 演化、状态机控制流、KV Cache 10x 惩罚与 Hooks 扩展性、Uber 70% 杂活/AutoCover/6x 账单、CodeScene 9.5 vs 5.15（厂商口径）与红/绿 TDD 边界；2026-12-20 补 Poteto Pyramid 专文交叉链接；2026-12-27 补《No AI Slop Manifesto》第 17/18/20 条免审与按风险抽审边界核对（1,869 签名） | 2026-12-27 |
-| [面向 Agent 的语言演化与人类代码审美分裂](software-factory/agent-native-languages-and-human-code-schism.md) | Armin Ronacher（2026-12-13）：Go→Rust 迁移与编译痛点、Astral Ohm（>2x/~50%）与 Anomaly Blood（营销口径边界）、Oracle 爬坡、Astra 6.3 面向 agent 的代码审美分裂与 Zig/Bun 开源社区分化 | 2026-12-14 |
+| [面向 Agent 的语言演化与人类代码审美分裂](software-factory/agent-native-languages-and-human-code-schism.md) | Armin Ronacher（2026-12-13）：Go→Rust 迁移与编译痛点、Astral Ohm（>2x/~50%）与 Anomaly Blood（营销口径边界）、Oracle 爬坡、Astra 6.3 面向 agent 的代码审美分裂与 Zig/Bun 开源社区分化；2026-12-28 补 Blood 开源实情（v0.0.25/5,288 commits/std.Unsafe/package.blood）Outdated 标注并关联专文 | 2026-12-28 |
 | [AI 网络攻击与传统企业的灾备工程护城河](software-factory/ai-cyberattacks-and-disaster-recovery-moat.md) | Sean Goedecke（2026-12-13）：16 世纪火炮类比（700% 防御预算）、Woolworths $150M 损失与 Terraform 4 天宕机、大英图书馆三年未恢复、$1,000 攻击集群推测与常备灾备工程团队护城河；2026-12-19 补 Linux 内核日均 33 CVE/-7 天攻击窗/Mythos 79 报实审（24/14/3/15）与代理脚手架 PITAX 分类 | 2026-12-19 |
 | [Claude Code 团队验证体系与 39 项可靠性核对表边界](software-factory/claude-code-team-verification.md) | Addy Osmani（2026-11-16）：约 90% 代码由 Claude 编写与审查、结构化文件生成独立 grader 最高 +10 points；E2E（verify skill + Feature Map）/属性/差异三类测试；3 轮自修升级、`REVIEW.md` base 分支隔离、commit gate 三态与 2 次拦截逃生阀、三阶段召回评测与漏网 bug 转规则双通道；39 项可靠性核对表仅公开 `--resume` 1 条例证与多渠道核查边界 | 2026-12-17 |
 | [Poteto Pyramid（v1→v2）与软件工厂高信任循环](software-factory/poteto-pyramid-and-software-factory-loop.md) | Lauren Tan 概念框架与白板图（非官方 skill，区分两个第三方同名仓库）：2026-10-16 四层 → 2026-11 五层（formal, empirical）→ 2026-12-10 直播 v2（五层、成本红箭头、formal, runtime）；Dune/Bombadil/TLA+/Lean 例证、底部两层上下文与 eval/薪资成本、trigger+loop 与 buyhards 顺序；含二手转录与无对照实测数字边界 | 2026-12-20 |
@@ -634,6 +634,7 @@ AI software factory 的概念判据、部署形态、真工厂短名单、机械
 | [Blend Supply 与 Twill 软件工厂深度剖析：Dark Factory 边界、四步除根防线与存量改造](software-factory/blend-supply-and-twill-software-factories.md) | 两座实战软件工厂对照：Blend Supply 基于 `omp` + GitHub Actions 的三条闭环、Gherkin `work packet`、Slack judge 与 Codex 套娃烧额教训、6 仓/10 万+ SKU/四套件底座与 Dan Shapiro Level 5 Dark Factory 及 Creatuity 外包事实边界；Twill 2 人 4 月逃离无代码、三终端编排、1 周复刻清单、四步除根法（ID 类型化、`Cents`、`sqlc`）、变异测试、9 月 779 PR/1 次热修复与存量团队 4 项改造抓手 | 2026-12-23 |
 | [The Pragmatic Engineer 2026 年度全景、实战切片与可执行做法](software-factory/pragmatic-engineer-2026-landscape-and-actionables.md) | 2026 年终六大主线与 11 篇可读/付费墙截断边界；1968–2026 软件工厂史与 Dark Loop 分界；OpenAI 九步软件工厂与 Codex Rust/五步状态机架构；Inference 三步选型（每任务成本/93%–102%/TTFT 与冷缓存）；Optiver 自营交易 build-and-own/PG Feed 参照；4 组可直接执行做法与 2 处原文日期勘误 | 2026-12-23 |
 | [Atlassian Living Factory、Teamwork Graph 与 AMP 多人协作框架](software-factory/atlassian-living-factory-amp-and-teamwork-graph.md) | Mike Cannon-Brookes 否决 Dark Factory 主张 Living Factory 与通宵误差雪崩复盘；万人组织 CI/环境拥堵与 DX AI SDLC Index（227 家 69.7% vs 500+ 家/34 万+ 工程师双口径、10 月留存率边界）；Teamwork Graph 2500 亿对象全客户开放与 `twg` CLI vs Rovo MCP 计费权限；Story Factory 与收购 Browser Company（SEC 4.883 亿美元净对价）；AMP 三层非线协议框架与 FY26 10-K 13,301 员工勘误 | 2026-12-27 |
+| [Blood 与 Rattle：AI 时代两门新系统语言的工程验证与形式化证明路线](software-factory/blood-and-rattle-agent-era-systems-languages.md) | 2026-12 开源对照：Anomaly Blood（v0.0.25、17.8k stars、5,288 commits，0.2s 增量检查、needs/provide、std.Tape 缩减与 verify、Wasm 小 25%–27%、std.Unsafe 与 7 条 GHSA、BVR-41/CSV/Sulat 复测及 Blood Hex 公测）vs Anthropic Rattle（33.9k stars、单提交研究预览、MIR+AnTT 自举 O3 后端、zlib 预热 1.5x/冷态 4 KB 慢 3x–5x、7 层 TCB 与 #221 审计） | 2026-12-28 |
 
 ## software-testing
 
@@ -1070,3 +1071,11 @@ Apache 基金会（ASF）在 Rust 基础设施与 Agentic 时代的新项目、�
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [Google OR-Tools：组合优化求解套件与运筹学边界](operations-research/google-or-tools.md) | Google 开源组合优化求解套件（Apache License 2.0，2026-12-27 快照 15392 Stars/2690 Forks，C++ 核心与 Python/C#/Java 包）：六大能力块（CP*/CP-SAT、Glop/PDLP、MPSolver/MathOpt、装箱/背包/集合覆盖、TSP/VRP、图算法）、MiniZinc 自 2013 年起夺金记录、与运筹学及机器学习/选算法工具的界线、四类典型场景、原生模块与统一封装层切换边界及未核实一手项 | 2026-12-27 |
+
+## programming-languages
+
+编程语言类型系统、效应系统、并发原语及运行时逃逸边界的跨语言规范对照。
+
+| Article | Summary | Updated |
+|---------|---------|---------|
+| [效应系统三类谱系与直接风格在 JVM/TS 生态的逃逸边界](programming-languages/effect-systems-taxonomy-and-jvm-ts-boundaries.md) | 单子蓝图（ZIO/Effect-TS）、直接风格能力加单次退出（Blood `needs`、Kotlin `context parameters` + Arrow `Raise`、Java `ScopedValue` + `StructuredTaskScope`）与可恢复代数效应（OCaml 5/Koka）对照；`KEEP-0367` 与 Kotlin 2.4.0 稳定边界（含双发布日期 Disputed）、Arrow `RaiseCancellationException`/`RaiseLeakedException`/`raisedOrRethrow`（`1.2.3` 返回闭包检查经 `#3391` 于 `1.2.4` 回退、`2.x` 已移除）、JDK 25 `JEP 506`（不进签名/线程池不继承）、JDK 27–28 `JEP 533`/`543`（受检 `ExecutionException`/不可中断阻塞卡死 `close()`）与 Scala 3 `experimental.captureChecking` 静态捕获参照 | 2026-12-28 |

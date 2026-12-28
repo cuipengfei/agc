@@ -104,3 +104,4 @@ OpenCode 核心后台服务仍为 TypeScript（最早用 Go，后为接入 Verce
 - [面向 Agent 的语言演化与人类代码审美分裂](../software-factory/agent-native-languages-and-human-code-schism.md)
 - [Anomaly Rune：面向 Agent 验收的 Rust GPU 跨平台原生 UI 框架](anomaly-rune-native-ui-framework.md)
 - [OpenCode v2 作为 ACP 客户端：外部桥接与三家 Provider 插件机制对照](opencode-v2-acp-clients-and-provider-plugins.md)
+- [Blood 与 Rattle：AI 时代两门新系统语言的工程验证与形式化证明路线](../software-factory/blood-and-rattle-agent-era-systems-languages.md)

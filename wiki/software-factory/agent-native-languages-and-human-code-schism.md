@@ -1,8 +1,8 @@
 # 面向 Agent 的语言演化与人类代码审美分裂
 
-> Sources: Armin Ronacher, A Language For Nobody, 2026-12-13; OpenCode / Anomaly / Blood 公开资料核查, 2026-12-14
-> Raw: [A Language For Nobody](../../raw/software-factory/2026-12-13-ronacher-a-language-for-nobody.md); [OpenCode Rust 客户端过渡与 Anomaly/Blood 背景](../../raw/opencode/2026-12-14-opencode-rust-clients-rune-and-native.md)
-> Updated: 2026-12-14
+> Sources: Armin Ronacher, A Language For Nobody, 2026-12-13; OpenCode / Anomaly / Blood 公开资料核查, 2026-12-14; Anomaly (`anomalyco/blood` README & `.github/SECURITY.md`), 2026-12-27/28
+> Raw: [A Language For Nobody](../../raw/software-factory/2026-12-13-ronacher-a-language-for-nobody.md); [OpenCode Rust 客户端过渡与 Anomaly/Blood 背景](../../raw/opencode/2026-12-14-opencode-rust-clients-rune-and-native.md); [Blood 开源文档、安全公告与基准复测](../../raw/software-factory/2026-12-28-blood-lang-open-source-docs-security-and-benchmarks.md)
+> Updated: 2026-12-28
 
 ## 概览
 
@@ -17,6 +17,10 @@ Armin Ronacher 于 2026-12-13 指出，距离他年初设想“人类为 agent �
 
 - **编译器复刻分支**：社区借助 software factories 批量产出 Rust 编译器分支（`Relax`、`rustd`、`blaze` 等，按 Ronacher 观察多数作者无编译器背景）。知名团队也在下场：Astral 在 GitHub 上的 `Ohm` 实验对 Rust 工具链做传统 fork，让 agent 持续爬坡优化，编译速度快超过 `>2x`，磁盘占用降至约 `~50%`。Rust 上游维护者整体对 AI 持怀疑态度，上游改进速度难以匹配 agent 军团。
 - **Agent 自造语言（Blood 案例与口径边界）**：OpenCode / SST 背后公司 Anomaly（`anomalyco`）的工程师 Kit Langton 于 2026-11-07 公布 `blood`（`blood-lang.org`），声称目标是六个月内重写 Anomaly 大部分项目以替代其内部日益增长的 Rust 代码。Ronacher 转述其宣称特征（明确保留 `apparently` / `supposedly` 口径并指出 Anomaly 营销风格强烈）：带 effect typing、据称以 SQLite 存代码、无 `unsafe`、据称不到 `12 hours` 写出初版、据说达 `35k` commits，并已用于交付 `fd`、`du`、`jq`、`awk` 的替代命令行工具。
+
+> **Status: Outdated** (2026-12-28)
+> `anomalyco/blood` 已于 2026 年 12 月以 MIT 协议开源（截至 2026-12-28 为 `17.8k` stars、`5,288` commits、最新 `v0.0.25`，而非早期传闻的 `35k` commits）。官方 README 与 `.github/SECURITY.md` 显示：项目采用普通源码文件加 `package.blood` / `workspace.blood`（`v0.0.23` 起缓存位于 `~/.cache/blood`），并未以 SQLite 存代码；也并非完全无 `unsafe`，不安全内存操作通过 `std.Unsafe` 限定给 `std`、编译器及声明 `ffi` 的本地包，且所有权检查器处于早期 pre-alpha 并存在已知缺口；`apps/` 公开了 `bgrep`、`bfd`、`bjq`（早期 2026-12-21 README 还列出 `bdu`、`bawk`），详见 [Blood 与 Rattle：AI 时代两门新系统语言的工程验证与形式化证明路线](blood-and-rattle-agent-era-systems-languages.md)。
+
 - **能跑通的核心前提：现成 Oracle 充足**：把原版 Rust 实现（如 `ripgrep`）及测试套件当标准答案，agent 可一边造语言一边对照 oracle 爬坡优化编译效率与 token 效率。同理，Astral 让 Codex 用 Rust 写出在 PyPI 前 `10,000` 包上输出完全一致的 CPython 字节码编译器；Ronacher 自己也靠对着 `readline` 二进制生成大量测试，再据此写出非 GPL 的 `lineread`。
 
 ## 人类与 Agent 的代码审美分裂
@@ -35,8 +39,12 @@ Armin Ronacher 于 2026-12-13 指出，距离他年初设想“人类为 agent �
 - **可核实事实**：Anthropic API server 迁至 Rust 的公开访谈出处、Astral `Ohm` 与 CPython 字节码编译器案例、Zig 禁 LLM 与 Bun 迁 Rust、Anomaly 与 Kit Langton/OpenCode 的归属关系、Ronacher 的 `lineread` 实测。
 - **带保留口径的转述与作者推演**：Blood 的 `12 hours` / `35k` commits / SQLite 存储等细节属原文转述且尚未公开源码验证；代码审美不可逆与开源社区萎缩属 Ronacher 个人判断。
 
+> **Status: Outdated** (2026-12-28)
+> Blood 已于 2026 年 12 月开源（`anomalyco/blood`，`v0.0.25`，`5,288` commits）；早期传闻中的 SQLite 存代码、无 `unsafe` 与 `35k` commits 均已由官方 README 与 `.github/SECURITY.md` 证伪或修正（`12 hours` 写出初版仍无仓库一手记录），详见 [Blood 与 Rattle：AI 时代两门新系统语言的工程验证与形式化证明路线](blood-and-rattle-agent-era-systems-languages.md)。
+
 ## See Also
 
+- [Blood 与 Rattle：AI 时代两门新系统语言的工程验证与形式化证明路线](blood-and-rattle-agent-era-systems-languages.md)
 - [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](software-factory-slop-and-verification-limits.md)
 - [OpenCode V2 迁移：发布、破坏变更与本机兼容性](../opencode/opencode-v2-migration.md)
 - [2026 年 12 月前沿编码模型三维度多源对比（Gemini 4 / GPT Astra / GPT Sol）](../ai-coding-agents/frontier-coding-models-2026-12-comparison.md)
