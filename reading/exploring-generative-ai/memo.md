@@ -105,3 +105,37 @@
 ### 带去下一章的问题
 
 既然前置规格（SDD）和散文式上下文调优本质上依赖手感且会随模型换代反复漂移，在把重心全面押注到「跨版本保值的确定性代码检查器与可执行测试」的路线下，前置规格与上下文工程到底还剩哪一小块是确定性代码替代不了、真正值得留存的硬价值？
+
+---
+
+## 第 23–25 篇: 规格驱动边界、内部质量退化与上下文工程收窄 (2026-12-29)
+
+### 盲区与背景澄清
+
+- **PRD（产品需求文档）**：传统团队里产品经理写给人类研发的行为说明书，默认读者有业务常识并会主动反问澄清；SDD 的规格试图直接喂给模型当生成图纸，留白易引发脑补，写死又退化为散文写代码。
+
+- **语义扩散（Semantic Diffusion）**：Martin Fowler 于 2006-12-14 在[同名短文](https://martinfowler.com/bliki/SemanticDiffusion.html)提出的现象，指热门概念流行后被各方套用到无关实践上，最终原义被稀释、失去区分度（如 Agile、DevOps 与当下的 SDD）。
+
+- **人物与出处核实**：「写代码像园艺（gardening）」出自 Andy Hunt 与 Dave Thomas 的《程序员修炼之道》及 [2003 年 Artima 专访](https://www.artima.com/articles/programming-is-gardening-not-engineering)，与第 24 篇作者无关；Erik Doernenburg 曾任 Thoughtworks 欧洲区 CTO 与德国 DigitalService CTO，自 2007 年起维护开源 Swift macOS 构建监控工具 [CCMenu](https://github.com/ccmenu/ccmenu2)。
+
+### 核心争论与查证
+
+- **第 24 篇模型选用与时间线**：一手发布日志显示 [Claude Sonnet 4.5](https://techcrunch.com/2025/09/29/anthropic-launches-claude-sonnet-4-5-its-best-ai-model-for-coding) 发于 2025-09-29，[Claude Opus 4.5](https://www.anthropic.com/news/claude-opus-4-5) 发于 2025-11-24，Pro 订阅用户至 2025-12-03 左右才[开放选用 Opus 4.5](https://x.com/claudeai/status/1996310793017594124)且默认仍为 Sonnet 4.5；[ccmenu/ccmenu2](https://github.com/ccmenu/ccmenu2) 的 GitLab 首批提交落在 2025-07-13 至 07-18，测试与重构提交落在 2026-01-28，正文未交代第二轮实验精确日期及未选 Opus 4.5 的原因。
+
+- **Instructions vs Guidance 查证**：[Claude Code 官方总览](https://code.claude.com/docs/en/features-overview)与[术语表](https://code.claude.com/docs/en/glossary)均把 `CLAUDE.md`、`.claude/rules/` 与 `Skill` 统一归为 instructions，底层按加载时机、文件作用域与触发方式切分，且 Skills 已取代旧 commands；本仓 OMP 虽将常驻/触发护栏与按需 Skill 分位存放，正文内容层依然高度交织，且尚无官方实证表明按该二分拆分能提升遵从率。
+
+- **Subagents 发布时间线**：各家子代理一手上线日期依次为 [Roo Code Custom Modes](https://docs.roocode.com/update-notes/v3.2)（2025-02-27）、[Claude Code Subagents](https://lukaszpodgorski.pl/claude-code/timeline)（2025-07-24，`v1.0.60`）、[GitHub Copilot Custom Agents](https://blog.github.com/changelog/2025-10-28-custom-agents-for-github-copilot)（2025-10-28）与 [Cursor Subagents](https://cursor.com/changelog/2-4)（2026-01-22，`2.4`），第 25 篇发表距 Cursor 上线仅两周。
+
+- **散文硬核收窄结论**：对照 Matt Pocock 的 `.scratch/` 轻量规格流程（[to-spec.md](https://github.com/mattpocock/skills/blob/main/docs/engineering/to-spec.md)），剔除可由锁文件推导的包管理器、可由钩子拦截的安全红线与可模式化的代码坏味道后，确定性工具真正替代不了的仅剩两块——未落入代码的 Why 与策略偏好（如放弃向后兼容），以及首次出现、尚未沉淀为规则的多余复杂度与领域误判。
+
+### 代码与配置对照
+
+- `spec-kit` 强绑定流程的多文件模板与本仓 `omo` 的 `prometheus` 战略规划器在中小任务上同样易产生八股文审阅税，差异在于 OMO 允许按问题规模跳过规划角色。
+
+- 区分 Claude Code Hooks 与 OMP TTSR：与 Hooks 同层的是本仓 `omp/agent/extensions/` 下的 TypeScript 生命周期扩展（如拦截读取敏感文件或数据库的 `tool_call` 守卫与上报会话状态的浮窗扩展），看结构化事件并确定性执行；OMP TTSR 盯模型输出文本流（或结束后 judge 判定），靠中断回卷重试纠偏，二者分属不同防线层。
+
+- 本仓 `agc` 作为个人跨工具单向备份，因分享者与接收者同一而避开了陌生人互抄配置的水土不服，但仍需主动应对跨工具规则膨胀与模型升级后的旧补丁清理问题。
+
+### 带去下一章的问题
+
+在「极薄的 Why 散文 + 确定性检查器、强类型与生命周期扩展」的收窄模型下，后续进入系统化治理与可维护性传感器时，哪些确定性检查器属于跨模型版本保值且低误报的必配底座，又有哪些必须依赖模型做主观判断的检查真正值得花成本去养？
