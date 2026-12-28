@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@alibaba-group/open-code-review": "1.15.3",
+    "@alibaba-group/open-code-review": "1.15.4",
     "@anthropic-ai/claude-code": "2.1.358",
     "@biomejs/biome": "2.6.12",
     "@colbymchenry/codegraph": "1.6.7",
@@ -31,7 +31,7 @@
     "npm-check-updates": "23.1.1",
     "oc-tweaks": "0.11.3",
     "oh-my-claude-sisyphus": "5.30.0",
-    "oh-my-codex": "0.31.6",
+    "oh-my-codex": "0.31.7",
     "oh-my-openagent": "5.1.200",
     "omo-ai": "5.1.164",
     "opencode-acp-client": "git+https://github.com/pi-is314/opencode-acp-client.git",
@@ -61,6 +61,7 @@
     "@opencode-ai/cli",
     "@opencode/cli",
     "@qoder-ai/qoder-agent-sdk",
+    "baileys",
     "better-sqlite3",
     "codecharta-analysis",
     "context-mode",
