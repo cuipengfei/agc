@@ -5247,3 +5247,8 @@
 - Raw: raw/opencode/2026-12-29-opencode-advisor-dual-mode-and-model-fallback.md
 - Updated: Coding Agent 的短反馈闭环：逐轮 Advisor; OpenCode V2 迁移：发布、破坏变更与本机兼容性; wiki/index.md
 - 要点：确认 `tanc/opencode-advisor` 同时提供后台推送评审（注入 `<advisory>` 与落盘 notes）和拉取工具 `advisor`；本会话实测推送触发 `concern` / `nit`；配置模型解析失败时无多候选链，回退到目录默认 `opencode-go/deepseek-v4.1-flash`（不带 `variant`），且不覆盖调用期 429、超时或 502。
+
+## [2026-12-29] ingest | OmO 交互会话的逐轮 Advisor 送达实测
+- Disposition: Update
+- Raw: raw/oh-my-openagent-omo/2026-12-29-omo-advisor-interactive-session-evidence.md
+- 要点：通过当前会话 JSONL 中的 `advisory` 记录确认一次旁审意见已送达，区分插件安装、Kibitzer 记忆提醒与逐轮 Advisor 送达。

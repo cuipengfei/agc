@@ -1,7 +1,7 @@
 # Coding Agent 的短反馈闭环：逐轮 Advisor
 
-> Sources: OMP 源码调查，2026-09-05；Pi Advisor，Unknown；Pi OMP-like Advisor，Unknown；DSH Advisor，Unknown；联网调研与 GitHub CLI 直查（Codex Guardian、Claude Code /advisor、Pi/OpenCode 插件、Hermes PR 60798）, 2026-12-20; 本机 OpenCode V2 2.6.7 与 OMO Standalone 5.1.164 / Senpi 2026.12.19-12 逐轮 Advisor 源码核对及实机验证, 2026-12-29；`tanc/opencode-advisor` 推送/拉取双模式与模型回退实测, 2026-12-29
-> Raw: [OMP Advisor 源码调查](../../raw/omp-slash-commands/2026-09-05-scout-collaboration.md); [OMP CLI Advisor 选项](../../raw/ai-coding-agents/2026-09-05-cli-help-recursive-survey.md); [Pi Advisor](../../raw/ai-coding-agents/2026-09-10-pi-advisor.md); [Pi OMP-like Advisor](../../raw/ai-coding-agents/2026-09-10-pi-omplike-advisor.md); [DSH Advisor](../../raw/ai-coding-agents/2026-09-10-dsh-advisor.md); [原生一等公民逐轮 Advisor 生态调研摘录](../../raw/ai-coding-agents/2026-12-20-first-class-per-turn-advisor-survey.md); [OMO Native Kibitzer 机制与模型路由直读证据](../../raw/oh-my-openagent-omo/2026-09-27-kibitzer-dream-mechanisms.md); [OpenCode V2 2.6.7 Provider 与 Advisor 实测](../../raw/opencode/2026-12-29-opencode-v2-provider-sync-and-advisor-plugins.md); [OMO Standalone 5.1.164 与 Senpi Advisor 实测](../../raw/oh-my-openagent-omo/2026-12-29-omo-standalone-senpi-providers-and-advisor.md); [OpenCode tanc/opencode-advisor 双模式与模型回退取证](../../raw/opencode/2026-12-29-opencode-advisor-dual-mode-and-model-fallback.md)
+> Sources: OMP 源码调查，2026-09-05；Pi Advisor，Unknown；Pi OMP-like Advisor，Unknown；DSH Advisor，Unknown；联网调研与 GitHub CLI 直查（Codex Guardian、Claude Code /advisor、Pi/OpenCode 插件、Hermes PR 60798）, 2026-12-20; 本机 OpenCode V2 2.6.7 与 OMO Standalone 5.1.164 / Senpi 2026.12.19-12 逐轮 Advisor 源码核对及实机验证, 2026-12-29；`tanc/opencode-advisor` 推送/拉取双模式与模型回退实测, 2026-12-29；OmO 交互会话的 Advisor 送达实测, 2026-12-29
+> Raw: [OMP Advisor 源码调查](../../raw/omp-slash-commands/2026-09-05-scout-collaboration.md); [OMP CLI Advisor 选项](../../raw/ai-coding-agents/2026-09-05-cli-help-recursive-survey.md); [Pi Advisor](../../raw/ai-coding-agents/2026-09-10-pi-advisor.md); [Pi OMP-like Advisor](../../raw/ai-coding-agents/2026-09-10-pi-omplike-advisor.md); [DSH Advisor](../../raw/ai-coding-agents/2026-09-10-dsh-advisor.md); [原生一等公民逐轮 Advisor 生态调研摘录](../../raw/ai-coding-agents/2026-12-20-first-class-per-turn-advisor-survey.md); [OMO Native Kibitzer 机制与模型路由直读证据](../../raw/oh-my-openagent-omo/2026-09-27-kibitzer-dream-mechanisms.md); [OpenCode V2 2.6.7 Provider 与 Advisor 实测](../../raw/opencode/2026-12-29-opencode-v2-provider-sync-and-advisor-plugins.md); [OMO Standalone 5.1.164 与 Senpi Advisor 实测](../../raw/oh-my-openagent-omo/2026-12-29-omo-standalone-senpi-providers-and-advisor.md); [OpenCode tanc/opencode-advisor 双模式与模型回退取证](../../raw/opencode/2026-12-29-opencode-advisor-dual-mode-and-model-fallback.md); [OmO 交互会话的 Advisor 送达实测](../../raw/oh-my-openagent-omo/2026-12-29-omo-advisor-interactive-session-evidence.md)
 > Updated: 2026-12-29
 
 ## 概览
@@ -48,6 +48,10 @@ OMP 把 `/advisor` 与第二模型逐轮旁审做成 harness 内部能力。横�
 `pasky/pi-omplike-advisor@1.0.2` 不调用同步 `getBranch()` / `getEntries()`；当 `PI_CODING_AGENT_DIR` 未设置时，通过 `~/.pi/agent/modes.json` 和 `~/.pi/agent/system-prompts/advisor.md` 可零补丁运行，RPC `/advisor status` 与 `omo -p` 均通过（后者 `41.70s`，rc=0）。
 
 `sameAsPrimary` 也有路由边界：在 `omo-ai@5.1.164` 上，`resolved.model === ctx.model` 为 `false`，因为两者是不同对象引用；主模型与 Advisor 同用 `sensenova/deepseek-flash` 时仍留在该模型。但 `modes.json` 缺失或损坏、或模型缺失时，会静默回退到硬编码的 `openrouter/z-ai/glm-5.2`；若 OpenRouter auth 为 `ready`，可能产生费用。
+
+**验证当前交互会话是否收到意见。** 插件包元数据可确认本机安装的版本。要确认意见是否送回正在使用的会话，只读检查 `PI_SESSION_FILE` 指向的 JSONL：找出 `type` 为 `custom_message`、`customType` 为 `advisory` 的记录，再核对意见是否针对主 agent 的回复。Kibitzer 的记忆提醒应单独识别。
+
+本机安装 `pi-omplike-advisor` 1.0.2 时，交互会话收到了一条 `concern`，指出主 agent 混淆了记忆召回与逐轮旁审。原会话的记录确认这条意见已送达。本次未逐轮核验触发情况，也未读取 Advisor 的实际模型路由。
 
 #### DSH `dsh-advisor`
 
