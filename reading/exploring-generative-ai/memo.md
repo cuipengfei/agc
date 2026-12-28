@@ -73,3 +73,35 @@
 ### 带去下一章的问题
 
 面对一份「能跑但结构别扭」的 AI 产出，在「整包留着修」与「整包扔掉重来」之间，还存在「保留测试与探路认知、只换实现」以及「按代码寿命与影响半径分层容忍」等中间档位——这套分级处置边界该如何划定，才能既避免沉没成本谬误，又不浪费已有的探索成果？
+
+---
+
+## 第 19–22 篇: 推断器风险滑尺、保产弃码与确定性代码迁移 (2026-12-28)
+
+### 盲区与背景澄清
+
+- **Matteo Vaccari**（第 20 篇作者）：Thoughtworks Italia 技术首席顾问（Technical Principal，2015 年至今），1998 年获形式化方法博士学位，长期专攻 XP、TDD 与遗留系统现代化（[个人主页](https://matteo.vaccari.name/about/)）。
+
+- **PoEAA**：Martin Fowler 2002 年著作《[Patterns of Enterprise Application Architecture](https://martinfowler.com/books/eaa.html)》；第 20 篇用到其中三个模式——Transaction Script（SQL 与业务规则混写的请求级大函数）、Domain Model（纯内存封装业务规则的领域对象/纯函数）和 Repository（只管数据存取的薄适配层）。
+
+- **第二天性（second nature）**：指经反复练习内化为肌肉记忆的条件反射（如同老司机变道不再默念检查表），第 21 篇借此强调三维风险评估应练成直觉而非官僚打分表。
+
+- **确定性 codemod 工具谱系**：[OpenRewrite](https://docs.openrewrite.org/) 基于带完整类型信息且无损保排版的 LST（无损语义树），覆盖 Java/JVM 并扩展至 JS/TS/YAML/Terraform；JS/TS 常用 `jscodeshift` 与带类型 API 的 `ts-morph`；多语言轻量结构改写用 `ast-grep`（本机 OMP 已内置 `ast_grep` / `ast_edit`）与 Semgrep；Python/Go 另有 LibCST 与 `go fix`。
+
+### 核心争论与查证
+
+- 追踪 Birgitta 从 2023（第 4/8 篇）到 2025-07（第 19 篇）的立场退守：从盯紧每处生成代码退至「底线至少看紧测试代码，其余按三维滑尺分层」。
+
+- 核查第 19 篇遗留系统「整体平移（lift and shift）」迁移的验证手段：第 21 篇同源案例证实旧系统无测试且缺后端源码，团队用多次重跑抽查方差、反编译二进制包、拉 SME 评审、自建 `feature parity comparison tests` 与分批灰度发布兜底；底层是否用 Golden Master、差分测试、PBT 或变异测试未见公开披露。
+
+- 核对第 21 篇时间锚点（2025-09-23）与 [Claude Opus 4.5 官方发布日](https://www.anthropic.com/news/claude-opus-4-5)（2025-11-24）相差两个月；结合本仓[Elad Gil 2027 展望](../../wiki/ai-coding-agents/elad-gil-2027-ai-outlook.md)校准概率左移后的风险权重。
+
+- 核对第 20 篇能否用本机 `pstack` 的 `poteto-mode` + `arena` 完成：结合[poteto 提示词与 pstack 映射](../../wiki/ai-coding-agents/poteto-prompt-plays-and-pstack-mapping.md)与[pstack 技能地图](../../wiki/ai-coding-agents/pstack-skill-map-and-behaviors.md)，任务具备硬 benchmark 与回归测试套，适配 `perf-issue` + `benchmark-checklist` + `arena`，前提是锁死测试预言不被改松。
+
+- 核查第 22 篇引用的[pushing-ai-autonomy.html](https://martinfowler.com/articles/pushing-ai-autonomy.html)（2025-08-05）：属 Martin Fowler 站内独立长文，不在本系列 34 篇内；第三方公开履历（[Crunchbase](https://www.crunchbase.com/person/birgitta-boeckeler)、[RocketReach](https://rocketreach.co/birgitta-boeckeler-email_58485287)）显示 Birgitta 于 1998–2000 读曼海姆大学商科、2001–2005 读柏林 BHT 计算机系，据此推断其纸笔考 Java 约在 2001–2002 年。
+
+- 收口上轮 `Carry-forward`，确立「直接放行 → 留码/codemod 微修 → 保产弃码 → 整包丢弃重开」四档连续处置边界。
+
+### 带去下一章的问题
+
+既然前置规格（SDD）和散文式上下文调优本质上依赖手感且会随模型换代反复漂移，在把重心全面押注到「跨版本保值的确定性代码检查器与可执行测试」的路线下，前置规格与上下文工程到底还剩哪一小块是确定性代码替代不了、真正值得留存的硬价值？

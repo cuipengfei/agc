@@ -34,10 +34,10 @@
 | 16 | Coding Assistants Threaten the Software Supply Chain（Jim Gumbley & Lilly Ryan，2025-05） | `16-coding-assistants-threaten-the-software-supply-c.md` | 1.3% | Agent 循环攻击面、MCP、规则文件投毒与权限升级 | 偏安全供应链 | **A** — 顺序起读；补充安全边界视角，篇幅短 | done |
 | 17 | Building Custom Tooling with LLMs（Unmesh Joshi，2025-05） | `17-building-custom-tooling-with-llms.md` | 4.0% | PlantUML 自定义工具、代码作唯一真相源、重构洞察 | 偏工具开发实录 | **A** — 顺序起读；后半节讨论代码作真相源与人类重构洞察 | done |
 | 18 | Autonomous coding agents: A Codex example（Birgitta，2025-06） | `18-autonomous-coding-agents-a-codex-example.md` | 4.6% | 后台自主代理日志、暴力文本检索、方案质量与沉没成本谬误 | 含长日志摘录 | **A** — **相关**：看清后台 agent 产出质量与“沉没成本”审码陷阱 | done |
-| 19 | I still care about the code（Birgitta，2025-07） | `19-i-still-care-about-the-code.md` | 0.9% | LLM 是推断器而非编译器、值班排障视角、持续风控 | 呼应第 7 篇 | **A** — **直击可维护性**：短篇立论，回应“是否不再需要看代码” | todo |
-| 20 | Partner with the AI, throw away the code（Matteo Vaccari，2025-07） | `20-partner-with-the-ai-throw-away-the-code.md` | 3.0% | 采纳率指标陷阱、逆向理解、基准与测试安全网、推倒重写 | 无 | **A** — **相关**：反驳“代码留存率”，示范何时直接丢弃 AI 烂代码 | todo |
-| 21 | To vibe or not to vibe（Birgitta，2025-09） | `21-to-vibe-or-not-to-vibe.md` | 1.8% | 出错概率 × 影响半径 × 可检测性三维风险滑尺 | 延续第 8/19 篇 | **A** — **直击可维护性**：决定哪类改动必须严审、哪类可放手 | todo |
-| 22 | Anchoring AI to a reference application（Birgitta，2025-09） | `22-anchoring-ai-to-a-reference-application.md` | 1.2% | 黄金路径参照应用、代码模式漂移检测 | 无 | **A** — **直击可维护性**：用参照应用对抗跨服务模式漂移 | todo |
+| 19 | I still care about the code（Birgitta，2025-07） | `19-i-still-care-about-the-code.md` | 0.9% | LLM 是推断器而非编译器、值班排障视角、持续风控 | 呼应第 7 篇 | **A** — **直击可维护性**：短篇立论，回应“是否不再需要看代码” | done |
+| 20 | Partner with the AI, throw away the code（Matteo Vaccari，2025-07） | `20-partner-with-the-ai-throw-away-the-code.md` | 3.0% | 采纳率指标陷阱、逆向理解、基准与测试安全网、推倒重写 | 无 | **A** — **相关**：反驳“代码留存率”，示范何时直接丢弃 AI 烂代码 | done |
+| 21 | To vibe or not to vibe（Birgitta，2025-09） | `21-to-vibe-or-not-to-vibe.md` | 1.8% | 出错概率 × 影响半径 × 可检测性三维风险滑尺 | 延续第 8/19 篇 | **A** — **直击可维护性**：决定哪类改动必须严审、哪类可放手 | done |
+| 22 | Anchoring AI to a reference application（Birgitta，2025-09） | `22-anchoring-ai-to-a-reference-application.md` | 1.2% | 黄金路径参照应用、代码模式漂移检测 | 无 | **A** — **直击可维护性**：用参照应用对抗跨服务模式漂移 | done |
 | 23 | Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl（Birgitta，2025-10） | `23-understanding-spec-driven-development-kiro-spec-.md` | 5.8% | 规格驱动开发（SDD）、三款工具拆解与重型流程边界 | 工具界面细节较长 | **A** — **相关**：评估写规格能否保住长期可维护性，工具细节可快扫 | todo |
 | 24 | Assessing internal quality while coding with an agent（Erik Doernenburg，2026-01） | `24-assessing-internal-quality-while-coding-with-an-.md` | 3.0% | CCMenu 真实加功能、vibe fix vs 真正修复、内部质量退化 | 无 | **A** — **核心直击可维护性**：真实开源仓逐行拆解 AI 如何破坏内部质量 | todo |
 | 25 | Context Engineering for Coding Agents（Birgitta，2026-02） | `25-context-engineering-for-coding-agents.md` | 3.0% | 上下文接口、加载时机归属、极小上下文与 Rules/Skills | Claude Code 案例 | **A** — **核心相关**：第 26 篇 Harness 的上下文前置底座 | todo |
