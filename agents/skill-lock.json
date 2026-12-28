@@ -309,14 +309,14 @@
       "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "diagram-design": {
-      "commit": "987b52658a9dd4f1677a9fdd44c26c41d259bda4",
+      "commit": "917cb1c9ad547d7a30fa8be2cfbc2e94ec5c49cb",
       "installedAt": "2026-09-07T13:20:44.395Z",
-      "skillFolderHash": "08eeed3b5ff19229e2ab84f19648b9323dd00b2f",
+      "skillFolderHash": "f231ab0d76ce51704a9695b2935cccc5deb75f4d",
       "skillPath": "skills/diagram-design/SKILL.md",
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "updatedAt": "2026-12-27T03:10:09.863Z"
+      "updatedAt": "2026-12-28T20:15:50.973Z"
     },
     "domain-modeling": {
       "commit": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
@@ -487,15 +487,15 @@
       "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "humanizer": {
-      "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+      "commit": "897c4c2d4ba6af94e842382c0a1df9fea419e121",
       "installedAt": "2026-09-02T12:55:58.315Z",
       "pluginName": "humanizer",
-      "skillFolderHash": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+      "skillFolderHash": "897c4c2d4ba6af94e842382c0a1df9fea419e121",
       "skillPath": "SKILL.md",
       "source": "blader/humanizer",
       "sourceType": "github",
       "sourceUrl": "https://github.com/blader/humanizer.git",
-      "updatedAt": "2026-12-20T03:37:06.955Z"
+      "updatedAt": "2026-12-28T16:55:31.580Z"
     },
     "i-have-adhd": {
       "commit": "cac5dd3efd9edbc241056c5059e0d7cf6da89311",
