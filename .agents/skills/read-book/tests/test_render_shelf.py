@@ -55,7 +55,10 @@ SAMPLE_INDEX = """# 测试索引
 
 
 def _find_chromium() -> str | None:
-    for name in ("chromium", "chromium-browser", "google-chrome"):
+    configured = os.environ.get("CHROME_BIN")
+    if configured:
+        return shutil.which(configured)
+    for name in ("google-chrome", "chromium", "chromium-browser"):
         found = shutil.which(name)
         if found:
             return found
@@ -587,6 +590,8 @@ class RenderShelfTests(unittest.TestCase):
     def test_browser_tag_filters_open_state_and_clipboard_copy_roundtrip(self) -> None:
         browser = _find_chromium()
         if not browser:
+            if os.environ.get("CI"):
+                self.fail("Chrome/Chromium is required in CI")
             self.skipTest("chromium/google-chrome not installed")
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -613,7 +618,7 @@ class RenderShelfTests(unittest.TestCase):
                     out_html.resolve().as_uri(),
                 ],
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stderr=None,
             )
             cdp: _CdpClient | None = None
             try:
@@ -631,7 +636,11 @@ class RenderShelfTests(unittest.TestCase):
                     except Exception:
                         pass
                     time.sleep(0.1)
-                self.assertIsNotNone(target, "Chromium page target did not start")
+                self.assertIsNotNone(
+                    target,
+                    f"Chromium page target did not start: "
+                    f"browser={browser}, returncode={proc.poll()}",
+                )
                 cdp = _CdpClient(target["webSocketDebuggerUrl"])
                 cdp.call("Runtime.enable")
                 for _ in range(40):
