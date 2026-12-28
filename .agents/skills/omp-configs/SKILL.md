@@ -29,33 +29,50 @@ description: 查询本机 OMP 设置、斜杠命令（slash commands）、键位
 
 附加对象在快照的 `surfaces` 中；`_surfaces` 位于 `translations.json`。翻译按对象 ID 存放。
 
-## 分支 A：回答查询
+## 路由判定
 
-1. 读取快照和翻译；缺失、过期或需查指定项目时，设置探测目录。若已安装 OMP 版本高于 `$S/cache/settings.json`，不要直接覆盖：先执行 `cp $S/cache/settings.json $S/cache/settings-prev.json` 保留升级前基线，再运行 `bun $S/scripts/dump-settings.mjs`；其他情况直接运行该命令。若用户仅查询变化或设置、未要求修改仓库跟踪文件，更新未跟踪的 `cache/` 快照后停止，并报告版本和翻译缺口；若要求升级复查或完整同步，则继续执行分支 C。
-2. 按问题核查 `$OMP_SRC` 源码。设置项先查 `behavior-evidence.json` 的版本和路径，仅补查缺口或过期证据；指纹不变也不代表消费方未变。其他对象按需核查源码。
-3. 新核对的设置消费方写入 `behavior-evidence.json` 的 `settings["<id>"]`：`{"version": "<快照版本>", "paths": ["<源码相对路径>:<行号>"]}`。
+按以下顺序判定（前一条优先）：
 
-**完成判据**：每个问题均有来源和核对版本；设置项按问题给出默认值、可选值、配置文件值、三态、TUI 可编辑性及运行时覆盖，并注明探测目录；未核实内容标 `unknown`。新核对的设置证据已写入。
+1. **只读查询（零写入）**：用户要求「只读 / read-only / 不动文件」时，**不执行任何写盘命令**（不跑 `cp`、`dump-settings.mjs`、`render-html.mjs`、单测，也不用 `--out`/重定向落盘，不改 `$S/cache/`、`translations.json`、`behavior-evidence.json`），直接走「单点查询」的只读路径；该规则优先于版本升级与指定项目探测。
+2. **仅不改仓库跟踪文件**：用户未要求零写入，但明确限定「不改仓库跟踪文件 / 不改 `translations.json` 和 `behavior-evidence.json`」时，走「单点查询」的仅更新 `cache/` 路径。
+3. **仅重新渲染 HTML**：用户明确只需要重新生成本地总览页面时，走「仅重新渲染 HTML」。
+4. **默认流程（升级同步与完整复查）**：未触发以上三条，且满足以下任一条件时，一律完整走完「默认流程：升级同步与完整复查」：
+   - `$OMP_SRC/../package.json` 的版本高于 `$S/cache/settings.json`（或 `$S/cache/settings.json` 缺失）；
+   - 用户询问升级变化、版本差异，或要求同步配置清单；
+   - `report-gaps.mjs` 报告存在缺失/过期翻译或分组缺译。
+5. **单点查询（同版本）**：已安装版本与 `$S/cache/settings.json` 一致且无翻译缺口、用户仅查询具体设置或交互面时，走「单点查询」的普通路径。
 
-## 分支 B：生成 HTML
+## 默认流程：升级同步与完整复查
+
+1. 核对 `$S/cache/settings.json`、`$S/cache/settings-prev.json` 与 `$OMP_SRC/../package.json` 的版本。若 `$S/cache/settings.json` 仍为升级前版本，先执行 `cp $S/cache/settings.json $S/cache/settings-prev.json` 将其保留为旧基线；仅当 `$S/cache/settings.json` 已是新版本且 `$S/cache/settings-prev.json` 为待比较的旧版本时，保留并复用旧基线。若既无旧快照也无旧基线，先生成当前快照，明确报告「缺少旧基线，无法生成跨版本增删差量」，并继续完成当前版本的翻译缺口补齐、渲染与测试。
+2. 运行 `bun $S/scripts/dump-settings.mjs`，再运行 `bun $S/scripts/report-gaps.mjs --old $S/cache/settings-prev.json $S/cache/settings.json`（无旧基线时省略 `--old`）。
+3. 根据各类对象的新增、删除和指纹变化，补齐与更新 `$S/translations.json` 并删除过期译文；对本次新增、指纹变化或用户关注的设置项，核查 `$OMP_SRC` 源码消费方并写入或刷新 `$S/behavior-evidence.json` 的 `settings["<id>"]`（格式：`{"version": "<快照版本>", "paths": ["<源码相对路径>:<行号>"]}`）。
+4. 重跑 `bun $S/scripts/report-gaps.mjs --old $S/cache/settings-prev.json $S/cache/settings.json`（无旧基线时省略 `--old`）确认零翻译缺口，再运行 `bun $S/scripts/render-html.mjs` 重新生成 `$S/cache/settings.html`，并运行 `(cd $S/tests && bun test ./omp-configs.test.ts)`。
+5. 若用户同时提出了具体问题，按下方「单点查询」的回答口径一并作答。
+
+**完成判据**：差异报告中设置及 Tier-1 对象均无缺失或过期翻译，分组无缺译；本次变动与核对项的源码证据已写入；HTML 渲染与单测全部通过（退出码为 0）；若缺少旧基线已明确说明。
+
+## 单点查询（只读 / 仅更新 cache / 同版本）
+
+1. **获取数据（严格按写入权限分流）**：
+   - **只读（零写入）**：直接读取现有快照、翻译、配置文件（含目标项目配置）与 `$OMP_SRC` 源码，不执行 `cp`、`dump-settings.mjs` 或任何写盘命令；若快照过期或查特定项目未刷新快照，写明核对来源，无法确认的项标 `unknown`。
+   - **仅不改仓库跟踪文件**：若 `$S/cache/settings.json` 仍为升级前版本，先 `cp $S/cache/settings.json $S/cache/settings-prev.json` 保留基线（若当前快照已是新版本则复用已有 `$S/cache/settings-prev.json`）；再运行 `bun $S/scripts/dump-settings.mjs`（查特定项目时设 `OMP_PROBE_CWD`）与 `bun $S/scripts/report-gaps.mjs --old $S/cache/settings-prev.json $S/cache/settings.json`（无旧基线时省略 `--old`），不修改 `translations.json` / `behavior-evidence.json`，不渲染 HTML、不跑单测，在回复中报告版本变化与翻译缺口。
+   - **普通同版本单点查询**：读取 `$S/cache/settings.json` 与 `$S/translations.json`；仅当本地配置有变动需刷新或需查特定项目覆盖时，设置 `OMP_PROBE_CWD` 后运行 `bun $S/scripts/dump-settings.mjs`。
+2. **核查源码**：按问题核查 `$OMP_SRC` 源码。设置项先查 `behavior-evidence.json` 的版本和路径，仅补查缺口或过期证据；指纹不变也不代表消费方未变。其他对象按需核查源码。
+3. **写回证据（仅普通模式）**：仅在未限定「只读」且未限定「不改仓库跟踪文件」时，将新核对的设置消费方写入 `behavior-evidence.json` 的 `settings["<id>"]`：`{"version": "<快照版本>", "paths": ["<源码相对路径>:<行号>"]}`。
+
+**完成判据**：每个问题均有来源和核对版本；设置项按问题给出默认值、可选值、配置文件值、三态、TUI 可编辑性及运行时覆盖，探测时注明探测目录（只读未探测时注明所读快照的探测目录或核对来源）；未核实内容标 `unknown`。
+
+## 仅重新渲染 HTML
 
 1. 运行 `bun $S/scripts/dump-settings.mjs`，再运行 `bun $S/scripts/render-html.mjs`。
 2. 若翻译缺失阻止渲染，按报告补齐后重跑。
 
 **完成判据**：快照和 HTML 均已生成，两条命令退出码为 0。
 
-## 分支 C：升级复查
-
-1. 核对当前快照、旧基线和 `$OMP_SRC/../package.json` 的版本。若当前快照仍为升级前版本，执行 `cp $S/cache/settings.json $S/cache/settings-prev.json`；若旧基线已是待比较版本，保留并复用。没有旧基线则报告无法比较并停止此分支。
-2. 运行 `bun $S/scripts/dump-settings.mjs`，再运行 `bun $S/scripts/report-gaps.mjs --old $S/cache/settings-prev.json $S/cache/settings.json`。
-3. 根据各类对象的新增、删除和指纹变化更新翻译，删除过期译文；对用户关注或需要复核的过期设置证据，核查源码并更新版本和路径。
-4. 重跑步骤 2 的差异报告，运行 `bun $S/scripts/render-html.mjs` 和 `(cd $S/tests && bun test ./omp-configs.test.ts)`。
-
-**完成判据**：差异报告中设置及 Tier-1 对象均无缺失或过期翻译，分组无缺译；渲染和测试通过。不能比较时明确报告基线缺失。
-
 ## 操作边界
 
-- 显式调用 `omp-configs` 即授权更新未跟踪的 `$S/cache/` 文件（`settings.json`、`settings-prev.json`、`settings.html`）；跟踪文件（`translations.json`、`behavior-evidence.json`）在分支 C 或记录新核对的消费方证据时更新。
+- 显式调用 `omp-configs` 即授权更新未跟踪的 `$S/cache/` 文件（`settings.json`、`settings-prev.json`、`settings.html`），并在默认流程中同步跟踪文件（`translations.json`、`behavior-evidence.json`）与重渲染 HTML、跑通单测，以及在普通同版本单点查询中写回新核对的 `behavior-evidence.json` 证据；用户要求「只读 / read-only」时严格零写入（连 `cache/` 也不写），用户仅要求「不改仓库跟踪文件」时止步于 `cache/`。任何流程均不执行 `git commit` 或 `git push`。
 - `Settings.loadReadOnly` 不包含环境变量和命令行覆盖；涉及运行时行为须查消费方源码。
 - 键位探测只读 `keybindings.json`，不要通过 OMP 键位管理器写回用户配置。
-- 脱敏依赖凭据标记与字符串形态，可能漏掉自定义凭据或拼接地址；检查产物，发现遗漏时修复脱敏并补行为测试后重生成。
+- 脱敏依赖凭据标记与字符串形态，可能漏掉自定义凭据或拼接地址；检查产物，发现遗漏时在非只读、允许改跟踪文件的流程中修复脱敏并补行为测试后重生成（只读或仅不改跟踪文件模式下立即报告遗漏，不修改源码与测试）。

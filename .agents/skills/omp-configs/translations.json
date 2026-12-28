@@ -351,6 +351,10 @@
   "label": "/btw 转向提示",
   "desc": "请求 /btw 起草转向提示时，让它使用 <inject> 标签，并在回答中高亮显示。按 Alt+I（app.btw.inject）可把提示发送给主会话。"
  },
+ "btw.ternActions": {
+  "label": "/btw 与侧问 Tern 操作",
+  "desc": "在 Tern 中允许 /btw 与运行中侧问（aside）按需打开新的块、标签页、会话和文件。绝不在其中启动命令，也不向块内输入、移动或关闭已有块。"
+ },
  "tui.vimMode": {
   "label": "Vim 编辑模式",
   "desc": "模态化输入编辑。Escape 退出插入模式；普通模式支持 hjkl、0、$、^、w、b、e、gg、G、计数、x/D/C、dd/yy、p 和 u；操作符可搭配动作或文本对象（diw、ca(、dap）；v/V 开始可视选择，y 复制，d 删除"
@@ -1777,11 +1781,11 @@
  },
  "images.questionTimeoutMs": {
   "label": "图像提问超时",
-  "desc": "read 的 ?q= 图像提问背后视觉模型调用的单请求超时（毫秒）。卡住的上游会快速以超时错误失败，而不是阻塞到手动中止。设为 0 表示禁用该超时。"
+  "desc": "read 的 ?q= 图像提问与 :transcript 音视频转写背后模型调用的单请求超时（毫秒）。卡住的上游会快速以超时错误失败，而不是阻塞到手动中止。设为 0 表示禁用该超时。"
  },
  "images.questionRouting": {
   "label": "图像提问模型路由",
-  "desc": "指定由哪个模型回答 read 工具的 ?q= 图像提问。可选值 auto / active（默认 auto）：auto 依次尝试 vision 角色、default 角色和当前活跃模型，若仍无果则尝试任意可用的视觉模型（可能跨越其他 provider）；active 仅使用当前活跃模型，若其不支持看图则直接失败。"
+  "desc": "指定由哪个模型回答 read 工具的 ?q= 图像提问与生成录音/视频的 :transcript 转写。可选值 auto / active（默认 auto）：auto 对图像依次尝试 vision 角色、default 角色和当前活跃模型，若仍无果则尝试任意可用的视觉模型（可能跨越其他 provider）；对音视频转写则优先当前活跃模型，否则仅使用你在 vision 或 default 角色显式配置的模型。active 仅使用当前活跃模型，若不支持则直接失败。"
  },
  "checkpoint.enabled": {
   "label": "Checkpoint/Rewind",
@@ -3044,7 +3048,7 @@
     "desc": "把会话导出为 HTML 文件"
    },
    "extended-context": {
-    "desc": "切换扩展上下文窗口"
+    "desc": "切换当前会话的扩展上下文窗口（仅会话级生效，全局默认在 /settings 中设置）"
    },
    "extensions": {
     "desc": "打开 Extension Control Center 仪表盘"
@@ -3170,7 +3174,7 @@
     "desc": "开始或停止录制屏幕，生成可回放文件（omp play）"
    },
    "reload": {
-    "desc": "立即重新加载进入上下文的全部来源（提示词文件、规则、skills、agents、命令、MCP），会破坏一次提示词缓存；支持 /reload keep（不破缓存）与 /reload tree（连同所有存活子代理一起重载），保留 /refresh 别名"
+    "desc": "立即热重载扩展（extensions）及进入上下文的全部来源（提示词文件、规则、skills、agents、命令、MCP），可能会破坏一次提示词缓存；支持 /reload keep（不破缓存，工具定义尽可能立即更新、其余留待下次 prompt 刷新）与 /reload tree（连同所有存活子代理一起重载），保留 /refresh 别名"
    },
    "remove-dir": {
     "desc": "从当前会话移除一个工作区目录"

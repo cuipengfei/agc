@@ -703,12 +703,12 @@
       ]
     },
     "steeringTarget": {
-      "version": "19.8.14",
+      "version": "19.8.15",
       "paths": [
-        "modes/settings.ts:1267-1279",
+        "modes/settings.ts:1280-1292",
         "modes/default-changes.ts:92-97",
-        "modes/controllers/input-controller.ts:1798-1811,2039-2060",
-        "modes/controllers/btw-controller.ts:708-715"
+        "modes/controllers/input-controller.ts:1848-1861,2088-2114",
+        "modes/controllers/btw-controller.ts:972-975"
       ]
     },
     "spotlight.experiment.find": {
@@ -733,6 +733,43 @@
         "session/context-settings.ts:158-171",
         "session/compaction/registry.ts:126-134",
         "modes/default-changes.ts:98-100"
+      ]
+    },
+    "btw.ternActions": {
+      "version": "19.8.15",
+      "paths": [
+        "modes/settings.ts:1267-1278",
+        "modes/controllers/btw-controller.ts:1949-1951",
+        "modes/rpc/rpc-btw.ts:228-230",
+        "session/btw-turn.ts:79-80,170-180",
+        "session/agent-session.ts:17863-17874",
+        "tools/side-tern.ts:31-33,96-97,163-165"
+      ]
+    },
+    "images.questionRouting": {
+      "version": "19.8.15",
+      "paths": [
+        "tools/settings.ts:1155-1179",
+        "tools/read.ts:2224-2228",
+        "utils/image-question.ts:84-96,235-238"
+      ]
+    },
+    "images.questionTimeoutMs": {
+      "version": "19.8.15",
+      "paths": [
+        "tools/settings.ts:1135-1153",
+        "config/settings.ts:3502-3505",
+        "utils/image-question.ts:251-259"
+      ]
+    },
+    "extendedContext": {
+      "version": "19.8.15",
+      "paths": [
+        "session/context-settings.ts:107-118",
+        "slash-commands/builtin-modes.ts:700-721",
+        "config/settings-ui.ts:109-112",
+        "config/model-registry.ts:4846,4892-4945,5002-5105",
+        "session/agent-session.ts:4077-4082,17000-17005"
       ]
     }
   }
