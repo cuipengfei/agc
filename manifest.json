@@ -395,7 +395,9 @@
       "repo": "uv/tools",
       "protected": true,
       "directory": true,
-      "include": ["*/uv-receipt.toml"]
+      "include": [
+        "*/uv-receipt.toml"
+      ]
     },
     {
       "name": "uv-bun",

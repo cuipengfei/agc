@@ -13,7 +13,10 @@
     "opencode-go/*",
     "kimi-coding/*",
     "deepseek/*",
-    "openrouter/*"
+    "openrouter/**",
+    "aws-quick-local/*",
+    "nvidia/**",
+    "google/*"
   ],
   "extensions": [
     "/home/cpf/.omo/agent/extensions/rtk.ts",
