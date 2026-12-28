@@ -1,8 +1,8 @@
 # Windows 内存回收工具与 WSL swap
 
-> Sources: Microsoft Sysinternals RAMMap (Mark Russinovich), 2026-03-26; Microsoft `EmptyWorkingSet`（psapi）; Microsoft「Working Set Information」; Microsoft「Exercise 1 - Identify Processes with Large Working Sets」; Microsoft「MEMORYSTATUSEX」; Microsoft「Data corruption on IO write」（Modified Page Writer）; Shadowblazer93/RamMAP-Shortcut README; Microsoft「Memory Compression in Windows 10 RTM」(Mehmet Iyigun / Seth Juarez); Mem Reduct (henrypp); Bitsum Process Lasso; 本机实测, 2026-10-10 与 2026-10-25
-> Raw: [Windows 内存工具与压缩来源](../../raw/wsl-windows/2026-10-10-windows-memory-tools-and-compression.md); [WSL2 内存/swap 本机实测](../../raw/wsl-windows/2026-10-10-wsl2-memory-swap-session-measurements.md); [工作集与页列表来源](../../raw/wsl-windows/2026-10-25-windows-working-set-page-lists-sources.md); [标准账户清空工作集实测](../../raw/wsl-windows/2026-10-25-nonadmin-working-set-trim-measurement.md); [页列表分类、写回路径与可用内存定义](../../raw/wsl-windows/2026-10-25-page-list-mechanism-sources.md); [实测追加说明](../../raw/wsl-windows/2026-10-25-nonadmin-trim-measurement-addendum.md)
-> Updated: 2026-10-25
+> Sources: Microsoft Sysinternals RAMMap (Mark Russinovich), 2026-03-26; Microsoft `EmptyWorkingSet`（psapi）; Microsoft「Working Set Information」; Microsoft「Exercise 1 - Identify Processes with Large Working Sets」; Microsoft「MEMORYSTATUSEX」; Microsoft「Data corruption on IO write」（Modified Page Writer）; Shadowblazer93/RamMAP-Shortcut README; Microsoft「Memory Compression in Windows 10 RTM」(Mehmet Iyigun / Seth Juarez); Mem Reduct (henrypp); Bitsum Process Lasso; 本机实测, 2026-10-10 与 2026-10-25; 本机 RAMMap/Chrome/logman 与 WSL order-7 对照实测, 2026-12-29
+> Raw: [Windows 内存工具与压缩来源](../../raw/wsl-windows/2026-10-10-windows-memory-tools-and-compression.md); [WSL2 内存/swap 本机实测](../../raw/wsl-windows/2026-10-10-wsl2-memory-swap-session-measurements.md); [工作集与页列表来源](../../raw/wsl-windows/2026-10-25-windows-working-set-page-lists-sources.md); [标准账户清空工作集实测](../../raw/wsl-windows/2026-10-25-nonadmin-working-set-trim-measurement.md); [页列表分类、写回路径与可用内存定义](../../raw/wsl-windows/2026-10-25-page-list-mechanism-sources.md); [实测追加说明](../../raw/wsl-windows/2026-10-25-nonadmin-trim-measurement-addendum.md); [WSL2 互操作 order-7 内存碎片超时、本机缓解与缓冲区四档实测](../../raw/wsl-windows/2026-12-29-wsl-interop-order7-fragmentation-and-buffer-bench.md)
+> Updated: 2026-12-29
 
 ## Overview
 
@@ -60,7 +60,16 @@ WSL swap 的内容是易失的内存换出副本。删除旧世代残留一般�
 - 文件时间戳只证明创建/写入时间，不能证明对应的 WSL 虚拟机世代已结束。
 - 删除后以可观测现状核验（发行版仍 Running、当前世代 swap 仍被持有、Hyper-V 事件日志无 Error/Warning、目标盘可用空间按预期上升）；删除时刻的句柄状态一旦文件不在命名空间即不可事后追溯。
 
+## 宿主机可用内存与 WSL 内核碎片的独立性（2026-12-29 补）
+
+2026-12-29 03:23–03:24 实测中，Windows 宿主机物理总内存为 `31.73 GiB`，仍有 `AvailableMBytes = 15904`（约 15.5 GiB 可用），`CommitTotal = 38.16 GiB / CommitLimit = 55.99 GiB`，`CommitPeak = 42.65 GiB`，且 RAMMap 已退出（`0` 实例）。与此同时，WSL 内部 `Normal` 区的 `order7_equivalent` 仍跌至 `1`：先整理后仍为 `1`，释放干净页缓存后恢复到 `3,673`。
+
+03:46–03:54 的 `/sys/kernel/debug/hv-balloon` 与 Windows 计数器显示 `pages_ballooned = 0`、`MemoryRemoveOperations = 0`，未观测到宿主机动态内存回收触发 WSL 碎片。因此，不应以宿主 RAMMap 清理或调整宿主页文件替代 WSL 内部水位护卫。
+
+宿主机观测显示，本机 `Google Chrome 158.0.8127.108` 已开启 Memory Saver（`state = 2`，均衡档 `kMedium`，0 条例外）。监控层面优先复用 Windows 原生 `logman`，而非自建采集进程：本机已建 `WSL-Memory`，以 `60s` 采样，将 `18` 项计数器写入 D 盘 `512 MiB` 循环 `.blg`。
+
 ## See Also
 
+- [WSL2 互操作 order-7 内存碎片超时、本机缓解与缓冲区四档实测](wsl2-interop-order7-fragmentation-and-mitigations.md)
 - [标准用户降低 Windows 物理内存占用的可达范围](nonadmin-physical-memory-reduction.md)
 - [WSL2 内存与 swap 配置](wsl2-memory-and-swap-config.md)

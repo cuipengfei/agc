@@ -1,8 +1,8 @@
 # OMP Rust/TS architecture and pi-natives
 
-> Sources: OMP source code and binary inspection, 2026-09-27; OMP 子 agent 工作区隔离与 ovnfs 接入源码, 2026-11-08
-> Raw: [OMP pi-natives Rust crate inventory and N-API binding evidence](../../raw/omp/2026-09-27-omp-pi-natives-crate-inventory.md); [OMP 18.3.3 predictive text engine changelog and settings source](../../raw/omp/2026-09-27-omp-18-3-3-predictive-text-engine.md); [OMP 子 agent 工作区隔离与 ovnfs 接入源码摘录](../../raw/omp/ovnfs-integration-and-isolation-backends.md); [o2ctl 的用途、打包位置与名称证据](../../raw/omp-tools/2026-11-30-o2ctl-runtime-and-packaging.md)
-> Updated: 2026-12-01
+> Sources: OMP source code and binary inspection, 2026-09-27; OMP 子 agent 工作区隔离与 ovnfs 接入源码, 2026-11-08; OMP v19.8.15 原生任务调度源码与本机 /proc/pid/io 实测, 2026-12-29
+> Raw: [OMP pi-natives Rust crate inventory and N-API binding evidence](../../raw/omp/2026-09-27-omp-pi-natives-crate-inventory.md); [OMP 18.3.3 predictive text engine changelog and settings source](../../raw/omp/2026-09-27-omp-18-3-3-predictive-text-engine.md); [OMP 子 agent 工作区隔离与 ovnfs 接入源码摘录](../../raw/omp/ovnfs-integration-and-isolation-backends.md); [o2ctl 的用途、打包位置与名称证据](../../raw/omp-tools/2026-11-30-o2ctl-runtime-and-packaging.md); [OMP v19.8.15 pi-fs-worker 线程读取归因与 /proc/pid/io 口径边界](../../raw/omp/2026-12-29-omp-19-8-15-pi-fs-worker-io-and-proc-accounting.md)
+> Updated: 2026-12-29
 
 ## Overview
 
@@ -82,6 +82,12 @@ TS 编排 + Rust 执行的分层让 OMP 能在工具层做控制：bash 工具�
 
 `o2ctl` 是这套分工的具体一例：Rust shell 把它注册成 builtin 并解析命令，TypeScript 侧按会话能力注册命名空间、执行服务管理与 MCP 挂载，再把 `{stdout, stderr, exitCode}` 交回 shell。它只存在于内置 shell，`pty` 命令、服务自身与用户 shell 都看不到。
 
+## 运行时线程池分流与存储读取归因口径（v19.8.15 补）
+
+在 `can1357/oh-my-pi` `v19.8.15` 中，`crates/natives/src/task.rs` 通过 `FS_RUNTIME` 创建独立 Tokio 线程池 `pi-fs-worker`（最早记录于 `18.18.0` 变更说明），集中承载 `glob`、`grep`、`fuzzyFind`、`ast_grep`、`ast_edit` 及 `crates/natives/src/shell.rs` 内置 shell 的文件系统工作；而 `crates/natives/src/transcripts.rs`（服务于 `archive.calls`/`grep`/`stats`/`messages`）走另外的阻塞任务路径，不复用 `pi-fs-worker`。
+
+2026-12-29 对本机 `omp` PID `1895098` 的一次自然突发采集显示，进程新增 `928.98 MiB` `read_bytes` 中 `879.75 MiB`（`94.7%`）来自 20 个 `pi-fs-worker` 线程。排障时需注意 `man 5 proc_pid_io` 与内核 `kernel/exit.c` 的口径限制：进程级 `/proc/<pid>/io` 会把**已等待回收子进程**（以及 `9p` 走 `netfs`）的读取一并累加（本机 3 个 `omp` 进程累计读取与现存线程总和分别相差 `13,864.6`、`12,395.9`、`8,192.1 MiB`），因此不能直接将跨窗口的进程级 `read_bytes` 差值等价于该进程自身当期磁盘读取。
+
 ## See Also
 
 - [OMP predictive text engine](predictive-text-engine.md)
@@ -89,3 +95,4 @@ TS 编排 + Rust 执行的分层让 OMP 能在工具层做控制：bash 工具�
 - [OMP 本地构建：依赖、步骤、产物与验证](local-build.md)
 - [OMP 子 agent 工作区隔离：原生后端、ovnfs 接入与合并时机](subagent-workspace-isolation.md)
 - [o2ctl：内置 shell 里的服务与临时 MCP 控制](../omp-tools/o2ctl.md)
+- [WSL2 互操作 order-7 内存碎片超时、本机缓解与缓冲区四档实测](../wsl-windows/wsl2-interop-order7-fragmentation-and-mitigations.md)

@@ -5216,3 +5216,10 @@
 - Raw: raw/omp-config/2026-12-29-compact-smolscan-spotlight-and-shake-tiers.md
 - Updated: OMP Shake 机制：外科式上下文裁剪
 - 要点：订正此前「shake 第四档仅手动 `/compact shake` 触发」「按 1→2→3→4 档全局统一递进」两处错误。源码（`shake.ts:1-30` 模块注释、`:1209-1358`）确认：(1) 带目标预算的分级流程并非手动独占，自动触发路径里 `action === "spotlight"` 或 `reason === "idle"` 同样会套用 `targetTokens`，只有阈值/溢出触发的普通自动 shake 与压缩死路自救不带预算；(2) 第二、三档并非对全部内容统一处理，而是先对低相关内容走完压骨架→折叠→配对折叠，确认仍超预算才轮到高相关内容重复同一流程，第四档（长文深裁+放宽保护区）在此之后才触发。
+
+## [2026-12-29] ingest | WSL2 互操作 order-7 内存碎片超时、本机缓解与缓冲区四档实测
+- Disposition: New; Update
+- Raw: raw/wsl-windows/2026-12-29-wsl-interop-order7-fragmentation-and-buffer-bench.md; raw/herdr-plannotator/2026-12-29-herdr-0-9-5-render-mmap-churn.md; raw/omp/2026-12-29-omp-19-8-15-pi-fs-worker-io-and-proc-accounting.md
+- Created: wiki/wsl-windows/wsl2-interop-order7-fragmentation-and-mitigations.md
+- Updated: Windows 内存回收工具与 WSL swap; Herdr 配置项与用户体验; OMP Rust/TS architecture and pi-natives
+- 要点：核实 WSL 3.0.5 + 6.18.58.1 启动 Windows .exe 建 4 条 hv_sock（10s 超时）需连续 512 KiB order:7 物理环（#40795/#41690）；实测四档 rmem_default/wmem_default 否定全局调小（32768 对应 PR #41690 的 16384，2 MiB 双向 0/3 全超时）；记录 wsl-open 替代 wslu、99-wsl-compaction.conf、wsl-memory-guard、Chrome/logman 与宿主内存独立性，并补充 Herdr v0.9.5 16ms 硬编码与 cols*rows*40+20 匿名映射分配及 OMP v19.8.15 pi-fs-worker 归因边界。

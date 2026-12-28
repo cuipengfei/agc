@@ -1,8 +1,8 @@
 # Herdr 配置项与用户体验
 
-> Sources: Herdr configuration docs + config-reference.json, v0.9.5, 2026-10-25; 本机配置快照与校验输出, 2026-10-25; Herdr App、core 与手机官方说明, 2026-11-12; kitty_graphics 改动实测, 2026-11-15; 标签栏位置与滚轮步长源码与校验, 2026-11-20; Herdr v0.9.5 WSL2 选中复制 OSC 52 源码核查, 2026-12-18
-> Raw: [Herdr 配置参考与本机快照](../../raw/herdr-plannotator/2026-10-25-herdr-config-reference-and-local-snapshot.md); [CLI reload 边界与面板优先级](../../raw/herdr-plannotator/2026-10-25-herdr-config-cli-reload-boundary-and-panel-priority.md); [Herdr 产品关系与手机边界](../../raw/herdr-plannotator/herdr-app-core-mobile-boundaries.md); [OMP 在 Herdr 多路复用器下的 Kitty 能力与开关](../../raw/terminal-graphics/2026-11-15-omp-kitty-capabilities-under-herdr.md); [Herdr 0.9.5：标签栏位置与滚轮步长](../../raw/herdr-plannotator/2026-11-20-herdr-tab-bar-position-and-scroll-lines.md); [sip v0.10.1 + Herdr v0.9.5 选区复制与 WSL2 剪贴板链路核查](../../raw/terminal-multiplexers/2026-12-18-sip-herdr-copy-on-select-and-wsl-clipboard-paths.md)
-> Updated: 2026-12-18
+> Sources: Herdr configuration docs + config-reference.json, v0.9.5, 2026-10-25; 本机配置快照与校验输出, 2026-10-25; Herdr App、core 与手机官方说明, 2026-11-12; kitty_graphics 改动实测, 2026-11-15; 标签栏位置与滚轮步长源码与校验, 2026-11-20; Herdr v0.9.5 WSL2 选中复制 OSC 52 源码核查, 2026-12-18; Herdr v0.9.5 渲染节流源码与本机匿名 mmap 实测, 2026-12-29
+> Raw: [Herdr 配置参考与本机快照](../../raw/herdr-plannotator/2026-10-25-herdr-config-reference-and-local-snapshot.md); [CLI reload 边界与面板优先级](../../raw/herdr-plannotator/2026-10-25-herdr-config-cli-reload-boundary-and-panel-priority.md); [Herdr 产品关系与手机边界](../../raw/herdr-plannotator/herdr-app-core-mobile-boundaries.md); [OMP 在 Herdr 多路复用器下的 Kitty 能力与开关](../../raw/terminal-graphics/2026-11-15-omp-kitty-capabilities-under-herdr.md); [Herdr 0.9.5：标签栏位置与滚轮步长](../../raw/herdr-plannotator/2026-11-20-herdr-tab-bar-position-and-scroll-lines.md); [sip v0.10.1 + Herdr v0.9.5 选区复制与 WSL2 剪贴板链路核查](../../raw/terminal-multiplexers/2026-12-18-sip-herdr-copy-on-select-and-wsl-clipboard-paths.md); [Herdr v0.9.5 渲染节流与本机高频匿名映射实测](../../raw/herdr-plannotator/2026-12-29-herdr-0-9-5-render-mmap-churn.md)
+> Updated: 2026-12-29
 
 ## Overview
 
@@ -151,6 +151,14 @@ Popup 可设宽高（字符格数或 `"80%"`）；打开期间接收全部终端
 
 这意味着：界面安静（无系统通知弹窗，只在 Herdr 内 toast，按事件类型发声：等输入或出错用请求音、完成用完成音、其余静默）；侧栏对 OMP 显示任务标题；tab 栏显示时间与 zoom 状态；外层终端标题随聚焦 pane 变化；`prefix+t` 临时查文件、`prefix+alt+b` 看系统资源。OMP 配合 `.env` 的 `PI_FORCE_IMAGE_PROTOCOL=kitty` 后，图像在 Herdr pane 内按 Kitty 图形显示；重启后 pane 屏幕历史不保留（agent 对话按 integration 恢复）。
 
+## 服务端渲染节流与多客户端内存活动边界（2026-12-29 补）
+
+`herdrdev/herdr` `v0.9.5` 的 `config-reference-0.9.5.json`（14 sections / 211 keys）不提供帧率或刷新间隔配置项，`src/app/mod.rs` 将 `MIN_RENDER_INTERVAL` 硬编码为 `16ms`。`src/server/clients.rs` 的 `render_targets()` 为每个已连接的客户端按其 `(cols, rows)` 尺寸生成画面帧（详见 `src/server/headless/render.rs`），客户端 `endpoint-reader` 线程解码消费；`src/server/headless.rs` 仅在 PTY 输出全来自所有渲染目标均不可见的 pane 时跳过渲染（`render.skipped.hidden_sources`）。
+
+2026-12-29 本机观测显示：`main` 会话连接 2 个客户端（`120×200` 与 `54×165`）时服务端 `15078` 每秒软缺页达 `30,281.65` 次、4 秒内匿名 `mmap` `473 MiB` / `munmap` `468 MiB`（占单核 CPU `22.61%`），远高于仅 1 个客户端的 `mon`（`12,824.6/s`、`10.29%`）与安静会话 `sec`（`263.87/s`、`0.46%`）；三个活跃客户端重复申请的字节数严格符合 `cols * rows * 40 + 20`（分别为 `960,020`、`537,860`、`356,420` 字节），而 15 分钟内 7 个进程 `PSS+SwapPss` 净增仅 `+2.7 MiB`（未见明显泄漏）。
+
+因此不改源码时的最直接降载手段是：`keys.detach`（默认 `prefix+q`，即 `Ctrl+B` 后按 `Q`）断开闲置客户端、控制过大的终端网格行列数，以及把持续输出但暂不看的任务切到所有客户端均不可见的标签页；其对 WSL2 物理内存碎片的定量影响尚待单变量对照实验确认。
+
 ## 证据边界
 
 - 文档声明：字段、默认值、取值、token 列表、约束（16 行 × 16 token、`row_gap` 默认 0、override 替换不扩展、active tab 抑制、interval/timeout 范围、kitty_graphics 别名优先级与重启要求、`shell_mode=auto` 的平台差异、客户端与 server 的配置归属）来自 Herdr v0.9.5 官方 docs 与 `config-reference.json`。
@@ -159,6 +167,8 @@ Popup 可设宽高（字符格数或 `"80%"`）；打开期间接收全部终端
 - 未验证：blocked 状态上报的运行时表现（代码可证、未实测）；外层窗口标题在浏览器标签页的实际显示；`prefix+t`/`prefix+alt+b` 的实际触发结果；临时客户端观察到的时钟与 OMP 标题行只证明新开客户端加载了配置，未证明原客户端已加载；`priority` 模式在本机的运行时排序（本机未切换）；客户端侧设置是否已在运行中的客户端加载（只跑过 `herdr server reload-config`，客户端需界面 `reload config`）；`prefix+o` 的键位覆盖只按配置推断，未实测按键。
 
 ## See Also
+
+- [WSL2 互操作 order-7 内存碎片超时、本机缓解与缓冲区四档实测](../wsl-windows/wsl2-interop-order7-fragmentation-and-mitigations.md)
 
 - [Herdr + Plannotator 工具链全量 Reference](toolchain-reference.md)
 - [Herdr App、herdr-core 与手机](herdr-app-core-mobile.md)
