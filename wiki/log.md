@@ -5217,6 +5217,24 @@
 - Updated: OMP Shake 机制：外科式上下文裁剪
 - 要点：订正此前「shake 第四档仅手动 `/compact shake` 触发」「按 1→2→3→4 档全局统一递进」两处错误。源码（`shake.ts:1-30` 模块注释、`:1209-1358`）确认：(1) 带目标预算的分级流程并非手动独占，自动触发路径里 `action === "spotlight"` 或 `reason === "idle"` 同样会套用 `targetTokens`，只有阈值/溢出触发的普通自动 shake 与压缩死路自救不带预算；(2) 第二、三档并非对全部内容统一处理，而是先对低相关内容走完压骨架→折叠→配对折叠，确认仍超预算才轮到高相关内容重复同一流程，第四档（长文深裁+放宽保护区）在此之后才触发。
 
+## [2026-12-29] ingest | OpenCode V2 2.6.7 Provider 同步、Advisor 选型与缓存退役
+- Disposition: Update; Disputed
+- Raw: raw/opencode/2026-12-29-opencode-v2-provider-sync-and-advisor-plugins.md
+- Updated: OpenCode V2 迁移：发布、破坏变更与本机兼容性; Coding Agent 的短反馈闭环：逐轮 Advisor; wiki/index.md
+- 要点：补齐 OpenCode v2.6.7 的 Basic Auth `connect/key` 鉴权与 `sensenova` 6 模型收敛；实测 `@vocweb/opencode-advisor` 子会话自动唤醒死循环并标记 `Kayphoon` 独立鉴权 `Disputed`，确认 `tanc/opencode-advisor`（`ccd35d1`）经 `github:tanc/opencode-advisor` 零补丁可用；解除插件锁定后升级至 `oh-my-openagent@5.1.201`（仍 notice-only）、`opencode-dcp@3.2.2`、`plannotator@0.29.60`，并退役无消费者旧缓存 `~/.cache/opencode/packages/`（~772 MiB）。
+
+## [2026-12-29] ingest | OMO Standalone 5.1.164 / Senpi 2026.12.19-12 与零补丁 Advisor
+- Disposition: Update
+- Raw: raw/oh-my-openagent-omo/2026-12-29-omo-standalone-senpi-providers-and-advisor.md
+- Updated: OMO 5.0：独立版与插件版; Coding Agent 的短反馈闭环：逐轮 Advisor; wiki/index.md
+- 要点：补齐 `auth.json`、`models.json`、`enabledModels` 双星号通配（`nvidia/**`、`openrouter/**`）与 `sensenova` 去失效模型；确认 `#12112`/`PR #12114` 关闭与 Senpi 异步 `SessionManager` 破坏同步 Pi 1.x 扩展，改用零补丁 `npm:pi-omplike-advisor@1.0.2`（读 `~/.pi/agent/` 并核验 `openrouter/z-ai/glm-5.2` 静默回退条件）；明确 `omo update` 拦截路由、去锁升级 `@plannotator/pi-extension@0.29.60` 及排除 4 份自动生成转发存根。
+
+## [2026-12-29] ingest | uv-bun 扩展至 13 节、全量审计修复、Skill 治理与过程纪律
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-29-uv-bun-opencode-omo-audit-and-skill-cleanup.md
+- Updated: uv-bun：工具更新、旧会话兼容与实装验收; skills CLI 性能模型; graphifyy 工作机制; 配置与代码任务的范围控制、恢复与验证; wiki/index.md
+- 要点：`uv-bun` 新增第 12 节（OpenCode 托管插件）与第 13 节（OMO 只读 `settings.json` 检查、Git ref 校验、模型刷新），移除旧缓存分支并在 `summary.js` 实现基于 `Bun.semver.order` + 严格正则的 `meetsTarget()`；AGC 纳入 29 文件备份与删 2 废弃插件（242 测/179 变异/CRAP < 10 全过）；清理 5 条 OMO 死链、统一 11 项求是软链、OMO `graphify` 链接共享 `0.9.137`（OpenCode 保留官方自动刷新副本）并归档 CF/Gmail；补录禁本地热修、禁 bundle 切片、防配置密钥回显、压缩恢复与并发 `awk` 溯源纪律。
+
 ## [2026-12-29] ingest | WSL2 互操作 order-7 内存碎片超时、本机缓解与缓冲区四档实测
 - Disposition: New; Update
 - Raw: raw/wsl-windows/2026-12-29-wsl-interop-order7-fragmentation-and-buffer-bench.md; raw/herdr-plannotator/2026-12-29-herdr-0-9-5-render-mmap-churn.md; raw/omp/2026-12-29-omp-19-8-15-pi-fs-worker-io-and-proc-accounting.md

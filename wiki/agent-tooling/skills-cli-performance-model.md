@@ -1,8 +1,8 @@
 # skills CLI 性能模型：目录发现比安装数量更关键
 
-> Sources: 本机 `skills` CLI 源码检查与命令实测, 2026-09-03; 批量卸载与锁定文件匹配实测, 2026-10-08; 全局 skill 更新与 lock 核对, 2026-10-24; 安装模式与同名换源实测, 2026-11-07; OMP skills 文档、skills CLI agent 定义与本机会话观察，2026-11-15；skill-lock hash 记法核对与上游 blob 比对，2026-12-20；GitHub Compare API 截断核验与双提交 contents 比对，2026-12-21
-> Raw: [skills CLI 性能模型调查](../../raw/agent-tooling/2026-09-03-skills-cli-performance-model.md); [skill 清理与锁定匹配实录](../../raw/skills-cli/2026-10-08-skill-cleanup-and-lock-matching.md); [空格名锁条目清理实录](../../raw/skills-cli/2026-10-08-lock-space-name-cleanup.md); [全局 skill 更新与 lock 核对](../../raw/skills-cli/2026-10-25-global-skill-update-and-lock-audit.md); [tdd 与 teach 四份 SKILL.md 全文与换源记录](../../raw/ai-coding-agents/2026-11-07-tdd-teach-dual-repo-versions.md); [OMP 共享 skill 目录发现证据](../../raw/agent-tooling/omp-agent-skills-discovery-evidence.md); [skill-lock hash 记法与内容变化取证](../../raw/agent-tooling/2026-12-20-skill-lock-hash-notation-vs-content-change.md); [alibaba/open-code-review --plan 改为显式开启与 Compare API 截断核验记录](../../raw/agent-tooling/2026-12-21-open-code-review-plan-optin-and-compare-api-truncation.md)
-> Updated: 2026-12-21
+> Sources: 本机 `skills` CLI 源码检查与命令实测, 2026-09-03; 批量卸载与锁定文件匹配实测, 2026-10-08; 全局 skill 更新与 lock 核对, 2026-10-24; 安装模式与同名换源实测, 2026-11-07; OMP skills 文档、skills CLI agent 定义与本机会话观察，2026-11-15；skill-lock hash 记法核对与上游 blob 比对，2026-12-20；GitHub Compare API 截断核验与双提交 contents 比对，2026-12-21; 本机 OpenCode/OMO 独立 skill 副本清理、断链治理与归档实测, 2026-12-29
+> Raw: [skills CLI 性能模型调查](../../raw/agent-tooling/2026-09-03-skills-cli-performance-model.md); [skill 清理与锁定匹配实录](../../raw/skills-cli/2026-10-08-skill-cleanup-and-lock-matching.md); [空格名锁条目清理实录](../../raw/skills-cli/2026-10-08-lock-space-name-cleanup.md); [全局 skill 更新与 lock 核对](../../raw/skills-cli/2026-10-25-global-skill-update-and-lock-audit.md); [tdd 与 teach 四份 SKILL.md 全文与换源记录](../../raw/ai-coding-agents/2026-11-07-tdd-teach-dual-repo-versions.md); [OMP 共享 skill 目录发现证据](../../raw/agent-tooling/omp-agent-skills-discovery-evidence.md); [skill-lock hash 记法与内容变化取证](../../raw/agent-tooling/2026-12-20-skill-lock-hash-notation-vs-content-change.md); [alibaba/open-code-review --plan 改为显式开启与 Compare API 截断核验记录](../../raw/agent-tooling/2026-12-21-open-code-review-plan-optin-and-compare-api-truncation.md); [uv-bun 扩展、全量审计与 Skill 治理](../../raw/agent-tooling/2026-12-29-uv-bun-opencode-omo-audit-and-skill-cleanup.md)
+> Updated: 2026-12-29
 
 ## Overview
 
@@ -89,6 +89,13 @@ CLI 在源码中静态列出多个 agent skill 目录，例如 `.agents/skills`�
 ## 锁定文件变更的粗粒度确认
 
 锁 mtime 与条目 `installedAt`/`updatedAt` 都不足以单独断言某条命令写了锁：`installedAt` 只记录条目何时加入，`updatedAt` 未必随每次写入刷新；区分「命令是否修改锁」应以命令前后的锁文件快照 diff 为准（会话内用备份文件对比）。要判断装的是哪个来源的版本，锁字段只是第一层，更强的是把目录内文件与候选上游仓库树的字节逐个比对：本机因 `tdd` 目录含 `tests.md` 2214 与 `mocking.md` 1481、`teach` 目录只有 `SKILL.md` 5623，才确认前者是 mattpocock 版、后者是 pstack 版。
+
+## 多宿主独立副本分裂与归档治理（2026-12-29）
+
+- **断链治理**：`~/.omo/agent/skills/` 积累了 5 条指向已删除共享目录的断链：`caveman`、`clean-ddd-hexagonal`、`council`、`systematic-debugging`、`test-driven-development`。删除这些断链后，发现路径恢复干净。
+- **锁记录与独立副本分裂**：`hughyau/qiushi-skill` 在 `~/.agents/.skill-lock.json` 中有 11 个条目，但 OpenCode 和 OMO 各自持有内容分叉的独立目录。将宿主副本替换为指向 `~/.agents/skills/<name>` 的相对符号链接，使其与 `skills update -g -y` 更新的共享副本保持一致。
+- **工具管理与共享 skill**：`graphify` 在 OMO 为 `0.9.69`，在 OpenCode 和共享目录为 `0.9.137`。由于 `graphify` 使用平台专属的 `SKILL.md` 模板（`skill-agents.md` 与 `skill-opencode.md`），且 CLI 运行时会自动刷新带版本标记的副本，OMO 可链接到 `~/.agents/skills/graphify`，而 OpenCode 保留官方 `0.9.137` 副本。参见 [graphifyy 工作机制](graphify-mechanics.md)。
+- **未管理残留与外部仓库副作用**：将没有活跃安装器或 CLI 管理的残留目录归档到权限为 `700` 的 `/home/cpf/.local/share/uv-bun-archive/skill-migration.AAQwmQGi/`，使其不再被宿主发现：每个宿主各 9 个 Cloudflare 目录，以及 OMO 中 2 个 `0.22.5` 版 `gws-gmail*` 目录。`~/.config/opencode` 自身有 `.git` 仓库，跟踪了 63 个 Cloudflare 文件，因此移出后该仓库出现删除记录是预期结果。
 
 ## 证据边界
 

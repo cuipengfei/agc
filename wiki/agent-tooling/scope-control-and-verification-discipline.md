@@ -1,8 +1,8 @@
 # 配置与代码任务的范围控制、恢复与验证
 
-> Sources: 本机会话记录与仓库状态核对, 2026-11-28；正式提交规则、全量测试与 GitHub Issue can1357/oh-my-pi#20904 公开讨论，2026-11-28；本会话 2026-12-07 至 12-08 的用户批注、advisor 反馈与逐轮回答摘录；本机 uv-bun 汇总实现、并行拆分及分阶段验收，2026-12-27
-> Raw: [一次配置任务的范围蔓延与恢复](../../raw/agent-tooling/2026-11-28-scope-control-and-verification-lessons.md); [GPT-6.1 Sol 的命中与请求间隔](../../raw/copilot-gateway/2026-11-28-gpt-sol-cache-interval-from-usage-history.md); [正式提交前的全量验证与宿主窄检查冲突](../../raw/agent-tooling/2026-11-28-full-suite-before-formal-commit.md); [agy 配置文件地图与权限模式摘录](../../raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md); [事实与推断的标注、矛盾调查与真机验证优先](../../raw/agent-tooling/2026-12-08-evidence-and-restatement-discipline.md); [uv-bun 汇总契约、职责拆分与实装版本验收](../../raw/agent-tooling/2026-12-27-uv-bun-summary-split-and-verification.md)
-> Updated: 2026-12-27
+> Sources: 本机会话记录与仓库状态核对, 2026-11-28；正式提交规则、全量测试与 GitHub Issue can1357/oh-my-pi#20904 公开讨论，2026-11-28；本会话 2026-12-07 至 12-08 的用户批注、advisor 反馈与逐轮回答摘录；本机 uv-bun 汇总实现、并行拆分及分阶段验收，2026-12-27; 本会话关于禁止本地补丁、禁止切片压缩 bundle、防密钥回显、并发 awk 垃圾文件溯源、压缩历史恢复与选择性提交的实践记录, 2026-12-29
+> Raw: [一次配置任务的范围蔓延与恢复](../../raw/agent-tooling/2026-11-28-scope-control-and-verification-lessons.md); [GPT-6.1 Sol 的命中与请求间隔](../../raw/copilot-gateway/2026-11-28-gpt-sol-cache-interval-from-usage-history.md); [正式提交前的全量验证与宿主窄检查冲突](../../raw/agent-tooling/2026-11-28-full-suite-before-formal-commit.md); [agy 配置文件地图与权限模式摘录](../../raw/ai-coding-agents/2026-12-02-agy-config-file-map-and-permission-modes.md); [事实与推断的标注、矛盾调查与真机验证优先](../../raw/agent-tooling/2026-12-08-evidence-and-restatement-discipline.md); [uv-bun 汇总契约、职责拆分与实装版本验收](../../raw/agent-tooling/2026-12-27-uv-bun-summary-split-and-verification.md); [uv-bun 扩展、全量审计与 Skill 治理](../../raw/agent-tooling/2026-12-29-uv-bun-opencode-omo-audit-and-skill-cleanup.md)
+> Updated: 2026-12-29
 
 ## Overview
 
@@ -77,6 +77,16 @@ Plannotator 批注里的「👍 Looks good」表示这段文字本身没问题�
 uv-bun 汇总起初集中在同一个大文件，单个实现 worker 逐段修改时，验证只能等待。改为先约定结果结构与输出，再独立写行为测试；拆分时先定共用模块接口，按文件分派不重叠的任务，由同一人统一接线、复验。这里没有同条件的单线和并行计时，不为拆分估算加速倍数。
 
 验收记录同时写清代码阶段与运行模式。该案例最终版有隔离的升级测试和宿主机只读检查；更早的真实 `--up` 收据仍有价值，但只归属于当时的实现。详见 [uv-bun 总览](uv-bun-orchestration-and-verification.md)。
+
+## 避免本地热修、bundle 切片与共享工作区边界（2026-12-29）
+
+**不擅自对第三方包打本地补丁，核对完整符号再判失效。** 初查 `opencode.exe`（`v2.6.7`）时只截了 `experimental` 后 700 字节，误判顶层 `ctx.generate.text` 已移除，继而擅自热修插件。重读完整上下文构造后确认原接口仍在，OpenCode 与 OMO（`pi-omplike-advisor@1.0.2`）均切回零补丁上游包。
+
+**不切片压缩 bundle 偏移量。** 用 `--help` 与临时隔离 `HOME` 测 CLI 行为，替代翻单行压缩 bundle（如 `package-manager-cli-HX3IJWKI.js`）的字符偏移。同时避免在只读 `--check` 中调用带迁移副作用的启动器：`omo list` 改为直接只读解析 `settings.json`。
+
+**配置审计防密钥进入工具输出。** 子代理直接读取未脱敏宿主配置会把 API key 带入会话输出；读取含凭据配置必须经脱敏脚本，或仅查键名与存在性。
+
+**压缩恢复与并发工作区归因。** 多轮压缩出现 `[shaken ...]` 时，可用 `history://current/full` 与 `local://` 取回真实工具输出，而非假定不可验证。排查工作区异常文件时，先核对并行会话日志：`agc/no` 是 36 字节的 `systemd user includes local bin: 40`，由第 4544 行无括号 `awk` 表达式 `index(...)>0?"yes":"no"` 触发 `>` 重定向产生。处理前先完成归因，并用 `commit.draft()` 将本会话工作拆批提交（`1ff0d8d94b`、`1f33640952`、`3bbb7ccc9d`），不卷入并行会话已暂存文件。
 
 ## See Also
 

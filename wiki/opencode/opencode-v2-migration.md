@@ -1,8 +1,8 @@
 # OpenCode V2 迁移：发布、破坏变更与本机兼容性
 
-> Sources: OpenCode docs, 2026-09-29; Local investigation, 2026-09-29; 本机 2.5.1 provider、decision 与 MCP 实测, 2026-12-13; OpenCode GitHub Releases / opencode-rune / Anomaly 公开资料与本机核对, 2026-12-14; `anomalyco/rune` 与 `anomalyco/opencode#70567`, 2026-12-22
-> Raw: [从 V1 迁移（官方）](../../raw/opencode/2026-09-29-opencode-v2-migrate-v1-official.md); [本地迁移调查](../../raw/opencode/2026-09-29-opencode-v2-local-migration-audit.md); [OpenCode V2 2.5.1：provider、decision 模型与 MCP 的实测结构](../../raw/opencode/2026-12-13-opencode-v2-provider-decision-and-mcp-schema.md); [OpenCode Rust 客户端过渡与 Anomaly/Blood 背景](../../raw/opencode/2026-12-14-opencode-rust-clients-rune-and-native.md); [Anomaly Rune: Native GPU Rust UI Framework, Headless Agent Verification, and OpenCode Electron Cutover](../../raw/opencode/2026-12-22-anomalyco-rune-framework-and-electron-cutover.md)
-> Updated: 2026-12-24
+> Sources: OpenCode docs, 2026-09-29; Local investigation, 2026-09-29; 本机 2.5.1 provider、decision 与 MCP 实测, 2026-12-13; OpenCode GitHub Releases / opencode-rune / Anomaly 公开资料与本机核对, 2026-12-14; `anomalyco/rune` 与 `anomalyco/opencode#70567`, 2026-12-22; 本机 OpenCode v2.6.7 provider 同步、集成凭据写入、插件托管与缓存退役实测, 2026-12-29
+> Raw: [从 V1 迁移（官方）](../../raw/opencode/2026-09-29-opencode-v2-migrate-v1-official.md); [本地迁移调查](../../raw/opencode/2026-09-29-opencode-v2-local-migration-audit.md); [OpenCode V2 2.5.1：provider、decision 模型与 MCP 的实测结构](../../raw/opencode/2026-12-13-opencode-v2-provider-decision-and-mcp-schema.md); [OpenCode Rust 客户端过渡与 Anomaly/Blood 背景](../../raw/opencode/2026-12-14-opencode-rust-clients-rune-and-native.md); [Anomaly Rune: Native GPU Rust UI Framework, Headless Agent Verification, and OpenCode Electron Cutover](../../raw/opencode/2026-12-22-anomalyco-rune-framework-and-electron-cutover.md); [OpenCode V2 2.6.7 Provider 与 Advisor 实测](../../raw/opencode/2026-12-29-opencode-v2-provider-sync-and-advisor-plugins.md)
+> Updated: 2026-12-29
 
 ## 概览
 
@@ -97,8 +97,18 @@ OpenCode 核心后台服务仍为 TypeScript（最早用 Go，后为接入 Verce
 
 本机核对（2026-12-14）：`where opencode` 返回 `/home/cpf/.bun/bin/opencode`，`opencode --version` 返回 `opencode v2.5.1`，属于 Bun 安装的 TS 主程序而非独立发版的 `opencode-native`，但已满足与 `opencode-native` 并存的 `v2.5.1` 版本前置条件。同期 Anomaly 工程师 Kit Langton（`@kitlangton`）于 2026-11-07 公布自研语言 `blood`（`blood-lang.org`），提出六个月内将 Anomaly 大部分项目改写为 Blood 的目标。
 
+## 2026-12-29 v2.6.7 的 Provider 鉴权、插件托管与缓存退役
+
+- **自定义 provider 鉴权。** 本机 `opencode.exe` daemon（`http://127.0.0.1:49374`）只带服务环境变量（如 `PI_TOOL_BRIDGE_TOKEN`），不继承 OMP `.env` 中的 `AISTUDIO2API_KEY`、`GEMINI_WEB2API_KEY`、`AWS_QUICK2API_KEY`、`OPENCODE_API_KEY`。移除 `settings.apiKey` 中失效的 `{env:VAR}` 占位符，通过 `POST /api/integration/{integrationID}/connect/key` 写入密钥，HTTP Basic Auth 使用 `~/.local/state/opencode/service.json` 中的服务凭据；未认证返回 `401`，认证后返回 `204`，`opencode auth list` 显示 `stored`。
+- **Provider 与模型 schema。** `aws-quick-local` 可通过 `@opencode/ai/providers/anthropic-compatible` 配合 `"compatibility": { "requireSignature": false }` 使用。已退役的内置 `sensenova` 模型（如 `deepseek-v4-flash`、`deepseek-v4.1-flash`、`glm-5.2`、`sensenova-u1.5-lite`）可在 `opencode.jsonc` 中设置 `"disabled": true` 隐藏。
+- **插件运行时与子会话循环。** v2.6.7 同时暴露顶层 `ctx.generate.text` 与 `ctx.experimental.generate.text`，`tanc/opencode-advisor` 可通过 `github:tanc/opencode-advisor` 无补丁运行。用 `parentID` 创建的子会话完成时会自动唤醒父会话，导致 `@vocweb/opencode-advisor@0.2.0` 无限循环。
+- **托管插件缓存与未固定版本升级。** 活跃的托管插件位于 `~/.cache/opencode/npm/`。未固定版本的 `oh-my-openagent` 曾从安装的 `5.1.108` 实际加载 `5.1.48`，升级后为 `5.1.201`，但仍只是 notice-only（`dist/index.js:144766`、`tui.js:151431`）；`opencode-dcp` 从 `3.2.0` 升至 `3.2.2`，`plannotator` 从 `0.29.59` 升至 `0.29.60`，`advisor` 为 `ccd35d1`。旧的 `~/.cache/opencode/packages/` 约 772 MiB、含 9 个 manifest；检查 `/proc/[0-9]*/{cwd,exe,fd/*}` 和配置后确认没有活跃使用者，归档 `.claude/settings.local.json` 与 `check-updates.sh` 后已退役。
+- **恢复基线。** 恢复本地集成需要 `package.json`、`bun.lock` 和本地插件脚本（`herdr`、`orca`、`tuios`、`graphify`）。确认旧的 `rtk.ts`、`win-ntf-notify.ts` 副本与主机 `deprecated/` 原件字节相同后，已从仓库跟踪中移除。
+
 ## See Also
 
+- [Coding Agent 的短反馈闭环：逐轮 Advisor](../ai-coding-agents/short-feedback-loop-advisors.md)
+- [uv-bun：工具更新、旧会话兼容与实装验收](../agent-tooling/uv-bun-orchestration-and-verification.md)
 - [OMO Native vs plugin](../ai-coding-agents/omo-native-vs-plugin.md)
 - [OpenCode v2 下的 OMO 替代方案与生态热度](opencode-v2-omo-alternatives.md)
 - [面向 Agent 的语言演化与人类代码审美分裂](../software-factory/agent-native-languages-and-human-code-schism.md)

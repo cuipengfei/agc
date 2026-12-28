@@ -1,8 +1,8 @@
 # graphifyy 工作机制
 
-> Sources: graphifyy skill (SKILL.md + references/, 0.9.x), 2026-09-26; 本地 graphify-out/ 实测产物, 2026-09-26; graphify 0.9.79 CLI 全命令清单实测, 2026-10-07; Graphify v8 README 与核心源码摘录, 2026-10-27; graphify 0.9.100 OMP 集成方式源码核对与实测, 2026-11-02; graphify 0.9.100 extras 与可视化产物实测, 2026-11-02; graphify 0.9.112 本机升级与 AGC 全量图谱刷新实测, 2026-11-18
-> Raw: [graphifyy 工作机制一手摘录](../../raw/agent-tooling/2026-09-26-graphify-mechanics.md); [graphify 0.9.79 全命令清单试用记录](../../raw/agent-tooling/2026-10-07-graphify-079-inventory-trial.md); [Graphify v8 README 与核心源码摘录](../../raw/agent-tooling/2026-10-27-graphify-v8-readme-and-source-excerpts.md); [graphify 0.9.100 与 OMP 集成方式](../../raw/agent-tooling/2026-11-02-graphify-omp-integration-contracts.md); [graphify 0.9.100 extras 清单与可视化产物实测](../../raw/agent-tooling/2026-11-02-graphify-extras-and-visual-outputs.md); [graphify 0.9.112 本机升级与 AGC 全量图谱刷新实测](../../raw/agent-tooling/2026-11-18-graphify-0-9-112-agc-full-refresh.md)
-> Updated: 2026-11-18
+> Sources: graphifyy skill (SKILL.md + references/, 0.9.x), 2026-09-26; 本地 graphify-out/ 实测产物, 2026-09-26; graphify 0.9.79 CLI 全命令清单实测, 2026-10-07; Graphify v8 README 与核心源码摘录, 2026-10-27; graphify 0.9.100 OMP 集成方式源码核对与实测, 2026-11-02; graphify 0.9.100 extras 与可视化产物实测, 2026-11-02; graphify 0.9.112 本机升级与 AGC 全量图谱刷新实测, 2026-11-18; graphifyy 0.9.137 自动刷新触发条件与 OpenCode/OMO 布局实测, 2026-12-29
+> Raw: [graphifyy 工作机制一手摘录](../../raw/agent-tooling/2026-09-26-graphify-mechanics.md); [graphify 0.9.79 全命令清单试用记录](../../raw/agent-tooling/2026-10-07-graphify-079-inventory-trial.md); [Graphify v8 README 与核心源码摘录](../../raw/agent-tooling/2026-10-27-graphify-v8-readme-and-source-excerpts.md); [graphify 0.9.100 与 OMP 集成方式](../../raw/agent-tooling/2026-11-02-graphify-omp-integration-contracts.md); [graphify 0.9.100 extras 清单与可视化产物实测](../../raw/agent-tooling/2026-11-02-graphify-extras-and-visual-outputs.md); [graphify 0.9.112 本机升级与 AGC 全量图谱刷新实测](../../raw/agent-tooling/2026-11-18-graphify-0-9-112-agc-full-refresh.md); [uv-bun 扩展、全量审计与 Skill 治理](../../raw/agent-tooling/2026-12-29-uv-bun-opencode-omo-audit-and-skill-cleanup.md)
+> Updated: 2026-12-29
 
 ## Overview
 
@@ -238,8 +238,15 @@ graphify install --platform agents
 
 第二，partial semantic retry 会改变最终 community IDs。正确顺序是先重跑 partial semantic，再对合并后的 extraction 做最终聚类，最后只对最终 communities 命名并导出报告；先命名旧聚类再 retry，会让旧 labels 绑到已经消失的 community IDs 上。本轮 AGC 最终图谱为 16,320 nodes / 21,318 links / 1,347 labeled communities，对应 1,157 files / 745,422 words。
 
+## 2026-12-29 0.9.137 自动刷新边界与多宿主布局
+
+在 `graphifyy 0.9.137` 中（`__main__.py:266-329,833-858`、`install.py:334-402`），`_refresh_stale_skills()` 在非信息类、非静默命令上运行，更新 `.graphify_version` 落后于包版本的用户级 skill 副本；跳过 `-v`、`--version`、`-h`、`--help`、`install`、`uninstall`、`hook-check` 和 `hook-guard`。
+
+`skill-agents.md` 使用 `Task` 派发，`skill-opencode.md` 使用 `@mention` 派发，二者不同。在同时使用 OpenCode 和 OMO 的宿主上，OpenCode 保留官方模板（`0.9.137`），OMO 链接到 `~/.agents/skills/graphify`（`0.9.137`），解决此前 `0.9.69` 的版本滞后。
+
 ## See Also
 
+- [skills CLI 性能模型](skills-cli-performance-model.md)
 - [Headroom 0.39 配置与兼容性](headroom-039-config-and-compat.md) — 同 topic 下 agent-tooling 层工具
 - [codegraph 与 graphify 的分工边界](codegraph-vs-graphify.md) — 符号级索引与混合语料地图的对照
 - [代码智能工具全景与选型](code-intelligence-tool-landscape.md) — CodeGraph、Semble、Graphify 与相邻方案的横向对比

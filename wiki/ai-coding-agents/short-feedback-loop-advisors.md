@@ -1,8 +1,8 @@
 # Coding Agent 的短反馈闭环：逐轮 Advisor
 
-> Sources: OMP 源码调查，2026-09-05；Pi Advisor，Unknown；Pi OMP-like Advisor，Unknown；DSH Advisor，Unknown；联网调研与 GitHub CLI 直查（Codex Guardian、Claude Code /advisor、Pi/OpenCode 插件、Hermes PR 60798）, 2026-12-20
-> Raw: [OMP Advisor 源码调查](../../raw/omp-slash-commands/2026-09-05-scout-collaboration.md); [OMP CLI Advisor 选项](../../raw/ai-coding-agents/2026-09-05-cli-help-recursive-survey.md); [Pi Advisor](../../raw/ai-coding-agents/2026-09-10-pi-advisor.md); [Pi OMP-like Advisor](../../raw/ai-coding-agents/2026-09-10-pi-omplike-advisor.md); [DSH Advisor](../../raw/ai-coding-agents/2026-09-10-dsh-advisor.md); [原生一等公民逐轮 Advisor 生态调研摘录](../../raw/ai-coding-agents/2026-12-20-first-class-per-turn-advisor-survey.md); [OMO Native Kibitzer 机制与模型路由直读证据](../../raw/oh-my-openagent-omo/2026-09-27-kibitzer-dream-mechanisms.md)
-> Updated: 2026-12-20
+> Sources: OMP 源码调查，2026-09-05；Pi Advisor，Unknown；Pi OMP-like Advisor，Unknown；DSH Advisor，Unknown；联网调研与 GitHub CLI 直查（Codex Guardian、Claude Code /advisor、Pi/OpenCode 插件、Hermes PR 60798）, 2026-12-20; 本机 OpenCode V2 2.6.7 与 OMO Standalone 5.1.164 / Senpi 2026.12.19-12 逐轮 Advisor 源码核对及实机验证, 2026-12-29
+> Raw: [OMP Advisor 源码调查](../../raw/omp-slash-commands/2026-09-05-scout-collaboration.md); [OMP CLI Advisor 选项](../../raw/ai-coding-agents/2026-09-05-cli-help-recursive-survey.md); [Pi Advisor](../../raw/ai-coding-agents/2026-09-10-pi-advisor.md); [Pi OMP-like Advisor](../../raw/ai-coding-agents/2026-09-10-pi-omplike-advisor.md); [DSH Advisor](../../raw/ai-coding-agents/2026-09-10-dsh-advisor.md); [原生一等公民逐轮 Advisor 生态调研摘录](../../raw/ai-coding-agents/2026-12-20-first-class-per-turn-advisor-survey.md); [OMO Native Kibitzer 机制与模型路由直读证据](../../raw/oh-my-openagent-omo/2026-09-27-kibitzer-dream-mechanisms.md); [OpenCode V2 2.6.7 Provider 与 Advisor 实测](../../raw/opencode/2026-12-29-opencode-v2-provider-sync-and-advisor-plugins.md); [OMO Standalone 5.1.164 与 Senpi Advisor 实测](../../raw/oh-my-openagent-omo/2026-12-29-omo-standalone-senpi-providers-and-advisor.md)
+> Updated: 2026-12-29
 
 ## 概览
 
@@ -41,6 +41,14 @@ OMP 把 `/advisor` 与第二模型逐轮旁审做成 harness 内部能力。横�
 
 另有 `@ian-pascoe/pi-advisor`：`"turn"` 默认模式在每次非只读 turn 后审查，支持 `nit` / `concern` / `blocker` 三档，Concern 与 Blocker 可在 agent 仍运行时转向。
 
+##### OMO Standalone（Senpi 2026.12.19-12）异步契约与零补丁落地方案
+
+上游 `#12112` / `PR #12114` 于 2026-11-02 关闭，转至 StormCode。Senpi `2026.12.19-12` 将 `SessionManager` 的 `getBranch()`、`getEntries()`、`buildSessionContext()` 改为返回 `Promise`，导致依赖同步契约的 Pi 1.x 扩展在运行时失败：`Scott-Meyer/pi-omp-advisor@0.8.0`、`ian-pascoe/pi-advisor@0.8.9`、`hazrid93/pi-advisor@0.8.0`、`philipbrembeck/pi-advisor@0.19.1`。
+
+`pasky/pi-omplike-advisor@1.0.2` 不调用同步 `getBranch()` / `getEntries()`；当 `PI_CODING_AGENT_DIR` 未设置时，通过 `~/.pi/agent/modes.json` 和 `~/.pi/agent/system-prompts/advisor.md` 可零补丁运行，RPC `/advisor status` 与 `omo -p` 均通过（后者 `41.70s`，rc=0）。
+
+`sameAsPrimary` 也有路由边界：在 `omo-ai@5.1.164` 上，`resolved.model === ctx.model` 为 `false`，因为两者是不同对象引用；主模型与 Advisor 同用 `sensenova/deepseek-flash` 时仍留在该模型。但 `modes.json` 缺失或损坏、或模型缺失时，会静默回退到硬编码的 `openrouter/z-ai/glm-5.2`；若 OpenRouter auth 为 `ready`，可能产生费用。
+
 #### DSH `dsh-advisor`
 
 `dsh-advisor` 是 DeepSeek Harness plugin。它为每个 session 使用独立 reviewer model，审查每个 stepped turn，并把 `nit`、`concern` 或 `blocker` 注入原 session。它只提供建议，不批准或拒绝主 agent 动作，也不会递归审查自己的 advice。
@@ -48,6 +56,17 @@ OMP 把 `/advisor` 与第二模型逐轮旁审做成 harness 内部能力。横�
 #### OpenCode V2 `Kayphoon/opencode-advisor`
 
 自称「OMP-style Watchdog Advisor plugin for OpenCode V2 with read-only tools and anti-loop safety」，按每轮或每 N 轮审查增量 delta。对照 `hareeshkar/opencode-advisor` 只在被问时运行，不自动逐轮，不计入严格同类。
+
+> **Status: Disputed**
+>
+> `Kayphoon/opencode-advisor`（`opencode-superadvisor@0.3.3`）绕过 OpenCode 的 provider 与 auth 系统，依据独立的 `advisor.json`（`baseURL` / `apiKey`，默认 `127.0.0.1:8084/v1`）直接使用 `fetch`，并调用子进程 `opencode api put`。
+
+##### OpenCode V2（v2.6.7）实测对比与选型边界
+
+- `tanc/opencode-advisor`（`0.1.0`，commit `ccd35d1`，私有 Git 仓库）：使用无状态 `ctx.generate.text`（已确认 `v2.6.7` 保留）、JSON 只读工具循环及 `WATCHDOG.yml` / `WATCHDOG.md`；测试 `163/163` 通过，通过 `github:tanc/opencode-advisor` 引用，不创建子 session（0 个）。
+- `@vocweb/opencode-advisor`（`0.2.0` / `0.3.0`）：使用带 `parentID` 的子 session，在 `v2.6.7` 中触发父 session 无限自动唤醒循环。
+- `SivanCola/opencode-advisor-plugin`（`1.0.0`）：`proactive` 模式仅有文本，不提供只读工具。
+- `gsottnick/opencode-advisor`（`0.2.1`）：仅按需运行，不是自动逐轮审查。
 
 #### Claude Code 外挂 Kibitz
 
@@ -94,6 +113,7 @@ OMP Advisor 不是唯一实现，但把逐轮第二模型审查做成原生一�
 
 ## See Also
 
+- [OpenCode V2 迁移](../opencode/opencode-v2-migration.md)
 - [2026 年 Coding Agent 循环与外层调度架构对照](coding-agent-loop-architectures-2026.md)
 - [OMP 历史会话续行实证与长时自主运行分析](../omp-turn/session-history-continuation-and-long-runs.md)
 - [OMO 独立版与插件版（Kibitzer 定位）](omo-native-vs-plugin.md)
