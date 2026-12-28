@@ -623,7 +623,11 @@ class RenderShelfTests(unittest.TestCase):
             cdp: _CdpClient | None = None
             try:
                 target = None
-                for _ in range(50):
+                # CI Chrome can expose DevTools before the initial page target is ready.
+                deadline = time.monotonic() + 20
+                while time.monotonic() < deadline:
+                    if proc.poll() is not None:
+                        break
                     try:
                         with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=1) as resp:
                             pages = json.loads(resp.read().decode())
