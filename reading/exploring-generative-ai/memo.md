@@ -139,3 +139,51 @@
 ### 带去下一章的问题
 
 在「极薄的 Why 散文 + 确定性检查器、强类型与生命周期扩展」的收窄模型下，后续进入系统化治理与可维护性传感器时，哪些确定性检查器属于跨模型版本保值且低误报的必配底座，又有哪些必须依赖模型做主观判断的检查真正值得花成本去养？
+
+---
+
+## 第 26–27 篇: Harness 2×2 框架、环境可供性与人在环上 (2026-12-29)
+
+### 盲区与背景澄清
+
+- **「往狗肚子里套挽具」**：英文 `harness` 本义是套在狗/马体外的牵引背带，有人调侃把厂商内置 harness 与用户外围 outer harness 套成同心圆违背物理常识，Birgitta 借此承认隐喻有局限但仍沿用以区分配置归属。
+
+- **结构测试（Structural tests）**：校验代码依赖与模块分层规矩（如禁止 UI 层直连 DB 层）的自动化断言，代表工具为 Java ArchUnit 与 JS/TS `dependency-cruiser`。
+
+- **调速器（governor）与控制论**：源自瓦特蒸汽机离心飞球，比喻 Harness 借前馈 + 反馈把代码库稳态拉回目标；阿什比必要多样性定律指出控制器只能管住自己内部建了模型的对象，因此「锁定服务拓扑（统一技术栈、目录骨架与中间件模板）」本质上是用降维换取可驾驭性。
+
+- **环境可供性（Ambient affordances）**：借用工业设计概念，指代码库、语言类型系统与框架自身长得足够规整，不写散文提示词也能让代理看得懂、找得到、改不错。
+
+- **古德哈特定律（Goodhart's Law）**：一旦某个指标成为考核目标，它就不再是好指标（例如硬卡函数行数上限会诱使代理拆出大量透传小函数刷绿灯）。
+
+- **「保值」隐喻**：指投入到确定性检查器、强类型与核心测试的工程资产在换代更强模型后依然有用、无需推倒清理；相反，替旧模型打补丁的散文规则随模型升级迅速贬值成上下文负担。
+
+- **CUPID（待回访书签）**：Dan North 于 2022 年提出的「好代码五项特质」替代教条化 SOLID——Composable（可组合）、Unix philosophy（只做好一件事）、Predictable（可预测）、Idiomatic（地道惯用）、Domain-based（贴近业务领域），原文待回访：[CUPID: for joyful coding](https://dannorth.net/blog/cupid-for-joyful-coding/)。
+
+- **「漂浮于沸腾海洋之上的数据中心」**：Kief Morris 对「放任代码写成意大利面条、全靠集群代理暴力死循环试错」观点的黑色幽默讽刺。
+
+### 核心争论与查证
+
+- **早期笔记与 `Relocating Rigor`**：直读第 26 篇取代的 2026-02-17 初版笔记 [Harness Engineering - first thoughts](https://martinfowler.com/articles/exploring-gen-ai/harness-engineering-memo.html)，确属本系列且文末明确引用 Chad Fowler 的 [Relocating Rigor](https://aicoding.leaflet.pub/3mbrvhyye4k2e)（严谨性从手写代码迁往不变量、边界与测试预言机）。
+
+- **术语谱系与徐昊课程血缘**：`harness engineering` 总词由 [Mitchell Hashimoto（2026-02-05）](https://mitchellh.com/writing/my-ai-adoption-journey)提出并经 OpenAI（2026-02-11）扩散；`outer harness` 与 `Guides/Sensors × Computational/Inferential` 2×2 框架由 Birgitta 在 2026-04-02 本文系统定型。本仓 `raw/geekbang-agent-harness/2026-09-30-course-concepts.md` 证实徐昊 2026-09 极客时间课程直接沿用了这套术语体系并口头归因给 Martin Fowler（注：徐昊 2021 年自有方法论为 `8x Flow`）。
+
+- **`Approved Fixtures` 正式名称**：原链接已正式重定向为 Ivett Ördög 的 [Approved Scenarios](https://lexler.github.io/augmented-coding-patterns/patterns/approved-scenarios/)（别名 `Approved Fixtures`），属软件测试谱系里的 Approval / Golden Master / Snapshot Testing 在 AI 编码中的可读样本化实践。
+
+- **人物与「修机器不修产品」出处**：Kief Morris 是 Thoughtworks 杰出工程师及 O'Reilly *Infrastructure as Code* 作者；「修机器不修产品 / 在环上而非环内」的三条经典源头分别为 Elon Musk（`"the machine that builds the machine"`，2013–2016）、Michael E. Gerber（`"Work on your business, not in it"`，《The E-Myth Revisited》）与 W. Edwards Deming（`"A bad system will beat a good person every time"`）及 Aaron Swartz（*Fix the machine, not the person*）。
+
+- **静态工具查跨文件语义重复的真实边界（RTFM 纠偏）**：[SonarQube Server 10.7/10.8 文档](https://docs.sonarsource.com/sonarqube-server/10.7/user-guide/code-metrics/metrics-definition)证实其纯按连续 token/语句匹配（非 Java 至少 100 token 跨 10 行），不含 Type-4 语义克隆；`kucherenko/jscpd` `v5`（`README.md` 与 `docs/rust.md`）靠 Rabin-Karp 与标准化 AST 子树覆盖 Type-1/2/3，Type-4 语义克隆（`--semantic`）明确标为 `experimental` 且依赖本地向量嵌入模型（默认 `CodeRankEmbed` 548 MB），本机尚未实跑评估其误报率。
+
+- **静态工具查多余抽象层的真实边界（RTFM 纠偏）**：结合本仓 `wiki/agent-tooling/aposd-structure-metrics-and-human-review-tools.md` 实测，Python AST 探针与 `deslop-please v0.3.0` 等确定性工具能找出纯转发方法、浅模块或单实现接口候选，但无法仅靠 AST 判定某薄包装是过度设计（Middle Man）还是合理防腐边界。
+
+- **为何有了 Spring 还会冒出 Blood 与 Rattle**：结合本仓 `wiki/software-factory/blood-and-rattle-agent-era-systems-languages.md`，Spring 是在旧语言上靠框架提供业务层前馈约定，而 Blood（0.2s 增量检查、编译期 `needs/provide`、内置 PBT `std.Tape` 与确定性时钟）与 Rattle（MIR 级形式化证明）试图把低延迟反馈环与强验证直接烤进语言/编译器底座（两者在 2026 年底均未达生产成熟度）。
+
+### 代码与配置对照
+
+- **编码代理可定制性梯度**（据本仓 `wiki/ai-coding-agents/4-agent-comparison.md`）：内核组件整块可替换看 DeepSeek Harness（DSH，Cordis 插件树）；成熟日用框架里外围生命周期拦截面最宽且带流式中断重试闭环（TTSR）的是当前主力 OMP；多模型社区编排看 OpenCode + OMO；行业配置标准参考闭源 Claude Code。
+
+- **第 27 篇飞轮与循环机制在本机的对应**：代理复盘改进 Harness 对应 `/retro` 与 `/reflect`；原始 Ralph Wiggum 死循环在 OMP 中已演化为 `/loop --until`（退出码硬验收）、`/green`（盯 CI）与 `/goal` / `/guided-goal`（带预算与明确验收条件的自主目标模式）。
+
+### 带去下一章的问题
+
+进入全系列最长篇第 28 篇实测可维护性传感器时，ESLint 自定义报错提示、`dependency-cruiser`、代码耦合指标、AI 模块性审查与增量变异测试各自在真实代码库里会产生怎样的误报、冲突（如函数行数上限诱发属性链膨胀）与投入产出比，哪些值得直接迁进日常仓的确定性底座？
