@@ -5132,3 +5132,10 @@
 - Raw: raw/omp-tools/2026-12-28-magic-edit-sensenova-aws-quick-and-fallback-audit.md
 - Updated: wiki/omp-tools/magic-edit.md; wiki/omp-config/retry-budget-and-fallback-chain-semantics.md; wiki/omp-config/smol-role-consumers.md; wiki/aws-quick2api/deployment-and-model-routing.md; wiki/index.md
 - 要点：补录 SenseNova 两档（deepseek-flash:low 31/32、6.03s；sensenova-6.9-flash:low 30/32、8.63s；replay 单文件隔离坏写与断连长尾）及 aws-quick-local 两档（9/19 与 10/20、20/20 DONE 协议冲突提前中止）R3 实测与非 Copilot 费用口径纠偏；核实 OMP 19.8.14–19.8.15 magic.ts 单模型绑定、不读 retry.fallbackChains 与 oneshot-retry 3 次/30s/120s 退出边界；记录 can1357/oh-my-pi#23630 状态与已提交脱敏现场报告 #issuecomment-8125959145。
+
+## [2026-12-28] ingest | OMP 19.8.15 版本综述、配置增量与 /extended-context 机制核查
+- Disposition: New; Update; Disputed
+- Raw: raw/omp/2026-12-28-omp-release-19-8-15.md; raw/omp-config/2026-12-28-omp-19-8-15-config-delta-and-extended-context-audit.md
+- Created: wiki/omp/release-19-8-15.md; wiki/omp-config/release-config-changes-19-8-15.md
+- Updated: wiki/omp-slash-commands/builtin-slash-commands.md; wiki/index.md
+- 要点：汇总 v19.8.15（原生音视频输入与 :transcript、/reload 扩展热重载、工具定义变更保活 prompt cache、/btw 与 aside 只读检索与 btw.ternActions、--untrusted-project、多路缓存/Antigravity/并发 bash/Browser/Tern/Computer Use 修复）及 19.8.14→19.8.15 本机配置增量（727→728 键、5 项消费方源码路径、omp-configs 同步与 24 测试通过）；核查并记录 /extended-context 与 extendedContext 双档窗口及会话覆盖机制，标 builtin-slash-commands.md 旧「写持久设置」为 Outdated，标注 v19.8.15 release note 中 steeringTarget 默认方向与源码 default: "steer" 分歧为 Disputed。
