@@ -257,7 +257,7 @@ Harness 的编辑格式、上下文载体与人类理解闭环。
 | [锚定：用具体例子约束 Agent 的输出](harness-engineering/anchoring.md) | 徐昊课程第 21 讲：四角度（输出/过程/风格/结构）+ 三种锚定方式（模板+示例/流程图+前馈反馈/领域模型图+前馈反馈）；流程锚定与双层循环的四点对比；真实案例表（wryan14 模板、Superpowers 流程、LangGraph 图、ArchUnit 结构、SysMARA 实验、OpenAI 未验证） | 2026-10-13 |
 | [Behavioral Harness 的成本收益实验](harness-engineering/behavioral-harness-cost-experiment.md) | Naresh Jain 对照实验（martinfowler.com）：同一 BFF 任务有/无 behavioral harness，GPT-6 Sol 两种条件均 10/10（harness 纯开销）、GPT-6 Luna 3/10→10/10 且单次 $0.273 低于无 harness Sol 的 $0.406 约 33%；失败分类学（202 流程断裂/Kafka 契约/HTTP 契约/配置名）；executable attention 机制；条件化结论：模型能力决定 sensors 何时运行而非是否运行；含经济学口径与利益相关边界（作者为 Specmatic 创始人，n=10 无独立复现） | 2026-10-14 |
 | [backpass：把会话证据回灌到指令文件](harness-engineering/backpass-instruction-backward-pass.md) | 输入会话与执行分析的 harness 相互独立；`--harness pi` 读 OMP 存储但 `--analysis-agent pi` 启动上游 pi；acpx 可注册 `omp acp` 自定义 agent，backpass 0.1.36 的覆盖允许清单只含 pi/grok/claude/codex/opencode，故 OMP 暂不能当分析工人；OMP ACP 公布 882 个模型，`openai/gpt-5.6-*` 不在其中；近期加权抽样与 seed 语义；缓存不含模型须 `--force` | 2026-10-19 |
-| [Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册](harness-engineering/agent-expression-coherence-and-claude-md-rules.md) | 8 类表达问题与外部多轮退化研究；`~/.claude/CLAUDE.md` 复刻路径；第 7 条重述范围收窄；表格单元格与 `<br>` 禁令；2026-12-08 补 94 行重写、四级优先级、活人感条款、东坡肉比喻保留与 14 项审查回退；2026-12-13 补编码规则外置 `coding-rules.md`（降幅 35.4%）、高频红线回补与外部完整路径偏好；2026-12-15 补 coding-rules.md 的报错与诊断日志条款；2026-12-16 补英文工程术语保留原词规则与 12 组对照；2026-12-24 补语用/HCI/LLM 对齐文献与改交互规矩结论、45 会话防文字墙实测及自然口语去 GPT 骨架改写（commit `b777186a61`）；2026-12-27 补词表分级方案 A（写作按需禁用单字规则与 25 组词表、中文放行 8 中性词）、7 项新增准则与 9 题同步（commit `f3e0464ca2`） | 2026-12-27 |
+| [Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册](harness-engineering/agent-expression-coherence-and-claude-md-rules.md) | 8 类表达问题与外部多轮退化研究；`~/.claude/CLAUDE.md` 复刻路径；第 7 条重述范围收窄；表格单元格与 `<br>` 禁令；2026-12-08 补 94 行重写、四级优先级、活人感条款、东坡肉比喻保留与 14 项审查回退；2026-12-13 补编码规则外置 `coding-rules.md`（降幅 35.4%）、高频红线回补与外部完整路径偏好；2026-12-15 补 coding-rules.md 的报错与诊断日志条款；2026-12-16 补英文工程术语保留原词规则与 12 组对照；2026-12-24 补语用/HCI/LLM 对齐文献与改交互规矩结论、45 会话防文字墙实测及自然口语去 GPT 骨架改写（commit `b777186a61`）；2026-12-27 补词表分级方案 A（写作按需禁用单字规则与 25 组词表、中文放行 8 中性词）、7 项新增准则与 9 题同步（commit `f3e0464ca2`）；2026-12-28 补三轮 copilot-api-chat/gemini-4-neon 真实模型 A/B 测试（v1 过度收紧翻车、v2 校准 3 胜 0 负 2 平翻盘）、评分脚本两处误判修复、Code Review 三处文案纠偏与 WATCHDOG.md nit 口径同步 | 2026-12-28 |
 | [指令文件的结构审计：字节位置、跨文件冲突与拦截分流](harness-engineering/instruction-file-structure-and-attention-budget.md) | 字节百分位作为文件内部布局指标；位置错配与否定密度的量法；按主题拉跨文件冲突；确定性判断下沉为规则时的漏报与门禁；正反配对探针与四份原型度量；顺序短路的收尾互吞；2026-12-13 补编码分支外置与高频红线常驻边界、两轮 `RuleRefactorLossAudit` 审查；2026-12-15 补按需编码规则中的拒吞错与诊断日志条款；2026-12-24 补十节单一主题重组、外置 `workflow-rules.md` 与 9 题 `style-eval-cases.md`、45 会话过密量化、人话 6 规律与重构 5 原则（commit `b777186a61`）；2026-12-27 补两轮去旧瘦身（58 行 / 9,019 B）、复合条款防误删、staged vs 工作树隔离复审与 6 文件共性清扫（commit `f3e0464ca2`） | 2026-12-27 |
 | [Harness² 递归 agent harness 框架](harness-engineering/harness2-recursive-harnessing.md) | 8 组件与两级递归；parallel/sequential 均以 k 次参考执行开始；模型调用全在外部 CLI 子进程（OpenCode/Codex 执行器、OpenCode/Claude CLI 改进器）；判分走基准上游脚本；自报 WorkBuddy +11.5 / JobBench +4.5 / LAB +11.8；网络与费用边界 | 2026-11-12 |
 | [专家级 AI 协作、介入规律与问题专用 Harness](harness-engineering/expert-ai-collaboration-and-intervention-patterns.md) | OpenAI 1,819 位学者 580,186 条消息二手转述实证（概念问答 89.7%、端到端全自动 0.4%、介入率 31.8%、专家门槛 +6.5pp vs 耗时 +2.6pp、两阶段交接、写代码提速 2.83 倍与屏幕外瓶颈）；Martin Fowler 2026-12-05 工程摘录（Interrogatory LLM 词汇表、测试安全网、软件退相干 decoherence、问题专用 harness 与 harness templates）；coding agent 五条实践映射 | 2026-12-06 |
@@ -564,7 +564,7 @@ OMP TTSR 流式行为护栏、Extension 分层与上下文处置。
 | [OMP 社区 TTSR 规则资源与筛选](omp-ttsr/community-rule-packs-and-selection.md) | 公开 TTSR 规则仓库的 stars、最后 push、规则形态与适用限制；优先阅读来源；omp-kit-companion 的 Git 插件安装与本地筛选（2026-12-07 更新至 `0.2.177` 45/14 并链接全量盘点专文） | 2026-12-07 |
 | [omp-kit-companion 0.2.177 资产清点、筛选清单与禁用依据](omp-ttsr/omp-kit-companion-inventory-and-filtering.md) | 7 类目录资产自动发现边界；浮动 Git 依赖黑名单漂移（`0.2.145`→`0.2.177` 漏网 `install-ancestor-prefix`、`backend-foundations` 与 2 条退役残留）；28 条规则 14 留 14 禁清单；16 个扩展按默认生效 6 个与集群 10 个分层的源码依据；7 个技能忽略依据与验证边界 | 2026-12-07 |
 | [OMP TTSR 判定机制与 question 规则](omp-ttsr/ttsr-and-judge.md) | 流式条件匹配与 `question` 事后 judge 判定两条独立路径、`ttsr.judge` 三值、超时与代际切换及 `omp ttsr test` 跳过边界；2026-12-24 标 `typesafe-zen/jev-1.13` 旧配置为 Outdated，更新为 `/home/cpf/.omp/agent/config.yml` 首选 `copilot-api/microsoft-decision-1-1` 与回退链 | 2026-12-24 |
-| [TTSR 规则可靠性与误报案例](omp-ttsr/rule-design-and-false-positive-cases.md) | 文本匹配与实际验证的区别；无效测试提醒；remnic 放弃广泛检测的合法代码案例；验证检查范围与 429 Retry-After 边界；2026-12-08 补正则锚点写窄导致的漏报与整段门禁在混合内容下的歧义；2026-12-24 补 `block-cya-and-br.md` 末项正则放宽为「不代表所有场景」与事后提醒措辞对齐；2026-12-27 补 `no-git-commit-without-explicit-request.md` 数据库误拦、`tool:eval` 序列化转义与纯注释空参边界（commit `f3e0464ca2`，70/70 双负载通过） | 2026-12-27 |
+| [TTSR 规则可靠性与误报案例](omp-ttsr/rule-design-and-false-positive-cases.md) | 文本匹配与实际验证的区别；无效测试提醒；remnic 放弃广泛检测的合法代码案例；验证检查范围与 429 Retry-After 边界；2026-12-08 补正则锚点写窄导致的漏报与整段门禁在混合内容下的歧义；2026-12-24 补 `block-cya-and-br.md` 末项正则放宽为「不代表所有场景」与事后提醒措辞对齐；2026-12-27 补 `no-git-commit-without-explicit-request.md` 数据库误拦、`tool:eval` 序列化转义与纯注释空参边界（commit `f3e0464ca2`，70/70 双负载通过）；2026-12-28 补 web-search-mix-providers.md 的 scope 收窄（防重复打断死循环）、正文不硬编码 provider 名单的防锚定设计，及三处正则修复 | 2026-12-28 |
 
 ## personal-knowledge
 
@@ -990,6 +990,14 @@ Karpathy LLM Wiki 模式的结构、论证与标准化（OKF），以及沿该�
 |---------|---------|---------|
 | [Karpathy LLM Wiki 模式](llm-wiki/karpathy-llm-wiki-pattern.md) | raw/wiki/schema 三层与 ingest/query/lint 三操作；index.md 与 log.md 两个特殊文件；论证围绕维护成本展开；Google OKF v0.1（2026-06-13）形式化与两个参考实现 | 2026-12-06 |
 | [Karpathy LLM Wiki 生态排名与选型](llm-wiki/ecosystem-ranking.md) | 60 余项衍生项目 L0–L5 分档与 star 快照（2026-11-25）；WeKnora、TencentDB-Agent-Memory、agents-flex 的同名能力边界；本仓 Astro-Han 分支位置；描述字段未署名不等于 README 未署名的方法论教训 | 2026-11-26 |
+
+## llm-writing-style
+
+LLM 输出密度、冗长度与表达风格的跨模型实测对比。
+
+| Article | Summary | Updated |
+|---------|---------|---------|
+| [Gemini 等模型输出密度跨模型实测与反方证据](llm-writing-style/gemini-verbosity-density-cross-model-research.md) | AA-PersonalityBench/Feedback Forensics/YapBench 多源跨模型密度实测；早期 Gemini 1.0 更简短与 Claude Opus 逐句信息密度更高两条反方证据；盲测偏好机制归因；本机 38 条历史密文投诉模型分布（Gemini/GPT/Kimi 均频发，非 Gemini 独有）；11 条「room to breath」精确配对与硬信号阈值 | 2026-12-28 |
 
 ## agent-data-semantics
 

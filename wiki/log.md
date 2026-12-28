@@ -5179,3 +5179,15 @@
 - Raw: raw/agent-tooling/2026-12-28-ioredis-v6-redis-parser-ci-failure-and-bun-isolated-linker.md（另原地更正 raw/agent-tooling/2026-12-28-bun-workspaces-catalog-postgres-v4-and-ssh-keepalive.md 两处已核实抄录错误：`@opencode-ai/models@0.0.166` 归属子包由 `packages/core` 更正为 `packages/runtime`；17 项 catalog 清单按根 package.json 逐项更正，删去误录的 `@types/node`、`@typescript-eslint/eslint-plugin`、`@typescript-eslint/parser`、`tsx`）
 - Updated: wiki/agent-tooling/bun-workspaces-catalog-and-prepush-ssh.md; wiki/index.md
 - 要点：`c671b616` 收口升级 `ioredis@6.2.0` 移除传递依赖 `redis-parser`（改内置 `./resp/decoder`），`packages/cluster/tests/redis-rate-limit-store.test.ts` 经 `createRequire` 借用该包致干净 CI 加载报 `Cannot find package 'redis-parser'`（runs `52275465767`、`52275465718`）；本地 `check:all` 全绿系 `node_modules/.bun` 旧软链残留遮蔽的假绿；`bunfig.toml` `linker = "isolated"` 下补 `devDependencies` 不解决 `.bun/ioredis@6.2.0` 基准路径解析，最终以内联 `createRespCommandParser`（18–80 行）+ 4 组边界测试（508–581 行）去依赖修复（`65e2f78e`，`+145/-27`），`pre-push` `check:all` 6,887 pass / 47 skip / 0 fail（224.42s）后 4 个 GitHub Actions workflow 全部转绿。
+
+## [2026-12-28] ingest | CLAUDE.md 防密文规则三轮真实模型 A/B 测试、web-search-mix-providers 规则设计与 Gemini 密度跨模型研究
+- Disposition: New; Update
+- Raw: raw/harness-engineering/2026-12-28-claude-md-density-rule-empirical-ab-testing.md; raw/omp-ttsr/2026-12-28-web-search-mix-providers-rule-design.md; raw/ai-coding-agents/2026-12-28-gemini-verbosity-research-and-local-history-mining.md
+- Created: wiki/llm-writing-style/gemini-verbosity-density-cross-model-research.md
+- Updated: Agent 多轮表达一致性规则与 CLAUDE.md 跨机器配置手册; TTSR 规则可靠性与误报案例
+- 要点：用 `copilot-api-chat/gemini-4-neon` 直调 API 三轮真实 A/B 测试验证 `CLAUDE.md` 防密文规则（第 0 轮基线、第 1 轮过度收紧 1 胜 3 负 1 平翻车、第 2 轮校准 3 胜 0 负 2 平翻盘），评分脚本两处误判（函数长度描述误判行号、文末参考出处误算正文）及 Plannotator code review 三处文案纠偏（范围收窄漏对象、自造简称、「半句」模糊计量）后同步修正 `WATCHDOG.md` nit 口径；新建 `web-search-mix-providers.md` TTSR 规则时确立「只拦偷懒走默认值、不拦整个工具 scope」与「正文不硬编码可枚举名单防锚定」两条可复用设计原则；Gemini 输出密度多源核查确认「总篇幅/结构标记更密」成立但「逐句信息密度」不成立（该维度 Claude Opus 更高），本机 38 条历史密文投诉证实 Gemini/GPT/Kimi 三家均频发、非 Gemini 独有。
+
+## [2026-12-28] lint | 3 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 本轮 3 篇新建/更新文章单独复跑 `python3 tools/wiki-check/check_evidence.py . wiki/llm-writing-style/gemini-verbosity-density-cross-model-research.md wiki/harness-engineering/agent-expression-coherence-and-claude-md-rules.md wiki/omp-ttsr/rule-design-and-false-positive-cases.md`。
+- 修正（真缺失）：`gemini-verbosity-density-cross-model-research.md` 引用的 Gemini 3 Pro（+0.40）、Gemini 3.1 Pro（+0.50）、Gemini 4 Carbon（+0.44）三组 Feedback Forensics 数值此前漏写入对应 raw 文件，已原地补全 `raw/ai-coding-agents/2026-12-28-gemini-verbosity-research-and-local-history-mining.md`，修正后 0 命中。
+- 假阳性（不改）：`agent-expression-coherence-and-claude-md-rules.md` 的 `2026-12-16`、`2026-12-28` 与 `rule-design-and-false-positive-cases.md` 的 `2026-12-28` 均为既有同模式的小节标题日期，非独立声明数值。
