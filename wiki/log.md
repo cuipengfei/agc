@@ -5241,3 +5241,9 @@
 - Created: wiki/wsl-windows/wsl2-interop-order7-fragmentation-and-mitigations.md
 - Updated: Windows 内存回收工具与 WSL swap; Herdr 配置项与用户体验; OMP Rust/TS architecture and pi-natives
 - 要点：核实 WSL 3.0.5 + 6.18.58.1 启动 Windows .exe 建 4 条 hv_sock（10s 超时）需连续 512 KiB order:7 物理环（#40795/#41690）；实测四档 rmem_default/wmem_default 否定全局调小（32768 对应 PR #41690 的 16384，2 MiB 双向 0/3 全超时）；记录 wsl-open 替代 wslu、99-wsl-compaction.conf、wsl-memory-guard、Chrome/logman 与宿主内存独立性，并补充 Herdr v0.9.5 16ms 硬编码与 cols*rows*40+20 匿名映射分配及 OMP v19.8.15 pi-fs-worker 归因边界。
+
+## [2026-12-29] ingest | OpenCode tanc/opencode-advisor 双模式实测与模型回退边界
+- Disposition: Update
+- Raw: raw/opencode/2026-12-29-opencode-advisor-dual-mode-and-model-fallback.md
+- Updated: Coding Agent 的短反馈闭环：逐轮 Advisor; OpenCode V2 迁移：发布、破坏变更与本机兼容性; wiki/index.md
+- 要点：确认 `tanc/opencode-advisor` 同时提供后台推送评审（注入 `<advisory>` 与落盘 notes）和拉取工具 `advisor`；本会话实测推送触发 `concern` / `nit`；配置模型解析失败时无多候选链，回退到目录默认 `opencode-go/deepseek-v4.1-flash`（不带 `variant`），且不覆盖调用期 429、超时或 502。
