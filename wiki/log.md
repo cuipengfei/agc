@@ -5191,3 +5191,28 @@
 - 本轮 3 篇新建/更新文章单独复跑 `python3 tools/wiki-check/check_evidence.py . wiki/llm-writing-style/gemini-verbosity-density-cross-model-research.md wiki/harness-engineering/agent-expression-coherence-and-claude-md-rules.md wiki/omp-ttsr/rule-design-and-false-positive-cases.md`。
 - 修正（真缺失）：`gemini-verbosity-density-cross-model-research.md` 引用的 Gemini 3 Pro（+0.40）、Gemini 3.1 Pro（+0.50）、Gemini 4 Carbon（+0.44）三组 Feedback Forensics 数值此前漏写入对应 raw 文件，已原地补全 `raw/ai-coding-agents/2026-12-28-gemini-verbosity-research-and-local-history-mining.md`，修正后 0 命中。
 - 假阳性（不改）：`agent-expression-coherence-and-claude-md-rules.md` 的 `2026-12-16`、`2026-12-28` 与 `rule-design-and-false-positive-cases.md` 的 `2026-12-28` 均为既有同模式的小节标题日期，非独立声明数值。
+
+## [2026-12-29] ingest | OMP `/compact` 六选项、smolscan 机制与 shake 四档递进
+- Disposition: New; Update
+- Raw: raw/omp-config/2026-12-29-compact-smolscan-spotlight-and-shake-tiers.md
+- Created: wiki/omp-slash-commands/smolscan-mechanics.md
+- Updated: OMP Shake 机制：外科式上下文裁剪; OMP 命令的等价与不等价
+- 要点：裸 `/compact` 在工具门满足时优先走实验性换窗而非 methodOrder；smolscan 用随机 6 位 key 让 `@smol` 只挑保留片段、程序剪原文，第二层关键词正则 `[A-Za-z0-9_./-]{3,}` 不含中文；shake 实为四档递进（删垃圾→压骨架→整段折叠→仅手动预算时裁长文），`/shake` 无目标预算从不进第四档，`/compact shake` 与 `/compact smolscan` 共用 `compaction.spotlightTargetTokens`（默认 64000），该项仅 `spotlightEnabled` 时才在 TUI 可见。
+
+## [2026-12-29] ingest | OMP 历史回查四入口对比与会话持久化不可变性修正
+- Disposition: Update
+- Raw: raw/omp-config/2026-12-29-history-uri-and-session-persistence-boundaries.md
+- Updated: OMP Compaction Methods & History URI Tool Support; OMP 命令的等价与不等价
+- 要点：补齐 `local://`、`history://Main`、`history://current/full`、`session://` 四入口的可用性门槛与默认展开粒度对比；订正此前「会话日志严格 append-only」的过满表述为「happy path 追加 + `rewriteEntries()` 原位重写 + 异常整文件重写」三种情形并存；补持久化 500,000 字符硬截断（普通字符串丢尾部，不拆文件）与图片/音频 base64 外置为 blob 的例外；补 `/handoff --local` JSON 简报字段与 `@` 附加入 `/new` 的消费流程。
+
+## [2026-12-29] ingest | OMP soft/handoff/smolscan 三条独立模型选择路径订正
+- Disposition: Update; Disputed
+- Raw: raw/omp-config/2026-12-29-soft-handoff-smolscan-model-path-distinction.md
+- Updated: OMP 命令的等价与不等价; OMP Compaction Methods & History URI Tool Support
+- 要点：订正此前「soft 和 smolscan 共用同一压缩模型」的误读——三者模型选择路径彼此独立（`soft` 优先 `compactionModel`，`handoff` 固定 `activeModel`，`smolscan` 固定 `modelRoles.smol`），本机表现一致纯属配置巧合；补三者产物本质对照表（压缩模型摘要 vs 主模型交接文档 vs 程序剪原文）与 `soft` 菜单 "locally" 措辞释疑。
+
+## [2026-12-29] correction | OMP `/compact` 六选项、smolscan 机制与 shake 四档递进
+- Disposition: Update (原地订正本轮刚入库的错误)
+- Raw: raw/omp-config/2026-12-29-compact-smolscan-spotlight-and-shake-tiers.md
+- Updated: OMP Shake 机制：外科式上下文裁剪
+- 要点：订正此前「shake 第四档仅手动 `/compact shake` 触发」「按 1→2→3→4 档全局统一递进」两处错误。源码（`shake.ts:1-30` 模块注释、`:1209-1358`）确认：(1) 带目标预算的分级流程并非手动独占，自动触发路径里 `action === "spotlight"` 或 `reason === "idle"` 同样会套用 `targetTokens`，只有阈值/溢出触发的普通自动 shake 与压缩死路自救不带预算；(2) 第二、三档并非对全部内容统一处理，而是先对低相关内容走完压骨架→折叠→配对折叠，确认仍超预算才轮到高相关内容重复同一流程，第四档（长文深裁+放宽保护区）在此之后才触发。

@@ -1,12 +1,12 @@
 # OMP 命令的等价与不等价
 
-> Sources: `@oh-my-pi/pi-coding-agent` 19.6.0 随包源码直读（2026-12-13）; `@oh-my-pi/pi-coding-agent` 19.8.6 与 `@oh-my-pi/pi-agent-core` 源码直读及本机配置核对（2026-12-20）
-> Raw: [OMP 19.6.0 命令语义与等价关系源码取证](../../raw/omp-tips/2026-12-13-omp-command-semantics-source-audit.md); [OMP 19.8.6 `/compact <text>` 与 `/handoff <text>` 源码与本机路由取证](../../raw/omp-slash-commands/2026-12-20-compact-vs-handoff-with-text-source-audit.md)
-> Updated: 2026-12-20
+> Sources: `@oh-my-pi/pi-coding-agent` 19.6.0 随包源码直读（2026-12-13）; `@oh-my-pi/pi-coding-agent` 19.8.6 与 `@oh-my-pi/pi-agent-core` 源码直读及本机配置核对（2026-12-20）; `@oh-my-pi/pi-coding-agent` 19.8.15 `handoff.ts`/`local-handoff.ts` 源码直读与 smolscan/soft/handoff 三者模型路径订正（2026-12-29）
+> Raw: [OMP 19.6.0 命令语义与等价关系源码取证](../../raw/omp-tips/2026-12-13-omp-command-semantics-source-audit.md); [OMP 19.8.6 `/compact <text>` 与 `/handoff <text>` 源码与本机路由取证](../../raw/omp-slash-commands/2026-12-20-compact-vs-handoff-with-text-source-audit.md); [OMP soft/handoff/smolscan 三条独立模型选择路径源码取证（含订正）](../../raw/omp-config/2026-12-29-soft-handoff-smolscan-model-path-distinction.md)
+> Updated: 2026-12-29
 
 ## 这篇讲什么
 
-五组看起来能互替、实际边界不同的命令：`/fast` 家族、`/branch` 与双击 Esc、`/fresh` 与 `/retry` 与 `F5`、`/queue` 与直接回车、带文字的 `/compact <text>` 与 `/handoff <text>`。另附 `/dirs` 与「模型本来就能读任意路径」的区别。
+五组看起来能互替、实际边界不同的命令：`/fast` 家族、`/branch` 与双击 Esc、`/fresh` 与 `/retry` 与 `F5`、`/queue` 与直接回车、带文字的 `/compact <text>` 与 `/handoff <text>`。另附 `/dirs` 与「模型本来就能读任意路径」的区别，以及 `smolscan`/`handoff`/`soft` 三者的模型选择路径与产物差异。
 
 ## `/fast`、`/ultrafast`、`/slow`：档位不是模型
 
@@ -78,9 +78,28 @@
 
 **选型建议（机制推断）**：上下文未逼近窗口上限且希望由当前主模型亲自收口并复用热缓存时，优先用 `/handoff <重点>`（待后台提交后再发新消息，避免 `snapshot` 作废）；上下文逼近窗口上限、需要用 `compactionModel` 省主模型额度或做旧摘要增量合并时，用 `/compact <重点>`。
 
+## smolscan vs handoff vs soft：模型路径独立，产物本质不同（2026-12-29 补）
+
+三者常被误以为「共用同一压缩模型」，实际是三条彼此独立的模型选择路径——本机看起来一致是因为 `modelRoles.smol` 恰好配成与 `compactionModel` 同一个底层模型，且当前对话的 `activeModel` 也恰好一致：
+
+| 维度 | `soft` | `handoff`（= `/handoff`） | `smolscan` |
+|---|---|---|---|
+| 模型选择路径 | 优先 `compactionModel`（`resolveCompactionConfiguredTarget`），其后依次候选当前模型、各 role 模型、窗口最大模型 | 固定用 `activeModel`，不查 `compactionModel` | 固定解析 `modelRoles.smol`，不查 `compactionModel`、不查 `activeModel`；缺配置直接报错 |
+| 产物本质 | 压缩模型重写出的摘要 | 当前主模型写的结构化交接文档（Goal/Progress/Key Decisions/Next Steps） | 程序剪贴出的原文合集：小模型只报编号，程序据编号剪原文 |
+| 请求与缓存 | 独立系统提示词重开请求，吃不到主对话热缓存 | 追加到当前活对话末尾，复用主对话热缓存，后台运行 | 单独发给 `@smol`，前台阻塞 |
+| 找回机制 | 不生成 `local://N.log` | 不生成 `local://N.log` | 生成 `local://N.log`，正文附归档链接 |
+
+一句话选型：省主模型额度、哪怕快爆窗也要压完一份概括总结 → `soft`；上下文未爆、想让主模型借热缓存后台写接力文档 → `handoff`；接下来要盯具体问题、怕转述丢了报错或代码原文 → `smolscan`（详见 [OMP Smolscan 机制](smolscan-mechanics.md)）。
+
+`soft` 菜单文案里的 "locally" 仅指「不走服务商的服务端压缩端点（`remote`），由客户端自己组织摘要请求」，与「离线本地模型」无关；`soft` 仍会调用（远程）压缩模型。
+
+## `/handoff --local` 的 JSON 简报怎么消费
+
+执行 `/handoff --local` 后，OMP 把简报写入磁盘并在状态栏打印其绝对路径，原会话不变。JSON 含 `cwd`、原始请求列表 `requests`、需手动重贴的图片数 `imagesToReattach`、读写过的文件路径 `pathsNamedByCalls`、各工具成功/失败计数 `toolActivity`。消费步骤：在同一工作区执行 `/new` 开新会话，首条消息里 `@<绝对路径>` 把该 JSON 当附件带入（路径含空格需加引号）；OMP 自动把文件内容注入新会话首条消息，不需模型再调用 `read`。`imagesToReattach` 大于 0 时需要用户自己重新贴图。
+
 ## 证据边界
 
-前五节来自 19.6.0 源码直读，`/compact` 与 `/handoff` 一节来自 19.8.6 源码直读与本机配置文件核对，均未在 TUI 中逐项实操，也未对两者摘要质量做双盲评测。`/fast` 系命令的计费影响与 `workflowz` 注入体量未在本轮量化。
+前五节来自 19.6.0 源码直读，`/compact` 与 `/handoff` 一节来自 19.8.6 源码直读与本机配置文件核对，smolscan/handoff/soft 模型路径一节来自 19.8.15 源码直读，均未在 TUI 中逐项实操，也未对三者摘要质量做双盲评测。`/fast` 系命令的计费影响与 `workflowz` 注入体量未在本轮量化。
 
 ## See Also
 
@@ -89,3 +108,4 @@
 - [OMP 内置 slash 命令全表](builtin-slash-commands.md) — 95 条命令的模块计数与子命令
 - [OMP 配置语义手册](../omp-config/config-semantics.md) — `streamingAbort`、双击 Escape 与审批边界
 - [OMP 快捷键与 `@` 引用面](../omp-config/keybindings-and-mentions.md) — `app.retry` 等默认绑定
+- [OMP Smolscan 机制：小模型挑原文、程序剪原文](smolscan-mechanics.md) — smolscan 的候选切分、中文关键词限制与找回机制

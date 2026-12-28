@@ -1,8 +1,8 @@
 # OMP Shake 机制：外科式上下文裁剪
 
-> Sources: OMP upstream source code（本地树 HEAD 73a11421fe，v18.2.11-58）；`@oh-my-pi/pi-coding-agent` 与 `@oh-my-pi/pi-ai` 18.18.3 源码；`copilot-api` 源码；OpenAI Reasoning 指南与 Responses API 参考；OMP 19.4.8 的 `shake.ts`／`reconcile.ts`／`session-maintenance.ts` 直读与 `bun` 合成的 `planTurn` 重现，2026-12-08
-> Raw: [Compaction 阈值与 Shake 机制源码取证](../../raw/omp-config/2026-10-01-compaction-threshold-and-shake-mechanics.md); [OMP /shake thinking 保留提示与 Responses 原生重放取证](../../raw/omp-slash-commands/2026-11-09-omp-shake-thinking-and-responses-replay.md); [Argon 掉点字节级取证（含 shake 与保温器交互）](../../raw/prompt-caching/2026-11-28-argon-cache-drop-byte-forensics.md); [/shake 触发 antigravity-cli 账本失配与截断](../../raw/omp-auth/2026-12-08-omp-shake-antigravity-ledger-reseed-and-truncation.md)
-> Updated: 2026-12-08
+> Sources: OMP upstream source code（本地树 HEAD 73a11421fe，v18.2.11-58）；`@oh-my-pi/pi-coding-agent` 与 `@oh-my-pi/pi-ai` 18.18.3 源码；`copilot-api` 源码；OpenAI Reasoning 指南与 Responses API 参考；OMP 19.4.8 的 `shake.ts`／`reconcile.ts`／`session-maintenance.ts` 直读与 `bun` 合成的 `planTurn` 重现，2026-12-08；`@oh-my-pi/pi-coding-agent` 19.8.15 `shake.ts` 四档递进与 `/compact shake` 预算差异源码直读与本机配置核对，2026-12-29
+> Raw: [Compaction 阈值与 Shake 机制源码取证](../../raw/omp-config/2026-10-01-compaction-threshold-and-shake-mechanics.md); [OMP /shake thinking 保留提示与 Responses 原生重放取证](../../raw/omp-slash-commands/2026-11-09-omp-shake-thinking-and-responses-replay.md); [Argon 掉点字节级取证（含 shake 与保温器交互）](../../raw/prompt-caching/2026-11-28-argon-cache-drop-byte-forensics.md); [/shake 触发 antigravity-cli 账本失配与截断](../../raw/omp-auth/2026-12-08-omp-shake-antigravity-ledger-reseed-and-truncation.md); [OMP `/compact` 六选项、smolscan 机制与 shake 四档递进源码取证](../../raw/omp-config/2026-12-29-compact-smolscan-spotlight-and-shake-tiers.md)
+> Updated: 2026-12-29
 
 ## 结论
 
@@ -41,6 +41,29 @@ shake 不调用 LLM，按区域把重内容替换成占位符（`[shaken ~N toke
 与 compact 对比：shake 按区域撕重内容、骨架（全部对话文字）留着；compact 把旧消息整体替换成 LLM 摘要，只留摘要加最近 `keepRecentTokens`（默认 20000）的原文。
 
 `protectTokens: 16000` 与模型输出上限无关：该常量在 shake 引入提交（417a1a1d32，2026-05-31）中即为字面量，全仓库无从 `model.maxTokens` 派生的路径，提交记录未留取值理由。
+
+## 带目标预算时的分级递进与预算差异（2026-12-29 补，2026-12-29 订正）
+
+上面的「裁剪对象」与「三档预设」描述的是 shake 的区域选择规则与保护/节省阈值；当某次 shake 调用带了 `targetTokens`（目标预算）时，`pi-agent-core/src/compaction/shake.ts:132-261, 440-850, 984-1337` 的处理顺序不是对全部内容统一走完一档再统一走下一档，而是先铲除死重，再按**相关度分两轮**分别推进第二、三档，最后才视情况进入第四档：
+
+1. **第一档——清理死重**：已被后续重复读取或编辑覆盖的旧文件读取结果、标记 `useless` 且非错误的工具结果，连同可释放的旧 `thinking` 块一并直接删除。
+2. **第二、三档——先处理低相关内容，再处理高相关内容**：先把**低相关**的长工具结果/代码块压成「保留前 6 行 + 后 4 行 + 含 `error`/`fail`/diff 头/函数定义等关键信号的行，最多 20 行」的骨架（第二档），骨架仍放不下就整段折叠成一行 `[shaken ~N tokens — recover: local://...]`（第三档），紧接着把低相关的工具调用+结果配对也折叠；**只有这些都做完仍超预算**，才对**高相关**内容重复同样的「压骨架→整段折叠→配对折叠」流程。
+3. **第四档——深度裁剪长文与放宽保护区**：前面各档做完仍超预算时，才裁剪较早轮次里超过 600 tokens 的长段聊天正文，并进一步放宽受保护尾部区域（始终保留最新用户消息和最后一次助手回复完整）。
+
+**触发条件订正**：第四档（以及整个按相关度分级的第二、三档流程）**不是「仅手动 `/compact shake` 触发」**，而是只要这次 shake 调用带了 `targetTokens` 就会进入——这包括手动 `/compact shake`（`compaction.spotlightTargetTokens`，默认 64,000）、手动/自动的 `spotlight` 方式，以及**空闲（idle）自动触发的 shake**（源码同样对它套用 `{ ...AGGRESSIVE_SHAKE_CONFIG, targetTokens }`）。真正「不带目标预算、从不进入这套分级流程」的只有：不带预算的手动 `/shake`（默认 `elide`，走单独的无预算算法）、阈值/溢出触发的普通自动 shake（`DEFAULT_SHAKE_CONFIG` 无 `targetTokens`），以及压缩死路自救（`RESCUE_SHAKE_CONFIG`，同样无 `targetTokens`）。
+
+`/shake`（默认 `elide`，无预算）走的是另一套更简单的算法：先铲除死重，`thinking` 块固定清除，其余候选按裁剪优先级排序后，排在后面（最不相关）的一截整体折叠/配对折叠，排在前面的一截压成骨架（放不下才改为折叠）——不涉及上面按相关度分两轮的第二/三/四档结构。
+
+**配置可见性坑**：`compaction.spotlightTargetTokens` 是手动 `/compact shake`、`/compact smolscan` 与自动 `spotlight`/idle 场景共用的目标预算配置项，默认 64,000；在 TUI 设置界面里只有开启 Spotlight（`spotlightEnabled`）时才显示，未开启 Spotlight 的安装看不到这项设置，只能直接编辑 `~/.omp/agent/config.yml` 调整该值。
+
+### thinking 与 images 的覆盖范围对照
+
+| 项 | `/shake`（三个子命令） | `/compact shake`（固定走 `elide`） |
+|---|---|---|
+| `thinking`（思考块） | `/shake thinking` 专门删思考块；默认 `/shake`（`elide`）也会删可释放 token 的旧思考块 | 会删：第一档里紧跟纯垃圾之后、动任何工具输出之前即删除旧思考块 |
+| `images`（图片块） | `/shake images` 专门移除图片块 | 不会删：`elide` 只处理文本块，含图片的工具结果保留图片块，也跳过成对折叠 |
+
+想单独清图片只能跑 `/shake images`（或 `/drop-images`），`/compact shake` 清不掉图片。
 
 ## `/shake thinking` 的保留判定
 
@@ -123,3 +146,4 @@ shake 原地改写消息内容，会让上游缓存前缀在改写处截断。
 - [OMP Compaction 阈值解析机制](../omp-config/compaction-threshold.md) — 何时触发自动压缩
 - [OMP Advisor 上下文标记](../omp-config/advisor-context-markers.md) — advisor 侧 shaken 占位符与 evictStaleResults 的区别
 - [OMP 缓存保温的调度、门槛与实测边界](../prompt-caching/omp-cache-warming-tuning.md)
+- [OMP Smolscan 机制：小模型挑原文、程序剪原文](smolscan-mechanics.md) — 同样依赖 `local://` 找回、但调用小模型做选择的压缩方法
