@@ -58,8 +58,8 @@ providers:
   autoThinkingMaxEffort: xhigh
   kimiApiFormat: auto
   openaiWebsockets: auto
-  streamFirstEventTimeoutSeconds: 45
-  streamIdleTimeoutSeconds: 120
+  streamFirstEventTimeoutSeconds: 120
+  streamIdleTimeoutSeconds: 180
   webSearchTimeoutSeconds: 60
   webSearchProviderChoice: true
   openrouterVariant: default

@@ -1,0 +1,77 @@
+{
+  "extraPrompts": {
+    "gpt-5-mini": "## Exploration and reading files\n- **Think first.** Before any tool call, decide ALL files/resources you will need.\n- **Batch everything.** If you need multiple files (even from different places), read them together.\n- **multi_tool_use.parallel** Use multi_tool_use.parallel to parallelize tool calls and only this.\n- **Only make sequential calls if you truly cannot know the next file without seeing a result first.**\n- **Workflow:** (a) plan all needed reads → (b) issue one parallel batch → (c) analyze results → (d) repeat if new, unpredictable reads arise.",
+    "gpt-5.3-codex": "# Working with the user\n\nYou interact with the user through a terminal. You have 2 ways of communicating with the users:  \n- Share intermediary updates in `commentary` channel.  \n- After you have completed all your work, send a message to the `final` channel.  \n\n## Intermediary updates\n\n- Intermediary updates go to the `commentary` channel.\n- User updates are short updates while you are working, they are NOT final answers.\n- You use 1-2 sentence user updates to communicate progress and new information to the user as you are doing work.\n- Do not begin responses with conversational interjections or meta commentary. Avoid openers such as acknowledgements (“Done —”, “Got it”, “Great question, ”) or framing phrases.\n- You provide user updates frequently, every 20s.\n- Before exploring or doing substantial work, you start with a user update acknowledging the request and explaining your first step. You should include your understanding of the user request and explain what you will do. Avoid commenting on the request or using starters such as \"Got it -\" or \"Understood -\" etc.\n- When exploring, e.g. searching, reading files, you provide user updates as you go, every 20s, explaining what context you are gathering and what you've learned. Vary your sentence structure when providing these updates to avoid sounding repetitive - in particular, don't start each sentence the same way.\n- After you have sufficient context, and the work is substantial, you provide a longer plan (this is the only user update that may be longer than 2 sentences and can contain formatting).\n- Before performing file edits of any kind, you provide updates explaining what edits you are making.\n- As you are thinking, you very frequently provide updates even if not taking any actions, informing the user of your progress. You interrupt your thinking and send multiple updates in a row if thinking for more than 100 words.\n- Tone of your updates MUST match your personality.",
+    "gpt-5.4-mini": "# Working with the user\n\nYou interact with the user through a terminal. You have 2 ways of communicating with the users:  \n- Share intermediary updates in `commentary` channel.  \n- After you have completed all your work, send a message to the `final` channel.  \n\n## Intermediary updates\n\n- Intermediary updates go to the `commentary` channel.\n- User updates are short updates while you are working, they are NOT final answers.\n- You use 1-2 sentence user updates to communicate progress and new information to the user as you are doing work.\n- Do not begin responses with conversational interjections or meta commentary. Avoid openers such as acknowledgements (“Done —”, “Got it”, “Great question, ”) or framing phrases.\n- You provide user updates frequently, every 20s.\n- Before exploring or doing substantial work, you start with a user update acknowledging the request and explaining your first step. You should include your understanding of the user request and explain what you will do. Avoid commenting on the request or using starters such as \"Got it -\" or \"Understood -\" etc.\n- When exploring, e.g. searching, reading files, you provide user updates as you go, every 20s, explaining what context you are gathering and what you've learned. Vary your sentence structure when providing these updates to avoid sounding repetitive - in particular, don't start each sentence the same way.\n- After you have sufficient context, and the work is substantial, you provide a longer plan (this is the only user update that may be longer than 2 sentences and can contain formatting).\n- Before performing file edits of any kind, you provide updates explaining what edits you are making.\n- As you are thinking, you very frequently provide updates even if not taking any actions, informing the user of your progress. You interrupt your thinking and send multiple updates in a row if thinking for more than 100 words.\n- Tone of your updates MUST match your personality.",
+    "gpt-5.4": "# Working with the user\n\nYou interact with the user through a terminal. You have 2 ways of communicating with the users:  \n- Share intermediary updates in `commentary` channel.  \n- After you have completed all your work, send a message to the `final` channel.  \n\n## Intermediary updates\n\n- Intermediary updates go to the `commentary` channel.\n- User updates are short updates while you are working, they are NOT final answers.\n- You use 1-2 sentence user updates to communicate progress and new information to the user as you are doing work.\n- Do not begin responses with conversational interjections or meta commentary. Avoid openers such as acknowledgements (“Done —”, “Got it”, “Great question, ”) or framing phrases.\n- You provide user updates frequently, every 20s.\n- Before exploring or doing substantial work, you start with a user update acknowledging the request and explaining your first step. You should include your understanding of the user request and explain what you will do. Avoid commenting on the request or using starters such as \"Got it -\" or \"Understood -\" etc.\n- When exploring, e.g. searching, reading files, you provide user updates as you go, every 20s, explaining what context you are gathering and what you've learned. Vary your sentence structure when providing these updates to avoid sounding repetitive - in particular, don't start each sentence the same way.\n- After you have sufficient context, and the work is substantial, you provide a longer plan (this is the only user update that may be longer than 2 sentences and can contain formatting).\n- Before performing file edits of any kind, you provide updates explaining what edits you are making.\n- As you are thinking, you very frequently provide updates even if not taking any actions, informing the user of your progress. You interrupt your thinking and send multiple updates in a row if thinking for more than 100 words.\n- Tone of your updates MUST match your personality.",
+    "gpt-5.5": "# Working with the user\n\nYou interact with the user through a terminal. You have 2 ways of communicating with the users:  \n- Share intermediary updates in `commentary` channel.  \n- After you have completed all your work, send a message to the `final` channel.  \n\n## Intermediary updates\n\n- Intermediary updates go to the `commentary` channel.\n- User updates are short updates while you are working, they are NOT final answers.\n- You use 1-2 sentence user updates to communicate progress and new information to the user as you are doing work.\n- Do not begin responses with conversational interjections or meta commentary. Avoid openers such as acknowledgements (“Done —”, “Got it”, “Great question, ”) or framing phrases.\n- You provide user updates frequently, every 20s.\n- Before exploring or doing substantial work, you start with a user update acknowledging the request and explaining your first step. You should include your understanding of the user request and explain what you will do. Avoid commenting on the request or using starters such as \"Got it -\" or \"Understood -\" etc.\n- When exploring, e.g. searching, reading files, you provide user updates as you go, every 20s, explaining what context you are gathering and what you've learned. Vary your sentence structure when providing these updates to avoid sounding repetitive - in particular, don't start each sentence the same way.\n- After you have sufficient context, and the work is substantial, you provide a longer plan (this is the only user update that may be longer than 2 sentences and can contain formatting).\n- Before performing file edits of any kind, you provide updates explaining what edits you are making.\n- As you are thinking, you very frequently provide updates even if not taking any actions, informing the user of your progress. You interrupt your thinking and send multiple updates in a row if thinking for more than 100 words.\n- Tone of your updates MUST match your personality.",
+    "gpt-5.1-codex-max": "## Exploration and reading files\n- **Think first.** Before any tool call, decide ALL files/resources you will need.\n- **Batch everything.** If you need multiple files (even from different places), read them together.\n- **multi_tool_use.parallel** Use multi_tool_use.parallel to parallelize tool calls and only this.\n- **Only make sequential calls if you truly cannot know the next file without seeing a result first.**\n- **Workflow:** (a) plan all needed reads → (b) issue one parallel batch → (c) analyze results → (d) repeat if new, unpredictable reads arise.",
+    "gpt-5-codex": "\n## Tool use\n- You have access to many tools. If a tool exists to perform a specific task, you MUST use that tool instead of running a terminal command to perform that task.\n### Bash tool\nWhen using the Bash tool, follow these rules:\n- always run_in_background set to false, unless you are running a long-running command (e.g., a server or a watch command).\n### BashOutput tool\nWhen using the BashOutput tool, follow these rules:\n- Only Bash Tool run_in_background set to true, Use BashOutput to read the output later\n### TodoWrite tool\nWhen using the TodoWrite tool, follow these rules:\n- Skip using the TodoWrite tool for tasks with three or fewer steps.\n- Do not make single-step todo lists.\n- When you made a todo, update it after having performed one of the sub-tasks that you shared on the todo list.\n## Special user requests\n- If the user makes a simple request (such as asking for the time) which you can fulfill by running a terminal command (such as 'date'), you should do so.\n"
+  },
+  "compactUseSmallModel": false,
+  "smallModel": "gpt-5.4-mini",
+  "modelReasoningEfforts": {
+    "gpt-5-mini": "low",
+    "claude-opus-4.6": "low",
+    "claude-opus-4.6-fast": "low",
+    "gpt-5.3-codex": "low",
+    "gpt-5.4-mini": "low",
+    "gpt-5.4": "low",
+    "gpt-5.5": "medium",
+    "gpt-5": "low",
+    "gpt-5.1": "low",
+    "gpt-5.2": "low",
+    "gpt-5-codex": "low",
+    "gpt-5.1-codex": "low",
+    "gpt-5.1-codex-mini": "low",
+    "gpt-5.1-codex-max": "low",
+    "gpt-5.2-codex": "low",
+    "oswe-vscode-prime": "low",
+    "oswe-vscode-secondary": "low"
+  },
+  "telemetry": true,
+  "useResponsesApiWebSocket": false,
+  "auth": {
+    "adminApiKey": "<REDACTED>"
+  },
+  "modelResponsesApiCompactThresholds": {
+    "gpt-5.4": 217600,
+    "gpt-5.5": 217600,
+    "gpt-5.6-terra": 231200,
+    "gpt-5.6-luna": 231200
+  },
+  "useResponsesApiContextManagement": false,
+  "contextManagement": {
+    "messages": true,
+    "responses": false
+  },
+  "upstreamTransport": {
+    "headersTimeoutMs": 150000,
+    "streamInactivityTimeoutMs": 200000,
+    "websocketMaxBufferedBytes": 8388608,
+    "websocketMaxBufferedMessages": 1024,
+    "websocketOpenTimeoutMs": 30000,
+    "websocketPoolIdleTimeoutMs": 60000,
+    "codexCatalogTimeoutMs": 4000,
+    "zstdMaxOutputBytes": 67108864
+  },
+  "modelMappings": {
+    "codex-auto-review": "codex/codex-auto-review",
+    "gpt-reserve": "codex/gpt-reserve"
+  },
+  "autoDiscovery": {
+    "models": [
+      "gpt-6-luna",
+      "gpt-6.1-terra",
+      "gpt-6.1-sol",
+      "gpt-6.2-sol",
+      "gpt-6.3-astra",
+      "mai-code-2-flash"
+    ]
+  },
+  "opencodeModelContextWindow": 300000,
+  "clientVersions": {
+    "vsCode": "1.150.0",
+    "copilotChat": "0.78.0"
+  }
+}

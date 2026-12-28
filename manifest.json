@@ -373,6 +373,12 @@
       "source": "~/.gemini/config/mcp_config.json",
       "repo": "agy/mcp_config.json",
       "protected": true
+    },
+    {
+      "name": "copilot-api-config",
+      "source": "~/.local/share/copilot-api/config.json",
+      "repo": "copilot-api/config.json",
+      "protected": true
     }
   ]
 }
