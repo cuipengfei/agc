@@ -5154,6 +5154,20 @@
 - Updated: wiki/index.md
 - 要点：梳理单子蓝图、直接风格能力加单次退出与可恢复代数效应三类谱系及与受检异常/响应式编程边界；锚定 KEEP-0367 与 Kotlin 2.4.0 稳定范围（标注博客 2026-06-03 与文档 2026-07-14 双发布日期为 Disputed）、Arrow Raise 短路与运行时防逃逸（RaiseCancellationException、arrow.core.raise.catch；1.2.3 返回闭包检查经 #3391 与 4bd8694146be 于 1.2.4 回退，2.x Fold.kt 仅保留 RaiseLeakedException 与 raisedOrRethrow）、JDK 25 JEP 506 ScopedValue（不进签名、16 项缓存、不跨传统线程池继承）、JDK 27/28 JEP 533/543 StructuredTaskScope（受检 ExecutionException、Joiner.timeout、不可中断阻塞卡死 close()）及 Scala 3 experimental.captureChecking 静态捕获参照；显式记录未做本机编译、字节码与 JMH 实测缺口。
 
+## [2026-12-28] ingest | Copilot Gemini 工具调用缓冲、网关与 OMP 超时调整及 sticky-router 取消修复
+- Disposition: New; Update
+- Raw: raw/copilot-gateway/2026-12-28-gemini-tool-buffering-timeout-tuning-and-router-abort.md
+- Created: wiki/copilot-gateway/copilot-gemini-tool-buffering-and-timeout-boundaries.md
+- Updated: wiki/copilot-gateway/local-hop-timeout-budget.md; wiki/copilot-gateway/upstream-client-cancellation.md; wiki/omp-config/http-first-output-deadline.md; wiki/copilot-gateway/copilot-latency-evidence-boundaries.md; wiki/index.md
+- 要点：核实 Copilot Chat Completions 下 Gemini 大工具调用整块扣留响应头（826 笔 `first_token_ms` 与响应头差 ≤423.11 ms、120 笔 ≥2000 tok 中 9 笔 <1s 整块传完，对比 GPT Responses 0 笔）与 VS Code (`97b635a8`) 客户端无法开启 `streamFunctionCallArguments`；记录 `11-26` 前后对照（最高 `86.10s` 成功）与 `aistudio-local` 140.12s 旁路实测（明确 Copilot 上游硬响应头上限未知）；将 OMP 调至 `120/180s`、copilot-api 调至 `150000/200000ms` 并纳入 AGC `manifest.json`（`3cf0c16f1f`），同时修复 `sticky-router` `proxyTo` 漏传 `req.signal`（`abb8990b`）并从 `tokens.json` 安全重建参数重启 5 实例与路由。
+
+## [2026-12-28] ingest | Bun workspaces.catalog 工作区统一与长耗时 pre-push SSH 断连
+- Disposition: New
+- Raw: raw/agent-tooling/2026-12-28-bun-workspaces-catalog-postgres-v4-and-ssh-keepalive.md
+- Created: wiki/agent-tooling/bun-workspaces-catalog-and-prepush-ssh.md
+- Updated: wiki/index.md
+- 要点：记录根仓单边升级触发 `TS2345` 跨包冲突与 `postgres` v4 移除 `sql.array()`/`tx.array()`；将 17 个共享依赖收口到根 `workspaces.catalog` 实现 `bun update --latest` 全工作区联动（`c671b616`、`check:all` 6,879 pass）；并定位 ~3.5 分钟 `pre-push`（无缓存 `projectService` ESLint）导致 GitHub SSH 空闲断连触发 `exit code 141`（`SIGPIPE`）及 `ServerAliveInterval=30` 解法。
+
 ## [2026-12-28] ingest | GPT-6.1 Sol 与 GPT-6.2 Sol 社区口碑复查
 - Disposition: Update
 - Raw: raw/ai-coding-agents/2026-12-28-gpt-6-sol-reputation-follow-up.md

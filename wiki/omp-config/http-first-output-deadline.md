@@ -1,12 +1,14 @@
 # OMP HTTP 首事件与首输出的计时边界
 
 > Sources: can1357/oh-my-pi 固定源码与 Issue #20511, 2026-11-25; 本机隔离复现与配置记录, 2026-11-26
-> Raw: [OMP HTTP 首输出期限源码与复现](../../raw/omp-config/2026-11-26-http-first-output-deadline-evidence.md); [客户端取消传播、超时配置与部署记录](../../raw/copilot-gateway/2026-11-26-client-cancellation-and-timeout-deployment.md)
-> Updated: 2026-11-26
+> Raw: [OMP HTTP 首输出期限源码与复现](../../raw/omp-config/2026-11-26-http-first-output-deadline-evidence.md); [客户端取消传播、超时配置与部署记录](../../raw/copilot-gateway/2026-11-26-client-cancellation-and-timeout-deployment.md); [Gemini 工具调用首响应头阻塞、超时调优与 sticky-router 取消信号透传实测](../../raw/copilot-gateway/2026-12-28-gemini-tool-buffering-timeout-tuning-and-router-abort.md)
+> Updated: 2026-12-28
 
 ## Overview
 
 OMP 的 HTTP 首事件看门狗、流内空闲看门狗和严格首输出总期限是三种不同条件。本机把首事件设为 `45` 秒、空闲设为 `120` 秒，可以缩短部分异常等待；当前实现仍没有把 HTTP 建立、协议元数据和首个有效输出统一纳入一个剩余预算。上游需求记录在 [Issue #20511](https://github.com/can1357/oh-my-pi/issues/20511)。
+
+> **Status: Outdated** (2026-12-28) 为适应 Copilot Gemini 大型工具调用缓冲，本机 OMP 首事件 / 空闲配置已提高至 `120` / `180` 秒，配套 `copilot-api` 为 `150000` / `200000` 毫秒；严格首输出总期限的缺口本身仍未改变。
 
 ## 需要区分的时间点
 
@@ -53,12 +55,15 @@ Chat 的进度谓词与 Responses 不同：role-only 和空 chunk 不算进度�
 
 本机 OMP 配置 `45/120` 不提供从请求发出到有效首输出共用 45 秒的严格期限。响应头、协议元数据和有效输出可能属于不同计时条件。
 
+> **Status: Outdated** (2026-12-28) 为适应 Copilot Gemini 大型工具调用缓冲，本机 OMP 首事件 / 空闲配置已提高至 `120` / `180` 秒，配套 `copilot-api` 为 `150000` / `200000` 毫秒；严格首输出总期限的缺口本身仍未改变。
+
 独立 CLI 证据显示，既有首事件超时可以触发两次 `auto_retry_start`，第三次请求成功，最终 `auto_retry_end` 为 `success=true`、`attempt=2`。这证明既有恢复路径有效；新首输出期限尚未接入 OMP，不能据此声称新期限的重试已经验证。
 
 上游 Issue 请求保留合法 reasoning 和工具进度，并让看门狗过期与调用方取消保持可区分。用户选择修改本机配置和自己维护的 copilot-api，同时提交英文需求；没有修改全局安装的 OMP 包。
 
 ## See Also
 
+- [Copilot Chat Completions 下的 Gemini 大工具调用缓冲与超时边界](../copilot-gateway/copilot-gemini-tool-buffering-and-timeout-boundaries.md)
 - [本机链路的超时预算：OMP、Headroom 与 copilot-api](../copilot-gateway/local-hop-timeout-budget.md)
 - [copilot-api 客户端取消与上游请求生命周期](../copilot-gateway/upstream-client-cancellation.md)
 - [Copilot 延迟调查：社区报告、本机用量与 OMP 计时](../copilot-gateway/copilot-latency-evidence-boundaries.md)

@@ -51,6 +51,7 @@ Headroom 重启后至 `2026-11-25T16:05:13.006182Z`，目标会话有 40 条唯�
 
 ## See Also
 
+- [Copilot Chat Completions 下的 Gemini 大工具调用缓冲与超时边界](copilot-gemini-tool-buffering-and-timeout-boundaries.md) — Gemini 大工具调用扣留响应头的机制与历史样本
 - [GPT-6 Luna 与 Sol 三宿主接入记录](gpt-6-luna-sol-config.md) — 模型目录与配置；本文记录运行时的测量边界。
 - [上游客户端取消传播](upstream-client-cancellation.md)
 - [本地链路超时预算](local-hop-timeout-budget.md)

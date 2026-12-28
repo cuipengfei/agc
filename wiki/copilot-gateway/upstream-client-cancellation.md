@@ -1,8 +1,8 @@
 # copilot-api 客户端取消与上游请求生命周期
 
-> Sources: 本机 copilot-api 源码、测试、配置与部署记录, 2026-11-26
-> Raw: [客户端取消传播、超时配置与部署记录](../../raw/copilot-gateway/2026-11-26-client-cancellation-and-timeout-deployment.md)
-> Updated: 2026-11-26
+> Sources: 本机 copilot-api 源码、测试、配置与部署记录, 2026-11-26; sticky-router proxyTo 信号透传修复与回环验证, 2026-12-28
+> Raw: [客户端取消传播、超时配置与部署记录](../../raw/copilot-gateway/2026-11-26-client-cancellation-and-timeout-deployment.md); [Gemini 工具调用首响应头阻塞、超时调优与 sticky-router 取消信号透传实测](../../raw/copilot-gateway/2026-12-28-gemini-tool-buffering-timeout-tuning-and-router-abort.md)
+> Updated: 2026-12-28
 
 ## Overview
 
@@ -67,6 +67,12 @@ bun run lint:all --fix && bun run build && bun run test && bun run typecheck && 
 五个 copilot-api 实例在本机时间 `2026-11-25 23:47:50` 至 `23:48:01` 重启，加载新源码。Headroom 在 `23:50:30` 重启。配置保存值、进程已加载值和代码是否已部署需要分别核对。
 
 本地 HTTP 测试没有测量真实模型服务收到取消后的计算停止时间或资源释放速度。
+
+## sticky-router 漏传取消信号的补修（2026-12-28）
+
+`router/state.ts` 创建于 `2026-03-13`，提交 `6663ff5570` 修改 `src/services/upstream-http.ts` 时遗漏了该文件。位于 `:4140` 的 `proxyTo` 未透传 `req.signal`，导致 OMP 请求取消或超时后，`:4142–:4146` 上的请求仍继续运行，直到 `headersTimeoutMs`。
+
+提交 `abb8990b` 将 `signal: req.signal` 传给 `fetchImpl`；当 `req.signal?.aborted` 为 true 时返回 HTTP `499`，且不记录 `PROXY ERROR`。验证包括 64 项 router 测试、双 `Bun.serve` 回环取消验证和 `check:all`（6,879 通过、47 跳过、0 失败）；tmux 实例已根据 `tokens.json` 重启。
 
 ## See Also
 
