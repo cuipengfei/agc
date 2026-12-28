@@ -830,6 +830,36 @@ class RenderShelfTests(unittest.TestCase):
             )
             self.assertEqual(rc_missing, 2)
 
+    def test_extract_last_carry_forward_supports_heading_section(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            memo = Path(tmpdir) / "memo.md"
+            first_chapter = (
+                "# Sample Book — Session Memo\n\n"
+                "## 01: Ch 1 (2026-12-27)\n\n"
+                "### 带去下一章的问题\n\n"
+                "旧问题？\n\n"
+                "---\n\n"
+            )
+            last_section = "02: Ch 2 (2026-12-28)"
+            memo.write_text(
+                first_chapter
+                + f"## {last_section}\n\n"
+                + "### 带去下一章的问题\n\n"
+                + "如何衡量模块深度？\n\n"
+                + "---\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                shelf._extract_last_carry_forward(memo),
+                (last_section, "如何衡量模块深度？"),
+            )
+
+            memo.write_text(
+                first_chapter + f"## {last_section}\n\n### 其他笔记\n\n无。\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(shelf._extract_last_carry_forward(memo), (last_section, None))
+
 
 if __name__ == "__main__":
     unittest.main()

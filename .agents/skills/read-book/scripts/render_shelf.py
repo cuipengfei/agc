@@ -1748,6 +1748,22 @@ def _extract_last_carry_forward(memo_path: Path) -> tuple[str | None, str | None
             last_section = stripped[3:].strip()
             i += 1
             continue
+        if stripped in ("### 带去下一章的问题", "### 带去下一章的未决问题"):
+            i += 1
+            while i < len(lines) and not lines[i].strip():
+                i += 1
+            parts = []
+            while i < len(lines):
+                nxt_s = lines[i].strip()
+                if nxt_s.startswith("## ") or nxt_s.startswith("### ") or nxt_s == "---":
+                    break
+                if nxt_s:
+                    parts.append(nxt_s[2:].strip() if nxt_s.startswith("- ") else nxt_s)
+                i += 1
+            if parts:
+                last_carry_section = last_section
+                last_carry_text = " ".join(parts)
+            continue
         m = re.match(r"^-\s+\*\*带去下一章的未决问题\*\*[：:]?\s*(.*)$", stripped)
         if m:
             parts = [m.group(1).strip()] if m.group(1).strip() else []
@@ -1755,7 +1771,7 @@ def _extract_last_carry_forward(memo_path: Path) -> tuple[str | None, str | None
             while i < len(lines):
                 nxt = lines[i]
                 nxt_s = nxt.strip()
-                if not nxt_s or nxt_s.startswith("## ") or re.match(r"^-\s+\*\*", nxt_s):
+                if not nxt_s or nxt_s.startswith("## ") or nxt_s == "---" or re.match(r"^-\s+\*\*", nxt_s):
                     break
                 if nxt_s.startswith("- "):
                     parts.append(nxt_s[2:].strip())
