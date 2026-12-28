@@ -45,3 +45,31 @@
 ### 带去下一章的问题
 
 静态结构规则只能拦住已写成条文的已知坏模式；当代码出现尚未规则化的新型设计腐化、人类又读不过来全量 diff 时，确定性检查与低成本 AI 架构审查之间该如何划线？
+
+---
+
+## 第 15–18 篇: 胶水原型、供应链攻击面、概念建模与后台代理实录 (2026-12-28)
+
+### 盲区与背景澄清
+
+- `D3.js` 负责将数据绑定到 2D DOM / SVG / Canvas（适合 492 块带悬停编号的平面六边形镜片），`Three.js` 封装 WebGL / WebGPU 3D 渲染管线（场景、相机、光照、网格）。
+
+- 「宜居性（Habitability）」出自 Richard Gabriel《[Patterns of Software](https://www.dreamsongs.com/Files/PatternsOfSoftware.pdf)》，指代码能否让后续接手者快速找路、读懂业务意图并安全做局部修改，比单纯「格式整洁、过 lint」更深一层。
+
+- 本仓知识库已收录对应一手专题，见[Agent 凭据隔离](../../wiki/agent-auth-boundary/agent-key-isolation.md)、[三层刹车](../../wiki/harness-engineering/three-brakes-and-leading-words-for-coding-agents.md)、[Software Factory 防 Slop 与 Trash Mountain](../../wiki/software-factory/software-factory-slop-and-verification-limits.md)及[Blend Supply 与 Twill 软件工厂剖析](../../wiki/software-factory/blend-supply-and-twill-software-factories.md)。
+
+### 核心争论与查证
+
+- 核查 API 角色分层为何挡不住投毒：[Instruction Hierarchy](https://arxiv.org/abs/2404.13208) 与 [EMNLP 2026 跨通道研究](https://aclanthology.org/2026.emnlp-main.1757.pdf) 证实模型可感知通道层级，但 rules 文件与 MCP 工具描述常落入高权通道（[Invariant Labs 2025-04 披露](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks)），且分层属概率倾向（EMNLP 2026 跨通道研究在 [MCPTox](https://arxiv.org/html/2508.14925v2) 题集上仍测出 1.8%–20.8% 攻击成功率，自建高显著集达 16%–73%），叠加合法权限内的有毒流（`CVE-2025-55284`、`CVE-2026-21852`）即可外带凭据。
+
+- 对第 16 篇五条安全建议运行 `da-fo-ye-detector`，定性为「窄前提真货」：仅沙箱隔离与凭据外置属硬边界，其余条文只在平台团队自建托管网关的大组织净收益转正，一般团队宜剥离官僚外壳。
+
+- 核查第 18 篇 `grep` 争议出处：[Latent Space 2025-05-07](https://bpr.ken.solar/2025-05-07_latent-space_boris-cherny-x-cat-wu_claude-code-unix-utility.html)、[HN 原话摘录](https://vadim.blog/claude-code-no-indexing/) 与 [The Pragmatic Engineer 2026-03-04](https://pod.wave.co/podcast/the-pragmatic-engineer/building-claude-code-with-boris-cherny) 证实 Boris Cherny 放弃本地向量库改用 agentic search（`glob` + `grep`），“grep is all you need”系社区衍生标签。
+
+- 将第 18 篇的沉没成本担忧延伸至 2026 年 Dark Factory（Level 5）：对照 Steve Yegge 的 Trash Mountain 失控教训与 Blend Supply 的商业套件窄前提，确认 Dev Container 环境保真度与独立上下文 merge queue 是必要底座。
+
+- 检验上轮 `Carry-forward` 问题，确立「确定性检查 → 干净上下文 AI 定向审查 → 人类定领域边界并向上游固化」三层划线标准。
+
+### 带去下一章的问题
+
+面对一份「能跑但结构别扭」的 AI 产出，在「整包留着修」与「整包扔掉重来」之间，还存在「保留测试与探路认知、只换实现」以及「按代码寿命与影响半径分层容忍」等中间档位——这套分级处置边界该如何划定，才能既避免沉没成本谬误，又不浪费已有的探索成果？
