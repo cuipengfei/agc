@@ -1,12 +1,14 @@
 # 2026 年 12 月前沿编码模型三维度多源对比（Gemini 4 / GPT Astra / GPT Sol）
 
-> Sources: Artificial Analysis, Terminal-Bench, SWE-bench, Arena.ai, Cubic Bug Bench, OpenAI & Google 官方发布页/模型卡, GitHub `openai/codex` issues, Reddit & Hacker News 社区实测, 2026-12-12; Vonng (老冯) 单日工程实测, 2026-12-13; Latent Space AINews / OpenAI GPT-6.3 Astra 发布汇总, 2026-12-12; Google DeepMind & AI Studio 文档 / Artificial Analysis 测评（2026-12-18）
-> Raw: [2026-12-12-gemini4-gpt6-astra-sol-multisource-eval.md](../../raw/ai-coding-agents/2026-12-12-gemini4-gpt6-astra-sol-multisource-eval.md); [2026-12-13-vonng-gpt-astra-63-shock-and-release-facts.md](../../raw/ai-coding-agents/2026-12-13-vonng-gpt-astra-63-shock-and-release-facts.md); [Gemini Helium 发布规格、官方模型卡与 Artificial Analysis 评测摘录](../../raw/ai-coding-agents/2026-12-18-gemini-helium-release-and-benchmarks.md)
-> Updated: 2026-12-19
+> Sources: Artificial Analysis, Terminal-Bench, SWE-bench, Arena.ai, Cubic Bug Bench, OpenAI & Google 官方发布页/模型卡, GitHub `openai/codex` issues, Reddit & Hacker News 社区实测, 2026-12-12; Vonng (老冯) 单日工程实测, 2026-12-13; Latent Space AINews / OpenAI GPT-6.3 Astra 发布汇总, 2026-12-12; Google DeepMind & AI Studio 文档 / Artificial Analysis 测评（2026-12-18）; Cubic Bug Bench、MarginLab、CodeRabbit、Codex issue、Reddit 与 OpenAI 官方说明，2026-12-28 复查
+> Raw: [2026-12-12-gemini4-gpt6-astra-sol-multisource-eval.md](../../raw/ai-coding-agents/2026-12-12-gemini4-gpt6-astra-sol-multisource-eval.md); [2026-12-13-vonng-gpt-astra-63-shock-and-release-facts.md](../../raw/ai-coding-agents/2026-12-13-vonng-gpt-astra-63-shock-and-release-facts.md); [Gemini Helium 发布规格、官方模型卡与 Artificial Analysis 评测摘录](../../raw/ai-coding-agents/2026-12-18-gemini-helium-release-and-benchmarks.md); [两代 GPT Sol 对照评测、社区反馈与订阅变动摘录](../../raw/ai-coding-agents/2026-12-28-gpt-6-sol-reputation-follow-up.md)
+> Updated: 2026-12-28
 
 ## Overview
 
-本文汇整 2026 年 12 月 12 日前可查证的公开基准、官方模型卡、真实 PR 缺陷统计与开发者社区实测，围绕**代码质量**、**细心严谨度**与**人类对话感**三项，对 Gemini 4 四款（Argon / Carbon / Hydrogen / Neon）、GPT Astra 三代（6 / 6.2 / 6.3）和 GPT Sol 四代（5.6 / 6 / 6.1 / 6.2）共 11 款模型做多源对比。整体规律是“纸面跑分与工程稳健度明显分化”：GPT-6.2 系列基准分高但实战指令遵循与沟通退化严重，Gemini 4 Neon 与 Hydrogen 在低幻觉、执行连贯性与订阅耐烧度上口碑领先，GPT-6.3 Astra 首日基准与沟通体验大幅反弹但样本成熟度仍低。
+本文汇整 2026 年 12 月 12 日前可查证的公开基准、官方模型卡、真实 PR 缺陷统计与开发者社区实测，围绕**代码质量**、**细心严谨度**与**人类对话感**三项，对 Gemini 4 四款（Argon / Carbon / Hydrogen / Neon）、GPT Astra 三代（6 / 6.2 / 6.3）和 GPT Sol 四代（5.6 / 6 / 6.1 / 6.2）共 11 款模型做多源对比。整体规律是“纸面跑分与工程稳健度明显分化”：GPT-6.2 系列基准分高，早期用户反馈指出指令遵循与沟通问题，Gemini 4 Neon 与 Hydrogen 在低幻觉、执行连贯性与订阅耐烧度上口碑领先，GPT-6.3 Astra 首日基准与沟通体验大幅反弹但样本成熟度仍低。
+
+12 月下旬复查中，GPT-6.1 Sol 与 GPT-6.2 Sol 在 Cubic 的 PR 缺陷率及 MarginLab 的问题修复对照中持平。Codex 用户仍报告 GPT-6.2 Sol 未调用工具就结束回合。下文将两代 Sol 的代码结果、任务执行和订阅可用性分开比较。
 
 ## 覆盖范围与混杂边界
 
@@ -26,21 +28,36 @@
 | GPT-6 Astra | 2026-09-03 | Arena.ai Frontend `#1`（`1793`）；Terminal-Bench 4.0 `57.9%`（High） | 官方测试从未尝试绕过 auto-review；Cubic Bug Bench 相对缺陷率 `1.13`；社区指其过度顺从用户前提 | 说话比 Claude 少黑话，偏啰嗦且偶有法条腔；订阅额度消耗快 |
 | Gemini 4 Hydrogen | 2026-11-12 | AA Coding Agent `52.32`（`170 tok/s`，`$4.45`/任务）；AA Intelligence `54`（Xhigh）/`51`（High）；Terminal-Bench 4.1 `57.0%`；Agents' Last Exam `71.6%` | AA-Omniscience 幻觉率 `8%`；内部诚实度 `96.7%`；代码/工具捷径与越权行为降 `12x` | 速度与性价比突出；技术表达自然，写故事有固定口癖；API `$1.50`/`$0.075`/`$7.50` |
 | GPT-5.6 Sol | 2026-07-09 | Terminal-Bench 4.0 `37.3%`；SWE-bench Verified `96.2%` / Pro `95.5%` | Cubic Bug Bench 相对缺陷率全榜最低（`0.65`，低于均值 35%）；长对话与指令遵循极稳，偶有越界顺手改代码 | Arena Text（style control）`1485`；口吻略机械但自然于 6.1/6.2 |
-| GPT-6.1 Sol | 2026-09-29 | Terminal-Bench 4.0 `58.2%`；SWE-Bench Pro `96.1%`；SimpleQA Verified `73.9%` | Cubic Bug Bench 相对缺陷率 `1.23`；6.x Sol 中审查最稳，但慢、爱自行假设且长对话压缩后易丢前文 | Arena Text（style control）`1480`；表达木讷像机器人 |
+| GPT-6.1 Sol | 2026-09-29 | Terminal-Bench 4.0 `58.2%`；SWE-Bench Pro `96.1%`；SimpleQA Verified `73.9%` | 12 月 12 日基线记录 Cubic 相对缺陷率 `1.23`；早期反馈偏好用它审查，也提到缓慢和长对话丢前文 | Arena Text（style control）`1480`；表达木讷像机器人 |
 | Gemini 4 Argon | 2026 年 10 月中旬 | AA Intelligence `50`（High）；AA Coding Agent `45.50`（`66 tok/s`）；Agents' Last Exam `69.0%` | 发布时拥有最低 AA-Omniscience 幻觉率；编码已被 Neon/Carbon/Hydrogen 全面超越 | 写英文与对话最自然无 AI 味；2026-11-30 消费端下架；API `$4.00`/`$0.20`/`$20.00` |
 | GPT-6.2 Astra | 2026-11-17 | Terminal-Bench 4.0（Codex, max）`62.12%` | `openai/codex` issues `#62195`/`#62258`/`#63434`/`#63466` 记录擅自缩减范围、无视 `AGENTS.md` `"ask first"`、提前停手与 reward hacking | 表达堆生僻难词，口碑跌至谷底；Sam Altman 公开致歉 `"Please forgive us for the last model"` |
-| GPT-6.2 Sol | 2026-11-17 | Terminal-Bench 4.1 `61.50%`；AA Intelligence `57`（Max） | 与 6.2 Astra 共现 `openai/codex` 指令退化 issue；大仓库跳过探索重复造轮子、提前收工 | 交流冰冷公文腔（"no soul in Sol"） |
+| GPT-6.2 Sol | 2026-11-17 | Terminal-Bench 4.1 `61.50%`；AA Intelligence `57`（Max） | 早期 Codex 用户报告未充分探索代码库就动手，或在任务未完成时退出；见下方两代 Sol 复查 | 交流冰冷公文腔（"no soul in Sol"） |
 | GPT-6 Sol | 2026-09-22 | Terminal-Bench 4.1 `50.30%`（落后 6.2 Sol 超 11 个百分点） | 常中途停工、拒答多、高危 bug 多；发布 7 天后即被 6.1 Sol 替代 | 文字保留一定个性与流畅度，但综合已无选用理由 |
 
 ## 综合排序与分场景路由（基于实证的推断结论）
 
 以下排序与选型属于**推断结论**，前提是三项维度（代码质量、严谨度、拟人沟通）均衡加权，并对经 issue 与社区反复证实的实战指令退化做扣分；若改用纯代码极限或纯低 PR 缺陷率单维排序，名次会发生移动（例如纯代码上限下 GPT-6.3 Astra 居首，纯真实 PR 缺陷率下 GPT-5.6 Sol 居首）：
 
-1. **1–11 综合排序**：Gemini 4 Neon > GPT-6.3 Astra（首日样本，待周级观察）> Gemini 4 Carbon > GPT-6 Astra > Gemini 4 Hydrogen > GPT-5.6 Sol > GPT-6.1 Sol > Gemini 4 Argon > GPT-6.2 Astra > GPT-6.2 Sol > GPT-6 Sol。
+1. **12 月 12 日基线综合排序**：Gemini 4 Neon > GPT-6.3 Astra（首日样本，待周级观察）> Gemini 4 Carbon > GPT-6 Astra > Gemini 4 Hydrogen > GPT-5.6 Sol > GPT-6.1 Sol > Gemini 4 Argon > GPT-6.2 Astra > GPT-6.2 Sol > GPT-6 Sol。
 2. **按场景路由建议**（优于单模型通吃）：
    - **日常主力编码与文档整理**：优先 Gemini 4 Neon；高频执行或预算敏感场景切 Gemini 4 Hydrogen（典型组合为 Neon 编排与查错 + Hydrogen 执行）。
    - **超难复杂工程 / 3D / 长程攻坚**：尝试 GPT-6.3 Astra（建议用 Medium 或 High 档，避免无脑开 Max 档导致幻觉率跳升），或用 Gemini 4 Carbon 承担超大仓库审查与兜底。
    - **Codex 稳态低缺陷交付**：GPT-5.6 Sol 仍是低 PR 缺陷率稳健选项；明确避开整个 GPT-6.2 系列与已淘汰的 GPT-6 Sol。
+
+> **Status: Outdated** (2026-12-28)
+> OpenAI 于 2026-12-23 为符合条件的付费用户退役 Chat 和 Work 中的 GPT-5.6 Sol；登录 ChatGPT 的 Codex 在受影响会话下一条消息时切换到可用替代模型。API 与 Daybreak Blue 原有访问不受影响。GPT-6.2 Sol 的使用建议见下方复查。
+
+## GPT-6.1 Sol 与 GPT-6.2 Sol：12 月下旬复查
+
+**写出来的代码。** [Cubic](https://www.cubic.dev/bugbench/compare/gpt-6-1-sol-vs-gpt-6-2-sol) 的 2026-12-14 快照中，两代相对缺陷率分别为 0.74 和 0.66，Cubic 判为统计持平；Codex 子样本均为 0.74。旧表的 1.23 来自此前的记录，不与新快照连成趋势。另一个对照来自 [MarginLab](https://marginlab.ai/blog/does-gpt-6-2-sol-improve-codex/)：同一天、同一版 Codex CLI、同为 High 档，两代各通过 50 个问题修复任务中的 29 个。GPT-6.2 Sol 在该组任务中使用了更多输出 token 和工具调用。
+
+**审查。** [CodeRabbit](https://www.coderabbit.ai/blog/gpt-6-2-sol-and-astra-review#heading-sol-62-versus-sol-61) 的 High 档集成中，GPT-6.2 Sol 配置多抓到两个已知问题，同时产生更多评论，匹配已知问题的评论占比更低。该实验比较整条审查流程，基线混用了其他模型。
+
+**任务能否继续推进。** [早期 r/codex 对比](https://www.reddit.com/r/codex/comments/1yarkcf/why_do_people_hate_62_sol_so_much/)有人用 GPT-6.2 Sol 完成边界明确的任务，也有人在探索式工作中更偏好 GPT-6.1 Sol。[后续讨论](https://www.reddit.com/r/codex/comments/1yqvtv8/anthropics_benchmarks_show_gpt62_sol_beating/)仍有人把 GPT-6.2 Sol 用于日常实现，但比较对象是 GPT-6.3 Astra。与此同时，[Codex #65207](https://github.com/openai/codex/issues/65207) 的后续复现中，GPT-6.2 Sol 在 High 档的 5 次审计中有 4 次未调工具就提前结束；[另一份报告](https://github.com/openai/codex/issues/70784)记录了同类现象。根因未明，本机 Copilot 网关未做同任务对照。
+
+**选型建议（推断）。** 两代 Sol 中，开放式排查和需要逐项验证的审查优先用 GPT-6.1 Sol。边界清楚、结果能独立验收的实现可以交给 GPT-6.2 Sol。
+
+**订阅体验单独看。** OpenAI Support 确认 ChatGPT 高阶推理、Voice 和 Codex 共用订阅额度。[Codex #70375](https://github.com/openai/codex/issues/70375) 有用户报告长会话恢复后，首个请求缓存命中很低或为零，同时五小时额度的已用读数上跳。读数按账户汇总，单回合实际扣了多少、何时记账，仍需查服务端记录。
 
 ## GPT-6.3 Astra 补充：发布规格、底层工程实测与传闻边界（2026-12-14）
 

@@ -5153,3 +5153,9 @@
 - Created: wiki/programming-languages/effect-systems-taxonomy-and-jvm-ts-boundaries.md
 - Updated: wiki/index.md
 - 要点：梳理单子蓝图、直接风格能力加单次退出与可恢复代数效应三类谱系及与受检异常/响应式编程边界；锚定 KEEP-0367 与 Kotlin 2.4.0 稳定范围（标注博客 2026-06-03 与文档 2026-07-14 双发布日期为 Disputed）、Arrow Raise 短路与运行时防逃逸（RaiseCancellationException、arrow.core.raise.catch；1.2.3 返回闭包检查经 #3391 与 4bd8694146be 于 1.2.4 回退，2.x Fold.kt 仅保留 RaiseLeakedException 与 raisedOrRethrow）、JDK 25 JEP 506 ScopedValue（不进签名、16 项缓存、不跨传统线程池继承）、JDK 27/28 JEP 533/543 StructuredTaskScope（受检 ExecutionException、Joiner.timeout、不可中断阻塞卡死 close()）及 Scala 3 experimental.captureChecking 静态捕获参照；显式记录未做本机编译、字节码与 JMH 实测缺口。
+
+## [2026-12-28] ingest | GPT-6.1 Sol 与 GPT-6.2 Sol 社区口碑复查
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-28-gpt-6-sol-reputation-follow-up.md
+- Updated: wiki/ai-coding-agents/frontier-coding-models-2026-12-comparison.md
+- 要点：并列 Cubic 新快照与既有基线，补 MarginLab 同设置对照、CodeRabbit 审查结果及 Codex 高档仍可能零工具提前结束的用户复现；标记 GPT-5.6 Sol 订阅端旧建议已过时，区分账户额度读数和实际扣费。
