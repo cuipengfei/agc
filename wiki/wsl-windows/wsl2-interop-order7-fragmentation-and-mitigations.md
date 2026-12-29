@@ -1,12 +1,12 @@
 # WSL2 互操作 `order:7` 连续内存碎片超时、本机缓解与缓冲区四档实测
 
-> Sources: `microsoft/WSL` `v3.0.5`、`microsoft/WSL2-Linux-Kernel` `linux-msft-wsl-6.18.58.1`、`microsoft/WSL#40795`、`microsoft/WSL#41690`、`microsoft/WSL#42537`、`herdrdev/herdr` `v0.9.5`、`can1357/oh-my-pi` `v19.8.15` 与本机实测，2026-12-29
-> Raw: [WSL2 互操作 order-7 内存碎片超时、本机缓解与缓冲区四档实测](../../raw/wsl-windows/2026-12-29-wsl-interop-order7-fragmentation-and-buffer-bench.md); [Herdr v0.9.5 渲染节流与本机高频匿名映射实测](../../raw/herdr-plannotator/2026-12-29-herdr-0-9-5-render-mmap-churn.md); [OMP v19.8.15 pi-fs-worker 线程读取归因与 /proc/pid/io 口径边界](../../raw/omp/2026-12-29-omp-19-8-15-pi-fs-worker-io-and-proc-accounting.md)
-> Updated: 2026-12-29
+> Sources: `microsoft/WSL` `v3.0.5`、`microsoft/WSL2-Linux-Kernel` `linux-msft-wsl-6.18.58.1`、`microsoft/WSL#40795`、`microsoft/WSL#41690`、`microsoft/WSL#42537`、`herdrdev/herdr` `v0.9.5`、`can1357/oh-my-pi` `v19.8.15` 与本机实测，2026-12-29; 本机 WSL 缓存回收与冷却隔离测试, 2026-12-30
+> Raw: [WSL2 互操作 order-7 内存碎片超时、本机缓解与缓冲区四档实测](../../raw/wsl-windows/2026-12-29-wsl-interop-order7-fragmentation-and-buffer-bench.md); [Herdr v0.9.5 渲染节流与本机高频匿名映射实测](../../raw/herdr-plannotator/2026-12-29-herdr-0-9-5-render-mmap-churn.md); [OMP v19.8.15 pi-fs-worker 线程读取归因与 /proc/pid/io 口径边界](../../raw/omp/2026-12-29-omp-19-8-15-pi-fs-worker-io-and-proc-accounting.md); [WSL 页缓存回收实测与守卫冷却拆分](../../raw/wsl-windows/2026-12-30-wsl-page-cache-reclaim-and-cooldowns.md)
+> Updated: 2026-12-30
 
 ## Overview
 
-WSL2 从 Linux 调用 Windows 可执行文件时，会通过 `AF_VSOCK`（`hv_sock`）建立 `4` 条通信连接，并由内核 `vmbus_alloc_ring` 为每条连接申请连续的物理内存环。在本机默认值 `net.core.rmem_default = 212992`、`net.core.wmem_default = 212992` 下，每条连接对应 `(208896, 208896)` 字节数据环，需要连续 `512 KiB`（`order:7`、`128` 页）；当内存虽总量充裕（如数 GiB 可用）但碎片化使 `order:7` 耗尽时，`UtilAcceptVsock` 等待 `10` 秒即报 `accept4 failed 110`。本机通过「`wsl-open` 单次拉起并重试 + `99-wsl-compaction.conf` + 5 分钟检查 / 30 分钟冷却的 `wsl-memory-guard`」缓解；临时四档缓冲区实测显示全局调小至 `32768`（与 `PR #41690` `16384` 内核翻倍同阶）会导致 `2 MiB` 双向传输 `0/3` 全超时，因此本机维持默认 `212992`。
+WSL2 从 Linux 调用 Windows 可执行文件时，会通过 `AF_VSOCK`（`hv_sock`）建立 `4` 条通信连接，并由内核 `vmbus_alloc_ring` 为每条连接申请连续的物理内存环。在本机默认值 `net.core.rmem_default = 212992`、`net.core.wmem_default = 212992` 下，每条连接对应 `(208896, 208896)` 字节数据环，需要连续 `512 KiB`（`order:7`、`128` 页）；当内存虽总量充裕（如数 GiB 可用）但碎片化使 `order:7` 耗尽时，`UtilAcceptVsock` 等待 `10` 秒即报 `accept4 failed 110`。本机通过「`wsl-open` 单次拉起并重试 + `99-wsl-compaction.conf` + 每 5 分钟检查、日常回收和碎片救急分别冷却的 `wsl-memory-guard`」缓解；临时四档缓冲区实测显示全局调小至 `32768`（与 `PR #41690` `16384` 内核翻倍同阶）会导致 `2 MiB` 双向传输 `0/3` 全超时，因此本机维持默认 `212992`。
 
 ## 为什么会临时建通道，为何报错在 `accept4 failed 110`
 
@@ -52,6 +52,14 @@ WSL2 从 Linux 调用 Windows 可执行文件时，会通过 `AF_VSOCK`（`hv_so
 3. **按水位与冷却兜底（`/usr/local/sbin/wsl-memory-guard` + `wsl-memory-guard.timer`）**：
    - 每 5 分钟把 `Normal` 区 `order >= 7` 折算为 `order7_equivalent`（1 MiB 计 2、2 MiB 计 4、4 MiB 计 8），低于 `16` 时先跑 `compact_memory=1`；仍不足 `16` 且超过 30 分钟冷却（`/run/wsl-memory-guard.last-drop`）才执行 `drop_caches=1` 后再次整理，并同步采集 `meminfo`/`vmstat` 与 `omp`/`bun`/`node`/`herdr` 汇总指标。
    - **不宜继续高频缩短冷却**：清缓存后 `25` 秒即观测到 `Cached` 回涨 `1,807 MiB`（`pgpgin` `+1,448 MiB`）；且连续块在 `04:05`（`7`）、`04:10`（`11`）冷却期内未清缓存，到 `04:15` 仍自然回升至 `205`，说明物理页碎片受负载周期影响大幅波动，高频 `drop_caches` 得不偿失。
+
+### 日常页缓存回收与碎片救急分开计时
+
+日常回收只看 WSL 内的 `Active(file) + Inactive(file) + SReclaimable`。连续块够用时，缓存超过 4 GiB 就按日常冷却决定是否向根 cgroup 的 `memory.reclaim` 写入请求，带 `swappiness=0`，完成后整理内存。请求量按「当前可回收量减去 2 GiB」计算。当前没有单次请求上限，也没有为热缓存预留固定容量。
+
+首次真机试运行将可回收量从 4.93 GiB 降到 2.07 GiB，随后第二次日志已回涨到 3.65 GiB；前后 `pswpout` 没变。清掉的缓存随后可能重新读取。整个虚拟机的内存整理也可能增加应用延迟。
+
+两条路径各有 30 分钟冷却：日常回收用 `/run/wsl-memory-guard.last-reclaim`，碎片救急用 `/run/wsl-memory-guard.last-drop`。隔离测试用「日常回收 5 分钟后仍缺连续块」验证救急继续执行，也覆盖两个计时分别到期。已确认部署和定时器状态；拆分后没有人为制造碎片触发真机救急。
 
 ## 与宿主机内存、Herdr 及 OMP 负载的归因边界
 

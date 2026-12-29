@@ -1,8 +1,8 @@
 # Windows 内存回收工具与 WSL swap
 
-> Sources: Microsoft Sysinternals RAMMap (Mark Russinovich), 2026-03-26; Microsoft `EmptyWorkingSet`（psapi）; Microsoft「Working Set Information」; Microsoft「Exercise 1 - Identify Processes with Large Working Sets」; Microsoft「MEMORYSTATUSEX」; Microsoft「Data corruption on IO write」（Modified Page Writer）; Shadowblazer93/RamMAP-Shortcut README; Microsoft「Memory Compression in Windows 10 RTM」(Mehmet Iyigun / Seth Juarez); Mem Reduct (henrypp); Bitsum Process Lasso; 本机实测, 2026-10-10 与 2026-10-25; 本机 RAMMap/Chrome/logman 与 WSL order-7 对照实测, 2026-12-29
-> Raw: [Windows 内存工具与压缩来源](../../raw/wsl-windows/2026-10-10-windows-memory-tools-and-compression.md); [WSL2 内存/swap 本机实测](../../raw/wsl-windows/2026-10-10-wsl2-memory-swap-session-measurements.md); [工作集与页列表来源](../../raw/wsl-windows/2026-10-25-windows-working-set-page-lists-sources.md); [标准账户清空工作集实测](../../raw/wsl-windows/2026-10-25-nonadmin-working-set-trim-measurement.md); [页列表分类、写回路径与可用内存定义](../../raw/wsl-windows/2026-10-25-page-list-mechanism-sources.md); [实测追加说明](../../raw/wsl-windows/2026-10-25-nonadmin-trim-measurement-addendum.md); [WSL2 互操作 order-7 内存碎片超时、本机缓解与缓冲区四档实测](../../raw/wsl-windows/2026-12-29-wsl-interop-order7-fragmentation-and-buffer-bench.md)
-> Updated: 2026-12-29
+> Sources: Microsoft Sysinternals RAMMap (Mark Russinovich), 2026-03-26; Microsoft `EmptyWorkingSet`（psapi）; Microsoft「Working Set Information」; Microsoft「Exercise 1 - Identify Processes with Large Working Sets」; Microsoft「MEMORYSTATUSEX」; Microsoft「Data corruption on IO write」（Modified Page Writer）; Shadowblazer93/RamMAP-Shortcut README; Microsoft「Memory Compression in Windows 10 RTM」(Mehmet Iyigun / Seth Juarez); Mem Reduct (henrypp); Bitsum Process Lasso; 本机实测, 2026-10-10 与 2026-10-25; 本机 RAMMap/Chrome/logman 与 WSL order-7 对照实测, 2026-12-29; 本机 Chrome、显卡与 WSL 回收实测, 2026-12-30; Chromium 158.0.8127.108 配置源码
+> Raw: [Windows 内存工具与压缩来源](../../raw/wsl-windows/2026-10-10-windows-memory-tools-and-compression.md); [WSL2 内存/swap 本机实测](../../raw/wsl-windows/2026-10-10-wsl2-memory-swap-session-measurements.md); [工作集与页列表来源](../../raw/wsl-windows/2026-10-25-windows-working-set-page-lists-sources.md); [标准账户清空工作集实测](../../raw/wsl-windows/2026-10-25-nonadmin-working-set-trim-measurement.md); [页列表分类、写回路径与可用内存定义](../../raw/wsl-windows/2026-10-25-page-list-mechanism-sources.md); [实测追加说明](../../raw/wsl-windows/2026-10-25-nonadmin-trim-measurement-addendum.md); [WSL2 互操作 order-7 内存碎片超时、本机缓解与缓冲区四档实测](../../raw/wsl-windows/2026-12-29-wsl-interop-order7-fragmentation-and-buffer-bench.md); [Windows Chrome 进程、标签页、内存和显卡快照](../../raw/wsl-windows/2026-12-30-chrome-windows-memory-and-gpu-snapshot.md); [WSL 页缓存回收实测与守卫冷却拆分](../../raw/wsl-windows/2026-12-30-wsl-page-cache-reclaim-and-cooldowns.md)
+> Updated: 2026-12-30
 
 ## Overview
 
@@ -29,7 +29,7 @@ RAMMap 用于诊断（看清内存去哪了），Mem Reduct 用于清理。两�
 
 证据边界：以上计数器只证明工作集被修剪、内存未被释放。页面的去向在 2026-10-25 另行测定，见下一节。
 
-实用含义：Empty Standby List 只清缓存，「正在使用」不动（动的是「已缓存」），偶尔点无害；修剪工作集把页移出工作集，产出的页进入 Standby 或 Modified，重新访问时多为软缺页，只有当页已被写回磁盘才产生磁盘读取。不要在 WSL/Docker 干活时点。WSL 内部内存的正路是 `.wslconfig` 的 `autoMemoryReclaim` 与封顶，在宿主机上直接清理只是把开销推迟。
+实用含义：Empty Standby List 只清缓存，「正在使用」不动（动的是「已缓存」），偶尔点无害；修剪工作集把页移出工作集，产出的页进入 Standby 或 Modified，重新访问时多为软缺页，只有当页已被写回磁盘才产生磁盘读取。不要在 WSL/Docker 干活时点。如果压力来自 WSL 文件缓存，先查来宾内部的回收条件，并与 Windows 侧读数对照。宿主修剪工作集与来宾主动释放缓存是两种操作。
 
 ## 页离开工作集后的去向
 
@@ -66,7 +66,19 @@ WSL swap 的内容是易失的内存换出副本。删除旧世代残留一般�
 
 03:46–03:54 的 `/sys/kernel/debug/hv-balloon` 与 Windows 计数器显示 `pages_ballooned = 0`、`MemoryRemoveOperations = 0`，未观测到宿主机动态内存回收触发 WSL 碎片。因此，不应以宿主 RAMMap 清理或调整宿主页文件替代 WSL 内部水位护卫。
 
-宿主机观测显示，本机 `Google Chrome 158.0.8127.108` 已开启 Memory Saver（`state = 2`，均衡档 `kMedium`，0 条例外）。监控层面优先复用 Windows 原生 `logman`，而非自建采集进程：本机已建 `WSL-Memory`，以 `60s` 采样，将 `18` 项计数器写入 D 盘 `512 MiB` 循环 `.blg`。
+2026-12-29 记录了 Google Chrome `158.0.8127.108` 已开启 Memory Saver（`state = 2`，0 条例外）；该次没有保存 `aggressiveness` 的实际读数。
+
+监控层面优先复用 Windows 原生 `logman`，而非自建采集进程：本机已建 `WSL-Memory`，以 `60s` 采样，将 `18` 项计数器写入 D 盘 `512 MiB` 循环 `.blg`。
+
+## Windows 侧分开测 Chrome、显卡与 WSL 回收
+
+同一轮 Windows 性能采样中，Google Chrome 有 36 个进程，专用工作集为 3462.8 MiB（约 3.38 GiB）。直接相加各进程的工作集会重复计算共享驻留页；`PrivateBytes` 记录进程私有提交量，和驻留物理内存分开看。界面自动化另数到 8 个窗口、36 个标签页，其中 10 个带已释放标记，其余标签页没有测 CPU 活动。
+
+2026-12-30 的 Chrome `Local State` 读到 `state = 2` 和 `aggressiveness = 2`。Chromium 158.0.8127.108 将前者定义为 `kEnabled`（已开启），后者定义为 `kAggressive`（最高档）；`kMedium = 1` 是注册默认档位。
+
+图形偏好与实际使用也分开核验。Windows 设置了 `GpuPreference=2;`，设备计数器在这次样本中测到 Chrome GPU 进程占用 NVIDIA GeForce RTX 3050 Laptop GPU 的 640.9 MiB 专用显存，Intel Iris Xe Graphics 侧也有 123.4 MiB 共享内存。GPU 提交和进程提交分别记录，未拆分进程提交的构成，也未测合并窗口后的节省量。
+
+在另一次 WSL 内清缓存并整理内存的实验中，约 20 秒时 `vmmemWSL` 的专用工作集下降约 5.66 GiB，进程私有提交下降 5817.2 MiB，Windows 空闲物理内存增加约 5.48 GiB。早期样本里专用工作集先降，提交量只略降。排查时同时采集这三项，避免把单次工作集下降当作提交量已释放。
 
 ## See Also
 

@@ -5351,3 +5351,13 @@
 - Created: 无
 - Updated: wiki/pl-runtime-history/overview-and-cursor.md; wiki/pl-runtime-history/timeline-2014.md; wiki/pl-runtime-history/jvm-reactive-rise-and-contraction.md; wiki/index.md
 - 要点：直接复用本地 `raw` 完成 `2014` 补录第 3 站（`2014-11-20` 至 `2014-12-24`）：展开 Rust `crates.io` 上线（与 `PR #18967` 同日）、Rust `1.0` 发布列车排期、Kotlin M10（`reified`、声明处/使用处型变、JS `dynamic`）与 Apache Spark `1.2.0`（Scala `2.11`、`sort` shuffle、`netty`、`spark.ml`、GraphX 毕业）共 4 件主线，并入 Python `2.7.9`（与 Go `1.4` 同日）、GHC `7.10.1 RC1` 与 SML/NJ `110.78` 共 3 条年末侧记；`2014` 候选队列全部清空，总控游标暂停在 `2014-12-24`，按用户指示暂不进入 `2015`。
+
+## [2026-12-30] ingest | Windows Chrome 与显卡内存快照
+- Disposition: Update
+- Raw: raw/wsl-windows/2026-12-30-chrome-windows-memory-and-gpu-snapshot.md
+- Updated: Windows 内存回收工具与 WSL swap
+
+## [2026-12-30] ingest | WSL 页缓存回收实测与守卫冷却拆分
+- Disposition: Update
+- Raw: raw/wsl-windows/2026-12-30-wsl-page-cache-reclaim-and-cooldowns.md
+- Updated: WSL2 内存与 swap 配置; Windows 内存回收工具与 WSL swap; WSL2 互操作 order-7 内存碎片超时、本机缓解与缓冲区四档实测

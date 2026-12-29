@@ -1,8 +1,8 @@
 # WSL2 内存与 swap 配置（`.wslconfig`）
 
-> Sources: Microsoft WSL docs, 2026-10-10; 本机实测, 2026-10-10
-> Raw: [Microsoft wsl-config 参考](../../raw/wsl-windows/2026-10-10-microsoft-wsl-config-reference.md); [WSL2 内存/swap 本机实测](../../raw/wsl-windows/2026-10-10-wsl2-memory-swap-session-measurements.md)
-> Updated: 2026-10-10
+> Sources: Microsoft WSL docs, 2026-10-10; 本机实测, 2026-10-10; Microsoft WSL 固定版本源码与本机核验, 2026-12-30
+> Raw: [Microsoft wsl-config 参考](../../raw/wsl-windows/2026-10-10-microsoft-wsl-config-reference.md); [WSL2 内存/swap 本机实测](../../raw/wsl-windows/2026-10-10-wsl2-memory-swap-session-measurements.md); [WSL 页缓存回收实测与守卫冷却拆分](../../raw/wsl-windows/2026-12-30-wsl-page-cache-reclaim-and-cooldowns.md)
+> Updated: 2026-12-30
 
 ## Overview
 
@@ -36,7 +36,7 @@ swapFile=D:\\wsl-swap\\swap.vhdx
 
 ## 空闲回收与自动关闭
 
-- `[experimental] autoMemoryReclaim` 默认 `dropCache`：发行版空闲时立即把页缓存还给 Windows，因此 WSL 峰值用过的内存会在空闲后自行回落，不需要外部工具硬清。可选 `gradual`（缓慢回收）或 `disabled`。
+- `[experimental] autoMemoryReclaim` 默认 `dropCache`。按本次核对的 WSL 上游源码，`dropCache` 和 `gradual` 共用同一个空闲判断：最近 2 分钟的整体 CPU 忙碌比例及当前 10 秒采样都不高于 0.5%，才进入回收分支。`dropCache` 直接使用 `drop_caches`；`gradual` 优先用 `memory.reclaim`，接口不可写时可退回 `drop_caches`。切到 `gradual` 不会绕开空闲判断。`disabled` 可关闭自动回收。
 - `[general] instanceIdleTimeout`（发行版空闲关闭，默认 15000ms）与 `[wsl2] vmIdleTimeout`（VM 空闲关闭，默认 60000ms）控制自动关机节奏；`instanceIdleTimeout` 设 `-1` 禁用发行版自动关闭。空闲超时与发行版"莫名消失"的关系见下方 See Also。
 
 ## 验证
@@ -47,3 +47,4 @@ swapFile=D:\\wsl-swap\\swap.vhdx
 
 - [Docker Desktop 退出与 WSL2 发行版存活](docker-desktop-quit-and-wsl2-lifecycle.md)
 - [Windows 内存回收工具与 WSL swap](windows-memory-reclamation-and-wsl-swap.md)
+- [WSL2 互操作 order-7 内存碎片超时与本机守卫](wsl2-interop-order7-fragmentation-and-mitigations.md)
