@@ -1,8 +1,8 @@
 # Herdr TUI 发布节奏与 preview 通道
 
-> Sources: GitHub API（`herdrdev/herdr`、`herdrdev/herdr-app`、`herdrdev/herdr-core`），2026-12-08 采集；`herdrdev/herdr` `.github/workflows/release.yml`、`.github/workflows/preview.yml`、`Cargo.toml`、`CHANGELOG.md`、`src/cli`，2026-12-08 查阅；`https://releases.herdr.dev/app/latest.json` 与 `https://herdr.dev`，2026-12-08 查阅
-> Raw: [Herdr TUI 发布节奏、通道机制与 preview-2026-12-05 增量改动原始摘录](../../raw/herdr-plannotator/2026-12-08-herdr-tui-release-cadence-and-preview-diff.md)
-> Updated: 2026-12-08
+> Sources: GitHub API（`herdrdev/herdr`、`herdrdev/herdr-app`、`herdrdev/herdr-core`），2026-12-08 采集；`herdrdev/herdr` `.github/workflows/release.yml`、`.github/workflows/preview.yml`、`Cargo.toml`、`CHANGELOG.md`、`src/cli`，2026-12-08 查阅；`https://releases.herdr.dev/app/latest.json` 与 `https://herdr.dev`，2026-12-08 查阅；`herdrdev/herdr` releases 与 PR #6349、`herdrdev/herdr-core` `status.rs`、本机 `/home/cpf/.local/bin/herdr` 与 `herdr channel show`/`--help`、`~/.config/herdr/config.toml`、`uv-bun` `self-update.js`/`plugins.js`，2026-12-29 核验
+> Raw: [Herdr TUI 发布节奏、通道机制与 preview-2026-12-05 增量改动原始摘录](../../raw/herdr-plannotator/2026-12-08-herdr-tui-release-cadence-and-preview-diff.md); [Herdr OSC 7501 支持分层、preview 发布统计与本机 0.9.5 渠道核验](../../raw/herdr-plannotator/2026-12-29-herdr-osc7501-and-preview-status.md)
+> Updated: 2026-12-29
 
 ## 概述
 
@@ -111,6 +111,14 @@ herdr update
 - `#6092`：保证终端主题在浅色终端下保持可读。
 - `#5517`：等对应背景就绪后再发送 pane 外观变更。
 - `9168dd33`：当正式版版本号高于当前预览版时，preview 通道自动采用新版正式版。
+
+## 2026-12-29 复核：preview 仍无新版、OSC 7501 支持分层与本机渠道
+
+- **发布节奏精确统计**：`gh api repos/herdrdev/herdr/releases?per_page=30` 返回 top 30 中 20 个 preview。活跃期 `2026-07-15` 至 `2026-10-14` 共 19 个 preview，跨度 90.8 天，平均间隔 5.05 天；`v0.9.5`（`2026-10-14T16:07:28Z`）之后仅发布 `preview-2026-12-05-47171967debc`（`2026-12-05T21:06:08Z`），截至 2026-12-29 已 24 天无新发布。
+- **OSC 7501 支持分层**：PR #6349（`feat: honor osc 7501 program status`，作者 `ogulcancelik`，合并于 `2026-12-05T16:05:05Z`，merge commit `3e31b84e2a057b574f0a5fa95f36c33d65941123`）在 Herdr TUI 中支持 OSC 7501，并随 `preview-2026-12-05-47171967debc` 发布；正文说明程序上报的状态优先于屏幕检测与 hooks，Herdr 会应答支持查询。`herdrdev/herdr-core` 的 `crates/herdr-core/src/status.rs` 早已原生支持 OSC 7501，`MAX_RECORDS = 256`（1 条根记录加最多 256 条带 id 子记录），状态字段含 state/kind/progress/app/title/msg。
+- **本机 `herdr 0.9.5` 不支持 OSC 7501**：`/home/cpf/.local/bin/herdr` 为独立二进制（`herdr --version` 输出 `herdr 0.9.5`），字符串扫描无 OSC 7501 协议处理；`herdr channel show` 为 `stable`。`herdr --help` 列出 `herdr channel set <stable|preview>` 与 `herdr update [--handoff]`，本机不在 Homebrew/mise/Nix 管理路径，本次未实际执行切换或升级。
+- **uv-bun 与 Herdr 的关系**：`uv-bun/lib/uv-bun/self-update.js` 的 self-update 节包含 `herdr`，升级阶段执行 `herdr update`，但检测到 `HERDR_ENV=1`（位于 herdr 会话内）时跳过并提示在 herdr 外运行；`plugins.js` 第 11 节管理 Herdr plugins（`herdr plugin list --json` / `herdr plugin update -y`）。
+- **OMP 侧探测边界**：OMP 的 `#probeProgramStatus()` 在 `insideMultiplexer(Bun.env)` 为真时不发送 OSC 7501 探测（注释称复用器 pane 会泄漏回复），因此即使 Herdr TUI 升到含 #6349 的 preview，`tui.titleState` 在复用器 pane 内也不会自动省略重复状态。
 
 ## 证据边界
 

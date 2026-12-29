@@ -5283,3 +5283,10 @@
 - Raw: raw/omp-config/2026-12-29-smolscan-before-after-caliber-mismatch-and-issue-24033.md; raw/opencode/2026-12-29-opencode-advisor-rate-limit-fallback-gap-and-v2-skill-syntax.md
 - Updated: OMP Smolscan 机制; OpenCode V2 迁移; Coding Agent 的短反馈闭环：逐轮 Advisor; wiki/index.md
 - 要点：补 `Smolscanned · 45K→77K` 的 `tokensBefore`/`tokensAfter` 口径错位与上游 #24033/#24078；补 OpenCode V2 无通用文本模型 fallback chain、`tanc/opencode-advisor` 漏判 `tpm exhausted`、本机模型切换与 issue #1；补 V2 手动 skill 调用 `@<skill-id>` 与 `@` 补全未验证边界。
+
+## [2026-12-29] ingest | OMP 19.8.16 配置与源码审计、info-tracker 运行记录、Herdr OSC 7501/preview 状态与 Rex Web 访问
+- Disposition: Update; New
+- Raw: raw/omp-config/2026-12-29-omp-19-8-16-config-and-source-audit.md; raw/copilot-gateway/2026-12-29-info-tracker-run-summary.md; raw/herdr-plannotator/2026-12-29-herdr-osc7501-and-preview-status.md; raw/terminal-multiplexers/2026-12-29-superlogical-rex-web-mode-check.md
+- Created: wiki/terminal-multiplexers/superlogical-rex-web-access.md
+- Updated: OMP Compaction Methods & History URI Tool Support; OMP `antigravity-cli`：Antigravity CLI 的 ACP provider; GitHub Copilot 2026 年 12 月 Changelog 与周边定价动态; Herdr TUI 发布节奏与 preview 通道; wiki/index.md
+- 要点：OMP 19.8.15→19.8.16 配置 728→729 键，新增 `compaction.snapcompactReminder`（默认 false）并订正 4 项指纹；补 `history://current/archive` 归档工具调用/结果纯文本与隐藏提醒触发条件；核实 Antigravity CLI 托管下载 60 秒 stall 超时、`resolveAgyBinary` 仅认 `PI_AGY_PATH` 及本机 `.env` 第 17 行运行时生效；记录 2026-12-29 info-tracker 四源全 ok（10 仓 91 条 release、OpenCode Go 额度翻倍、JetBrains 公告）；修正 Herdr preview 频率（活跃期 19 个 preview 均距 5.05 天，之后仅 1 个且 24 天无新版）并补 OSC 7501 在 TUI PR #6349、herdr-core 与本机 0.9.5 的差异和 OMP 复用器探测跳过；新建 Rex Web 访问边界文章，区分官方客户端/WebSocket origin 白名单与社区 Web 方案。

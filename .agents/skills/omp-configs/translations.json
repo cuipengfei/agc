@@ -205,7 +205,7 @@
  },
  "terminal.programStatus": {
   "label": "程序状态（OSC 7501）",
-  "desc": "通过 OSC 7501 报告 agent 当前正在工作、等待你、已完成或失败，供终端标签页指示器和 agent 收件箱使用。"
+  "desc": "通过 OSC 7501 报告 agent 当前是否在工作及正在做什么、等待你、已完成或失败，以及有哪些后台任务正在运行，供终端标签页指示器和 agent 收件箱使用。"
  },
  "tui.textSizing": {
   "label": "大标题（Kitty）",
@@ -245,7 +245,7 @@
  },
  "tui.titleState": {
   "label": "终端标题运行状态",
-  "desc": "在终端标题的分隔符中显示 agent 的运行状态——工作时为旋转动画（WSL 下为静态 ':'），轮到你时为 '>'，agent 在等待你时为 '!'"
+  "desc": "在终端标题的分隔符中显示 agent 的运行状态——工作时为旋转动画（WSL 和 VS Code 下为静态 ':'），轮到你时为 '>'，agent 在等待你时为 '!'。在已通过 OSC 7501 自行显示运行状态的终端中会省略此项。"
  },
  "tui.titleSpinner": {
   "label": "终端标题旋转符",
@@ -1086,6 +1086,10 @@
  "compaction.handoffTimeoutSeconds": {
   "label": "交接文档生成超时",
   "desc": "生成交接文档（handoff）允许耗时的秒数上限（默认 0）；超时后判定生成失败，自动压缩会继续尝试下一种方式。设为 0 表示不限制耗时。"
+ },
+ "compaction.snapcompactReminder": {
+  "label": "SnapCompact 恢复提醒",
+  "desc": "执行 SnapCompact 后，提醒模型可通过 history://current/archive 检索和读取此前被缩短的工具调用及输出。"
  },
  "compaction.remoteStreamingV2Enabled": {
   "label": "远程压缩 V2",
@@ -2153,11 +2157,11 @@
  },
  "task.maxEffort": {
   "label": "单次 Spawn 最大 Effort",
-  "desc": "task 工具的单次 spawn effort 提示或按调用指定模型允许的最大推理 effort；即使设为 max 也会排除 persistent 持续推理模式。"
+  "desc": "task 工具的单次 spawn effort 提示或按调用指定模型允许的最大推理 effort；显式 `:level` 会先按模型的 effort 别名映射再钳制到该上限以下最高支持档位，即使设为 max 也会排除 persistent 持续推理模式。"
  },
  "task.capEffortAtParent": {
   "label": "用父会话封顶子 agent Effort",
-  "desc": "限制子 agent 的思考强度不超过发起它的父会话：父会话的 thinking 等级会同时封顶子 agent 自身配置、effort 提示及后续调整（含 revive 恢复），父会话设为 off 时子 agent 也关闭思考；关闭此项则按子 agent 各自配置运行。用户显式传入的 `^model:level` 标签不受限制。"
+  "desc": "限制子 agent 的思考强度不超过发起它的父会话：父会话的 thinking 等级会同时封顶子 agent 自身配置、effort 提示及后续由 agent 发起的调整（含 revive 恢复），父会话设为 off 时子 agent 也关闭思考；关闭此项则按子 agent 各自配置运行。用户显式进行的 effort 调整（含 `^model:level` 标签）不受封顶，且在 revive 后保留。"
  },
  "task.disabledAgents": {
   "label": null,

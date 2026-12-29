@@ -546,12 +546,11 @@
       ]
     },
     "task.maxEffort": {
-      "version": "19.6.0",
+      "version": "19.8.16",
       "paths": [
-        "task/settings.ts:713-755",
-        "thinking/levels.ts:384-431,446-465",
-        "task/executor.ts:5836",
-        "task/persisted-revive.ts:505-509,584"
+        "task/settings.ts:715-728,762-772",
+        "task/executor.ts:5978",
+        "task/persisted-revive.ts:402,484,533,606-608"
       ]
     },
     "providers.antigravity-cli.conversationSweep": {
@@ -635,11 +634,11 @@
       ]
     },
     "task.capEffortAtParent": {
-      "version": "19.8.9",
+      "version": "19.8.16",
       "paths": [
-        "task/settings.ts:728-739",
-        "task/executor.ts:5893-5896",
-        "task/persisted-revive.ts:471-476"
+        "task/settings.ts:730-741",
+        "task/executor.ts:5979",
+        "task/persisted-revive.ts:486"
       ]
     },
     "thinkingTitles": {
@@ -770,6 +769,29 @@
         "config/settings-ui.ts:109-112",
         "config/model-registry.ts:4846,4892-4945,5002-5105",
         "session/agent-session.ts:4077-4082,17000-17005"
+      ]
+    },
+    "compaction.snapcompactReminder": {
+      "version": "19.8.16",
+      "paths": [
+        "session/context-settings.ts:287-298",
+        "session/agent-session.ts:8312-8326"
+      ]
+    },
+    "terminal.programStatus": {
+      "version": "19.8.16",
+      "paths": [
+        "modes/settings.ts:607-618",
+        "modes/interactive-mode.ts:2633,4048",
+        "utils/run-status.ts:302-320"
+      ]
+    },
+    "tui.titleState": {
+      "version": "19.8.16",
+      "paths": [
+        "modes/settings.ts:756-767",
+        "modes/interactive-mode.ts:2628,4045",
+        "utils/title-generator.ts:1113-1128"
       ]
     }
   }

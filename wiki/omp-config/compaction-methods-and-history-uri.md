@@ -1,12 +1,12 @@
 # OMP Compaction Methods & History URI Tool Support
 
-> Sources: can1357/oh-my-pi source code at `/home/cpf/code-inside/oh-my-pi` (`d2c894854d`), 2026-10-09; installed `@oh-my-pi/pi-coding-agent` 18.8.7 source, 2026-10-10; OMP session JSONL `01a1163e` + log `omp.2026-10-10.41920.log`, 2026-10-10; 本机 oh-my-pi 源码直读（换窗门控、前瞻带宽、裁剪保护区）, 2026-11-01; installed `@oh-my-pi/pi-coding-agent` 19.0.1 source + session JSONL + log `omp.2026-11-21.<PID>.log`, 2026-11-21; oh-my-pi v19.4.6 与 v19.4.9 release notes, 2026-12-06 至 2026-12-08; `@oh-my-pi/pi-agent-core` v19.6.0 `shake.ts` 源码直读与 v19.6.0 release notes, 2026-12-13; installed `@oh-my-pi/pi-coding-agent` 19.8.6 `/compact` 与 `/handoff` 源码直读, 2026-12-20; installed `@oh-my-pi/pi-coding-agent` 19.8.13 `compaction/registry.ts` 与 `default-changes.ts` 源码直读, 2026-12-24; installed `@oh-my-pi/pi-coding-agent` 19.8.15 `history-protocol.ts`/`session-manager.ts`/`session-persistence.ts` 源码直读（历史回查四入口对比、会话持久化不可变性修正、500K 截断与 blob 例外）, 2026-12-29
-> Raw: [compaction methods and history URI (2026-10-09)](../../raw/omp-config/2026-10-09-compaction-methods-and-history-uri.md); [experimental context management (2026-09-11)](../../raw/omp-config/2026-09-11-experimental-context-management.md); [experimental context deep dive (2026-09-12)](../../raw/omp-config/2026-09-12-experimental-context-deep-dive.md); [Vibe mode 关闭实验性 rollover (2026-10-10)](../../raw/omp-config/2026-10-10-vibe-mode-disables-experimental-rollover.md); [OpenAI Responses API Compaction 官方指南、Codex 源码与社区取舍摘录](../../raw/openai-api/2026-10-24-responses-compaction-docs-and-community.md); [OMP 换窗与裁剪机制](../../raw/omp-config/2026-11-01-omp-experimental-rollover-and-prune-mechanics.md); [OMP 19.0.1 自动换窗运行取证](../../raw/omp-config/2026-11-21-omp-19-rollover-runtime-forensics.md); [OMP v19.4.6 Release Notes 摘录](../../raw/omp/2026-12-06-omp-19-4-6-release-notes.md); [OMP v19.4.9 发布说明摘录](../../raw/omp/2026-12-08-omp-19-4-9-release-notes.md); [OMP 19.6.0 配置增量、/precise 门控与 Shake 配对折叠源码取证](../../raw/omp-config/2026-12-13-omp-19-6-0-config-precise-and-shake-audit.md); [OMP v19.6.0 Release Notes 摘录](../../raw/omp/2026-12-13-omp-19-6-0-release-notes.md); [OMP 19.8.6 `/compact <text>` 与 `/handoff <text>` 源码与本机路由取证](../../raw/omp-slash-commands/2026-12-20-compact-vs-handoff-with-text-source-audit.md); [OMP 默认配置变更提示机制与 v19.8.13 两项默认值变更源码及实测摘录](../../raw/omp-config/2026-12-24-omp-changed-default-prompts-and-19-8-13-revert.md); [OMP 历史回查四入口对比与会话持久化不可变性修正源码取证](../../raw/omp-config/2026-12-29-history-uri-and-session-persistence-boundaries.md)
+> Sources: can1357/oh-my-pi source code at `/home/cpf/code-inside/oh-my-pi` (`d2c894854d`), 2026-10-09; installed `@oh-my-pi/pi-coding-agent` 18.8.7 source, 2026-10-10; OMP session JSONL `01a1163e` + log `omp.2026-10-10.41920.log`, 2026-10-10; 本机 oh-my-pi 源码直读（换窗门控、前瞻带宽、裁剪保护区）, 2026-11-01; installed `@oh-my-pi/pi-coding-agent` 19.0.1 source + session JSONL + log `omp.2026-11-21.<PID>.log`, 2026-11-21; oh-my-pi v19.4.6 与 v19.4.9 release notes, 2026-12-06 至 2026-12-08; `@oh-my-pi/pi-agent-core` v19.6.0 `shake.ts` 源码直读与 v19.6.0 release notes, 2026-12-13; installed `@oh-my-pi/pi-coding-agent` 19.8.6 `/compact` 与 `/handoff` 源码直读, 2026-12-20; installed `@oh-my-pi/pi-coding-agent` 19.8.13 `compaction/registry.ts` 与 `default-changes.ts` 源码直读, 2026-12-24; installed `@oh-my-pi/pi-coding-agent` 19.8.15 `history-protocol.ts`/`session-manager.ts`/`session-persistence.ts` 源码直读（历史回查四入口对比、会话持久化不可变性修正、500K 截断与 blob 例外）, 2026-12-29; installed `@oh-my-pi/pi-coding-agent` 19.8.16 `history-protocol.ts`/`snapcompact-archive.ts`/`snapcompact-recovery.ts`/`agent-session.ts`/`context-settings.ts` 与 v19.8.16 release notes, 2026-12-29
+> Raw: [compaction methods and history URI (2026-10-09)](../../raw/omp-config/2026-10-09-compaction-methods-and-history-uri.md); [experimental context management (2026-09-11)](../../raw/omp-config/2026-09-11-experimental-context-management.md); [experimental context deep dive (2026-09-12)](../../raw/omp-config/2026-09-12-experimental-context-deep-dive.md); [Vibe mode 关闭实验性 rollover (2026-10-10)](../../raw/omp-config/2026-10-10-vibe-mode-disables-experimental-rollover.md); [OpenAI Responses API Compaction 官方指南、Codex 源码与社区取舍摘录](../../raw/openai-api/2026-10-24-responses-compaction-docs-and-community.md); [OMP 换窗与裁剪机制](../../raw/omp-config/2026-11-01-omp-experimental-rollover-and-prune-mechanics.md); [OMP 19.0.1 自动换窗运行取证](../../raw/omp-config/2026-11-21-omp-19-rollover-runtime-forensics.md); [OMP v19.4.6 Release Notes 摘录](../../raw/omp/2026-12-06-omp-19-4-6-release-notes.md); [OMP v19.4.9 发布说明摘录](../../raw/omp/2026-12-08-omp-19-4-9-release-notes.md); [OMP 19.6.0 配置增量、/precise 门控与 Shake 配对折叠源码取证](../../raw/omp-config/2026-12-13-omp-19-6-0-config-precise-and-shake-audit.md); [OMP v19.6.0 Release Notes 摘录](../../raw/omp/2026-12-13-omp-19-6-0-release-notes.md); [OMP 19.8.6 `/compact <text>` 与 `/handoff <text>` 源码与本机路由取证](../../raw/omp-slash-commands/2026-12-20-compact-vs-handoff-with-text-source-audit.md); [OMP 默认配置变更提示机制与 v19.8.13 两项默认值变更源码及实测摘录](../../raw/omp-config/2026-12-24-omp-changed-default-prompts-and-19-8-13-revert.md); [OMP 历史回查四入口对比与会话持久化不可变性修正源码取证](../../raw/omp-config/2026-12-29-history-uri-and-session-persistence-boundaries.md); [OMP 19.8.16 配置增量与相关源码审计（SnapCompact 归档、OSC 7501、PI_AGY_PATH）](../../raw/omp-config/2026-12-29-omp-19-8-16-config-and-source-audit.md)
 > Updated: 2026-12-29
 
 ## Overview
 
-OMP 提供五种本地压缩方法（remote、snapcompact、handoff、shake、soft），按 `methodOrder` 链式 fallback。soft 和 handoff 都调用 LLM 生成摘要，但 soft 用压缩候选链模型、生成两段摘要；handoff 用当前模型、生成单份 markdown 文档。实验性 rollover 不调用 LLM，依赖 notebook 和 `history://current/full` 恢复上下文。`history://current/full` 支持 read、grep、find 三种工具，compact 后模型可搜索完整历史。历史回查实际有四个不同入口，可用性门槛和展开粒度各不相同，见下方专节。
+OMP 提供五种本地压缩方法（remote、snapcompact、handoff、shake、soft），按 `methodOrder` 链式 fallback。soft 和 handoff 都调用 LLM 生成摘要，但 soft 用压缩候选链模型、生成两段摘要；handoff 用当前模型、生成单份 markdown 文档。实验性 rollover 不调用 LLM，依赖 notebook 和 `history://current/full` 恢复上下文。`history://current/full` 支持 read、grep、find 三种工具，compact 后模型可搜索完整历史。v19.8.16 为 SnapCompact 新增 `history://current/archive` 归档文本回查与隐藏提醒，历史回查实际有五个不同入口，可用性门槛和展开粒度各不相同，见下方专节。
 
 ## 五种压缩方法
 
@@ -80,18 +80,25 @@ rollover 后模型有三样恢复机制：
 
 **证据边界**：Vibe 收缩工具表面导致工具门不满足属机制推断，由时间窗覆盖、安装版实现与 8 次模式—结果一致三项支撑。压缩那一刻的精确工具清单无独立 dump；当次运行的 OMP 应用版本未独立证实；`shake` 自动分支归属只见 advisor context reset，未独立确认。
 
-## 历史回查四入口对比（2026-12-29 补）
+## 历史回查五入口对比（2026-12-29 补）
 
-`history://current/full` 不是唯一能回查历史的入口；OMP 实际提供四个不同入口，可用性门槛、默认展开粒度、绑定方式都不同：
+`history://current/full` 不是唯一能回查历史的入口；OMP 实际提供五个不同入口，可用性门槛、默认展开粒度、绑定方式都不同：
 
 | 入口 | 可用工具 | 可用性门槛 | 默认展开粒度 |
 |---|---|---|---|
 | `local://<N>.log` | `read` / `grep` | 不需要开关；仅 `shake` 与 `smolscan` 会生成并贴出链接 | 该次被裁剪或归档的具体片段原文 |
 | `history://Main`（及 `history://<子代理ID>`） | `read` / `grep` / `find` | 不需要开关，常驻可用 | 按用户轮次编号的精简对话视图；默认省略全部 tool result（需 `?detail=result:full`）与 thinking（需 `?detail=thinking:full`） |
 | `history://current/full`（或裸 `history://current`） | `read` / `grep` / `find` | 需要 `compaction.experimentalContextManagement: true`；关闭则报错 | 原始条目转储：Entry id、Parent、时间戳、完整工具调用+结果、服务端原生工具块、thinking 块默认全展开；带 `?detail=`/`?budget=`/`?turns=` 时切回精简视图 |
+| `history://current/archive` | `read` / `grep` | 需要调用方 live branch 上存在 SnapCompact 归档（最新可读 compaction 带 preserved archive，且位于最近 reset 之后）；不受 `experimentalContextManagement` 开关限制 | SnapCompact 归档覆盖的工具调用与结果的纯文本（非图片帧），范围从最近 reset 后到归档 compaction 的 `firstKeptEntryId` 之前 |
 | `session://<sessionId>` | `read` / `grep` / `find` | 不需要开关，常驻可用 | 磁盘上任意已落盘会话的全量历史，格式同 `history://<id>` |
 
 裸 `history://`（无路径）只是索引，列出当前已注册与磁盘留存的 agent ID、状态、最后活跃时间，不含对话内容。`history://Main` 优先查进程内 `AgentRegistry` 的 `Main` 引用，可回退读磁盘；对子代理而言它读的是主会话而非自身。
+
+### v19.8.16 SnapCompact 归档找回与隐藏提醒
+
+SnapCompact 会把历史工具调用与输出渲染成位图帧，归档文本仍保留在 live branch 中。`history://current/archive`（源码 `snapcompact-archive.ts`、`history-protocol.ts`）只产出 assistant 的非 `retryRecovery` 工具调用块与未折叠的工具结果消息，内容为归档段内的工具调用与结果纯文本，不返回图片。没有 SnapCompact 归档时解析该 URI 报错 `history://current/archive: no SnapCompact archive on the caller's own live session`。
+
+v19.8.16 新增配置 `compaction.snapcompactReminder`（boolean，默认 `false`）：开启后，当首条消息角色为 `compactionSummary` 且存在 SnapCompact 归档时，`#snapcompactRecoveryNotice()` 注入一条 `display: false` 的隐藏 custom 消息，提醒模型 `grep history://current/archive` 并 `read` 匹配行；注入还要求 `grep` 与 `read` 两项工具都处于 active 状态，且同一会话不重复注入。未使用 SnapCompact 归档（仅有普通文本压缩）时不会生成该提醒。
 
 ### `history://current/full` 工具支持（原始实测，2026-10-09）
 
