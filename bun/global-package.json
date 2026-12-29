@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@alibaba-group/open-code-review": "1.15.4",
+    "@alibaba-group/open-code-review": "1.15.5",
     "@anthropic-ai/claude-code": "2.1.358",
     "@biomejs/biome": "2.6.12",
     "@colbymchenry/codegraph": "1.6.7",
