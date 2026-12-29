@@ -1098,3 +1098,13 @@ Apache 基金会（ASF）在 Rust 基础设施与 Agentic 时代的新项目、�
 | Article | Summary | Updated |
 |---------|---------|---------|
 | [效应系统三类谱系与直接风格在 JVM/TS 生态的逃逸边界](programming-languages/effect-systems-taxonomy-and-jvm-ts-boundaries.md) | 单子蓝图（ZIO/Effect-TS）、直接风格能力加单次退出（Blood `needs`、Kotlin `context parameters` + Arrow `Raise`、Java `ScopedValue` + `StructuredTaskScope`）与可恢复代数效应（OCaml 5/Koka）对照；`KEEP-0367` 与 Kotlin 2.4.0 稳定边界（含双发布日期 Disputed）、Arrow `RaiseCancellationException`/`RaiseLeakedException`/`raisedOrRethrow`（`1.2.3` 返回闭包检查经 `#3391` 于 `1.2.4` 回退、`2.x` 已移除）、JDK 25 `JEP 506`（不进签名/线程池不继承）、JDK 27–28 `JEP 533`/`543`（受检 `ExecutionException`/不可中断阻塞卡死 `close()`）与 Scala 3 `experimental.captureChecking` 静态捕获参照 | 2026-12-28 |
+
+## pl-runtime-history
+
+以 Java SE 8（2014-03-18）为起点的 18 个编程语言、运行时与生态演进编年史、续写游标及跨年范式专题。
+
+| Article | Summary | Updated |
+|---------|---------|---------|
+| [编程语言、运行时与生态演进史（2014 起）：总控、追踪清单与游标](pl-runtime-history/overview-and-cursor.md) | 固定 18 个追踪对象、4 条观察维度与轻量化候选队列规则（3–5 条限读不限检索、一手来源即落 raw、限定范围异厂复核）；2014 全年已收官，暂停游标 2014-12-24（原 3 站 15 条 + 补录 3 站 14 条主线与 17 条侧记），2014 队列清空、暂未跨入 2015 | 2026-12-29 |
+| [2014 编年史（2014-03-18 至 2014-12-24）：完整年度主线、起点背景与收官格局](pl-runtime-history/timeline-2014.md) | 完整覆盖 2014 原第 1–3 站（15 主线 + 6 侧记）、起点前背景 Python 3.4.0，及补录第 1–3 站（CompletableFuture、Spring Boot 1.0、RyuJIT SIMD、Scalaz Stream 0.4、WebKit FTL、Spark 1.0/1.2、Haxl、V8 TurboFan、Kotlin M9/M10、RxJava 1.0、Rust crates.io 与 1.0 列车排期，另附 11 条窗内侧记含 Python 2.7.9、GHC 7.10.1 RC1、SML/NJ 110.78） | 2026-12-29 |
+| [JVM 响应式栈的兴起与收缩（2014–2026）：从宣言标准到虚拟线程边界](pl-runtime-history/jvm-reactive-rise-and-contraction.md) | 梳理 2014 三条并行路线（RxJava 1.0.0、Akka Streams 0.2/1.0-M2 与 Reactive Streams 04-16/17 亮相、Scalaz Stream 0.4 → FS2）、2015 Reactive Streams 1.0.0 与 Java 9 Flow、2022 Akka 切 BSL v1.1（$25M / 3 年 / 2.6.x EOL 2023-10-19）催生 Pekko/Play 3.0 与向 Cats Effect/ZIO 迁移，以及 Java 21 Virtual Threads 后的收缩边界 | 2026-12-29 |

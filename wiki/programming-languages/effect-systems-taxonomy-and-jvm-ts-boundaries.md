@@ -84,3 +84,5 @@
 
 - [Blood 与 Rattle：AI 时代两门新系统语言的工程验证与形式化证明路线](../software-factory/blood-and-rattle-agent-era-systems-languages.md)
 - [面向 Agent 的语言演化与人类代码审美分裂](../software-factory/agent-native-languages-and-human-code-schism.md)
+- [JVM 响应式栈的兴起与收缩](../pl-runtime-history/jvm-reactive-rise-and-contraction.md)
+- [编程语言、运行时与生态演进史：总控、追踪清单与游标](../pl-runtime-history/overview-and-cursor.md)

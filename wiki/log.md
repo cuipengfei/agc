@@ -5307,6 +5307,27 @@
 - Raw: raw/terminal-multiplexers/2026-12-29-senpi-wsl-clipboard-paste-latency.md
 - 要点：记录 OMO 键位、文本剪贴板的分步回退计时和 Senpi #10056。图片附件送达与读取后端分别记证据。
 
+## [2026-12-29] ingest | 编程语言与运行时演进史（2014 起）：总控游标、2014 编年史与 JVM 响应式兴衰
+- Disposition: New; Update
+- Raw: raw/pl-runtime-history/2026-12-29-time-travel-charter-and-2014-timeline-sources.md; raw/pl-runtime-history/2026-12-29-jvm-reactive-2014-2026-sources.md
+- Created: wiki/pl-runtime-history/overview-and-cursor.md; wiki/pl-runtime-history/timeline-2014.md; wiki/pl-runtime-history/jvm-reactive-rise-and-contraction.md
+- Updated: 效应系统三类谱系与直接风格在 JVM/TS 生态的逃逸边界; wiki/index.md
+- 要点：新建 `pl-runtime-history/` 专题目录，登记 18 个语言/运行时追踪对象与 `2014-12-10` 暂停游标；整理 `2014-03-18` 至 `2014-12-10` 三站 15 条主线事件与 6 条侧记（涵盖 Java 8、TypeScript 1.0/重写、Roslyn/.NET Core、GHC 7.8.1、OTP 17.0、Scala 2.11.0、Go 1.3/1.4、LLVM 3.5.0、Elixir 1.0.0、6to5/Babel、Python PEP 484、Rust 移除 libgreen 等）并核查年末空窗；单列 2014–2026 JVM 响应式栈专题（Reactive Manifesto 2.0、Java 9 Flow、Akka BSL v1.1 与 Pekko 分叉、Java 21 Virtual Threads 后的适用边界收缩），并与 `programming-languages` 效应系统文章建立双向 See Also。
+
+## [2026-12-29] update | 2014 全年补录、史实纠错与候选队列规则修订（补录第 1 站）
+- Disposition: Update
+- Raw: raw/pl-runtime-history/2026-12-29-2014-audit-supplement-and-candidate-backlog-sources.md; raw/pl-runtime-history/2026-12-29-time-travel-charter-and-2014-timeline-sources.md; raw/pl-runtime-history/2026-12-29-jvm-reactive-2014-2026-sources.md
+- Created: 无
+- Updated: wiki/pl-runtime-history/overview-and-cursor.md; wiki/pl-runtime-history/timeline-2014.md; wiki/pl-runtime-history/jvm-reactive-rise-and-contraction.md; wiki/index.md
+- 要点：按 Plannotator `pn-93e2cb` 反馈修订推进规则（3–5 条主线限读不限检索、先建 18 对象候选清单排序截取、剩余含同日事件留队、工作区 `.audit/pl-runtime-history.tsv` 留痕）；纠正两处史实（Akka Streams `0.2` 实际于 `2014-04-16` 上传 Maven Central、Reactive Streams 于 `2014-04-17` 公开，原 `04-22` 为 ADTmag 媒体报道；撤回年末空窗误判并补入 `12-12` 至 `12-24` 节点）；写入 `2014` 补录第 1 站（`2014-03-18` 至 `2014-04-29`：Java 8 `CompletableFuture`、Spring Boot `1.0` GA、RyuJIT SIMD 预览、Scalaz Stream `0.4`、WebKit FTL JIT，另补起点前背景 Python `3.4.0` 与窗内侧记 Elixir `0.13.0`、Firefox `29` `asm.js`）；JVM 响应式专题补全 2014 三条并行路线、RxJava `1.0.0` 与 Akka Streams `1.0-M2` 并收紧趋势表述边界；剩余 9 条主线与 9 条侧记归档进总控页候选队列。
+
+## [2026-12-29] update | 2014 补录第 2 站（Spark 1.0、Haxl、V8 TurboFan、Kotlin M9、RxJava 1.0）与轻量化复核口径
+- Disposition: Update
+- Raw: raw/pl-runtime-history/2026-12-29-2014-audit-supplement-and-candidate-backlog-sources.md
+- Created: 无
+- Updated: wiki/pl-runtime-history/overview-and-cursor.md; wiki/pl-runtime-history/timeline-2014.md; wiki/pl-runtime-history/jvm-reactive-rise-and-contraction.md; wiki/index.md
+- 要点：按 Plannotator `pn-294773` 批注直接复用已落盘的 `raw` 推进 `2014` 补录第 2 站（`2014-05-30` 至 `2014-11-18`）：展开 Apache Spark `1.0.0`、Facebook 开源 Haxl（ICFP '14 论文）、V8 TurboFan 初版合入（`a1383e2250dc`）、Kotlin M9（Platform Types）与 RxJava `1.0.0` 共 5 件主线，并入 Flux、Chibi-Scheme `0.7`、Go `Context`、Truffle Object Storage Model、Rust `Stability as a Deliverable` 与 Python `PEP 479` 共 6 条窗内侧记；总控页补录游标推进至 `2014-11-18`，登记轻量化落盘与限定范围异厂复核规则，候选队列余 4 条主线与 3 条侧记待第 3 站收官。
+
 ## [2026-12-29] ingest | 《Exploring Generative AI》全系列人物工具盘点与后半程一手查证（含 Ronacher 年终演进与 read-book 边界）
 - Disposition: New; Update
 - Raw: raw/agent-tooling/2026-12-29-exploring-genai-34-articles-person-tools-discovery.md; raw/harness-engineering/2026-12-29-maintainability-sensors-agent-tdd-and-refactoring-economics.md; raw/harness-engineering/2026-12-29-local-coding-models-viability-and-moe-benchmarks.md; raw/software-factory/2026-12-27-ronacher-endings-and-beginnings-and-oss-maintainer-audit.md; raw/software-fundamentals-reading/2026-12-29-read-book-ci-cdp-timeout-and-compaction-bilingual-gap.md
@@ -5323,3 +5344,10 @@
 - Created: wiki/ai-coding-agents/tokscale-supported-clients-oss-free-byok-landscape.md
 - Updated: wiki/index.md
 - 要点：抓取 `tokscale.ai/tracker` 68 款支持客户端并实测 GitHub Stars 与协议状态，按严格 OSI 开源（38）、免费/Freemium（64）与原生多协议/`chat/completions` 无锁定（已确认 46）三维筛选并排行；1+2+3 与 1+3 重合已确认 31 款（主力 Agent 24 + 广义周边 7）；记录 Codex CLI 移除 `wire_api = "chat"` 单协议锁定 `/v1/responses`、BB/Sable 外壳归类、Hindsight 25+ 提供商确认、Freebuff/Codebuff 合并（15,241 stars）、Senpi（550）vs OmO（71,672）口径边界及 4 项 provider 待核实边界。
+
+## [2026-12-29] update | 2014 补录第 3 站（收官站：crates.io、Rust 1.0 排期、Kotlin M10、Spark 1.2.0）并暂停于 2014-12-24
+- Disposition: Update
+- Raw: raw/pl-runtime-history/2026-12-29-2014-audit-supplement-and-candidate-backlog-sources.md
+- Created: 无
+- Updated: wiki/pl-runtime-history/overview-and-cursor.md; wiki/pl-runtime-history/timeline-2014.md; wiki/pl-runtime-history/jvm-reactive-rise-and-contraction.md; wiki/index.md
+- 要点：直接复用本地 `raw` 完成 `2014` 补录第 3 站（`2014-11-20` 至 `2014-12-24`）：展开 Rust `crates.io` 上线（与 `PR #18967` 同日）、Rust `1.0` 发布列车排期、Kotlin M10（`reified`、声明处/使用处型变、JS `dynamic`）与 Apache Spark `1.2.0`（Scala `2.11`、`sort` shuffle、`netty`、`spark.ml`、GraphX 毕业）共 4 件主线，并入 Python `2.7.9`（与 Go `1.4` 同日）、GHC `7.10.1 RC1` 与 SML/NJ `110.78` 共 3 条年末侧记；`2014` 候选队列全部清空，总控游标暂停在 `2014-12-24`，按用户指示暂不进入 `2015`。
