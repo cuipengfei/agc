@@ -5290,3 +5290,19 @@
 - Created: wiki/terminal-multiplexers/superlogical-rex-web-access.md
 - Updated: OMP Compaction Methods & History URI Tool Support; OMP `antigravity-cli`：Antigravity CLI 的 ACP provider; GitHub Copilot 2026 年 12 月 Changelog 与周边定价动态; Herdr TUI 发布节奏与 preview 通道; wiki/index.md
 - 要点：OMP 19.8.15→19.8.16 配置 728→729 键，新增 `compaction.snapcompactReminder`（默认 false）并订正 4 项指纹；补 `history://current/archive` 归档工具调用/结果纯文本与隐藏提醒触发条件；核实 Antigravity CLI 托管下载 60 秒 stall 超时、`resolveAgyBinary` 仅认 `PI_AGY_PATH` 及本机 `.env` 第 17 行运行时生效；记录 2026-12-29 info-tracker 四源全 ok（10 仓 91 条 release、OpenCode Go 额度翻倍、JetBrains 公告）；修正 Herdr preview 频率（活跃期 19 个 preview 均距 5.05 天，之后仅 1 个且 24 天无新版）并补 OSC 7501 在 TUI PR #6349、herdr-core 与本机 0.9.5 的差异和 OMP 复用器探测跳过；新建 Rex Web 访问边界文章，区分官方客户端/WebSocket origin 白名单与社区 Web 方案。
+
+## [2026-12-29] ingest | 浏览器终端链路的剪贴板路径：sip Worker engine
+- Disposition: Update
+- Raw: raw/terminal-multiplexers/2026-12-29-sip-worker-clipboard-input.md
+- Updated: sip v0.10.0 使用参考
+- 要点：区分普通 `Ctrl+V` 和浏览器文本粘贴，记录合成按键的隔离对照与 sip #25。语音输入选型增补剪贴板排查入口。
+
+## [2026-12-29] ingest | 浏览器终端链路的剪贴板路径：OMP 与 OpenCode
+- Disposition: Update
+- Raw: raw/terminal-multiplexers/2026-12-29-wslg-omp-opencode-clipboard-reads.md
+- 要点：记录 WSLg 通告的接口、模拟 OMP 并发读取的串行对照及 OpenCode 进程内读取入口。
+
+## [2026-12-29] ingest | 浏览器终端链路的剪贴板路径：Senpi 图片回退
+- Disposition: Update
+- Raw: raw/terminal-multiplexers/2026-12-29-senpi-wsl-clipboard-paste-latency.md
+- 要点：记录 OMO 键位、文本剪贴板的分步回退计时和 Senpi #10056。图片附件送达与读取后端分别记证据。

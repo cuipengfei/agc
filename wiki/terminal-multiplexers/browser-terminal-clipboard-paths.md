@@ -1,14 +1,14 @@
 # 浏览器终端链路的剪贴板路径
 
-> Sources: 本机实证, 2026-10-16; sip v0.10.1 与 Herdr v0.9.5 源码及本机运行态快照, 2026-12-18
-> Raw: [浏览器终端链路剪贴板排障](../../raw/terminal-multiplexers/browser-terminal-clipboard-paste-paths.md); [sip v0.10.1 + Herdr v0.9.5 选区复制与 WSL2 剪贴板链路核查](../../raw/terminal-multiplexers/2026-12-18-sip-herdr-copy-on-select-and-wsl-clipboard-paths.md)
-> Updated: 2026-12-18
+> Sources: 本机实证, 2026-10-16; sip v0.10.1 与 Herdr v0.9.5 源码及本机运行态快照, 2026-12-18; 本机输入反馈、源码、命令对照与 sip / Senpi Issue 回执, 2026-12-29
+> Raw: [浏览器终端链路剪贴板排障](../../raw/terminal-multiplexers/browser-terminal-clipboard-paste-paths.md); [sip v0.10.1 + Herdr v0.9.5 选区复制与 WSL2 剪贴板链路核查](../../raw/terminal-multiplexers/2026-12-18-sip-herdr-copy-on-select-and-wsl-clipboard-paths.md); [sip Worker engine 按键分流](../../raw/terminal-multiplexers/2026-12-29-sip-worker-clipboard-input.md); [WSLg 下 OMP 与 OpenCode 的读取证据](../../raw/terminal-multiplexers/2026-12-29-wslg-omp-opencode-clipboard-reads.md); [Senpi 文本粘贴与图片回退](../../raw/terminal-multiplexers/2026-12-29-senpi-wsl-clipboard-paste-latency.md)
+> Updated: 2026-12-29
 
 ## Overview
 
-在「浏览器 xterm.js → ttyd → herdr → omp」这条链里，复制和粘贴走两条不对称的路：复制由前端（浏览器）完成，无需 Linux 侧任何配置；粘贴若表现为按键字节（Win+V 注入的 Ctrl+V、应用收到的 `^V`），则必须由链条末端的应用自己读取系统剪贴板。omp 的读取按环境变量在三条路线中选择；本机 WSL 会话不带 WSL 变量、也没设 `WAYLAND_DISPLAY`/`DISPLAY`，三条路线全断，于是 Win+V 报 "Clipboard is empty" 而 Ctrl+Shift+V 正常。修复是给 `~/.zshenv` 加一行 `export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"`，让 omp 走本就位但未指路的 wl-paste → WSLg 路线。
+浏览器终端粘贴有两条路径：浏览器读取剪贴板并发送文本，或终端只转发按键，由 TUI 自己读剪贴板。后一条路径上的「剪贴板为空」可能有不同原因。早期 ttyd → Herdr → OMP 案例缺少 `WAYLAND_DISPLAY`；后来 sip v0.10.1 的 Worker engine 把普通 `Ctrl+V` 发给 TUI，已有 WSLg 桥也仍需分别检查应用的键位、并发读取和回退耗时。
 
-## 谁碰剪贴板
+## ttyd 案例：谁碰剪贴板
 
 | 组件 | 角色 | 碰剪贴板吗 |
 |---|---|---|
@@ -20,10 +20,26 @@
 
 就本次观察到的文本粘贴路径而言，前四层只做字节搬运，只有末端的 omp 会解释按键含义；herdr 另有按键拦截与剪贴板桥接，不在本次文本路径范围内——这也是修 omp 读取环境就够用的原因。
 
-## 两条粘贴路径
+## ttyd 案例：两条粘贴路径
 
 - **终端层粘贴**（Ctrl+Shift+V）：浏览器原生 paste 事件把剪贴板文本交给 xterm.js，逐字节下发，omp 收到一段普通字符，全程不读剪贴板。
 - **应用层粘贴**（Win+V）：Windows 把选中条目写回剪贴板，并向焦点窗口注入一次 Ctrl+V；该按键被当作 `^V` 控制字节经 ttyd、herdr 送达 omp；omp 的 ctrl+v 绑定要求 omp 自己去读剪贴板。
+
+## sip Worker engine 下的听写、剪贴板历史与贴图
+
+在 Windows → sip v0.10.1 Worker engine → WSL2 / Herdr 这条链路中，Worker engine 没把 `ctrlV` 配置接到输入处理器。普通 `Ctrl+V` 被当作按键送给 TUI；`Ctrl+Shift+V` 留给浏览器，前端从 `paste` 事件读出 `text/plain` 再送给 TUI。仅带图片的浏览器粘贴事件不走这条文本转发路径。按键分流已报 [sip #25](https://github.com/Gaurav-Gosain/sip/issues/25)。
+
+用户实测，临时放行只匹配 `KeyV` 的按键后，手按 `Ctrl+V` 恢复，`Win+V` 仍需再手按 `Ctrl+Shift+V`。在隔离对照中，仅匹配 `KeyV` 的处理器仍会拦截 `code` 为空的合成按键；真实 Windows 标签页的事件字段没有采集。
+
+| TUI | 收到普通 `Ctrl+V` 后的行为与核实范围 |
+|---|---|
+| Oh My Pi（OMP）`19.8.16` | 同时发起文本和图片读取。模拟该调用的命令对照中，原始并发读取失败 6 次，安装 `wl-paste` 串行包装后复测 50 次全成功。本机 WSLg 通告的是 `wl_data_device_manager`，未通告两种 data-control 接口；读取互相干扰是结合协议输出和对照结果提出的解释。 |
+| OpenCode `v2.7.0` | OpenTUI 在进程内发出一次请求，接受 `image/png` 或 `text/plain`。用户确认原有配置下 Wispr Flow 正常；未追踪那次的底层读取事件，也未单独验收贴图。 |
+| OMO（Senpi `2026.12.19-12`） | 本机通过官方键位配置把 `Ctrl+V` 和 `Alt+V` 绑到粘贴入口。用户 `/reload` 后确认 `Win+V` 能贴但慢。会话随后收到一次图片附件，触发键和读取后端未记录。 |
+
+OMO 文本粘贴时，图片检查先于文本读取。`wl-paste` 成功列出纯文本类型时返回 `null`，Senpi 在 WSL 下仍进入 Windows 图片回退。按原脚本分步复跑，`wl-paste --list-types` 用了 6.7 ms，`wslpath` 加 PowerShell 图片检查用了 1459.5 ms，结果是 `empty`。这组耗时不是活体 TUI 的端到端测量。见 [Senpi #10056](https://github.com/code-yeongyu/senpi/issues/10056)；只在 Windows 侧可读的图片仍需要回退。
+
+**排查顺序：**先比较同一段文本的 `Ctrl+V` 与 `Ctrl+Shift+V`，判断浏览器是在发文本还是发键。随后核对 TUI 键位、生效的剪贴板后端及并发读取结果；能贴但慢时，再单独测量回退调用。命令级读取、真实 Wispr Flow 输入和贴图分别验收。
 
 ## 复制方向为何零配置可用
 
@@ -52,7 +68,7 @@ omp 读文本/图片剪贴板按序选路线，每条都被环境变量门控：
 
 WSL 判定是纯环境变量检查：`return e==="linux"&&Boolean(t.WSL_DISTRO_NAME||t.WSL_INTEROP)`——不查内核版本，所以在不带这些变量的 logind/systemd 会话里整个 WSL 回退被跳过。
 
-## 本机的环境缺口与修复
+## 早期 ttyd 案例的环境缺口与修复
 
 - 缺口：omp 进程树实测 WSL_ 变量计数为 0、无 `DISPLAY`/`WAYLAND_DISPLAY`（`XDG_SESSION_TYPE=tty`）；新登录 zsh 同样为 0。
 - 能力其实都在：`wl-paste` 已装、`/run/user/1000/wayland-0` 软链指向 WSLg、`/mnt/wslg/.X11-unix/X0` 存在、`powershell.exe` 读取实测 exit 0。缺的是指路的环境变量。
@@ -68,10 +84,12 @@ WSL 判定是纯环境变量检查：`return e==="linux"&&Boolean(t.WSL_DISTRO_N
 ## 证据边界
 
 - xterm.js 把 ctrl+v 求值为 `^V` 字符的内部键盘映射未验证：前端包内只见到按键求值后的分发代码；「omp 的 ctrl+v 处理器被触发」是可观测事实。
-- 2026-10-16 遗留的「鼠标选区复制的具体触发方式未验证」已于 2026-12-18 经 `sip v0.10.1` 与 `Herdr v0.9.5` 源码核查补齐（见上节）；以下边界仍未验证：活体浏览器标签页 `localStorage["sip-web-settings"]` 中 `copyOnSelect` 复选框当前勾选状态、真机 Windows Chrome 下 `http://localhost:7682` 的 `navigator.clipboard.writeText()` 与 `execCommand('copy')` 降级分支实际命中、图片粘贴经 WSLg 实测、其他 Linux 工具在无 `DISPLAY` 时是否会调用 `/home/cpf/.local/bin/xclip`，以及 2026-10-16 排障期间另一 pane 的 omp 环境。
+- 2026-10-16 遗留的鼠标选区复制触发条件，已于 2026-12-18 经 `sip v0.10.1` 与 `Herdr v0.9.5` 源码核查补齐。浏览器内 `copyOnSelect` 的勾选状态、Windows Chrome 的两条写入分支各自是否命中、其他 Linux 工具在无 `DISPLAY` 时对 `xclip` 的调用，以及早期另一 pane 的 OMP 环境仍未验证。
+- 本次没有逐个验收改动后三套 TUI 的 Wispr Flow 和截图粘贴。OMO 附件已送达，是否经 WSLg 读取未单独核实。
 
 ## See Also
 
 - [ttyd 前端编译模型与 xterm 版本锁定](ttyd-frontend-compilation.md)
 - [sip v0.10.0 使用参考](sip-v0.10.0-usage-reference.md)
+- [焦点刷新期间的鼠标松开丢失](focus-refresh-mouse-release-loss.md) — 本机选用 Worker engine 的背景
 - [Herdr + Plannotator 工具链全量 Reference](../herdr-plannotator/toolchain-reference.md)

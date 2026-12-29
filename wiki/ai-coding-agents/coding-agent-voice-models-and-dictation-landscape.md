@@ -103,6 +103,7 @@
 
 ## See Also
 
+- [浏览器终端链路的剪贴板路径](../terminal-multiplexers/browser-terminal-clipboard-paths.md) — Wispr Flow 听写完成但文字没进入 WSL 浏览器终端时，先查 sip Worker engine 如何转发按键。
 - [VS Code 托管语音的 MAI 端点与 Copilot 边界](../copilot-gateway/vscode-mai-voice-endpoints-and-copilot-boundaries.md) — `falcon-caas` 双端点协议、鉴权计费实测与中英文环回表现
 - [OMP 原生语音架构、模型评测与 Windows Voice Access 对照](../omp/native-voice-and-windows-comparison.md) — OMP 本地/云端 STT 清单与离线 Windows Voice Access 对照
 - [OMP 语音输出与本地中文 TTS](../omp/voice-output-local-chinese-tts.md) — 本地中文播报路径
