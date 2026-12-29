@@ -47,6 +47,6 @@
 | 29 | Viability of local models for coding（Birgitta，2026-07） | `29-viability-of-local-models-for-coding.md` | 3.4% | 内存带宽、量化、工具调用与本地模型可行性因子 | 偏本地硬件选型 | **A** — 顺序起读；与可维护性弱相关，可快扫 | done |
 | 30 | Experiences with local models for coding（Birgitta，2026-07） | `30-experiences-with-local-models-for-coding.md` | 3.5% | 可行性漏斗、两项编码实测与日常审码负担 | 偏本地模型实录 | **A** — 顺序起读；重点看末尾模型变弱如何推高人类审码负担 | done |
 | 31 | The Economic Benefit of Refactoring（Giles Edwards-Alexander，2026-07） | `31-the-economic-benefit-of-refactoring.md` | 5.8% | 17,155 行单文件 15 步拆分实验、估算输入 token 降幅与重构引导难点 | 含长附录 prompt | **A** — **核心直击可维护性**：量化巨型文件对 AI 后续修改成本的影响 | done |
-| 32 | TDD inside the agent loop - theater or actual value?（Birgitta，2026-08） | `32-tdd-inside-the-agent-loop-theater-or-actual-valu.md` | 6.5% | Agent 环内 TDD 对照实验、结果传感器 vs 过程指令、变异测试 | 呼应第 6 篇 | **A** — **核心相关**：检验过程规矩在无人环里是否依然保质量 | todo |
-| 33 | An Accidental Blackboard（Giles Edwards-Alexander，2026-09） | `33-an-accidental-blackboard.md` | 1.7% | 多代理共享 git 仓库黑板协作、涌现式架构协同 | 偏团队多代理实验 | **A** — 顺序起读；观察仓库产物如何支撑多代理长期协作 | todo |
-| 34 | Are Harnesses Worth the Cost?（Naresh Jain，2026-10） | `34-are-harnesses-worth-the-cost.md` | 5.8% | 前沿模型 vs 低成本模型的行为 Harness 对照实验、token/时间/可靠性权衡 | 呼应第 26/28 篇 | **A** — **核心反证**：给 Harness 热泼冷水，核查投入产出边界 | todo |
+| 32 | TDD inside the agent loop - theater or actual value?（Birgitta，2026-08） | `32-tdd-inside-the-agent-loop-theater-or-actual-valu.md` | 6.5% | Agent 环内 TDD 对照实验、结果传感器 vs 过程指令、变异测试 | 呼应第 6 篇 | **A** — **核心相关**：检验过程规矩在无人环里是否依然保质量 | done |
+| 33 | An Accidental Blackboard（Giles Edwards-Alexander，2026-09） | `33-an-accidental-blackboard.md` | 1.7% | 多代理共享 git 仓库黑板协作、涌现式架构协同 | 偏团队多代理实验 | **A** — 顺序起读；观察仓库产物如何支撑多代理长期协作 | done |
+| 34 | Are Harnesses Worth the Cost?（Naresh Jain，2026-10） | `34-are-harnesses-worth-the-cost.md` | 5.8% | 前沿模型 vs 低成本模型的行为 Harness 对照实验、token/时间/可靠性权衡 | 呼应第 26/28 篇 | **A** — **核心反证**：给 Harness 热泼冷水，核查投入产出边界 | done |

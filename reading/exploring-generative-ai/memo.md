@@ -243,3 +243,29 @@
 ### 带去下一章的问题
 
 第 29–30 篇已显示主力降级到本地小模型后，上下文空间受内存挤压且人工审码负担回升；第 31 篇证实职责清晰的模块化可大幅压低读取半径，但未能闭合重构净收益账。进入最后三篇（第 32–34 篇）时，重点回测代理循环内强推 TDD 与直接押注结果传感器的差别，以及不同档位模型下整套行为型 harness 的成本效益边界。
+
+---
+
+## 第 32–34 篇: 代理环内 TDD、黑板协作与行为型 Harness 成本边界 (2026-12-29)
+
+### 盲区与背景澄清
+
+- **米勒 `7±2` 工作记忆上限**：指人类不靠外部记录时，同一时刻最多能同时端住约 5–9 样东西；Uncle Bob 借此说明逐行 TDD 与极短函数是迁就人类工作记忆的脚手架，AI 不受该上限约束。
+
+- **Ivett Ördög 与 [`habit-hooks/habit-hooks`](https://github.com/habit-hooks/habit-hooks/)**：拥有 35 年编码经验的独立技术教练（[个人主页](https://ivettordog.com/)），[*Augmented Coding Patterns*](https://ai-coding-patterns.dev/patterns/approved-scenarios/) 核心作者；其开源工具 `Habit Hooks` 用 24 个统一坏味道键（18 强制 + 6 建议）归一化多种 linter 报错并替换为重构教练卡片（Python `ruff.jq` 仅映射 7 条规则 ID、TypeScript `eslint.cjs` 仅映射 16 条，`generic` 插件覆盖 16 份通用文案，词表外规则直接透传），附带 `snooze` 棘轮管理旧仓存量债。
+
+- **第 34 篇术语与双循环澄清**：原文「行为型 harness」指挂在 Codex CLI 之外、专盯外部 HTTP/Kafka 接口行为的 OpenAPI/AsyncAPI 契约 + 下游 Mock + Specmatic 套件（不管内部代码质量）；「内循环」供 harnessed 组开发期自检，「外循环」则是两组交卷后共用的 178 项隐藏评测；原文 `unharnessed` 实为裸跑 Codex CLI，而非裸调 HTTP API。
+
+### 核心争论与查证
+
+- **Uncle Bob 2026 年一手原话核实**：查证 2026-02-15 X 原帖（[原帖整理](https://androidmalin.com/2026/08/05/uncle-bob-ai/)）、2026 年 4 月 [Morning Bathrobe Rant: CRAP](https://www.24vids.com/video/morning-bathrobe-rant-crap-p-tw-2047661738456121506) 与 2026-08-19 Matt Pocock 访谈（[访谈提炼](https://www.akafred.com/knowledge/docs/extract-uncle-bob-software-fundamentals-age-of-ai.html)），确切原话围绕 `greater cognition`（超 `7±2`）与 `big short term memory`，核心原则为 `impose values, not disciplines`；同时确认社区以「防需求误读和自洽测试」反驳 Uncle Bob 在无人代理环内同样不成立（代理环内 TDD 照样同源误读）。
+
+- **Habit Hooks 防钻空子独立实证**：据其 README 援引的 [Liina Suoniemi 预注册评测](https://github.com/LiinaSuoniemi/prompt-vs-metric-eval)（18 个真实 Python 函数、每组 90 次试验），裸指标下 `Sonnet 4.6` 真修率仅 5.6%（低于 `Haiku 4.5` 的 28.9%），换成教练文案后两者均达 83.3%。
+
+- **黑板系统与 `Talwrn` 进展**：确认黑板／元组空间底层即共享全局状态，依赖原子原语与调度器防冲突；查证 Giles 博客 [*Talwrn: Laying the foundation*](https://overwatering.org/blog/2026/08/talwrn-laying-the-foundation/)（2026 年 8 月）确认其正尝试把黑板从 Git 抽离为独立协调工具。
+
+- **第 34 篇利益相关与成本边界**：查证 [Specmatic 官方信息](https://linkedin.com/company/specmatic)与[作者背景](https://github.com/steveash/hitchhikers-guide-to-ai-native-engineering/blob/main/source-notes/blog-fowler-jain-are-harnesses-worth-the-cost.md)，确认 Naresh Jain 为 Specmatic 创始人；其实验为单绿地强契约 BFF 样本，账面 `$0.273` 对 `$0.406` 为作者自述排除前期契约编写维护工时与失败返修后的纯生成开销，且未计入多出的约 28 分钟等待延迟。
+
+### 收官与后续追踪
+
+全系列 34 篇精读至此完结（34/34）。下一专项行动：延续《软件设计哲学（APOSD）》与本系列主线，回扫 34 篇中出现的所有作者与提及人名，定向挖掘三类可实用工具、指标或模式库——给代理提供小步及时反馈的机制、防止代码库滑向大泥球的量化度量、帮助人类审阅增量改动与全局依赖／整体架构的审码工具。
