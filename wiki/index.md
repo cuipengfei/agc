@@ -118,7 +118,7 @@ Agent 周边工具、安装配置与工作流 Skill。
 
 ## agy-config
 
-Antigravity CLI 的配置面：规则加载路径与尺寸上限、配置文件地图、权限模式与默认免确认组合、模型标识与推理强度。
+Antigravity CLI 的配置面：规则加载路径与尺寸上限、配置文件地图、权限模式与默认免确认组合、模型标识与推理强度、配额池机制与全员重置历史。
 
 | Article | Summary | Updated |
 |---------|---------|---------|
@@ -126,6 +126,7 @@ Antigravity CLI 的配置面：规则加载路径与尺寸上限、配置文件�
 | [Antigravity CLI 配置文件地图与调优项](agy-config/config-file-map.md) | settings、keybindings、hooks、mcp_config、agents、rules 六类文件与工作区副本；settings.json 值得调的键与默认值；`hooks` 键已废弃不读、MCP 改独立文件且远程键为 `serverUrl`；`agy mcp list` 被护栏拦截；仓库 `mcp-status` 默认读 OMP 配置、查 agy 需 `--config`；本机 OMP 13 个 MCP 中 9 个启用；agy 副本 pull 的 `protected_slots` 由 3 变为 45（计数方式未核实）；2026-12-06 补 `plannotator` 原生替代入口（`plannotator-annotate` 等 skill 与 `plannotator inbox mcp`）；2026-12-08 补 agy 1.5.25 strace 发现路径、仅认平铺 .md 与 inheritCustomizations: false 需显式写 hooks: | 2026-12-08 |
 | [Antigravity CLI 权限模式与默认免确认配置](agy-config/permission-modes-and-yolo.md) | agentMode 四值与 auto 的沙盒依赖和企业账号限制；toolPermission 四值与 deny>ask>allow 优先级；artifactReviewPolicy 独立生效；三个键组合成免确认配置；宽松审批下仍生效的拦截面；commandExecutionPolicy 只管命令、只读要靠 tools 收窄；2026-12-08 补 stream-json init.tools 非隔离依据、--mode plan 非只读、search_web 经 PreToolUse 与 hook 异常放行兜底；2026-12-10 补 agy 1.5.28 NewSessionParams.DisableBuiltInTools 字段线索与未验证边界 | 2026-12-10 |
 | [Antigravity CLI 模型标识与推理强度](agy-config/model-variants-and-effort.md) | slug 后缀 low、medium、high、xhigh 是同一模型的思考强度变体；`/effort` 持久、`--effort` 单次；Orchestrator 固定预算；本机 20 行模型清单与 Argon 移除后的可见性；2026-12-15 补服务端 responseModel 路由后缀（如 gemini-4-neon-b）与可选强度变体的区别；2026-12-19 补 agy 1.6.1 实测新增 gemini-helium-{low,medium,high,xhigh} 与 22 行清单 | 2026-12-19 |
+| [Antigravity 配额池机制与全员重置历史](agy-config/quota-pools-and-reset-history.md) | Gemini 与 Claude/GPT 双配额池隔离及 5 小时/周限额规则；2026-12-24 起不改周刷新时间的新重置机制；2026-05-21 至 2026-12-28 共 21 次公开重置全量明细、频率统计（19 段间隔、平均 11.5 天、最长 44.0 天）与仅一周年覆盖全模型的规律 | 2026-12-29 |
 
 ## ai-coding-agents
 

@@ -5252,3 +5252,8 @@
 - Disposition: Update
 - Raw: raw/oh-my-openagent-omo/2026-12-29-omo-advisor-interactive-session-evidence.md
 - 要点：通过当前会话 JSONL 中的 `advisory` 记录确认一次旁审意见已送达，区分插件安装、Kibitzer 记忆提醒与逐轮 Advisor 送达。
+
+## [2026-12-29] ingest | Antigravity 配额池机制与全员重置历史
+- Disposition: New
+- Raw: raw/agy-config/2026-12-29-antigravity-quota-pools-and-reset-history.md
+- 要点：整理 Antigravity 原生 Gemini 与第三方 Claude/GPT 双配额池隔离规则、2026-12-24 起不改周刷新时间的新重置机制，以及 2026-05-21 至 2026-12-28 共 21 次公开全员重置明细与触发模式（仅 2026-11-17 一周年明确覆盖全模型）。
