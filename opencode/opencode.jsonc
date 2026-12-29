@@ -203,7 +203,7 @@
       "package": "github:tanc/opencode-advisor",
       "options": {
         "enabled": true,
-        "model": "sensenova/deepseek-flash#high"
+        "model": "copilot-api/gpt-6.1-terra"
       }
     }
   ],

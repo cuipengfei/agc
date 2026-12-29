@@ -1,6 +1,6 @@
 # tanc/opencode-advisor: 对齐 ~/.omp/agent/WATCHDOG.yml 的默认 advisor。
 advisors:
   - name: default
-    model: sensenova/deepseek-flash#high
+    model: copilot-api/gpt-6.1-terra
     tools: [read, grep, glob]
     enabled: true

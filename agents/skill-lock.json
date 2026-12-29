@@ -35,12 +35,13 @@
     "archify": {
       "commit": "e34325a0509413d9e69b4c7a51ad7d79e6f28ab8",
       "installedAt": "2026-07-11T15:33:28.854Z",
+      "pluginName": "archify",
       "skillFolderHash": "773b39bc84f300ccfeed319abd138aac99f6ac64",
       "skillPath": "archify/SKILL.md",
       "source": "tt-a1i/archify",
       "sourceType": "github",
       "sourceUrl": "https://github.com/tt-a1i/archify.git",
-      "updatedAt": "2026-12-27T16:14:25.872Z"
+      "updatedAt": "2026-12-29T05:20:02.239Z"
     },
     "archify-pr": {
       "commit": "4bf3d33a43a7f95e8c0af6c6194eafda4fcc8c87",
