@@ -12,6 +12,7 @@ disable-model-invocation: true
   - `shelf.html`：全量交互书架页，由 `render_shelf.py render` 生成
   - `<book-slug>/`：`split_book.py` 切章产物，以及只给 AI 当全书背景的 `ai-index.md`（留在 `local/` 防止审 `map.md` 时剧透）
 - **Git 追踪区**：`reading/`
+  - `goal.md`：跨书阅读目标与开放问题；遇到术语歧义时查 `GLOSSARY.md` 的中英定义与关系。
   - `queue.md`：个人读书状态与队列，只经 `render_shelf.py set/remove` 校验读写，不往 `wiki/` 索引加个人进度列
   - `<book-slug>/`：`map.md`、`memo.md`、`takeaways.md`
 - **检索 `local/reading/` 必须绕开 `.gitignore`**：按具体路径直接 `read`，或在 `grep`/`glob` 中显式传 `gitignore: false`。
@@ -31,6 +32,8 @@ disable-model-invocation: true
 
 ## 选书分支（Shelf）
 
+挑选下一本书或比较候选时，若有 `reading/goal.md`，先读当前目标，说明候选能回答哪个开放问题。用户本次指定的目标优先。
+
 全量筛选、队列校验与页面生成均由 `python3 .agents/skills/read-book/scripts/render_shelf.py` 完成（子命令与参数见 `--help`）。
 
 1. **全量书架与筛选**：跑 `render` 生成 `local/reading/shelf.html` 供浏览器打开交互筛选与看四象限；终端筛查跑 `query`。
@@ -43,7 +46,7 @@ disable-model-invocation: true
 1. **执行切章**：网页书先统一抓取：`uv run --with-requirements .agents/skills/read-book/requirements.txt python3 .agents/skills/read-book/scripts/fetch_web_book.py <manifest-or-urls> --out <source-md-dir>`，可选 `--content-selector`、可重复的 `--exclude-selector` 和 `--use-cache`。抓取会保存原始 HTML 快照与本地配图，并自动运行强校验；缺失正文、SVG、本地资源损坏或格式不匹配均会使命令失败。然后运行 `uv run --with-requirements .agents/skills/read-book/requirements.txt python3 .agents/skills/read-book/scripts/split_book.py <input-path> --slug <book-slug>`（PDF 引擎与覆盖选项见 `--help`）。
    - **完成条件**：脚本返回码 0，输出 `toc.json` 且 `local/reading/<slug>/chapters/` 存在全部章节文件。
    - **网页抓书完整性校验**：输入目录由网页抓取生成（每篇含 `- **Source**: https://...`）时，执行切章前必须先跑 `uv run --with-requirements .agents/skills/read-book/requirements.txt python3 .agents/skills/read-book/scripts/verify_web_scrape.py <source-md-dir>`。校验优先使用 `../html/<stem>.html` 快照，支持 `--html-dir` 和 `--live`；抓取时使用的内容与排除选择器也必须传给独立校验。确认退出码为 0，且无缺失正文块或 SVG、无效本地图片路径、图片数不一致或格式退化后，才进切章与验货。
-2. **收集筛选标尺（ruler）**：若用户调用时未提供，用一条简短消息问齐 3 项——已熟领域、读这本书想解决的具体问题、愿意投入的时间预算。已提供则直接跳过。
+2. **收集筛选标尺（Reader Ruler）**：若有 `reading/goal.md`，先读当前目标，从中选与本书相关的问题作为默认目标。用户明确给出的单书目标优先。核对已熟领域、读这本书想解决的具体问题和时间预算，只用一条简短消息询问缺失项；三项齐全则直接进入逐章验货。
 3. **逐章验货（不只看标题）**：读取 `toc.json` 获取准确篇幅占比（`share_pct`），并逐章抽读小节标题与正文中段，按 [`references/formats.md`](references/formats.md) 生成：
    - `reading/<slug>/map.md`（只放验货表与源文件指纹，不写剧透正文摘要）；
    - `local/reading/<slug>/ai-index.md`（每章 2–3 句背景索引，仅供 AI 跨章参考）。

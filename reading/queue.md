@@ -16,7 +16,14 @@
 | `W8` | *Pattern-Oriented Software Architecture, Volume 5: On Patterns and Pattern Languages* / 《面向模式的软件架构 卷5：模式与模式语言》 | 想读 | 速览 | 来自 wishlist：POSA 丛书（Vol. 1–5） | 2026-12-27 |
 | `W3` | *Domain Modeling Made Functional: Tackle Software Complexity with Domain-Driven Design and F#*（暂无主流简体译名） | 想读 |  | 来自 wishlist：类型驱动设计 / 代数数据类型 | 2026-12-27 |
 | `W12` | *Microservices Patterns: With examples in Java* / 《微服务架构设计模式》 | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
+| `#17` | *Refactoring at Scale* / 《大规模重构》 | 想读 |  | 来自当前阅读目标：大范围重构如何分批验证 | 2026-12-30 |
+| `B1` | *Building Evolutionary Architectures* / 《演进式架构》 | 想读 |  | 来自当前阅读目标：如何持续检查架构要求 | 2026-12-30 |
+| `#18` | *Tidy First?* / 《先整理？》（台版：《先整理一下？》） | 想读 |  | 来自当前阅读目标：何时把结构调整与行为变更分开 | 2026-12-30 |
 | `#7` | *Balancing Coupling in Software Design* / 《软件设计中的耦合平衡》（暂无主流简体译名） | 想读 |  | 精读 Exploring Generative AI 第 28 篇 Modularity Skills 时加入：平衡耦合三维模型 | 2026-12-29 |
+| `B2` | *Your Code as a Crime Scene* / 《代码之殇》 | 想读 |  | 来自当前阅读目标：如何从变更历史发现风险 | 2026-12-30 |
+| `#34` | *Logic for Programmers* / 《程序员的逻辑》（暂无主流简体译名） | 想读 |  | 来自当前阅读目标：如何把预期写成可检验的性质 | 2026-12-30 |
+| `#42` | *Accelerate* / 《加速：精益软件和 DevOps 的科学》 | 想读 |  | 来自当前阅读目标：怎样衡量交付结果 | 2026-12-30 |
+| `#10` | *Software Engineering at Google* / 《Google 软件工程》 | 想读 |  | 来自当前阅读目标：大规模协作时，人该审什么 | 2026-12-30 |
 | `W13` | *A Pattern Language: Towns, Buildings, Construction* / 《建筑模式语言：城镇·建筑·构造》 | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
 | `W14` | *The Timeless Way of Building* / 《建筑的永恒之道》 | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
 | `W15` | *The Evolution of New Markets*（暂无主流简体译名） | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
