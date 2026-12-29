@@ -1,7 +1,7 @@
 # OMP Smolscan 机制：小模型挑原文、程序剪原文
 
 > Sources: `@oh-my-pi/pi-coding-agent` 19.8.15 随包源码直读与本机配置核对, 2026-12-29
-> Raw: [OMP `/compact` 六选项、smolscan 机制与 shake 四档递进源码取证](../../raw/omp-config/2026-12-29-compact-smolscan-spotlight-and-shake-tiers.md); [OMP soft/handoff/smolscan 三条独立模型选择路径源码取证（含订正）](../../raw/omp-config/2026-12-29-soft-handoff-smolscan-model-path-distinction.md)
+> Raw: [OMP `/compact` 六选项、smolscan 机制与 shake 四档递进源码取证](../../raw/omp-config/2026-12-29-compact-smolscan-spotlight-and-shake-tiers.md); [OMP soft/handoff/smolscan 三条独立模型选择路径源码取证（含订正）](../../raw/omp-config/2026-12-29-soft-handoff-smolscan-model-path-distinction.md); [OMP Smolscan tokensBefore/tokensAfter 口径错位与上游 #24033/#24078 取证](../../raw/omp-config/2026-12-29-smolscan-before-after-caliber-mismatch-and-issue-24033.md)
 > Updated: 2026-12-29
 
 ## Overview
@@ -56,6 +56,18 @@
 | `soft` | 登录接口因 JWT 校验失败返回 401 |
 | `handoff` | 已定位 JWT 校验异常，下一步检查签发方配置 |
 | `smolscan` | `401 Unauthorized: jwt issuer invalid. expected: auth-prod`（原文） |
+
+## 压缩标记的 token 口径错位与上游修复
+
+TUI 里可能看到 `── 󰪽 Smolscanned · 45K→77K` 这类「压缩后数字反而增长」的标记。这不是 TUI 显示层独有的计算错误，而是数据层把不同口径的数值拼在了一条标记里。
+
+- 左侧 `tokensBefore` 由 `groupSmolscanTurns` 对 `estimateShakeEntryTokens` 求和得到，只统计 `message` 与 `custom_message` 两类条目，不含系统提示词与工具定义。
+- 右侧 `tokensAfter` 在提交压缩条目时由 `#projectCompactedContextTokens` 计算，先加 `computeNonMessageTokens`（系统提示词 + 工具定义），再算完整投影上下文。
+- 手动 `/compact smolscan` 与自动 `#runAutoSmolscan` 都绕过通用 `#compactionReducesContext` 缩减检查，直接把结果写入；短会话低于手动默认 `64,000`（`DEFAULT_SPOTLIGHT_COMPACT_TARGET_TOKENS`）或内部 `40,000`（`DEFAULT_SMOLSCAN_TARGET_TOKENS`）预算时，保留内容加包装开销可能让右侧更大。
+
+同一组错位字段还流入历史选择器、会话导出、ACP/RPC 等下游，所以问题在数据层。对 `45K→77K` 而言，下一次请求的实际上下文口径以 `77K` 一侧为准（含系统提示词与工具定义），不会回到 `45K`；压缩前同一口径约 `83K` 为按差值推算。
+
+上游 issue [`can1357/oh-my-pi#24033`](https://github.com/can1357/oh-my-pi/issues/24033) 已记录该问题（2026-12-24 创建，状态 `OPEN`），协作者复现了短轮次 `5 → 83` 与带大系统提示词的 `6,006 → 40,088`；PR [`can1357/oh-my-pi#24078`](https://github.com/can1357/oh-my-pi/pull/24078) 以「拒绝会增大上下文的 smolscan 压缩」修复（2026-12-29 仍为 `OPEN`）。
 
 ## See Also
 

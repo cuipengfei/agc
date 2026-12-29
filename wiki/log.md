@@ -5264,3 +5264,22 @@
 - Created: wiki/omp-slash-commands/dose-neuron-steering.md
 - Updated: OMP /precise 模式与防偷工减料门控; OMP 命令的等价与不等价; OMP 内置 slash 命令全表; Alibaba Open Code Review（ocr）; omp-kit-companion 0.2.228 资产清点、筛选清单、/conveyor 架构与禁用依据; OMP 社区 TTSR 规则资源与筛选; OMP Git 插件升级与本地筛选; OMP 扩展自动加载机制; OMP 19.8.13–19.8.14 版本综述; wiki/index.md
 - 要点：新建 `/dose` 神经元激活 Steering 专文（84 预设分类、思考档位收尾风险、按模型隔离与缓存重建代价）；升级 `/precise` 专文至 `v19.8.15` 11 项正交门控、`canCacheTurnEndSideTurn` 门槛与主模型+`judge` 分工（不走 `advisor`）；补全 `/fresh` 6 类 Provider `close()`（含 OpenAI Responses `previous_response_id` 链式基线）与 UUIDv7 轮换；在 OCR 专文补入 OMP `/review` 四维对比、选型边界与本机 `v1.15.5 (fcc59d0f)` 观测；更新 `omp-kit-companion` 至 `0.2.228`（新增 `kit-seat`/`kit-agent-address`/`kit-frontend-readiness`、`/conveyor` 六工位架构、Toyota TPS/Jeffrey Emanuel 出处核查及本机 `./pull.sh` 与 48/14 收紧实测），同步级联更新 4 篇关联文与索引。
+
+## [2026-12-29] ingest | Gemini Web2API：OMP 提前压缩、续接失败与 Responses 切换
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-29-gemini-web2api-compaction-and-continuation.md
+- Created: wiki/gateway-maintenance/gemini-web2api-compaction-and-responses.md
+- Updated: OMP Compaction 阈值解析机制; Gemini Web2API：180 秒总超时、跨重试累计耗时与两类 context deadline exceeded 分诊
+- 要点：逐例核对五次低于阈值的压缩，区分流式正文尾随空白、规则中断、工具修复超时；归档 #216 与 #217 的回读。
+
+## [2026-12-29] ingest | Gemini Web2API：协议核对与三宿主 Responses 切换
+- Disposition: Update
+- Raw: raw/ai-coding-agents/2026-12-29-gemini-web2api-responses-three-host-switch.md
+- Updated: Gemini Web2API：OMP 提前压缩、续接失败与 Responses 切换; OMP 中 Gemini Web 模型的双通道机制与平台原生能力边界
+- 要点：归档协议及附属接口清单、最终正文和思考字段的离线对照，以及 OMP、OMO Native、OpenCode 的配置验证；真实多轮续接尚未实测。
+
+## [2026-12-29] ingest | OMP Smolscan token 口径错位与 OpenCode Advisor 回退缺口
+- Disposition: Update
+- Raw: raw/omp-config/2026-12-29-smolscan-before-after-caliber-mismatch-and-issue-24033.md; raw/opencode/2026-12-29-opencode-advisor-rate-limit-fallback-gap-and-v2-skill-syntax.md
+- Updated: OMP Smolscan 机制; OpenCode V2 迁移; Coding Agent 的短反馈闭环：逐轮 Advisor; wiki/index.md
+- 要点：补 `Smolscanned · 45K→77K` 的 `tokensBefore`/`tokensAfter` 口径错位与上游 #24033/#24078；补 OpenCode V2 无通用文本模型 fallback chain、`tanc/opencode-advisor` 漏判 `tpm exhausted`、本机模型切换与 issue #1；补 V2 手动 skill 调用 `@<skill-id>` 与 `@` 补全未验证边界。
