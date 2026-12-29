@@ -83,6 +83,8 @@ disabledExtensions:
   - extension-module:kit-inbox-wake
   - extension-module:kit-goal-state
   - extension-module:kit-model-activity
+  - extension-module:kit-agent-address
+  - extension-module:kit-seat
 modelRoleStorage: global
 modelRoles:
   plan: copilot-api/gpt-6.1-sol:high
@@ -463,6 +465,7 @@ ttsr:
     - kit-tool-route-wait
     - kit-ast-parsing-engineering
     - kit-regex-engineering
+    - kit-frontend-readiness
 edit:
   mode: magic
   fuzzyMatch: true

@@ -5257,3 +5257,10 @@
 - Disposition: New
 - Raw: raw/agy-config/2026-12-29-antigravity-quota-pools-and-reset-history.md
 - 要点：整理 Antigravity 原生 Gemini 与第三方 Claude/GPT 双配额池隔离规则、2026-12-24 起不改周刷新时间的新重置机制，以及 2026-05-21 至 2026-12-28 共 21 条公开重置记录与触发模式（仅 2026-11-17 一周年明确覆盖全模型）。
+
+## [2026-12-29] ingest | OMP v19.8.15 五命令（/dose、/precise、/fresh、/review、/conveyor）与 omp-kit-companion 0.2.228 收紧
+- Disposition: Mixed (New + Update)
+- Raw: raw/omp-slash-commands/2026-12-29-omp-19-8-15-dose-fresh-review-source-audit.md; raw/omp-modes/2026-12-29-omp-19-8-15-precise-11-criteria-and-judge-chain.md; raw/omp-extensibility/2026-12-29-omp-kit-companion-0-2-228-audit-and-conveyor.md
+- Created: wiki/omp-slash-commands/dose-neuron-steering.md
+- Updated: OMP /precise 模式与防偷工减料门控; OMP 命令的等价与不等价; OMP 内置 slash 命令全表; Alibaba Open Code Review（ocr）; omp-kit-companion 0.2.228 资产清点、筛选清单、/conveyor 架构与禁用依据; OMP 社区 TTSR 规则资源与筛选; OMP Git 插件升级与本地筛选; OMP 扩展自动加载机制; OMP 19.8.13–19.8.14 版本综述; wiki/index.md
+- 要点：新建 `/dose` 神经元激活 Steering 专文（84 预设分类、思考档位收尾风险、按模型隔离与缓存重建代价）；升级 `/precise` 专文至 `v19.8.15` 11 项正交门控、`canCacheTurnEndSideTurn` 门槛与主模型+`judge` 分工（不走 `advisor`）；补全 `/fresh` 6 类 Provider `close()`（含 OpenAI Responses `previous_response_id` 链式基线）与 UUIDv7 轮换；在 OCR 专文补入 OMP `/review` 四维对比、选型边界与本机 `v1.15.5 (fcc59d0f)` 观测；更新 `omp-kit-companion` 至 `0.2.228`（新增 `kit-seat`/`kit-agent-address`/`kit-frontend-readiness`、`/conveyor` 六工位架构、Toyota TPS/Jeffrey Emanuel 出处核查及本机 `./pull.sh` 与 48/14 收紧实测），同步级联更新 4 篇关联文与索引。

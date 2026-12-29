@@ -1,12 +1,12 @@
 # Alibaba Open Code Review（ocr）：六阶段审查管线、双模式边界与本机接入
 
-> Sources: alibaba/open-code-review v1.14.3 (commit f6379f71) 源码与本机接入实测, 2026-11-25; v1.14.14 (commit 9cb5ae13) 本机实测与超时配置, 2026-12-16; v1.14.14 CLI 帮助与本地 skill 核查, 2026-12-16; alibaba/open-code-review commit b3d51d1260 (PR #2379) SKILL.md 上游 diff 核对, 2026-12-21
-> Raw: [Alibaba Open Code Review (v1.14.3) 源码摘录与本机接入实测](../../raw/agent-tooling/2026-11-25-alibaba-open-code-review-source-and-local-setup.md); [Open Code Review 经 8787/4140 Copilot 网关 Responses 跨实例 401 与 {ocr_session_key} 修复证据](../../raw/copilot-gateway/2026-11-25-ocr-responses-cross-instance-401-and-session-key.md); [Open Code Review v1.14.14 本机实测、超时配置与 2026-12-16 审查记录](../../raw/agent-tooling/2026-12-16-ocr-v1-14-14-local-run-and-timeout-config.md); [Open Code Review v1.14.14 CLI 运行模式与旗标实测（2026-12-16）](../../raw/agent-tooling/2026-12-16-ocr-cli-run-modes-and-flags.md); [alibaba/open-code-review --plan 改为显式开启与 Compare API 截断核验记录](../../raw/agent-tooling/2026-12-21-open-code-review-plan-optin-and-compare-api-truncation.md)
-> Updated: 2026-12-21
+> Sources: alibaba/open-code-review v1.14.3 (commit f6379f71) 源码与本机接入实测, 2026-11-25; v1.14.14 (commit 9cb5ae13) 本机实测与超时配置, 2026-12-16; v1.14.14 CLI 帮助与本地 skill 核查, 2026-12-16; alibaba/open-code-review commit b3d51d1260 (PR #2379) SKILL.md 上游 diff 核对, 2026-12-21; 本机 `ocr --version`（v1.15.5 / fcc59d0f）、两个本地 skill 与 OMP v19.8.15 `/review`（`bundled:review`）源码对照核查, 2026-12-29
+> Raw: [Alibaba Open Code Review (v1.14.3) 源码摘录与本机接入实测](../../raw/agent-tooling/2026-11-25-alibaba-open-code-review-source-and-local-setup.md); [Open Code Review 经 8787/4140 Copilot 网关 Responses 跨实例 401 与 {ocr_session_key} 修复证据](../../raw/copilot-gateway/2026-11-25-ocr-responses-cross-instance-401-and-session-key.md); [Open Code Review v1.14.14 本机实测、超时配置与 2026-12-16 审查记录](../../raw/agent-tooling/2026-12-16-ocr-v1-14-14-local-run-and-timeout-config.md); [Open Code Review v1.14.14 CLI 运行模式与旗标实测（2026-12-16）](../../raw/agent-tooling/2026-12-16-ocr-cli-run-modes-and-flags.md); [alibaba/open-code-review --plan 改为显式开启与 Compare API 截断核验记录](../../raw/agent-tooling/2026-12-21-open-code-review-plan-optin-and-compare-api-truncation.md); [OMP v19.8.15 `/dose`、`/fresh`、`/review` 源码与 OCR `v1.15.5` 对照取证](../../raw/omp-slash-commands/2026-12-29-omp-19-8-15-dose-fresh-review-source-audit.md)
+> Updated: 2026-12-29
 
 ## Overview
 
-`alibaba/open-code-review`（命令名 `ocr`，本机当前版本 `v1.14.14` / `9cb5ae13`）是一个用 Go 编写的本地代码审查命令行程序。它通过六阶段混合管线把确定性规则与受限 LLM 循环结合起来，并提供需要独立配置模型凭据的原生模式（`ocr review` / `/skill:open-code-review`）和直接复用宿主 Agent 模型的委派模式（`ocr delegate` / `/skill:open-code-review-delegate`）。早期 `v1.14.3` / `f6379f71` 的管线源码分析见本文前半，2026-12-16 的正式配置、超时排查与实跑记录见文末。
+`alibaba/open-code-review`（命令名 `ocr`，2026-12-29 本机实测二进制版本已升至 `v1.15.5` / `fcc59d0f`；本文 Go 管线源码审计基线仍为 `v1.14.3`–`v1.14.14`，未逐行重读 `v1.15.5` Go 源码）是一个用 Go 编写的本地代码审查命令行程序。它通过六阶段混合管线把确定性规则与受限 LLM 循环结合起来，并提供需要独立配置模型凭据的原生模式（`ocr review` / `/skill:open-code-review`）和直接复用宿主 Agent 模型的委派模式（`ocr delegate` / `/skill:open-code-review-delegate`）。早期 `v1.14.3` / `f6379f71` 的管线源码分析见本文前半，2026-12-16 的正式配置、超时排查与实跑记录及 2026-12-29 与 OMP `/review` 的对比见下文。
 
 ## 软件形态与六个运行入口
 
@@ -83,20 +83,26 @@
 
 本节证据仅来自帮助输出与本地 skill 文本，没有新增审查实跑；PR 细节来自 skill 文档。
 
-## Native 模式、Delegate 模式与本机纯 Skill 对比
+## Native 模式、Delegate 模式、OMP `/review` 与本机纯 Skill 对比
 
-| 维度 | Native 模式（`/skill:open-code-review`） | Delegate 模式（`/skill:open-code-review-delegate`） | 本机纯 Skill（`code-review` / `ponytail-review`） |
-|---|---|---|---|
-| **底层命令** | `ocr review --audience agent -b "context"`（支持 `--format json`、`--output <path>`） | `ocr delegate preview` + `ocr delegate rule --format=json` | 直接由宿主 Agent 运行 `git diff` 与宿主工具 |
-| **模型与凭据** | 需在 `~/.opencodereview/config.json` 单独配置 provider | 零额外配置，直接复用宿主 Agent 当前模型 | 零额外配置，直接复用宿主 Agent 当前模型 |
-| **确定性文件筛选** | 完整 7 步筛选 + 单文件 `160000` Tokens 熔断 | 复用筛选，但 `delegate_cmd.go` 将 `MaxTokens` 设为 `0`（关闭单文件体积熔断） | 无硬性预过滤，默认读取全部改动文件（含 `.md` 与测试文件） |
-| **分组、规划、滑窗行号定位、反思过滤、Viewer 会话记录** | 完整运行全部六个阶段，写入 `~/.opencodereview/sessions/` | **全部不运行**（由宿主 Agent 自行填 `file:line`，不写 `sessions/`） | 无内置滑窗重定位或独立过滤，但可用宿主 LSP、CodeGraph 与测试执行验证 |
+| 维度 | Native 模式（`/skill:open-code-review`） | Delegate 模式（`/skill:open-code-review-delegate`） | OMP `/review`（`bundled:review`，v19.8.15） | 本机纯 Skill（`code-review` / `ponytail-review`） |
+|---|---|---|---|---|
+| **底层命令与目标范围** | `ocr review --audience agent --analysis --format json -b "context"`；支持工作区（含未跟踪文件）、`--commit`、`--from/--to` 与 GitHub PR（需 `OCR_HOME` 为空） | `ocr delegate preview` + `ocr delegate rule`；不含 PR 直传（需 `gh api` + `git fetch` 走 range 模式） | 直传 GitHub PR / GitLab MR 或交互菜单（base branch / uncommitted 含 Git 与 `jj` / 最近 20 条 commit / custom） | 直接由宿主 Agent 运行 `git diff` 与宿主工具 |
+| **模型与凭据** | 需在 `~/.opencodereview/config.json` 单独配置 provider | 零额外配置，复用宿主 Agent 当前模型 | 零额外配置，派 1–16 个 `reviewer` 子代理（默认 `model: "@slow"`） | 零额外配置，复用宿主 Agent 当前模型 |
+| **确定性文件筛选与大 diff 降级** | 完整 7 步筛选（排 `.md`/测试）+ 单文件 `160000` Tokens 熔断 | 复用筛选，但 `delegate_cmd.go` 设 `MaxTokens = 0`（关闭单文件体积熔断） | 22 条 `EXCLUDED_PATTERNS`（锁文件/构建产物/二进制，**不排 `.md` 与测试**）；超 `50_000` 字符或 `20` 文件降级为逐文件 diff 指令 | 无硬性预过滤，默认读取全部改动文件（含 `.md` 与测试文件） |
+| **管线能力与工具面** | 完整运行分组、可选规划、滑窗行号定位、反思过滤，落盘 `~/.opencodereview/sessions/` 供 `ocr viewer` 回放 | **全部不运行**（只给文件清单与语言规则，由宿主填 `file:line`，不写 `sessions/`） | 无滑窗重定位与 `ocr viewer`，但 reviewer 拥有宿主 `lsp`/`ast_grep`/`bash`/`web_search` 与 `<cross-boundary>` 跨边界检查，输出 `overall_correctness` 与 `P0-P3` | 无内置滑窗重定位或独立过滤，可用宿主 LSP、CodeGraph 与测试执行验证 |
+
+**选型边界（2026-12-29 补）**：
+
+- 需要独立 provider 隔离上下文、71 份内置语言规则、精确滑窗行号定位、反思过滤降误报与 `ocr viewer` 历史留档（或带安全门禁的远程 GitHub PR 审查）→ 选 **OCR Native**（`/skill:open-code-review`）。
+- 希望免独立凭据、复用宿主当前会话模型和 `lsp`/`ast_grep`/`bash` 做跨边界验证、或审查对象包含 GitLab MR、`jj` 工作副本、文档/测试文件 → 选 **OMP `/review`**。
+- 希望复用宿主当前模型但仍想借助 OCR 的确定性 7 步筛选与 71 份内置语言规则过滤噪音文件 → 选 **OCR Delegate**（`/skill:open-code-review-delegate`）。
 
 ## 本机安装、网关接入与超时配置
 
 ### 1. 本机安装与更新
 
-- **CLI 安装**：`bun add -g @alibaba-group/open-code-review` 安装至 `/home/cpf/.bun/bin/ocr`，当前实测版本 `v1.14.14 (9cb5ae13) linux/amd64`；早期 `v1.14.3 (f6379f71)` 的接入与 401 记录保留在下面历史小节。其 Node 启动器 `bin/ocr.js` 默认每 18 分钟（记录于 `~/.opencodereview/last-update-check`，可通过 `OCR_UPDATE_INTERVAL` 调整或 `OCR_NO_UPDATE=1` 关闭）在后台触发 `scripts/update.js` 检查 `https://registry.npmjs.org/@alibaba-group%2Fopen-code-review/latest` 并调用 `npm i -g`；使用 Bun 全局安装时可通过重跑 `bun add -g @alibaba-group/open-code-review@latest` 升级。
+- **CLI 安装**：`bun add -g @alibaba-group/open-code-review` 安装至 `<HOME>/.bun/bin/ocr`，`2026-12-29` 实测版本为 `v1.15.5 (fcc59d0f) linux/amd64`（`built at: 2026-12-29T02:38:46Z`；早期 `v1.14.14 (9cb5ae13)` 实跑与 `v1.14.3 (f6379f71)` 401 记录保留在下面历史小节）。其 Node 启动器 `bin/ocr.js` 默认每 18 分钟（记录于 `~/.opencodereview/last-update-check`，可通过 `OCR_UPDATE_INTERVAL` 调整或 `OCR_NO_UPDATE=1` 关闭）在后台触发 `scripts/update.js` 检查 `https://registry.npmjs.org/@alibaba-group%2Fopen-code-review/latest` 并调用 `npm i -g`；使用 Bun 全局安装时可通过重跑 `bun add -g @alibaba-group/open-code-review@latest` 升级。
 - **Skills 安装**：`skills add -g -y alibaba/open-code-review` 将两个技能安装至 `~/.agents/skills/open-code-review` 与 `~/.agents/skills/open-code-review-delegate`，OMP 通过 `skills.enableAgentsUser: true` 自动发现。
 
 ### 2. 经 8787/4140 网关跑 `openai-responses` 的 401 根因与修复（历史）
@@ -165,3 +171,4 @@ ocr config set custom_providers.cop.extra_headers 'x-session-id={ocr_session_key
 - [OMP 动态 Session Identity 与 Sticky Routing](../omp-config/dynamic-session-identity-sticky-routing.md)
 - [本机 sticky-router：模型目录与重启状态](../copilot-gateway/sticky-router-model-discovery-and-restart.md)
 - [Reverify：确定性验证的适用边界与 rollover 实际价值](reverify.md)
+- [OMP 内置 slash 命令全表](../omp-slash-commands/builtin-slash-commands.md) — OMP `/review`（`bundled:review`）与其余内置命令边界

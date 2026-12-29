@@ -1,7 +1,7 @@
 # OMP 命令的等价与不等价
 
-> Sources: `@oh-my-pi/pi-coding-agent` 19.6.0 随包源码直读（2026-12-13）; `@oh-my-pi/pi-coding-agent` 19.8.6 与 `@oh-my-pi/pi-agent-core` 源码直读及本机配置核对（2026-12-20）; `@oh-my-pi/pi-coding-agent` 19.8.15 `handoff.ts`/`local-handoff.ts` 源码直读与 smolscan/soft/handoff 三者模型路径订正（2026-12-29）
-> Raw: [OMP 19.6.0 命令语义与等价关系源码取证](../../raw/omp-tips/2026-12-13-omp-command-semantics-source-audit.md); [OMP 19.8.6 `/compact <text>` 与 `/handoff <text>` 源码与本机路由取证](../../raw/omp-slash-commands/2026-12-20-compact-vs-handoff-with-text-source-audit.md); [OMP soft/handoff/smolscan 三条独立模型选择路径源码取证（含订正）](../../raw/omp-config/2026-12-29-soft-handoff-smolscan-model-path-distinction.md)
+> Sources: `@oh-my-pi/pi-coding-agent` 19.6.0 随包源码直读（2026-12-13）; `@oh-my-pi/pi-coding-agent` 19.8.6 与 `@oh-my-pi/pi-agent-core` 源码直读及本机配置核对（2026-12-20）; `@oh-my-pi/pi-coding-agent` 19.8.15 `handoff.ts`/`local-handoff.ts` 源码直读与 smolscan/soft/handoff 三者模型路径订正（2026-12-29）; `@oh-my-pi/pi-coding-agent` 与 `@oh-my-pi/pi-ai` 19.8.15 `/fresh` 6 类 Provider 状态源码直读（2026-12-29）
+> Raw: [OMP 19.6.0 命令语义与等价关系源码取证](../../raw/omp-tips/2026-12-13-omp-command-semantics-source-audit.md); [OMP 19.8.6 `/compact <text>` 与 `/handoff <text>` 源码与本机路由取证](../../raw/omp-slash-commands/2026-12-20-compact-vs-handoff-with-text-source-audit.md); [OMP soft/handoff/smolscan 三条独立模型选择路径源码取证（含订正）](../../raw/omp-config/2026-12-29-soft-handoff-smolscan-model-path-distinction.md); [OMP v19.8.15 `/dose`、`/fresh`、`/review` 源码与 OCR `v1.15.5` 对照取证](../../raw/omp-slash-commands/2026-12-29-omp-19-8-15-dose-fresh-review-source-audit.md)
 > Updated: 2026-12-29
 
 ## 这篇讲什么
@@ -42,6 +42,19 @@
 | `F5` / `Alt+R` | 有在途请求时按 stream stall 中断并触发自动重试；否则调用 `retry()` | 是 | 任何时候 |
 
 `/fresh` 只解决服务端状态污染，不解决「上一轮失败」；`F5` 与 `/retry` 在空闲时等价，差别是 `F5` 还能踢断卡住的在途请求。
+
+`v19.8.15` 源码（`builtin-lifecycle.ts:602-618`、`agent-session.ts:9388-9419`）中，`freshSession()` 在非流式状态下依次执行：`#closeAllProviderSessions("fresh session")`（逐一调用 `state.close()` 并清空 `#providerSessionState`）、`#maintenance.cancelSpeculation()`、`#freshProviderSessionId = Bun.randomUUIDv7()`、`#syncAgentSessionId()`、`#memory.rekeyForCurrentSessionId()`、`#restartHeads()`。本地对话记录、模型与设置不动；下一回合是否命中 prompt cache **取决于 Provider、缓存键策略与账号路由**：`openai-shared.ts:700-717` 的 `getOpenAIRequestPromptCacheKey` 对支持显式缓存断点的官方模型（`supportsPromptCacheBreakpoints`）不发送 `prompt_cache_key`，且 `freshSession()` 仅轮换 `agent.sessionId` 并跳过 `seedCredentialPins()`、不会清空显式 `promptCacheKey`（`agent-session.ts:8845-8870,10713-10717`），因此并非所有链路都会冷重建。
+
+`pi-ai/src/providers/` 中实现 `#providerSessionState` 与 `close()` 的 6 类 Provider 分别清理以下服务端状态：
+
+| Provider | 源码位置 | `close()` 清理的状态与用途 |
+|---|---|---|
+| OpenAI Responses | `openai-responses.ts:176,189,195,469-475` | 清空 `previous_response_id` 链式续接基线（只发增量输入、由服务端按旧响应 ID 拼接历史），迫使下次请求重发当前模型上下文（经压缩后按 `session-context.ts:501-603` 的 `buildBranchContext()` 发送摘要与保留/后续消息，而非未压缩全量历史），摆脱链式污染或失效响应 ID |
+| Anthropic | `anthropic.ts:257,426,450-469` | 清除 `ANTHROPIC_OPAQUE_CLIENT_ANCHOR_KEY` 不透明客户端锚点及回退标记，下轮重建 |
+| OpenAI Codex Responses | `openai-codex-responses.ts:266,740,772` | 关闭常驻 WebSocket 连接 |
+| GitLab Duo Workflow | `gitlab-duo-workflow.ts:351,392,867` | 关闭常驻 WebSocket 与活跃工作流动作队列 |
+| Antigravity CLI | `antigravity-cli/host.ts:109,272,474,583,591` | 关闭 ACP 宿主进程 transport |
+| Cursor | `cursor.ts:259,556,570-571,716,990` | 关闭 HTTP/2 外部工具停泊运行（parked run） |
 
 ## `/queue` 与直接回车
 
@@ -99,7 +112,7 @@
 
 ## 证据边界
 
-前五节来自 19.6.0 源码直读，`/compact` 与 `/handoff` 一节来自 19.8.6 源码直读与本机配置文件核对，smolscan/handoff/soft 模型路径一节来自 19.8.15 源码直读，均未在 TUI 中逐项实操，也未对三者摘要质量做双盲评测。`/fast` 系命令的计费影响与 `workflowz` 注入体量未在本轮量化。
+前五节主体来自 19.6.0 源码直读，其中 `/fresh` 的 `freshSession()` 流程与 6 类 Provider `close()` 行为及 smolscan/handoff/soft 模型路径一节来自 19.8.15 源码直读，`/compact` 与 `/handoff` 一节来自 19.8.6 源码直读与本机配置文件核对，均未在 TUI 中逐项实操，也未对三者摘要质量做双盲评测。`/fast` 系命令的计费影响与 `workflowz` 注入体量未在本轮量化。
 
 ## See Also
 
@@ -109,3 +122,4 @@
 - [OMP 配置语义手册](../omp-config/config-semantics.md) — `streamingAbort`、双击 Escape 与审批边界
 - [OMP 快捷键与 `@` 引用面](../omp-config/keybindings-and-mentions.md) — `app.retry` 等默认绑定
 - [OMP Smolscan 机制：小模型挑原文、程序剪原文](smolscan-mechanics.md) — smolscan 的候选切分、中文关键词限制与找回机制
+- [OMP `/dose` 神经元激活 Steering 机制与预设清点](dose-neuron-steering.md) — `/dose` 会话持久化、按模型隔离与缓存重建代价
