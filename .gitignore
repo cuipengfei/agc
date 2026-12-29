@@ -60,6 +60,7 @@ graphify-out/
 local/
 
 # Local code quality reports and test/build artifacts
+/.audit/
 .metrics/
 target/
 
