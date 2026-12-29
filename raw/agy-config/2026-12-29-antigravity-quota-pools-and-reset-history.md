@@ -50,7 +50,7 @@ From https://agentgid.com/limits/resets/antigravity/ (collected 2026-12-29):
 
 | Date (UTC) | Days after previous reset | What Google did | Plans and models | Source |
 | --- | --- | --- | --- | --- |
-| 2026-12-28 21:11 | — | Announced a Gemini quota reset for all Antigravity users without changing the weekly refresh time, as a final end-of-year push with Neon and Helium. | all Antigravity users; Gemini quota | https://x.com/_mohansolo/status/2137657618319728735 |
+| 2026-12-28 21:11 | — | Announced, not landed yet: Announced a Gemini quota reset for all Antigravity users without changing the weekly refresh time, as a final end-of-year push with Neon and Helium. | all Antigravity users; Gemini quota | https://x.com/_mohansolo/status/2137657618319728735 |
 | 2026-12-24 22:51 | 19.0 | Announced a reset of Gemini quota on Antigravity, and said the weekly refresh time stays unchanged, so quotas due to reset soon still will. | plans not named; Gemini quota | https://x.com/_mohansolo/status/2136233307503525904 |
 | 2026-12-05 22:05 | 4.7 | Announced a Gemini quota reset for everyone, as Antigravity hit 5 million weekly active users. | everyone; Gemini quota | https://x.com/_mohansolo/status/2129336314948681895 |
 | 2026-12-01 06:19 | 5.0 | Announced a reset of Gemini quota on AGY for all users, as some models like Gemini 3.8 Flash and Argon are leaving AGY to consolidate capacity. | all users; Gemini quota | https://x.com/_mohansolo/status/2127648858826223888 |

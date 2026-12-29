@@ -31,7 +31,7 @@ Antigravity 团队（主要由负责人 Varun Mohan `@_mohansolo` 宣布，2026-
 
 | 日期 (UTC) | 距上次间隔 (天) | 覆盖范围 | 事由与节点 |
 | --- | --- | --- | --- |
-| 2026-12-28 21:11 | — | all Antigravity users; Gemini quota | 年底冲刺（Neon 与 Helium），不改周刷新时间 |
+| 2026-12-28 21:11 | — | all Antigravity users; Gemini quota | Announced, not landed yet（截至采集时 AgentGid 标为已宣布、尚无落地确认）；年底冲刺（Neon 与 Helium），不改周刷新时间 |
 | 2026-12-24 22:51 | 19.0 | plans not named; Gemini quota | 圣诞夜节日重置，并上线不改周刷新时间的新机制 |
 | 2026-12-05 22:05 | 4.7 | everyone; Gemini quota | Antigravity 达到 5 million weekly active users |
 | 2026-12-01 06:19 | 5.0 | all users; Gemini quota | Gemini 3.8 Flash 与 Argon 退场以整合算力 |
