@@ -287,3 +287,4 @@ Cybernetics（控制论）是 Wiener 1948 年创立的跨学科领域，研究�
 - [用控制论评估 Agent 系统](evaluating-agent-systems-with-cybernetics.md) — 控制论四组检查清单、OpenAI 实践对应与七篇资源地图
 - [Behavioral Harness 的成本收益实验](behavioral-harness-cost-experiment.md) — guides/sensors 框架的对照实验：前沿模型 harness 纯开销、成本优化模型靠 harness 达同等可靠性且单次成本更低
 - [课程概念 ↔ OMP 机制映射](../omp/course-concepts-omp-mapping.md) — 33 篇课程概念逐项映射到 OMP 机制与缺口反证
+- [编码代理的质量传感器、环内 TDD、重构经济学与本地模型边界](sensors-agent-tdd-refactoring-and-local-models.md) — 《Exploring Generative AI》后半程传感器、环内 TDD、重构与本地模型查证

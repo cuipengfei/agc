@@ -1,8 +1,8 @@
 # `read-book` 技能的设计依据与验证边界
 
-> Sources: 2026-12-20 用户批注 `pn-db48b1` 与 Q1–Q12 确认记录、`git show --stat dd92e39 83b3077 6c8c889 bd64046`；2026-12-21 选书书架分支实现、`local-diagram-skill-spectrum.md`、`.agents/skills/read-book/` 源码与实测结果（14 项单元测试与 Chromium CDP 回归）；2026-12-27 首本整书（《A Philosophy of Software Design》23 节）端到端精读实测与技能演化记录
-> Raw: [`.agents/skills/read-book/` 设计决策、用户反馈与验证记录](../../raw/software-fundamentals-reading/2026-12-20-read-book-skill-design-decisions.md); [`.agents/skills/read-book/` 选书书架分支、结构化校验与浏览器回归记录](../../raw/software-fundamentals-reading/2026-12-21-read-book-shelf-skill-and-browser-verification.md); [`read-book` 技能首本整书端到端实测与流程演化记录](../../raw/software-fundamentals-reading/2026-12-27-read-book-aposd-end-to-end-run.md)
-> Updated: 2026-12-27
+> Sources: 2026-12-20 用户批注 `pn-db48b1` 与 Q1–Q12 确认记录、`git show --stat dd92e39 83b3077 6c8c889 bd64046`；2026-12-21 选书书架分支实现、`local-diagram-skill-spectrum.md`、`.agents/skills/read-book/` 源码与实测结果（14 项单元测试与 Chromium CDP 回归）；2026-12-27 首本整书（《A Philosophy of Software Design》23 节）端到端精读实测与技能演化记录；2026-12-28/29 34 篇网页系列实战、CI 修复与跨压缩双语断档排查
+> Raw: [`.agents/skills/read-book/` 设计决策、用户反馈与验证记录](../../raw/software-fundamentals-reading/2026-12-20-read-book-skill-design-decisions.md); [`.agents/skills/read-book/` 选书书架分支、结构化校验与浏览器回归记录](../../raw/software-fundamentals-reading/2026-12-21-read-book-shelf-skill-and-browser-verification.md); [`read-book` 技能首本整书端到端实测与流程演化记录](../../raw/software-fundamentals-reading/2026-12-27-read-book-aposd-end-to-end-run.md); [`read-book` 技能 34 篇网页系列实战记录：CI 无头浏览器超时修复与跨压缩双语断档排查](../../raw/software-fundamentals-reading/2026-12-29-read-book-ci-cdp-timeout-and-compaction-bilingual-gap.md)
+> Updated: 2026-12-29
 
 ## Overview
 
@@ -103,6 +103,13 @@
 5. **Plannotator 升版 CLI 绕行**：宿主内扩展因二进制升级报需 `/restart` 时，阶段 1 可直接用 `/home/cpf/.local/bin/plannotator annotate <files...> --gate --json` 后台拉起有序会话，不打断当前上下文。
 
 剩余未验证边界：`--pdf-engine docling` 转换、跨书主题对读、`plannotator annotate` 直接打开 `shelf.html` 的交互及 `plannotator-visual-explainer` 候选对比页仍未实测。
+
+## 六、34 篇网页系列实战、CI 超时修复与跨压缩双语断档（2026-12-28 至 2026-12-29）
+
+2026-12-28 至 2026-12-29 期间，使用本技能跑完多作者网页系列《Exploring Generative AI》（`34` 篇、`93` 张本地配图、`68,438` 英文词，跨越 `80` 轮对话与 `12` 轮上下文压缩，全部 `34/34` A 档完结），同时暴露并核实了两项工程运行边界：
+
+1. **CI 无头 Chromium CDP 5 秒轮询超时修复**：`Skill behavior checks` Run `52219304621` 中 `35` 项测试挂了 `1` 项（无头浏览器约 `5` 秒／`50` 次轮询未等到 `shelf.html` 页面 target）。提交 `07c99394b6` 切至 `CHROME_BIN=/usr/bin/google-chrome` 并保留 stderr 后，Run `52220919075` 证实 DevTools 已监听且进程未崩溃（`returncode=None`），排除崩溃假说；随后提交 `12f2ae508b` 改为 `20` 秒单调时钟期限（进程退出即提前终止），CI Run `52221208949` 与本地 `/usr/bin/chromium` 均 `35` 项通过、`0` 跳过。遗留边界：`.github/workflows/skills.yml` 的 `paths` 未涵盖 `wiki/software-fundamentals-reading/classified-master-reading-index.md`，且 `ubuntu-latest` 未固定版本。
+2. **长会话跨压缩漏翻双语的结构断档（已排除外部上下文污染）**：第 32–34 篇推进时曾误以纯英文原稿打开 Plannotator。复盘确认为三项结构断档叠加：`render_shelf.py status <slug>` 未透传 `map.md` 第 4–12 行的 `Reader Ruler` 与中英上下对照约定；`SKILL.md` 入口路由未要求续读回读 `map.md` 头部，且阶段 1 写着「原版原文跳过」而缺少按约定先转双语的前置分支；上下文压缩摘要未保留前批翻译动作。待修方向为让 `status` 输出携带格式约定，并在 `SKILL.md` 显式区分纯原版直读与按约定先双语化。
 
 ## See Also
 

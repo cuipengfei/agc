@@ -5306,3 +5306,13 @@
 - Disposition: Update
 - Raw: raw/terminal-multiplexers/2026-12-29-senpi-wsl-clipboard-paste-latency.md
 - 要点：记录 OMO 键位、文本剪贴板的分步回退计时和 Senpi #10056。图片附件送达与读取后端分别记证据。
+
+## [2026-12-29] ingest | 《Exploring Generative AI》全系列人物工具盘点与后半程一手查证（含 Ronacher 年终演进与 read-book 边界）
+- Disposition: New; Update
+- Raw: raw/agent-tooling/2026-12-29-exploring-genai-34-articles-person-tools-discovery.md; raw/harness-engineering/2026-12-29-maintainability-sensors-agent-tdd-and-refactoring-economics.md; raw/harness-engineering/2026-12-29-local-coding-models-viability-and-moe-benchmarks.md; raw/software-factory/2026-12-27-ronacher-endings-and-beginnings-and-oss-maintainer-audit.md; raw/software-fundamentals-reading/2026-12-29-read-book-ci-cdp-timeout-and-compaction-bilingual-gap.md
+- Created: wiki/agent-tooling/exploring-genai-series-person-tools-catalog.md; wiki/harness-engineering/sensors-agent-tdd-refactoring-and-local-models.md
+- Updated: Behavioral Harness 的成本收益实验; 面向 Agent 的语言演化与人类代码审美分裂; read-book 技能的设计依据与验证边界; AI 时代防大泥球（Big Ball of Mud）代码结构审查工具全景与同仓实测（26 款）; APOSD 代码结构度量、`graphify` 审码边界与人类审查工具全景; 双层循环操控模型; Mutation testing、test oracle 与 invariant; wiki/index.md
+
+## [2026-12-29] lint | 785 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
+- 定向运行 `python3 tools/wiki-check/check_evidence.py .` 核对本次新建 2 篇与更新 7 篇 `wiki/` 文章：2 篇新文及 `behavioral-harness-cost-experiment.md`、`read-book-skill-design-rationale.md`、`ai-era-big-ball-of-mud-review-tools-catalog.md`、`aposd-structure-metrics-and-human-review-tools.md`、`mutation-testing-oracles-and-invariants.md` 均为 `0` suspect；`agent-native-languages-and-human-code-schism.md`（2 项）与 `dual-loop-steering-model.md`（`5000`）仅余旧有条目，新增内容无新增偏差；全库 `bash tools/wiki-check/check.sh` 返回 `785 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)` 通过。
+- 凭据与卫生校验：对本次 16 个新建／修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认与扩展规则）全部通过；`git diff --check -- raw wiki` 无告警；`raw/` 与 `wiki/` 下 symlink 数为 `0`；未提交 Git，未写入 Mnemopi。

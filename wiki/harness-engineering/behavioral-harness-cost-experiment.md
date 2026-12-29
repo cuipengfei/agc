@@ -1,8 +1,8 @@
 # Behavioral Harness 的成本收益实验
 
-> Sources: Naresh Jain（martinfowler.com），2026-10-13
-> Raw: [are-harnesses-worth-the-cost](../../raw/harness-engineering/2026-10-14-are-harnesses-worth-the-cost.md)
-> Updated: 2026-10-14
+> Sources: Naresh Jain（martinfowler.com），2026-10-13；Specmatic 官方版本对照与 2026-12-29 精读核查
+> Raw: [are-harnesses-worth-the-cost](../../raw/harness-engineering/2026-10-14-are-harnesses-worth-the-cost.md); [可维护性传感器、代理环内 TDD、重构经济学与黑板协作一手查证记录](../../raw/harness-engineering/2026-12-29-maintainability-sensors-agent-tdd-and-refactoring-economics.md)
+> Updated: 2026-12-29
 
 ## Overview
 
@@ -80,8 +80,11 @@ harness 平均每轮多 17,072,912 tokens、19 分钟 4 秒自主运行时间、
 - 样本边界：每模型 10 轮配对运行、1 个 greenfield Java 服务、低推理档；无法确立长期可靠性。
 - brief 异常详细；遗留代码改造、其他语言、其他推理档、模糊需求下是否成立未测。
 - guides 与 sensors 打包注入，实验无法分离两者各自贡献。
-- 利益相关：作者 Naresh Jain 是 Specmatic 创始人，harness 以 Specmatic 实现（文末称等价的契约测试与服务虚拟化工具可提供同样能力）。所有结果尚无独立复现。
+- 利益相关与商用边界：作者 Naresh Jain 是 Specmatic 创始人，harness 以 Specmatic 实现（文末称等价的契约测试与服务虚拟化工具可提供同样能力）。核对 [Specmatic 官方版本对照](https://docs.specmatic.io/references/open-source-vs-enterprise)（2026-12-29）：MIT 开源核心覆盖 OpenAPI 契约测试、Mock 与兼容检查，而本文实验所使用的 AsyncAPI/Kafka、以及 GraphQL/gRPC/stateful mock 均属企业版付费功能。所有结果尚无独立复现。
+- 对照组术语与等待时间边界（2026-12-29 补注）：原文 `unharnessed` 并非裸调 HTTP `/v1/responses` API——两组均在隔离 Docker 容器内运行完整 Codex CLI，实际对比的是「裸跑 Codex CLI」与「Codex CLI + Specmatic 行为契约与下游 Mock 自检层」；除自述排除前期契约编写维护工时外，harnessed Luna 平均每次比无 harness Sol 多耗约 `28` 分钟（`35 mins` 对 `6 mins 51 secs`），在交互式日常开发中需与单次节省的成本一并权衡。
 
 ## See Also
 
 - [双层循环操控模型](dual-loop-steering-model.md) — guides/sensors 框架出处及与徐昊课程内层循环的对应关系；本文是该框架的实证成本收益对照
+- [编码代理的质量传感器、环内 TDD、重构经济学与本地模型边界](sensors-agent-tdd-refactoring-and-local-models.md)
+- [《Exploring Generative AI》全系列人物工具与模式库盘点（43 人回扫）](../agent-tooling/exploring-genai-series-person-tools-catalog.md)

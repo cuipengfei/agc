@@ -116,3 +116,4 @@ README 明说 `review` 缓存在 Git 公共目录下的 `ast-metrics-review`，�
 - [codegraph 与 graphify 的分工边界](codegraph-vs-graphify.md)
 - [ub-mode 配套质量工具链](ub-mode-companion-tools.md)
 - [基本功重排的实证依据、核心矛盾与边界](../software-fundamentals-reading/evidence-contradictions-and-limits.md)
+- [《Exploring Generative AI》全系列人物工具与模式库盘点（43 人回扫）](exploring-genai-series-person-tools-catalog.md)

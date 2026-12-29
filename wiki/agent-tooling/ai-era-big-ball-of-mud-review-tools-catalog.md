@@ -87,3 +87,4 @@
 - [代码智能工具全景与选型](code-intelligence-tool-landscape.md)
 - [graphify 的图谱产物形态与导出限制](graphify-output-surfaces.md)
 - [WSL 浏览器代码审阅与文件查看工具选型（2026-12-24）](wsl-browser-code-review-viewers.md)
+- [《Exploring Generative AI》全系列人物工具与模式库盘点（43 人回扫）](exploring-genai-series-person-tools-catalog.md)
