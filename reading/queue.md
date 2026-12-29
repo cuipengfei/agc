@@ -16,6 +16,7 @@
 | `W8` | *Pattern-Oriented Software Architecture, Volume 5: On Patterns and Pattern Languages* / 《面向模式的软件架构 卷5：模式与模式语言》 | 想读 | 速览 | 来自 wishlist：POSA 丛书（Vol. 1–5） | 2026-12-27 |
 | `W3` | *Domain Modeling Made Functional: Tackle Software Complexity with Domain-Driven Design and F#*（暂无主流简体译名） | 想读 |  | 来自 wishlist：类型驱动设计 / 代数数据类型 | 2026-12-27 |
 | `W12` | *Microservices Patterns: With examples in Java* / 《微服务架构设计模式》 | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
+| `#7` | *Balancing Coupling in Software Design* / 《软件设计中的耦合平衡》（暂无主流简体译名） | 想读 |  | 精读 Exploring Generative AI 第 28 篇 Modularity Skills 时加入：平衡耦合三维模型 | 2026-12-29 |
 | `W13` | *A Pattern Language: Towns, Buildings, Construction* / 《建筑模式语言：城镇·建筑·构造》 | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
 | `W14` | *The Timeless Way of Building* / 《建筑的永恒之道》 | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
 | `W15` | *The Evolution of New Markets*（暂无主流简体译名） | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |

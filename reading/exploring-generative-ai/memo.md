@@ -187,3 +187,59 @@
 ### 带去下一章的问题
 
 进入全系列最长篇第 28 篇实测可维护性传感器时，ESLint 自定义报错提示、`dependency-cruiser`、代码耦合指标、AI 模块性审查与增量变异测试各自在真实代码库里会产生怎样的误报、冲突（如函数行数上限诱发属性链膨胀）与投入产出比，哪些值得直接迁进日常仓的确定性底座？
+
+---
+
+## 第 28 篇: 可维护性传感器实测、指标反噬与工具取舍 (2026-12-29)
+
+### 盲区与背景澄清
+
+- **增量变异测试（Incremental mutation testing）**：变异测试通过向业务代码自动注入微小改动（变异体）检验测试套件能否报红；增量模式（如 [StrykerJS 6.2+ `--incremental`](https://stryker-mutator.io/docs/stryker-js/incremental)）将上次每个变异体的生死状态缓存进本地 JSON，下次运行只重跑本次源码或测试 diff 波及的子集，把十余分钟全量扫描压到秒/分钟级。局限是不感知配置文件与外部环境改动，完整复核需加 `--force`。
+
+- **模糊测试（Fuzz testing）与 PBT 的区分**：两者在现代工具链里并非绝对割裂，而是侧重点不同、可结合的连续谱——**PBT 侧重以显式业务/数学性质（property）作预言机**（常配结构化生成器，但如 Hypothesis 也支持任意字节流并可用 HypoFuzz 做覆盖率引导）；**Fuzzing 侧重覆盖率/反馈引导的高通量自动输入探索**（默认最省事的预言机是不崩溃、不挂死、不越界，但如 Go fuzz 同样支持编写业务断言并自动缩小反例）。
+
+- **经人确认的场景（Approved Scenarios）**：结合 [Matteo Vaccari（2025-09-26）](https://matteo.vaccari.name/posts/acceptance-tests-for-ai-assisted-development/)与 [Martin Fowler *Tests as data*](https://martinfowler.com/articles/tests-as-data.html)，人只严审一次测试执行底座，日常将业务场景与预期输出保存为可读审批文件、按 Git diff 批准变更，避免逐行审海量 AI 单元测试。
+
+- **合理的高导入量「枢纽」**：被全仓大量文件导入（高扇入）但职责单一且极其稳定的基础设施（如前后端共享 `zod` schema、统一日志器、依赖组装工厂）；纯导入统计无法将其与上帝类区分，需结合代码语义与变更频率放行。
+
+- **Vlad Khononov 的 `Modularity Skills` 与书架状态**：[`vladikk/modularity`](https://github.com/vladikk/modularity)（726 star，CC BY-NC-SA 4.0，推荐 Opus 4.5+）基于 **Balanced Coupling（平衡耦合）** 三维模型——集成强度（Integration Strength）、距离（Distance）、变动频率（Volatility）——提供 `/modularity:review` 与 `/modularity:design`。原著 *Balancing Coupling in Software Design*（2024，主书单编号 `#7`）已加入 `reading/queue.md` 待读队列。
+
+### 核心争论与查证
+
+- **`dependency-cruiser` 语言边界与跨语言对照**：直读 [`sverweij/dependency-cruiser`](https://github.com/sverweij/dependency-cruiser) 确认仅支持 JS/TS/CoffeeScript/LiveScript；结合仓内 `wiki/agent-tooling/ai-era-big-ball-of-mud-review-tools-catalog.md` 核对跨语言确定性依赖门禁——Python 用 `tach` 或 `import-linter`（Birgitta 自有 Python 仓即用 `.importlinter`），Java 用 `ArchUnit`，.NET 用 `ArchUnitNET`/`NetArchTest`，Go 用 `depguard`/`go-arch-lint`，Rust 靠 Workspace Crates + `cargo-deny`，多语言通用参考本机实测的 `ast-metrics v0.45.0`。
+
+- **Uncle Bob 教条式指标的反噬**：第 28 篇中 `max-lines` 与 `max-lines-per-function` 实测触发 React 组件过细拆分与 `props drilling`，印证了 APOSD 对 *Clean Code* 机械短函数教条的批评，进一步确认此类规则仅宜作防爆兜底上限。
+
+- **`birgitta410/sensors-cli` 源码核实**：直读 [`birgitta410/sensors-cli`](https://github.com/birgitta410/sensors-cli)（Python，28 star，Unix domain sockets，仅测过 macOS）与 `.sensors/sensors-cli.sensors.yaml` 确认其靠定时轮询跑检查并在 TS 仓引发明显 CPU/风扇负载；作者自述依靠 `AGENTS.md` 提醒模型调用极不可靠，且尚未解决沙箱内运行问题。
+
+### 代码与配置对照
+
+- 本机 WSL2 已有事件驱动的 OMP TypeScript 生命周期扩展（`omp/agent/extensions/`）与 `.pre-commit-config.yaml`（`gitleaks` + 本地检查脚本），拦截稳定性高于靠散文提醒代理查询 sidecar；仅需按需在高频报错命令外包一层极简自纠文案（参考 `sensors-cli` 的 `ruff_guidance.py` 思路），并偶尔统计检查命中率以清理僵尸规则。
+
+### 带去下一章的问题
+
+接下来第 29–30 篇转向本地小模型可行性与实测，随后第 31、32、34 篇回到重构经济学、Agent 环内 TDD 与 Harness 成本效益反证：当编码主力从前沿模型降级到更便宜或本地模型时，第 28 篇这套可维护性传感器能否扛住审码负担上升？巨型文件重构省下的 token 与整套 Harness 维护税在真实对照实验里究竟划不划算？
+
+---
+
+## 第 29–31 篇: 本地模型可行性边界与重构经济收益实测 (2026-12-29)
+
+### 盲区与背景澄清
+
+- **第 31 篇作者与私有应用轮廓**：作者 Giles Edwards-Alexander 为 Thoughtworks 欧洲、中东与印度区 CTO；核查[原文页面](https://martinfowler.com/articles/exploring-gen-ai/refactoring-economic-benefit.html)与作者在 [Hacker News 讨论串](https://news.ycombinator.com/item?id=49111176)的回复，均未公开项目名与仓库，仅可由附录步骤 9 的 17 个存储 trait 确认其为对接 Salesforce 的内部业务与文献辅助系统（约 15 万行，主体 Rust + Firestore）。
+
+- **第 31 篇「先提纯、再分家」两段机理**：前 6 步留在单文件内抽离 HTTP 传输、JSON 构造、关联查询与内存测试替身，总行数仅减约 686 行、读取量走平；后 9 步将查询、接口、编解码、测试替身与按领域划分的存储实现迁至 19 个文件，借目录边界缩小读取半径。
+
+- **第 29 篇 MoE 内存表述误区**：原文将 35B MoE 误述为比 35B 稠密模型明显更省内存，并猜测 64GB 机器质量更高源于加载了更多专家；实际推理时 MoE 全部权重均须驻留内存，活跃参数只节省内存带宽与计算量，且每次激活的专家数由架构固定，不随主机内存动态变化。
+
+### 核心争论与查证
+
+- **第 30 篇四款模型一手基准对照**：查证 [Qwen3.6-35B-A3B 官方博文](https://qwen.ai/blog?id=qwen3.6-35b-a3b)、[Qwen3-Coder-Next 技术报告](https://arxiv.org/html/2603.00729v1) 与 [Google DeepMind Gemma 4 页面](https://deepmind.google/models/gemma/gemma-4/)，四款模型代理修仓能力断层显著（SWE-bench Verified：`Qwen3.6-35B-A3B` 73.4%、`Qwen3-Coder-Next` 70.6%–71.3%、`Gemma 4 31B` 52.0%、`Gemma 4 26B-A4B` 17.4%），且 `Qwen3-Coder-Next` 崩盘直接源于 45GB Q4 权重加 KV cache 突破 64GB 内存；结论定格为「不适合替代云端旗舰做主力代理，仅限离线合规或预规划小任务」。
+
+- **第 31 篇实验测量缺口与耗时反常**：核对结果表确认存在三组全列相同行（步骤 5/6、8/9、12/13），且单次改动耗时由 342 秒升至 454 秒；结合 [The Cargo Book 构建性能指南](https://doc.rust-lang.org/cargo/guide/build-performance.html) 与 [matklad《Fast Rust Builds》](https://matklad.github.io/2021/09/04/fast-rust-builds.html) 说明 `target/` 增量产物与 debuginfo 膨胀拖慢 `cargo test` 的机理。
+
+- **第 31 篇 500 万 token 上限查证**：对照 [Claude API 用量统计说明](https://fastero.com/blog/claude-api-usage)、[Claude Code 成本机制分析](https://www.morphllm.com/claude-code-api-cost) 与 [Claude 官方定价页](https://platform.claude.com/docs/en/about-claude/pricing)，确认 `input_tokens` 字段不含 `cache_read_input_tokens`，推测 500 万上限排除了缓存读取；按 500 万乐观口径与每次省 132,204 输入 token 估算，约需 38 次同类改动才赚回 token 成本。
+
+### 带去下一章的问题
+
+第 29–30 篇已显示主力降级到本地小模型后，上下文空间受内存挤压且人工审码负担回升；第 31 篇证实职责清晰的模块化可大幅压低读取半径，但未能闭合重构净收益账。进入最后三篇（第 32–34 篇）时，重点回测代理循环内强推 TDD 与直接押注结果传感器的差别，以及不同档位模型下整套行为型 harness 的成本效益边界。
