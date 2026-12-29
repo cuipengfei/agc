@@ -1,8 +1,8 @@
 # Gemini Web2API：180 秒总超时、跨重试累计耗时与两类 context deadline exceeded 分诊
 
-> Sources: 本机 `gemini-web2api-go` 请求数据库、journal、OMP 日志、Windows 电源事件与 `gemini-web2api-go` `v4.37.0` 源码只读核验，2026-12-20；`bogdanfinn/tls-client@v1.14.0` 与 `bogdanfinn/fhttp@v0.6.8` 源码直读，2026-12-20
-> Raw: [Gemini Web2API：180 秒总超时、跨重试累计耗时与两类 context deadline exceeded 分诊实测（2026-12-20）](../../raw/ai-coding-agents/2026-12-20-gemini-web2api-request-timeout-and-long-tail-audit.md)
-> Updated: 2026-12-22
+> Sources: 本机 `gemini-web2api-go` 请求数据库、journal、OMP 日志、Windows 电源事件与 `gemini-web2api-go` `v4.37.0` 源码只读核验，2026-12-20；`bogdanfinn/tls-client@v1.14.0` 与 `bogdanfinn/fhttp@v0.6.8` 源码直读，2026-12-20；客户端中断和续接重试对账，2026-12-29
+> Raw: [Gemini Web2API：180 秒总超时、跨重试累计耗时与两类 context deadline exceeded 分诊实测（2026-12-20）](../../raw/ai-coding-agents/2026-12-20-gemini-web2api-request-timeout-and-long-tail-audit.md); [Gemini Web2API 续接失败与压缩对账](../../raw/ai-coding-agents/2026-12-29-gemini-web2api-compaction-and-continuation.md)
+> Updated: 2026-12-29
 
 ## Overview
 
@@ -73,6 +73,8 @@ journal 起止时间逐条印证：#1981 从 19:43:15 到 19:46:45、#1959 从 0
 - #2347/#2348：22:33:53 与 22:34:38 两次相同 533834 字节载荷的新会话分别于 22:36:55、22:37:40 满约 182 秒双双失败。
 - #1959/#1956：00:19:24 续接请求卡住，45 秒后的 00:20:09 重发以 52006 ms 成功，旧孤儿后台重试后于 00:23:01 以 213868 ms 入库。
 - `gemini.go:1262-1272` 明确 `stream_idle_timeout_sec` 只给老协议 `StreamGenerate` 用，新协议 `processSession` 的下行长轮询约 60 秒空闲一次，装看门狗会误杀。
+
+另一次请求中，反代在同一网页会话尝试修复坏工具调用。OMP 等流超时后重试，旧请求仍占着续接点，约 `89` 秒后才记为完成。重试转为新网页会话，重发历史触及反代的字节上限，OMP 随后压缩。取消传递问题已提交 [#217](https://github.com/zexadev/gemini-web2api-go/issues/217)；取消旧请求与恢复已经推进的网页会话是两件事。见 [五例压缩与续接排查](gemini-web2api-compaction-and-responses.md)。
 
 ## 配置取舍与常见误区
 

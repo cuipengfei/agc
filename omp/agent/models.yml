@@ -413,7 +413,7 @@ providers:
           - image
   gemini-web-local:
     baseUrl: http://127.0.0.1:8083/v1
-    api: openai-completions
+    api: openai-responses
     apiKey: GEMINI_WEB2API_KEY
     models:
       - id: gemini-4-neon

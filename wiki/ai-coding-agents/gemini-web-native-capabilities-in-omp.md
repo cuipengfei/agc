@@ -1,8 +1,8 @@
 # OMP 中 Gemini Web 模型的双通道机制与平台原生能力边界
 
-> Sources: 本机 OMP（`gemini-web-local/gemini-4-neon`，经 `gemini-web2api-go` 接入）2026-12-10 实测记录与 `~/.omp/agent/managed-skills/gemini-web/SKILL.md` 重构摘要; 本机 gemini-web2api-go v4.37.0 /mcp 探测、OMP 19.8.6 cli.js 摘录与生图冒烟, 2026-12-21; 本机 /mcp web_search 冒烟与 8 条来源 URL 检查, 2026-12-21; 本机 WSL2（OMP 19.8.14、gemini-web2api-go v4.37.0 运行态与日志/JSONL/SQLite 取证）、zexadev/gemini-web2api-go v4.37.0（56db53eac3fb）源码直读、gemini-web SKILL.md 与 omp/agent/config.yml 核对, 2026-12-27; Gemini 网页端云端 Linux 沙盒只读实测与 Google Cloud 官方 CPU 平台文档核对, 2026-12-27
-> Raw: [OMP 中 Gemini Web 模型的双通道机制与平台原生能力冒烟记录](../../raw/ai-coding-agents/2026-12-10-gemini-web-native-capabilities-in-omp.md); [本机 OMP 19.8.6 接入 Nano Banana 3 三通道与 gemini-web MCP 实测记录](../../raw/ai-coding-agents/2026-12-21-omp-nano-banana-3-channels-and-gemini-web-mcp.md); [OMP 19.8.6 generate_image 回退链、retry.fallbackChains 与 MCP 请求头行为摘录](../../raw/omp-config/2026-12-21-omp-19-8-6-generate-image-fallback-and-mcp-headers.md); [gemini-web MCP web_search 实测与 OMP 19.8.6 搜索回退链边界摘录](../../raw/ai-coding-agents/2026-12-21-gemini-web-mcp-web-search-probe-and-omp-fallback-boundary.md); [OMP 中 Gemini Web（v4.37.0）提示词装配、工具分流与代理诊断实录（2026-12-27）](../../raw/ai-coding-agents/2026-12-27-gemini-web-v4370-prompt-routing-and-omp-diagnostics.md); [Gemini Web 云端 Linux 沙盒 MicroVM 架构、cgroup 边界与无网卡 TLS 审计实测（2026-12-27）](../../raw/ai-coding-agents/2026-12-27-gemini-web-cloud-sandbox-microvm-and-egress-probe.md)
-> Updated: 2026-12-27
+> Sources: 本机 OMP（`gemini-web-local/gemini-4-neon`，经 `gemini-web2api-go` 接入）2026-12-10 实测记录与 `~/.omp/agent/managed-skills/gemini-web/SKILL.md` 重构摘要; 本机 gemini-web2api-go v4.37.0 /mcp 探测、OMP 19.8.6 cli.js 摘录与生图冒烟, 2026-12-21; 本机 /mcp web_search 冒烟与 8 条来源 URL 检查, 2026-12-21; 本机 WSL2（OMP 19.8.14、gemini-web2api-go v4.37.0 运行态与日志/JSONL/SQLite 取证）、zexadev/gemini-web2api-go v4.37.0（56db53eac3fb）源码直读、gemini-web SKILL.md 与 omp/agent/config.yml 核对, 2026-12-27; Gemini 网页端云端 Linux 沙盒只读实测与 Google Cloud 官方 CPU 平台文档核对, 2026-12-27; Responses 协议切换与模型目录核验，2026-12-29
+> Raw: [OMP 中 Gemini Web 模型的双通道机制与平台原生能力冒烟记录](../../raw/ai-coding-agents/2026-12-10-gemini-web-native-capabilities-in-omp.md); [本机 OMP 19.8.6 接入 Nano Banana 3 三通道与 gemini-web MCP 实测记录](../../raw/ai-coding-agents/2026-12-21-omp-nano-banana-3-channels-and-gemini-web-mcp.md); [OMP 19.8.6 generate_image 回退链、retry.fallbackChains 与 MCP 请求头行为摘录](../../raw/omp-config/2026-12-21-omp-19-8-6-generate-image-fallback-and-mcp-headers.md); [gemini-web MCP web_search 实测与 OMP 19.8.6 搜索回退链边界摘录](../../raw/ai-coding-agents/2026-12-21-gemini-web-mcp-web-search-probe-and-omp-fallback-boundary.md); [OMP 中 Gemini Web（v4.37.0）提示词装配、工具分流与代理诊断实录（2026-12-27）](../../raw/ai-coding-agents/2026-12-27-gemini-web-v4370-prompt-routing-and-omp-diagnostics.md); [Gemini Web 云端 Linux 沙盒 MicroVM 架构、cgroup 边界与无网卡 TLS 审计实测（2026-12-27）](../../raw/ai-coding-agents/2026-12-27-gemini-web-cloud-sandbox-microvm-and-egress-probe.md); [协议核对与三宿主切换](../../raw/ai-coding-agents/2026-12-29-gemini-web2api-responses-three-host-switch.md)
+> Updated: 2026-12-29
 
 ## Overview
 
@@ -16,6 +16,10 @@
 | OMP 界面表现 | 无工具调用卡片，仅在回复前透出若干行检索状态提示 | 完整展示工具调用卡片、入参与返回结果 |
 | 往返与治理 | 单轮完成、省客户端往返；不受本机扩展拦截或 `search-routing` 约束 | 至少增加一轮客户端往返；受本机 OMP 配置、扩展拦截与日志留痕管辖 |
 | 适用范围 | 联网检索、公开网页与数据、公开 Google 服务、已授权云端能力 | 宿主机文件、命令、代码编辑、git、本机端口与服务 |
+
+### 本机客户端改用 Responses（2026-12-29）
+
+`gemini-web-local` 已在 OMP、OMO Native 和 OpenCode 原地切换到 `/v1/responses`，仍经同一个反代访问 Gemini 网页端。此版本仍接收思考档位，但 Responses 不回传思考过程；只有反代对客户端的响应格式发生变化，双通道的执行位置不变。目前已核对配置和模型目录，尚未实测切换后的多轮工具续接。见 [协议对照与三宿主切换](../gateway-maintenance/gemini-web2api-compaction-and-responses.md)。
 
 ### v4.37.0 提示词装配、`message.txt` 触发边界与双锚机制（2026-12-27 源码与运行态核验）
 

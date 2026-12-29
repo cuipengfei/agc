@@ -1,8 +1,8 @@
 # OMP Compaction 阈值解析机制
 
-> Sources: OMP upstream source code（本地树 HEAD 73a11421fe，v18.2.11-58）
-> Raw: [Compaction 阈值与 Shake 机制源码取证](../../raw/omp-config/2026-10-01-compaction-threshold-and-shake-mechanics.md); [8787 实测 limits 与 maxTokens 调整](../../raw/copilot-gateway/2026-10-01-v1-models-live-limits.md); [aws-quick2api 本机部署与模型路由实测](../../raw/aws-quick2api/2026-12-27-deployment-and-model-routing.md)
-> Updated: 2026-12-27
+> Sources: OMP upstream source code（本地树 HEAD 73a11421fe，v18.2.11-58）；OMP 19.8.15 客户端与 Gemini Web2API v4.37.0 日志对账，2026-12-29
+> Raw: [Compaction 阈值与 Shake 机制源码取证](../../raw/omp-config/2026-10-01-compaction-threshold-and-shake-mechanics.md); [8787 实测 limits 与 maxTokens 调整](../../raw/copilot-gateway/2026-10-01-v1-models-live-limits.md); [aws-quick2api 本机部署与模型路由实测](../../raw/aws-quick2api/2026-12-27-deployment-and-model-routing.md); [Gemini Web2API 续接失败与压缩对账](../../raw/ai-coding-agents/2026-12-29-gemini-web2api-compaction-and-continuation.md)
+> Updated: 2026-12-29
 
 ## 结论
 
@@ -34,6 +34,10 @@ settings-schema 当前默认 `thresholdPercent: -1`、`thresholdTokens: -1`（�
 ## 第二个同类教训：未声明时的默认回退值
 
 自定义 provider 模型若完全不声明 `contextWindow`/`maxTokens`，且模型 ID 不在 OMP 内置参考表中，`custom-models.ts:137-138`（`finalizeCustomModel`）会回退到硬编码默认值 `contextWindow: 128000`、`maxTokens: 16384`。实例：`aws-quick2api` 接入 OMP 时漏填这两项，上游真实窗口是 1,000,000（`usage-ledger.json` 实测请求达 206,695 tokens 仍 200 成功），但 OMP 按 128000 判断，导致一次 207K tokens 的会话被提前压缩到 51K。补齐 `contextWindow: 1000000`/`maxTokens: 128000` 后解决。详见 [aws-quick2api 本机部署与模型路由实测](../aws-quick2api/deployment-and-model-routing.md)。
+
+## 反代拒绝超长请求时，低于阈值也会压缩
+
+OMP 19.8.15 的 Gemini Web 会话显示 `190K→55K` 时，常规阈值仍为 `943,718` tokens。反代续接失败后尝试重发历史，首条消息超过它的 `700,000` 字节限制；OMP 收到 `context_length_exceeded`，随后压缩重试。诊断时先看压缩前一轮的 provider 错误，再决定查模型窗口配置还是反代限制。详见 [Gemini Web2API：OMP 提前压缩、续接失败与 Responses 切换](../gateway-maintenance/gemini-web2api-compaction-and-responses.md)。
 
 ## See Also
 

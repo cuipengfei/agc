@@ -62,6 +62,7 @@
 
 ## See Also
 
+- [Gemini Web2API：OMP 提前压缩、续接失败与 Responses 切换](gemini-web2api-compaction-and-responses.md) — 流式正文与续接记录末尾的空白不一致，导致历史无法匹配的另一种故障。
 - [Gemini Web2API：180 秒总超时、跨重试累计耗时与两类 context deadline exceeded 分诊](gemini-web2api-request-timeout-and-triage.md) — 同套 `v4.37.0` 代理的超时、重试累计耗时与日志分诊机制
 - [Gemini 网页池反代项目对照与工具调用机制](../ai-coding-agents/gemini-web-reverse-proxy-ecosystem.md) — 聊天池提示词级 `tool_call` 围栏协议背景
 - [uv-bun 多目标网关更新器：三服务接入与安全替换](uv-bun-multi-target-updater.md) — 运行二进制 `v4.37.0`（`56db53e`）与同目录 Git 工作树 `0eafbdb` 分叉的由来

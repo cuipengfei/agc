@@ -457,7 +457,7 @@
     },
     "gemini-web-local": {
       "baseUrl": "http://127.0.0.1:8083/v1",
-      "api": "openai-completions",
+      "api": "openai-responses",
       "models": [
         {
           "id": "gemini-4-neon",

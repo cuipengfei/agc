@@ -1766,7 +1766,7 @@
     },
     "gemini-web-local": {
       "name": "Gemini Web Local",
-      "package": "@opencode/ai/providers/openai-compatible",
+      "package": "@opencode/ai/providers/openai/responses",
       "settings": {
         "baseURL": "http://127.0.0.1:8083/v1"
       },
