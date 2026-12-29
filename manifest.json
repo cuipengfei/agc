@@ -154,6 +154,12 @@
       "protected": false
     },
     {
+      "name": "omo-agent-keybindings",
+      "source": "~/.omo/agent/keybindings.json",
+      "repo": "omo/agent/keybindings.json",
+      "protected": false
+    },
+    {
       "name": "omo-agent-extensions",
       "source": "~/.omo/agent/extensions",
       "repo": "omo/agent/extensions",
