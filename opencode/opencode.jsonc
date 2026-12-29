@@ -119,7 +119,8 @@
       },
       "headroom": {
         "type": "remote",
-        "url": "http://127.0.0.1:8788/mcp"
+        "url": "http://127.0.0.1:8788/mcp",
+        "disabled": true
       },
       "grep-app-github": {
         "type": "remote",

@@ -5316,3 +5316,10 @@
 ## [2026-12-29] lint | 785 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)
 - 定向运行 `python3 tools/wiki-check/check_evidence.py .` 核对本次新建 2 篇与更新 7 篇 `wiki/` 文章：2 篇新文及 `behavioral-harness-cost-experiment.md`、`read-book-skill-design-rationale.md`、`ai-era-big-ball-of-mud-review-tools-catalog.md`、`aposd-structure-metrics-and-human-review-tools.md`、`mutation-testing-oracles-and-invariants.md` 均为 `0` suspect；`agent-native-languages-and-human-code-schism.md`（2 项）与 `dual-loop-steering-model.md`（`5000`）仅余旧有条目，新增内容无新增偏差；全库 `bash tools/wiki-check/check.sh` 返回 `785 fidelity suspect(s), 0 evidence error(s), 0 unreferenced raw file(s)` 通过。
 - 凭据与卫生校验：对本次 16 个新建／修改文件逐个运行 `gitleaks detect --no-git --config .gitleaks.toml --no-banner --source <file>`（模式扫描，覆盖默认与扩展规则）全部通过；`git diff --check -- raw wiki` 无告警；`raw/` 与 `wiki/` 下 symlink 数为 `0`；未提交 Git，未写入 Mnemopi。
+
+## [2026-12-29] ingest | Tokscale 68 款客户端开源、免费与无厂商锁定全景
+- Disposition: New
+- Raw: raw/ai-coding-agents/2026-12-29-tokscale-68-clients-oss-free-byok-audit.md
+- Created: wiki/ai-coding-agents/tokscale-supported-clients-oss-free-byok-landscape.md
+- Updated: wiki/index.md
+- 要点：抓取 `tokscale.ai/tracker` 68 款支持客户端并实测 GitHub Stars 与协议状态，按严格 OSI 开源（38）、免费/Freemium（64）与原生多协议/`chat/completions` 无锁定（已确认 46）三维筛选并排行；1+2+3 与 1+3 重合已确认 31 款（主力 Agent 24 + 广义周边 7）；记录 Codex CLI 移除 `wire_api = "chat"` 单协议锁定 `/v1/responses`、BB/Sable 外壳归类、Hindsight 25+ 提供商确认、Freebuff/Codebuff 合并（15,241 stars）、Senpi（550）vs OmO（71,672）口径边界及 4 项 provider 待核实边界。
