@@ -296,6 +296,49 @@ retry:
       - copilot-api/gpt-6.1-terra
     image:
       - google/gemini-nano-banana-3
+    aistudio-local/gemini-4-neon:
+      - antigravity-cli/gemini-4-neon
+      - gemini-web-local/gemini-4-neon
+      - copilot-api-chat/gemini-4-neon
+    antigravity-cli/gemini-4-neon:
+      - aistudio-local/gemini-4-neon
+      - gemini-web-local/gemini-4-neon
+      - copilot-api-chat/gemini-4-neon
+    gemini-web-local/gemini-4-neon:
+      - aistudio-local/gemini-4-neon
+      - antigravity-cli/gemini-4-neon
+      - copilot-api-chat/gemini-4-neon
+    copilot-api-chat/gemini-4-neon:
+      - aistudio-local/gemini-4-neon
+      - antigravity-cli/gemini-4-neon
+      - gemini-web-local/gemini-4-neon
+    aistudio-local/gemini-4-hydrogen:
+      - antigravity-cli/gemini-4-hydrogen
+      - gemini-web-local/gemini-4-hydrogen
+      - copilot-api-chat/gemini-4-hydrogen
+    antigravity-cli/gemini-4-hydrogen:
+      - aistudio-local/gemini-4-hydrogen
+      - gemini-web-local/gemini-4-hydrogen
+      - copilot-api-chat/gemini-4-hydrogen
+    gemini-web-local/gemini-4-hydrogen:
+      - aistudio-local/gemini-4-hydrogen
+      - antigravity-cli/gemini-4-hydrogen
+      - copilot-api-chat/gemini-4-hydrogen
+    copilot-api-chat/gemini-4-hydrogen:
+      - aistudio-local/gemini-4-hydrogen
+      - antigravity-cli/gemini-4-hydrogen
+      - gemini-web-local/gemini-4-hydrogen
+    antigravity-cli/gemini-4-carbon:
+      - gemini-web-local/gemini-4-carbon
+      - copilot-api-chat/gemini-4-carbon
+    gemini-web-local/gemini-4-carbon:
+      - antigravity-cli/gemini-4-carbon
+      - copilot-api-chat/gemini-4-carbon
+    copilot-api-chat/gemini-4-carbon:
+      - antigravity-cli/gemini-4-carbon
+      - gemini-web-local/gemini-4-carbon
+    antigravity-cli/gemini-helium:
+      - aistudio-local/gemini-helium
   fallbackRevertPolicy: cooldown-expiry
 steeringMode: all
 followUpMode: all

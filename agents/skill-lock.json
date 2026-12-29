@@ -923,14 +923,14 @@
       "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "poteto-mode": {
-      "commit": "8dc8b6a4d148e04599f0f09ea5043e7a8f87a343",
+      "commit": "dc8edf6e5e0dcff3bfd5ab6e4390916df0ad0c44",
       "installedAt": "2026-10-08T15:21:21.094Z",
-      "skillFolderHash": "337367a558b40c74bbb25d966cfb9b2b6cba567d",
+      "skillFolderHash": "e7b0c6e7c4e4e384c07171f00b239dcf2e23121b",
       "skillPath": "skills/poteto-mode/SKILL.md",
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "updatedAt": "2026-12-21T09:55:39.728Z"
+      "updatedAt": "2026-12-29T14:33:39.150Z"
     },
     "pr": {
       "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
