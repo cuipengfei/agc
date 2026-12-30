@@ -310,14 +310,14 @@
       "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "diagram-design": {
-      "commit": "023cd7ad047b234c92ce11c769406301f55d9db1",
+      "commit": "53c31583f133f4688563c1801725712152f3729f",
       "installedAt": "2026-09-07T13:20:44.395Z",
-      "skillFolderHash": "fd19156eaa586764b172d5e37f786b130a84d134",
+      "skillFolderHash": "75a3e9499a38c922ef7134d41603b2dba6f91f53",
       "skillPath": "skills/diagram-design/SKILL.md",
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "updatedAt": "2026-12-29T17:43:29.887Z"
+      "updatedAt": "2026-12-30T07:14:34.360Z"
     },
     "domain-modeling": {
       "commit": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
