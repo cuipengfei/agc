@@ -4,6 +4,7 @@ import io
 import json
 import os
 import shutil
+import signal
 import socket
 import struct
 import subprocess
@@ -12,7 +13,7 @@ import tempfile
 import time
 import unittest
 import urllib.request
-from contextlib import redirect_stdout
+from contextlib import redirect_stdout, suppress
 from pathlib import Path
 
 SCRIPT_PATH = Path(__file__).resolve().parents[1] / "scripts" / "render_shelf.py"
@@ -22,6 +23,8 @@ REAL_INDEX_PATH = REPO_ROOT / "wiki/software-fundamentals-reading/classified-mas
 
 def _load_module():
     spec = importlib.util.spec_from_file_location("render_shelf", SCRIPT_PATH)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load {SCRIPT_PATH}")
     module = importlib.util.module_from_spec(spec)
     sys.modules["render_shelf"] = module
     spec.loader.exec_module(module)
@@ -174,6 +177,24 @@ class _CdpClient:
 
     def close(self) -> None:
         self.sock.close()
+
+
+def _close_chromium(proc: subprocess.Popen, cdp: _CdpClient | None) -> None:
+    closed = False
+    try:
+        if cdp is not None:
+            # Chrome must close its own profile writers before the test removes the profile.
+            with suppress(EOFError, OSError):
+                cdp.call("Browser.close")
+            with suppress(subprocess.TimeoutExpired):
+                closed = proc.wait(timeout=5) == 0
+    finally:
+        if cdp is not None:
+            cdp.close()
+        if not closed:
+            with suppress(ProcessLookupError):
+                os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait(timeout=5)
 
 
 class RenderShelfTests(unittest.TestCase):
@@ -619,6 +640,7 @@ class RenderShelfTests(unittest.TestCase):
                 ],
                 stdout=subprocess.DEVNULL,
                 stderr=None,
+                start_new_session=True,
             )
             cdp: _CdpClient | None = None
             try:
@@ -640,11 +662,11 @@ class RenderShelfTests(unittest.TestCase):
                     except Exception:
                         pass
                     time.sleep(0.1)
-                self.assertIsNotNone(
-                    target,
-                    f"Chromium page target did not start: "
-                    f"browser={browser}, returncode={proc.poll()}",
-                )
+                if target is None:
+                    self.fail(
+                        f"Chromium page target did not start: "
+                        f"browser={browser}, returncode={proc.poll()}"
+                    )
                 cdp = _CdpClient(target["webSocketDebuggerUrl"])
                 cdp.call("Runtime.enable")
                 for _ in range(40):
@@ -761,10 +783,7 @@ class RenderShelfTests(unittest.TestCase):
                 self.assertEqual(pasted, expected)
                 self.assertEqual(cdp.exceptions, [])
             finally:
-                if cdp is not None:
-                    cdp.close()
-                proc.terminate()
-                proc.wait(timeout=5)
+                _close_chromium(proc, cdp)
 
 
     def test_status_reports_progress_next_a_chapter_and_carry_forward(self):
