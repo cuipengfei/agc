@@ -488,15 +488,15 @@
       "updatedAt": "2026-12-21T09:55:39.728Z"
     },
     "humanizer": {
-      "commit": "897c4c2d4ba6af94e842382c0a1df9fea419e121",
+      "commit": "4440bf266fc1958ed52729e830c0c9139f6dbfc3",
       "installedAt": "2026-09-02T12:55:58.315Z",
       "pluginName": "humanizer",
-      "skillFolderHash": "897c4c2d4ba6af94e842382c0a1df9fea419e121",
+      "skillFolderHash": "4440bf266fc1958ed52729e830c0c9139f6dbfc3",
       "skillPath": "SKILL.md",
       "source": "blader/humanizer",
       "sourceType": "github",
       "sourceUrl": "https://github.com/blader/humanizer.git",
-      "updatedAt": "2026-12-28T16:55:31.580Z"
+      "updatedAt": "2026-12-30T14:50:00.002Z"
     },
     "i-have-adhd": {
       "commit": "cac5dd3efd9edbc241056c5059e0d7cf6da89311",
