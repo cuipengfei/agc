@@ -5380,3 +5380,14 @@
 - Created: wiki/omp/release-19-9-0.md; wiki/omp-config/release-config-changes-19-9-0.md
 - Updated: wiki/omp-config/smol-role-consumers.md; wiki/omp/native-voice-and-windows-comparison.md; wiki/omp/voice-input-docker-hyperv-setup.md
 - 要点：区分媒体文件合成与回复朗读，记录自动表单的 judge 分类、smol 抽取及 auto / on 的候选条件；本机证据来自快照与源码，未发模型请求验证触发。
+
+## [2026-12-30] ingest | 网页助读：正文、静态图片与交互图表分开取证
+- Disposition: New
+- Raw: raw/agent-tooling/2026-12-30-matklad-article-chart-and-ocr-reading.md
+- Created: wiki/agent-tooling/reading-embedded-web-charts.md
+
+## [2026-12-30] ingest | OMO Native：Senpi `look_at` 的模型路由与 401 排查
+- Disposition: New; Update
+- Raw: raw/oh-my-openagent-omo/2026-12-30-senpi-look-at-routing-and-vision-smoke.md
+- Created: wiki/ai-coding-agents/senpi-look-at-routing-and-diagnostics.md
+- Updated: OMO 5.0：独立版（omo-ai）与插件版（oh-my-openagent）
