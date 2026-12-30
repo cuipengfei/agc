@@ -100,18 +100,6 @@
       "protected": false
     },
     {
-      "name": "opencode-plugin-orca-opencode-status",
-      "source": "~/.config/opencode/plugins/orca-opencode-status.js",
-      "repo": "opencode/plugins/orca-opencode-status.js",
-      "protected": false
-    },
-    {
-      "name": "opencode-plugin-orca-opencode-status-tui",
-      "source": "~/.config/opencode/plugins/orca-opencode-status-tui/tui.js",
-      "repo": "opencode/plugins/orca-opencode-status-tui/tui.js",
-      "protected": false
-    },
-    {
       "name": "opencode-plugin-tuios-agent-state",
       "source": "~/.config/opencode/plugins/tuios-agent-state.js",
       "repo": "opencode/plugins/tuios-agent-state.js",

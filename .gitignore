@@ -69,6 +69,3 @@ target/
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
-omp/agent/extensions/orca-titlebar-spinner.ts
-omp/agent/extensions/orca-prefill.ts
-omp/agent/extensions/orca-agent-status.ts
