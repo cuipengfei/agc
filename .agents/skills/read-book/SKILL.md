@@ -41,6 +41,17 @@ disable-model-invocation: true
 3. **同步队列**：用 `set` / `remove` 读写 `reading/queue.md` 后重跑 `render`。
 - **完成条件**：书架已刷新、队列已同步或下一本已定即交还控制权，不顺手推进到阶段 0。
 
+### 按知识缺口安排阅读（可选）
+
+用户希望根据已有经验与知识缺口决定候选阅读顺序或投入深度时，按轻量诊断推进，不进入教学或考试模式：
+
+1. **按预计阅读成本分流**：复用 `reading/goal.md` 中已明确的问题与缺口、已有精读记录和用户已说明的经验，不重复询问已回答的问题。预计耗时短的短篇直接安排阅读，仅对预计投入较大的专著或长文进行诊断。
+2. **轻量一手调研**：先通过官方目录、作者文章、公开样章与核心争议了解候选材料的知识骨架与独特贡献，再设计讨论问题，不等待获取完整电子书。
+3. **同行推荐式交流**：明确说明想了解哪块领域以及它如何影响排序；用真实工程取舍展开定性讨论，不设文字陷阱、猜谜题或定量算术题。
+4. **区分证据类型**：分别对待已展示的能力、明确表示不熟悉的缺口、拒绝场景前提与未测量领域；题意不清、前提被拒或未覆盖内容保持未知，不作负面能力推断。
+5. **只调优先级不淘汰**：同时调整材料与内部主题的先后和投入深度，保留全部已选候选。用户明确表示不熟悉某领域时可直接据此排序，不继续追问。
+- **完成条件**：继续提问已不会实质改变阅读顺序或重点时即结束诊断，交付排序与理由，由用户决定是否同步队列。
+
 ## 阶段 0：切章与验货砍页（Triage）
 
 1. **执行切章**：网页书先统一抓取：`uv run --with-requirements .agents/skills/read-book/requirements.txt python3 .agents/skills/read-book/scripts/fetch_web_book.py <manifest-or-urls> --out <source-md-dir>`，可选 `--content-selector`、可重复的 `--exclude-selector` 和 `--use-cache`。抓取会保存原始 HTML 快照与本地配图，并自动运行强校验；缺失正文、SVG、本地资源损坏或格式不匹配均会使命令失败。然后运行 `uv run --with-requirements .agents/skills/read-book/requirements.txt python3 .agents/skills/read-book/scripts/split_book.py <input-path> --slug <book-slug>`（PDF 引擎与覆盖选项见 `--help`）。
