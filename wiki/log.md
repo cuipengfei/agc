@@ -5413,3 +5413,30 @@
 - Raw: raw/software-fundamentals-reading/2026-12-30-software-architecture-metrics-and-aac-isbn-bibliography.md
 - Updated: wiki/software-fundamentals-reading/cn-native-and-thoughtworks-book-catalog.md; wiki/software-fundamentals-reading/classified-master-reading-index.md
 - 要点：在 `cn-native-and-thoughtworks-book-catalog.md` 第五节补齐 `#22` 副标题及 `979-8-3416-4036-8`（O'Reilly 在线 Early Release）与 `979-8-3416-4038-2`（平装纸书预售）、Amazon ASIN `B0GTYK6FRT` 载体对照；同步补全 `classified-master-reading-index.md` 中 `#22` 完整副标题并重渲染 `local/reading/shelf.html`。
+
+## [2026-12-30] ingest | 历史 Bug 补 CI 防回归 Prompt 的实测边界：Boris Cherny 1b 提示词与 Actual Budget 复测
+- Disposition: New
+- Raw: raw/harness-engineering/2026-12-29-boris-past-bugs-prompt-actual-budget-retest.md
+- Created: wiki/harness-engineering/past-bugs-ci-prompt-actual-budget-retest.md
+
+## [2026-12-30] ingest | poteto 2027 三基础 Skill 现状与社区开源实现对比
+- Disposition: New
+- Raw: raw/ai-coding-agents/2026-12-30-poteto-three-elemental-skills-and-community-repos.md
+- Created: wiki/ai-coding-agents/poteto-three-elemental-skills-and-community-implementations.md
+
+## [2026-12-30] ingest | Poteto 三个 Elemental Skills：上游发布核查与本机缺口对照
+- Disposition: New; Update
+- Raw: raw/ai-coding-agents/2026-12-30-poteto-three-elemental-skills-and-upstream-audit.md
+- Created: wiki/ai-coding-agents/poteto-three-elemental-skills-status-and-local-gap.md
+- Updated: wiki/ai-coding-agents/poteto-prompt-plays-and-pstack-mapping.md; wiki/software-factory/poteto-pyramid-and-software-factory-loop.md
+
+## [2026-12-30] ingest | Mira 与 Antumi 核验及与 Orca、T3 Code 四方横评
+- Disposition: New; Update
+- Raw: raw/agent-development-environments/2026-12-30-mira-github-pricing-privacy-and-deb-metadata.md; raw/agent-development-environments/2026-12-30-antumi-github-architecture-and-releases.md; raw/agent-development-environments/2026-12-30-orca-t3code-stars-and-release-sizes.md
+- Created: wiki/agent-development-environments/mira-and-antumi-vs-orca-t3code.md
+- Updated: wiki/agent-development-environments/t3code-orca-herdr-run-surfaces.md
+
+## [2026-12-30] ingest | 《Harness Patterns》新书评估与分页停止条件陷阱
+- Disposition: New
+- Raw: raw/harness-engineering/2026-12-30-harness-patterns-book-and-pagination-experiment.md
+- Created: wiki/harness-engineering/harness-patterns-book-and-pagination-trap.md
