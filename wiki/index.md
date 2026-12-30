@@ -882,6 +882,7 @@ WSL2 在 Windows 宿主侧的内存/swap 配置、内存回收工具行为、标
 | [跨虚拟桌面的 agent 状态浮窗](wsl-windows/cross-desktop-agent-status-overlay.md) | 自绘浮窗跨桌面可见的窗口约束（TOOLWINDOW 无 owner、ShowInTaskbar 与隐式 owner、NoResize 才得到 6×30 边条）；按 (repo, sessionId) 分行与 8/30/120 三段计时、心跳只续期、终止于极小边条；Herdr 0.9.5 圆点形状与 gruvbox 配色、done/idle 的 seen 语义与统一空心环取舍；拒绝超大请求时先写响应再丢弃剩余上传；单文件默认只嵌入托管程序集、原生 DLL 旁置（启用 IncludeNativeLibrariesForSelfExtract 才嵌入并在启动前解压）、ZIP 66,101,331 字节；隔离验收与回下载比对 | 2026-11-30 |
 | [Windows 宿主用户级字体排查、Maple Mono 版本对照与锁定升级](wsl-windows/windows-user-fonts-locking-and-maple-upgrade.md) | Windows 用户级字体目录（`%LOCALAPPDATA%\Microsoft\Windows\Fonts`）与 `HKCU` 重复安装残留（16 个同内容 `*_0.ttf` 占约 330 MB、7 组双份斜体键）；Maple Mono NF CN v7.900 与 NFM v8.004 的 TTF 指标、GSUB 特性与 advance width/bbox 口径区分；176651426 字节 Release 12 线程 Range 分片下载；Restart Manager 查锁（System/WindowsTerminal/Chrome/FontCache）与 `HKCU\...\RunOnce` 离线替换收尾（待重启验收） | 2026-12-16 |
 | [WSL2 互操作 order-7 内存碎片超时、本机缓解与缓冲区四档实测](wsl-windows/wsl2-interop-order7-fragmentation-and-mitigations.md) | binfmt 4 条 hv_sock 10s 超时与内核 order:7（512 KiB）连续环限制（#40795/#41690/#42537 区分）；03:47/03:52 两次 accept4 failed 110 与 Normal 阶对账；四档 rmem_default/wmem_default 实测否定全局调小（32768 对应 PR #41690 16384 且 2 MiB 双向 0/3 全超时）；wsl-open 替代 wslu、sysctl 防碎片、wsl-memory-guard 与 Herdr/OMP 归因边界；2026-12-30 补日常页缓存回收实测、日常与救急独立冷却验证 | 2026-12-30 |
+| [Windows 开机卡顿：USB 掉线、磁盘满载与自启取证](wsl-windows/windows-boot-usb-disk-triage.md) | Windows 宿主的 USB 意外移除与换口观察窗、DPS 累计读取与文件级 I/O 的区别、托盘和登录自启的独立验收；冷开机待验证 | 2026-12-30 |
 
 ## ubuntu-packaging
 

@@ -5361,3 +5361,9 @@
 - Disposition: Update
 - Raw: raw/wsl-windows/2026-12-30-wsl-page-cache-reclaim-and-cooldowns.md
 - Updated: WSL2 内存与 swap 配置; Windows 内存回收工具与 WSL swap; WSL2 互操作 order-7 内存碎片超时、本机缓解与缓冲区四档实测
+
+## [2026-12-30] ingest | Windows 开机卡顿：USB 掉线、磁盘满载与自启取证
+- Disposition: New
+- Raw: raw/wsl-windows/2026-12-30-windows-boot-usb-disk-and-startup.md
+- Created: wiki/wsl-windows/windows-boot-usb-disk-triage.md
+- Updated: wiki/index.md
