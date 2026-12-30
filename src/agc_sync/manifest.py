@@ -44,6 +44,7 @@ class Entry:
 class FilePair:
     source: Path
     destination: Path
+    source_present: bool
 
 
 def load_entries() -> list[Entry]:
@@ -73,45 +74,50 @@ def is_ignored(path: Path) -> bool:
     )
 
 
-def _iter_files(entry: Entry, source: Path, destination: Path) -> Iterable[FilePair]:
-    if not entry.directory:
-        yield FilePair(source, destination)
-        return
-    if not source.exists():
-        # A directory entry whose source is gone yields the directory itself so
-        # consumers report `missing` like single-file entries. Returning nothing
-        # made pull/status/diff print a clean success for a vanished source.
-        yield FilePair(source, destination)
-        return
+def _relative_files(entry: Entry, root: Path) -> set[Path]:
+    if root.is_symlink() or not root.is_dir():
+        return set()
     if entry.included:
         # Glob patterns drive the walk directly so a shallow pattern like
         # */uv-receipt.toml never descends into tool venvs.
-        seen: set[Path] = set()
-        for pattern in entry.included:
-            for path in sorted(source.glob(pattern)):
-                relative = path.relative_to(source)
-                if (
-                    path in seen
-                    or not path.is_file()
-                    or path.is_symlink()
-                    or is_ignored(path)
-                    or relative.as_posix() in entry.excluded
-                ):
-                    continue
-                seen.add(path)
-                yield FilePair(path, destination / relative)
-        return
-    for path in sorted(source.rglob("*")):
-        relative = path.relative_to(source)
+        paths = (path for pattern in entry.included for path in root.glob(pattern))
+    else:
+        paths = []
+        for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+            directory = Path(dirpath)
+            dirnames[:] = [
+                name for name in dirnames
+                if name not in IGNORED_NAMES and not (directory / name).is_symlink()
+            ]
+            paths.extend(directory / name for name in filenames)
+    relatives: set[Path] = set()
+    for path in paths:
+        relative = path.relative_to(root)
         if (
-            not path.is_file()
-            or path.is_symlink()
-            or is_ignored(path)
+            is_ignored(relative)
             or relative.as_posix() in entry.excluded
+            or not path.is_file()
+            or any((root / part).is_symlink() for part in (relative, *relative.parents))
         ):
             continue
-        yield FilePair(path, destination / relative)
+        relatives.add(relative)
+    return relatives
 
 
 def iter_pull_files(entry: Entry) -> Iterable[FilePair]:
-    yield from _iter_files(entry, entry.source, entry.repo)
+    if not entry.directory:
+        yield FilePair(
+            entry.source,
+            entry.repo,
+            entry.source.is_file() and not entry.source.is_symlink(),
+        )
+        return
+    sources = _relative_files(entry, entry.source)
+    relatives = sources | _relative_files(entry, entry.repo)
+    if not relatives and (entry.source.is_symlink() or not entry.source.is_dir()):
+        yield FilePair(entry.source, entry.repo, False)
+        return
+    for relative in sorted(relatives, key=lambda path: path.as_posix()):
+        yield FilePair(
+            entry.source / relative, entry.repo / relative, relative in sources
+        )

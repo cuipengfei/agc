@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import os
 import shutil
 import tempfile
@@ -38,3 +39,19 @@ def write_atomic(path: Path, content: bytes) -> None:
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
+
+
+def delete_file(path: Path, stop: Path) -> None:
+    path.unlink()
+    if not path.is_relative_to(stop):
+        return
+    parent = path.parent.resolve()
+    boundary = stop.resolve()
+    while parent != boundary and parent.is_relative_to(boundary):
+        try:
+            parent.rmdir()
+        except OSError as exc:
+            if exc.errno in {errno.ENOTEMPTY, errno.EEXIST}:
+                break
+            raise
+        parent = parent.parent

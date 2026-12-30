@@ -17,15 +17,17 @@ AGC（AGent Configs）仓库有两个用途：
 pull.sh / sync.py pull
   -> cli.main -> pull.run
   -> manifest.load_entries（未直接传入 entries）
-  -> manifest.iter_pull_files（source→repo）
+  -> manifest.iter_pull_files（合并 source/repo 范围内相对路径）
   -> sync_plan.prepare_pull -> policy.redact（仅 protected）
-  -> transfer.same_bytes -> transfer.write_atomic（非 dry-run）
+  -> transfer.same_bytes -> transfer.write_atomic / transfer.delete_file（非 dry-run）
 ```
 
 - 同步只有 pull 一个方向。仓库副本不会写回来源，因此仓库里不需要、也不应出现真实凭据。
 - `pull` 对受保护内容写入 `<REDACTED>`。
 - 文件比较按 bytes 进行；写入使用同目录临时文件、`fsync` 和 `os.replace`，避免半写文件。
-- `status` 与 `diff` 复用 manifest、同步计划及文件遍历逻辑，只读报告 pull 方向的状态或脱敏 unified diff。
+- 来源文件缺失且仓库有范围内副本时，`pull` 删除副本并报告 `deleted`；`pull --dry-run` 和 `status` 只报告 `would-delete`，`diff` 展示删去副本内容的 unified diff。目录内文件消失和整个来源目录缺失采用同一规则。
+- 删除后清理空父目录：目录条目保留 `entry.repo`，单文件条目仅清理严格位于 `ROOT` 内的空父目录；不删除边界目录，也不清理 `ROOT` 外的父目录。`pull` 只改工作树，不自动提交。
+- `status` 与 `diff` 复用 manifest、同步计划及文件遍历逻辑，只读报告 pull 方向的状态或脱敏 unified diff。来源缺失且无范围内仓库文件时，四种命令均报告 `missing`；现存空来源目录且无范围内仓库文件时不产生文件对。
 
 ### 学习记录
 
@@ -87,8 +89,8 @@ python3 -c "import json;e=json.load(open('manifest.json'))['entries'];print(len(
 
 - Python 模块按职责划分，优先通过 `manifest` 驱动，不在调用方硬编码同步范围。内部 helper 使用 `_` 前缀。
 - `policy.py` 集中处理敏感槽位识别与脱敏；不要在其他模块重复实现凭据逻辑。`_slots_for_line` 收集 query、CLI 参数、Authorization 和敏感赋值四类候选，按位置、跨度与类别优先级仲裁重叠项；`_is_actual_secret` 保留安全占位符、环境变量名、布尔与数字，命中 `SECRET_LITERAL` 时仍判为密钥；`redact` 还逐行处理 `EXCLUDED_USER_PATH`、已知密钥或私钥字面量及 URL 内嵌凭据。修改这里时，必须检查环境变量名是否会被误脱敏。
-- `manifest.py` 的 `iter_pull_files` 枚举来源到仓库的文件对。目录条目的 `include` 非空时按 glob 直接枚举，否则递归枚举；两路都跳过 symlink、`IGNORED_NAMES`、`IGNORED_SUFFIXES` 和条目 `exclude`。单文件条目直接产生文件对，不经过目录遍历过滤。目录型条目的来源整体不存在时，产出该目录自身以便下游报 `missing`。
-- `transfer.py` 统一处理 UTF-8 读取、字节比较和原子写入。
+- `manifest.py` 的 `iter_pull_files` 合并来源与仓库相对路径，去重并排序。目录两端使用相同过滤器：`include` 非空时按 glob 直接枚举，否则递归枚举；按相对路径检查 `IGNORED_NAMES`、`IGNORED_SUFFIXES` 和条目 `exclude`，跳过非文件、symlink 及 symlink 子目录内的文件。单文件条目直接产生文件对，不经过目录过滤。`FilePair.source_present` 记录来源是否为可同步普通文件；来源改为 symlink 时，范围内仓库普通文件作为删除处理，symlink 目标不读取。来源目录整体缺失且无范围内仓库文件时，产出目录自身供下游报告 `missing`。
+- `transfer.py` 统一处理 UTF-8 读取、字节比较、原子写入、文件删除和边界内的空父目录清理。
 - `Entry` 与 `FilePair` 是 frozen dataclass；`pull.run`、`status`、`diff` 可接收显式 `entries` 供测试隔离。同步实现使用直接函数调用和局部状态，没有 async 或通用依赖注入框架。
 - 参数错误以 2 退出；根入口与 `cli.py` 模块入口把 `OSError`、`UnicodeError`、`ValueError`、`RuntimeError` 打印到 stderr 并以 2 退出，其他异常冒泡。`pull` 的 `missing` 只计入状态，返回码仍为 0。
 - 保持函数小而直接，修改前阅读调用方；新增行为应补行为测试。
@@ -136,9 +138,9 @@ git diff --check
 find . -path './.git' -prune -o -type l -print
 ```
 
-`tests/test_sync.py` 使用手工构造的 `Entry`，覆盖 protected 内容脱敏（含 URL 内嵌凭据、已知 token、环境变量名与安全对象值）、原子写入、pull/status/diff 基本行为、sync_plan、目录来源缺失或为空，以及 manifest 文件枚举和 include/exclude。
+`tests/test_sync.py` 使用手工构造的 `Entry`，覆盖 protected 内容脱敏（含 URL 内嵌凭据、已知 token、环境变量名与安全对象值）、原子写入、pull/status/diff 状态机、来源删除与空目录清理边界、sync_plan、目录来源缺失或为空，以及两端枚举、include/exclude 和 symlink 过滤。
 
-未直接覆盖真实 manifest 全量加载、CLI 进程级参数解析、完整异常出口、symlink 语义和缺失单文件 diff。新增或修改同步行为时，至少补对应行为测试，并报告未执行的验证。
+未直接覆盖真实 manifest 全量加载、CLI 进程级参数解析和完整异常出口。新增或修改同步行为时，至少补对应行为测试，并报告未执行的验证。
 
 **Wiki 证据边界：**
 

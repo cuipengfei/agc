@@ -6,16 +6,18 @@ from __future__ import annotations
 import argparse
 import sys
 from difflib import unified_diff
-from pathlib import Path
 
-from .manifest import Entry, iter_pull_files, load_entries
+from .manifest import Entry, FilePair, iter_pull_files, load_entries
 from .sync_plan import prepare_pull
 from .pull import run as run_pull
 from .transfer import read_text, same_bytes
 
 
-def _status_line(entry: Entry, source: Path, repo: Path) -> str:
-    if not source.exists():
+def _status_line(entry: Entry, pair: FilePair) -> str:
+    source, repo = pair.source, pair.destination
+    if not pair.source_present:
+        if repo.is_file() and not repo.is_symlink():
+            return f"pull: would-delete: {entry.name}: {repo}"
         return f"pull: missing: {entry.name}: {source}"
     expected, _ = prepare_pull(entry, source)
     if same_bytes(repo, expected):
@@ -28,15 +30,16 @@ def status(entries: list[Entry] | None = None) -> int:
     entries = load_entries() if entries is None else entries
     for entry in entries:
         for pair in iter_pull_files(entry):
-            print(_status_line(entry, pair.source, pair.destination))
+            print(_status_line(entry, pair))
     return 0
 
 
-def _diff_text(entry: Entry, source: Path, repo: Path) -> tuple[str, str]:
+def _diff_text(entry: Entry, pair: FilePair) -> tuple[str, str]:
     source_text = (
-        prepare_pull(entry, source)[0].decode("utf-8") if source.is_file() else ""
+        prepare_pull(entry, pair.source)[0].decode("utf-8") if pair.source_present else ""
     )
-    repo_text = read_text(repo) if repo.is_file() else ""
+    repo = pair.destination
+    repo_text = read_text(repo) if repo.is_file() and not repo.is_symlink() else ""
     return repo_text, source_text
 
 
@@ -45,10 +48,12 @@ def diff(entries: list[Entry] | None = None) -> int:
     entries = load_entries() if entries is None else entries
     for entry in entries:
         for pair in iter_pull_files(entry):
-            if entry.directory and not pair.source.exists():
+            if not pair.source_present and not (
+                pair.destination.is_file() and not pair.destination.is_symlink()
+            ):
                 print(f"pull: missing: {entry.name}: {pair.source}")
                 continue
-            repo_text, source_text = _diff_text(entry, pair.source, pair.destination)
+            repo_text, source_text = _diff_text(entry, pair)
             if repo_text == source_text:
                 continue
             from_name = str(pair.destination)

@@ -67,6 +67,12 @@ Herdr 同步主配置 `config.toml`（protected）和 `sys-status.ts` 状态脚�
 
 `pull` 不把来源凭据带入仓库。仓库不会写回来源，因此仓库里不应出现真实凭据。
 
+`pull` 会更新副本，也会删除来源已消失的范围内仓库文件，只修改工作树，不自动提交。单文件、目录内文件和整个来源目录缺失采用相同规则。用 `git status` 和 `git diff` 审查结果。
+
+`pull --dry-run` 与 `status` 用 `would-update` / `would-delete` 预览变更；`diff` 展示仓库到脱敏来源的 unified diff，包含删除。来源与范围内仓库文件均不存在时报告 `missing`；现存空来源目录且没有范围内仓库文件时不报告缺失。`pull` 汇总包含 `updated`、`would_update`、`deleted`、`would_delete`、`unchanged`、`missing` 和 `protected_slots`。
+
+目录两端采用同一套 `include` / `exclude`、忽略名和后缀过滤，范围外文件与仓库 symlink 不参与删除。来源变为 symlink 时，其范围内仓库普通文件作为删除处理。删除后只清理边界内的空父目录：目录条目保留其仓库根目录，单文件条目保留仓库 `ROOT`，目标位于 `ROOT` 外时不清理父目录。
+
 ## Herdr 常驻状态
 
 `herdr/sys-status.ts` 在标签栏显示 `Left · Used · CPU · RAM`。部署到 `~/.config/herdr/sys-status.ts` 后，`config.toml` 的 `ui.tab_bar_right` 每 5 秒调用一次 Bun；整条输出采用 Herdr 标签栏样式。`Left` 是本月剩余额度按剩余工作日分摊的预算，`Used` 是本机 `127.0.0.1:4139/api/status` 返回的累计金额。接口失败时两项显示 `--`，CPU/RAM 仍更新。
