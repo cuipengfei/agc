@@ -198,54 +198,21 @@ def _close_chromium(proc: subprocess.Popen, cdp: _CdpClient | None) -> None:
 
 
 class RenderShelfTests(unittest.TestCase):
-    def test_real_master_index_matches_documented_counts(self) -> None:
+    def test_real_master_index_parses_with_valid_invariants(self) -> None:
         themes, items = shelf.parse_index(REAL_INDEX_PATH)
-        self.assertEqual(len(themes), 8)
-        self.assertEqual(len(items), 240)
-        self.assertEqual(len({i.id for i in items}), 240)
+        self.assertGreater(len(themes), 0)
+        self.assertGreater(len(items), 0)
+        self.assertEqual(sum(t.declared_count for t in themes), len(items))
+        self.assertEqual(len({i.id for i in items}), len(items))
 
-        era_counts: dict[str, int] = {}
-        layer_counts: dict[str, int] = {}
-        medium_counts: dict[str, int] = {}
+        theme_numbers = {t.number for t in themes}
         for item in items:
-            era_counts[item.era] = era_counts.get(item.era, 0) + 1
-            layer_counts[item.layer] = layer_counts.get(item.layer, 0) + 1
-            medium_counts[item.medium] = medium_counts.get(item.medium, 0) + 1
-
-        self.assertEqual(
-            era_counts,
-            {
-                "2014 及以前": 91,
-                "2015–2022": 81,
-                "2023–2026": 66,
-                "未正式出版": 1,
-                "年份未单列": 1,
-            },
-        )
-        self.assertEqual(
-            layer_counts,
-            {
-                "底层": 41,
-                "底层 / 中层": 35,
-                "中层": 57,
-                "中层 / 上层": 25,
-                "上层": 45,
-                "不适用": 37,
-            },
-        )
-        self.assertEqual(
-            medium_counts,
-            {
-                "纸书": 191,
-                "纸书 / 在线书": 8,
-                "在线书": 8,
-                "预览书": 1,
-                "付费专栏": 4,
-                "文章": 24,
-                "源码与仓库": 4,
-            },
-        )
-        self.assertEqual(sum(1 for i in items if i.year_uncertain), 14)
+            self.assertIn(item.theme_number, theme_numbers)
+            self.assertIn(item.era, shelf.VALID_ERAS)
+            self.assertIn(item.layer, shelf.VALID_LAYERS)
+            self.assertIn(item.medium, shelf.VALID_MEDIUMS)
+            self.assertTrue(item.layer_tags)
+            self.assertTrue(item.medium_tags)
 
     def test_parse_index_fails_on_count_mismatch_or_bad_schema(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -516,6 +483,8 @@ class RenderShelfTests(unittest.TestCase):
 
 
     def test_tag_membership_filtering_includes_cross_layer_and_dual_medium_items(self) -> None:
+        _, items = shelf.parse_index(REAL_INDEX_PATH)
+
         buf_layer = io.StringIO()
         with redirect_stdout(buf_layer):
             rc = shelf.main(
@@ -534,7 +503,7 @@ class RenderShelfTests(unittest.TestCase):
             )
         self.assertEqual(rc, 0)
         layer_ids = {item["id"] for item in json.loads(buf_layer.getvalue())}
-        self.assertEqual(len(layer_ids), 76)  # 41 底层 + 35 底层 / 中层
+        self.assertEqual(layer_ids, {i.id for i in items if "底层" in i.layer_tags})
         self.assertIn("#5", layer_ids)
         self.assertIn("#28", layer_ids)
         self.assertIn("W2", layer_ids)
@@ -557,7 +526,7 @@ class RenderShelfTests(unittest.TestCase):
             )
         self.assertEqual(rc, 0)
         paper_ids = {item["id"] for item in json.loads(buf_medium.getvalue())}
-        self.assertEqual(len(paper_ids), 199)  # 191 纸书 + 8 纸书 / 在线书
+        self.assertEqual(paper_ids, {i.id for i in items if "纸书" in i.medium_tags})
         self.assertIn("#32", paper_ids)
         self.assertIn("W2", paper_ids)
 
@@ -579,7 +548,7 @@ class RenderShelfTests(unittest.TestCase):
             )
         self.assertEqual(rc, 0)
         online_ids = {item["id"] for item in json.loads(buf_online.getvalue())}
-        self.assertEqual(len(online_ids), 16)  # 8 在线书 + 8 纸书 / 在线书
+        self.assertEqual(online_ids, {i.id for i in items if "在线书" in i.medium_tags})
         self.assertIn("#32", online_ids)
         self.assertIn("W2", online_ids)
 
@@ -602,7 +571,7 @@ class RenderShelfTests(unittest.TestCase):
             )
         self.assertEqual(rc, 0)
         cross_ids = {item["id"] for item in json.loads(buf_cross.getvalue())}
-        self.assertEqual(len(cross_ids), 35)
+        self.assertEqual(cross_ids, {i.id for i in items if i.layer == "底层 / 中层"})
         self.assertIn("#5", cross_ids)
         self.assertIn("W2", cross_ids)
         self.assertNotIn("#28", cross_ids)
@@ -712,13 +681,21 @@ class RenderShelfTests(unittest.TestCase):
                         };
                     })()"""
                 )
-                self.assertEqual(filter_res["lowCount"], 76)
+                _, items = shelf.parse_index(REAL_INDEX_PATH)
+                expected_low = [i for i in items if "底层" in i.layer_tags]
+                expected_quad_low = [
+                    i for i in expected_low if i.layer != "不适用" and i.ref_year is not None
+                ]
+                expected_paper = [i for i in items if "纸书" in i.medium_tags]
+                expected_online = [i for i in items if "在线书" in i.medium_tags]
+
+                self.assertEqual(filter_res["lowCount"], len(expected_low))
                 self.assertTrue(filter_res["has5Low"])
-                self.assertEqual(filter_res["quadLowCount"], 75)
+                self.assertEqual(filter_res["quadLowCount"], len(expected_quad_low))
                 self.assertTrue(filter_res["has5Quad"])
-                self.assertEqual(filter_res["paperCount"], 199)
+                self.assertEqual(filter_res["paperCount"], len(expected_paper))
                 self.assertTrue(filter_res["has32Paper"])
-                self.assertEqual(filter_res["onlineCount"], 16)
+                self.assertEqual(filter_res["onlineCount"], len(expected_online))
                 self.assertTrue(filter_res["has32Online"])
 
                 # 2. Manually expanded themes stay open across checkbox pick and shortlist unpick
