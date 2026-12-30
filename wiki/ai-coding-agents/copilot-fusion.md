@@ -1,7 +1,7 @@
 # Copilot Fusion：effort 档位、按计划可用性与计费
-> Sources: GitHub Docs《About GitHub Copilot Fusion》, 2026-11-10 抓取; GitHub Changelog《Route and orchestrate models with GitHub Copilot Fusion》, 2026-10-28; 本机 `/auto` 与 `/models` 实测, 2026-11-10; 本机网关扣费核验, 2026-11-11; 上游 `/auto` 与 `/model/fusion` 端点实测, 2026-11-14; Copilot Business 上游 Auto/Fusion 直连探测, 2026-12-15; GitHub Docs《About GitHub Copilot Fusion》与本机 :4142 跨 5 账号 7 天实账核验, 2026-12-27
-> Raw: [copilot-fusion-ga-effort-levels](../../raw/ai-coding-agents/2026-10-28-copilot-fusion-ga-effort-levels.md); [auto-routing-response-probe](../../raw/ai-coding-agents/2026-11-10-auto-routing-response-probe.md); [copilot-fusion-discount-live-verification](../../raw/ai-coding-agents/2026-11-11-copilot-fusion-discount-live-verification.md); [copilot-auto-fusion-behavior](../../raw/ai-coding-agents/2026-11-14-copilot-auto-fusion-behavior.md); [auto-fusion-coverage-probe-and-standard-path](../../raw/copilot-gateway/2026-12-15-auto-fusion-coverage-probe-and-standard-path.md); [本机 :4142 7 天账单实测与乘法拆解](../../raw/copilot-gateway/2026-12-27-4142-neon-vs-sol-7d-cost-decomposition.md)
-> Updated: 2026-12-27
+> Sources: GitHub Docs《About GitHub Copilot Fusion》, 2026-11-10 抓取; GitHub Changelog《Route and orchestrate models with GitHub Copilot Fusion》, 2026-10-28; 本机 `/auto` 与 `/models` 实测, 2026-11-10; 本机网关扣费核验, 2026-11-11; 上游 `/auto` 与 `/model/fusion` 端点实测, 2026-11-14; Copilot Business 上游 Auto/Fusion 直连探测, 2026-12-15; GitHub Docs《About GitHub Copilot Fusion》与本机 :4142 跨 5 账号 7 天实账核验, 2026-12-27; 本机 :4142 GPT-6.3 Astra 与 Gemini 4 Neon 对照核账, 2026-12-31
+> Raw: [copilot-fusion-ga-effort-levels](../../raw/ai-coding-agents/2026-10-28-copilot-fusion-ga-effort-levels.md); [auto-routing-response-probe](../../raw/ai-coding-agents/2026-11-10-auto-routing-response-probe.md); [copilot-fusion-discount-live-verification](../../raw/ai-coding-agents/2026-11-11-copilot-fusion-discount-live-verification.md); [copilot-auto-fusion-behavior](../../raw/ai-coding-agents/2026-11-14-copilot-auto-fusion-behavior.md); [auto-fusion-coverage-probe-and-standard-path](../../raw/copilot-gateway/2026-12-15-auto-fusion-coverage-probe-and-standard-path.md); [本机 :4142 7 天账单实测与乘法拆解](../../raw/copilot-gateway/2026-12-27-4142-neon-vs-sol-7d-cost-decomposition.md); [GitHub Copilot 官价与本机 :4142 GPT-6.3 Astra 对 Gemini 4 Neon 成本结构核查](../../raw/copilot-gateway/2026-12-31-4142-astra-vs-neon-7d-cost-decomposition.md)
+> Updated: 2026-12-31
 
 ## Overview
 
@@ -76,7 +76,7 @@ Fusion 已正式可用的客户端：Visual Studio Code、Copilot CLI、GitHub C
 - 2026-11-30 之前，付费计划用户在使用 Fusion 时享受模型费用 30% 折扣。文档把这条写在内嵌 `<!-- expires 2026-11-30 -->` 注释里，说明是限时条款。
 
 > **Status: Outdated** (2026-12-27)
-> 官方《About GitHub Copilot Fusion》已将 30% 折扣期限延至 `2026-12-31`（原文 `Through December 31, 2026, users on paid Copilot plans receive a 30% discount on model costs when using Copilot Fusion.`）。本机 `:4142` `copilot-api.sqlite` 跨 5 个账号的 7 天实账（`2026-12-20T16:00:00.000Z` 至 `2026-12-27T04:11:20.088Z`）证实折扣持续入账：`gpt-6.1-sol`（`1,685` 笔，含 ≤272K `1,569` 笔 `$1.40 / $1.75 / $0.07 / $7.00` 与 >272K `116` 笔 `$2.80 / $3.50 / $0.14 / $10.50`）、`gpt-6.1-terra`、`gpt-6.2-sol`、`gpt-6-luna` 均稳定按目录价 `0.70×` 结算；同期 `gemini-4-neon`（`275` 笔）与 `gemini-4-hydrogen` 不在 Auto/Fusion 覆盖池内，全部按 `1.00×` 原价结算。详见 [本机 `:4142` 账单实证拆解](../copilot-gateway/neon-vs-sol-usage-cost-decomposition.md)。
+> 官方《About GitHub Copilot Fusion》已将 30% 折扣期限延至 `2026-12-31`（原文 `Through December 31, 2026, users on paid Copilot plans receive a 30% discount on model costs when using Copilot Fusion.`）。本机 `:4142` `copilot-api.sqlite` 跨 5 个账号的 7 天实账（`2026-12-20T16:00:00.000Z` 至 `2026-12-27T04:11:20.088Z`）证实折扣持续入账：`gpt-6.1-sol`（`1,685` 笔，含 ≤272K `1,569` 笔 `$1.40 / $1.75 / $0.07 / $7.00` 与 >272K `116` 笔 `$2.80 / $3.50 / $0.14 / $10.50`）、`gpt-6.1-terra`、`gpt-6.2-sol`、`gpt-6-luna` 均稳定按目录价 `0.70×` 结算；同期 `gemini-4-neon`（`275` 笔）与 `gemini-4-hydrogen` 不在 Auto/Fusion 覆盖池内，全部按 `1.00×` 原价结算。详见 [本机 `:4142` 账单实证拆解](../copilot-gateway/neon-vs-sol-usage-cost-decomposition.md)。2026-12-31 补测 `2026-12-24` 至 `2026-12-30` 窗口：`gpt-6.3-astra` 同样全量按 `0.70×` 结算（默认 `≤ 272K` 实付 `$5.60 / $0.28 / $7.00 / $28.00`，长上下文 `> 272K` 实付 `$11.20 / $0.56 / $14.00 / $42.00`，不匹配记录数为 0），而 `gemini-4-neon` 继续全量 `1.00×` 原价；详见 [GPT-6.3 Astra 与 Gemini 4 Neon 实付价差收敛](../copilot-gateway/astra-vs-neon-usage-cost-decomposition.md)。
 
 - 2026-12-15 实测确认，在 `2026-11-30` 之后上游 `POST /model/fusion`（`hydrafusion` v1/v2）与 `POST /auto`（`fusion: true`）仍继续返回有效 `session_token` 与 `expires_at`（本次未运行 `--with-inference` 计费生成对照，实际折扣率仍须以 `copilot_usage.token_details` 核验为准）。
 - 2026-11-11 本机实测折扣真实入账：经 copilot-api 网关附 Fusion session token 的请求，`gpt-6.1-sol` 与 `gpt-6-luna` 的 input、output、cache read、cache write 四分项单价均为目录价的 70%，`long_context` 档同折；分项之和与上游 `total_nano_aiu` 逐条一致。见下节。
@@ -138,6 +138,7 @@ Fusion 只从你的计划允许、且未被管理员策略排除的模型里挑�
 ## See Also
 
 - [Copilot 网关 Auto/Fusion 选模探测、Max 退役与历史日志断电自愈](../copilot-gateway/auto-fusion-probe-and-history-healing.md)
+- [本机 `:4142` 账单实证拆解：GPT-6.3 Astra 与 Gemini 4 Neon 实付价差收敛](../copilot-gateway/astra-vs-neon-usage-cost-decomposition.md)
 - [Copilot 的决策路由端点与 Auto／HydraFusion 边界](copilot-decision-routing.md)
 - [OpenAI Decisions API：GA 状态、请求格式与 GitHub Copilot 后端探测](openai-decisions-api.md)
 - [本机 `/auto` 路由实测：响应字段与策略参数](../../raw/ai-coding-agents/2026-11-10-auto-routing-response-probe.md)

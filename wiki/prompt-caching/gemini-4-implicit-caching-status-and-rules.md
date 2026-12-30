@@ -1,8 +1,8 @@
 # Gemini 4 隐式缓存：官方规则与四模型实测现状
 
-> Sources: Google AI Studio 文档, 2026-12-21; Google Cloud Documentation, 2026-12-18; Google Antigravity issue #1533, 2026-12-19; #1720, 2026-11-21; #2712, 2026-12-20; OMP issue #21722, 2026-12-04; OpenCode issue #73787, 2026-12-20; Google AI Developers Forum #201474, 2026-11-17; Sulat AI & Tech News, 2026-12-06; 本机 copilot-api 用量库, 2026-12-21; Google AI Studio 通知邮件（0.1x TPM）, 2026-12-22 采集; Google AI Studio rate-limits.md / gemini-4-neon.md, 2026-12-22; 本机 :4142 近 7 天 Neon xhigh 活跃掉缓存统计与 Google 论坛 #207624 12 月中旬跟进, 2026-12-27
-> Raw: [Gemini 4 隐式缓存：官方规则、社区实测与本机观测摘录](../../raw/prompt-caching/2026-12-21-gemini-4-implicit-cache-status-and-rules.md); [Gemini 4 Neon 付费档隐式缓存 0.1x TPM 通知邮件与官方文档口径对照](../../raw/prompt-caching/2026-12-22-gemini-4-neon-0-1x-tpm-cache-limit.md); [本机 Copilot 渠道 Neon xhigh 活跃掉缓存统计与论坛跟进](../../raw/prompt-caching/2026-12-27-copilot-neon-xhigh-active-cache-drops-and-forum-update.md)
-> Updated: 2026-12-27
+> Sources: Google AI Studio 文档, 2026-12-21; Google Cloud Documentation, 2026-12-18; Google Antigravity issue #1533, 2026-12-19; #1720, 2026-11-21; #2712, 2026-12-20; OMP issue #21722, 2026-12-04; OpenCode issue #73787, 2026-12-20; Google AI Developers Forum #201474, 2026-11-17; #203273, 2026-11-20; #203761, 2026-11-22; #203824, 2026-11-22; Sulat AI & Tech News, 2026-12-06; 本机 copilot-api 用量库, 2026-12-21; Google AI Studio 通知邮件（0.1x TPM）, 2026-12-22 采集; Google AI Studio rate-limits.md / gemini-4-neon.md, 2026-12-22; 本机 :4142 近 7 天 Neon xhigh 活跃掉缓存统计与 Google 论坛 #207624 12 月中旬跟进, 2026-12-27; 本机 :4142 Neon 对 Astra 掉缓存分桶核查（2026-12-24 至 2026-12-30）, 2026-12-31
+> Raw: [Gemini 4 隐式缓存：官方规则、社区实测与本机观测摘录](../../raw/prompt-caching/2026-12-21-gemini-4-implicit-cache-status-and-rules.md); [Gemini 4 Neon 付费档隐式缓存 0.1x TPM 通知邮件与官方文档口径对照](../../raw/prompt-caching/2026-12-22-gemini-4-neon-0-1x-tpm-cache-limit.md); [本机 Copilot 渠道 Neon xhigh 活跃掉缓存统计与论坛跟进](../../raw/prompt-caching/2026-12-27-copilot-neon-xhigh-active-cache-drops-and-forum-update.md); [本机 :4142 Neon 对 Astra 掉缓存分桶核查与 Gemini 4 论坛跨客户端实证摘录](../../raw/prompt-caching/2026-12-31-4142-neon-vs-astra-cache-drops-and-forum-cases.md)
+> Updated: 2026-12-31
 
 ## Overview
 
@@ -67,6 +67,8 @@ flowchart TD
 
 **2026-12-27 扩样统计（`2026-12-20T16:00:00Z` 至 `2026-12-27T04:11:20Z`）**：本机 `:4142` 共记录 `gemini-4-neon` `275` 次请求（`6` 个会话，核对 OMP 会话日志全部运行在 `xhigh` 档位，总花费 `$26.5929`，未命中输入花费 `$13.8660`）。其中 `15` 次发生在 ≤5 分钟内的活跃期掉缓存（`5.45%`，烧 `$4.4254`）、`8` 次发生在 >5 分钟间隔后的过期重灌（`2.91%`，烧 `$3.1534`），仅这 `23` 次跌落（占请求 `8.36%`）合计消耗 `$7.5788`，占 Neon 全部未命中输入费 `54.7%`、7 天总账 `28.5%`；同期 `gpt-6.1-sol`（`1,685` 次）≤5 分钟活跃跌落仅 `2.02%`、>5 分钟过期仅 `0.30%`。同一 `xhigh` 长会话内多次观察到隔 `12.0s`–`80.2s` 突然回退至 `43,805` 或早期前缀（如 `337,540 → 165,863`、`305,778 → 184,205`），并在 `+10.4s`–`+20.4s` 后的下一轮立刻满血恢复；与同期 Google 论坛 `#207624` 的最新进展一致——虽然 Google 员工在 `2026-12-07` 确认 `2026-12-04` 已为 `gemini-4-neon` 开启加密 SSD 持久层，但付费开发者在 `2026-12-15` 报告 `2026-12-14` 仍出现连续零命中，Google 员工于 `2026-12-17` 继续收集响应 ID 与时间戳排查。账单三层拆解另见 [本机 `:4142` 账单实证拆解](../copilot-gateway/neon-vs-sol-usage-cost-decomposition.md)。
 
+**2026-12-31 扩样分桶与跨客户端案例补充（`2026-12-24` 至 `2026-12-30` 对照窗口）**：将本机 `:4142` `gemini-4-neon` 与 `gpt-6.3-astra` 按同会话相邻请求比对（定义「大面积掉缓存」为总输入增幅 `0 <= Δ < 10K` tokens 而缓存读骤降 `≥ 50K` tokens），Neon 发生率为 `5.4%` 并贡献了 `52%` 的未缓存输入，Astra 仅 `0.24%`（贡献 `3.1%`）；剔除这类事件后，两者均次未缓存输入比从 `2.91×` 收窄至 `1.52×`（单因素解释约 `76%` 的新输入差距）。Neon 掉缓存事件按形态拆分为：约 `22%` 完全归零（如间隔 `27` 秒 `524K → 525K` 缓存读 `521K → 0`）、约 `62%` 停留在 `39K–45K` tokens 固定前缀区间（如间隔 `15` 秒 `262K → 264K` 缓存读 `256K → 42K`）、约 `16%` 落到其他中间位置；其中 `92%` 前后处于同一上游账号，约 `28%` 发生在间隔不到 `60` 秒的连续工具循环内，存在下一轮的样本有 `95%` 在紧接着的下一轮立即恢复近完整命中。同期补充三则 Google 论坛独立实证：Antigravity 8 会话在 `4`–`31` 秒短间隔反复 0% 归零与约 `30.6%` 暖态部分掉落（`#203273`）；同机同进程切换账号后 0 命中立即恢复的账号级服务端路由状态变化（`#203761`）；11-21 补丁后 Neon High 在 `50K–500K` 上下文 0 命中率随长度从 `10%` 升至 `65%`，并出现 `29` 次连续 5 轮 0 命中后再精准命中约 5 分钟前 `384K` 前缀的回溯命中（`#203824`）。成本价差收敛拆解另见 [GPT-6.3 Astra 与 Gemini 4 Neon 实付价差收敛](../copilot-gateway/astra-vs-neon-usage-cost-decomposition.md)。
+
 ## Neon 付费档 0.1x TPM 限流变更（2026-12-22）
 
 Google AI Studio 通知邮件（主题 `Fewer 429s on Gemini 4 Neon: cached tokens now 0.1x TPM`）宣布：Gemini 4 Neon paid tiers 下，缓存命中输入 token 按 `0.1x` 计入 TPM，无需改代码，token 单价不变，标准价仍为输入 `$3.00`、缓存命中 `$0.15`、输出 `$15.00` / 1M tokens：`Effective TPM = Uncached input tokens + (0.1 × Cached input tokens)`。
@@ -89,7 +91,7 @@ Google AI Studio 通知邮件（主题 `Fewer 429s on Gemini 4 Neon: cached toke
 
 ## 证据边界
 
-官方机制与规则来自 Google 文档；社区数字来自各 issue 作者的本地 SQLite / transcript 统计，存在「踩坑者更愿意发帖」的选择偏倚；Helium 数据来自单机对照且发布仅三天；本机样本扩样至 275 条且全为 xhigh 档位（未做请求前缀字节级比对）；2027 年 1 月 12 日的新机制尚未实际运行。未验证项：Google 的真实淘汰算法与单池容量、各档位是否独立容量池、Carbon 是否纳入 2027 年缓存写计费。
+官方机制与规则来自 Google 文档；社区数字来自各 issue 作者的本地 SQLite / transcript 统计，存在「踩坑者更愿意发帖」的选择偏倚；Helium 数据来自单机对照且发布仅三天；本机 `2026-12-27` 样本为 275 条 xhigh 档位，`2026-12-31` 对照窗口虽已分桶并核验上游账号一致性，但停留在 `39K–45K` tokens 固定区间的样本仍未做逐段前缀 hash 比对，尚未彻底排除客户端改写历史消息的叠加影响；2027 年 1 月 12 日的新机制尚未实际运行，GitHub Copilot 是否同步采用待公布。未验证项：Google 的真实淘汰算法与单池容量、各档位是否独立容量池、Carbon 是否纳入 2027 年缓存写计费。
 
 ## See Also
 
@@ -98,3 +100,4 @@ Google AI Studio 通知邮件（主题 `Fewer 429s on Gemini 4 Neon: cached toke
 - [Prompt Cache：前缀匹配与 cache key 的真实分工](cache-key-and-prefix-matching.md)
 - [copilot_cache_control 的选点规则与 Gemini 适用性](copilot-cache-control-breakpoint-placement.md)
 - [本机 `:4142` 账单实证拆解：Gemini 4 Neon 与 GPT-6.1 Sol 的 3.2241× 单请求成本差](../copilot-gateway/neon-vs-sol-usage-cost-decomposition.md)
+- [本机 `:4142` 账单实证拆解：GPT-6.3 Astra 与 Gemini 4 Neon 实付价差收敛](../copilot-gateway/astra-vs-neon-usage-cost-decomposition.md)

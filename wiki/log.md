@@ -5457,3 +5457,9 @@
 - Raw: raw/harness-engineering/2026-12-30-inspire-ai-coding-trustworthy-delivery-defense-lines.md
 - Created: wiki/harness-engineering/four-layer-harness-defense-2026-industry-survey.md
 - Updated: wiki/software-factory/verification-engineering-levels-of-done.md; wiki/agent-tooling/alibaba-open-code-review.md; wiki/harness-engineering/long-running-agent-review-strategies.md; wiki/software-factory/claude-code-team-verification.md
+
+## [2026-12-31] ingest | 本机 `:4142` 账单实证拆解：GPT-6.3 Astra 与 Gemini 4 Neon 实付价差收敛
+- Disposition: New; Update
+- Raw: raw/copilot-gateway/2026-12-31-4142-astra-vs-neon-7d-cost-decomposition.md; raw/prompt-caching/2026-12-31-4142-neon-vs-astra-cache-drops-and-forum-cases.md
+- Created: wiki/copilot-gateway/astra-vs-neon-usage-cost-decomposition.md
+- Updated: wiki/prompt-caching/gemini-4-implicit-caching-status-and-rules.md; wiki/ai-coding-agents/copilot-fusion.md
