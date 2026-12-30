@@ -1,8 +1,8 @@
 # AI 时代软件工程基本功书单（全量 95 本重排）
 
 > Sources: The Pragmatic Engineer（19 篇一手访谈，2024–2026）；Matt Pocock（aihero.dev，2026）；Martin Fowler（martinfowler.com，2025–2026）；Neal Ford（O'Reilly Radar / nealford.com，2026）；John Ousterhout & Robert C. Martin（GitHub 书面辩论，2024–2025）；Werner Vogels（2025-02-06）；Bryan Cantrill；8 篇 arXiv 软件工程实证论文（2024–2026）；各出版社书目页核验（2026-12-20）
-> Raw: [业界人物一手出处与 95 本书目核验记录](../../raw/software-fundamentals-reading/2026-12-20-industry-figures-and-95-books-catalog.md); [实证论文、作者原辩论与反例摘录](../../raw/software-fundamentals-reading/2026-12-20-empirical-papers-and-debates.md)
-> Updated: 2026-12-20
+> Raw: [业界人物一手出处与 95 本书目核验记录](../../raw/software-fundamentals-reading/2026-12-20-industry-figures-and-95-books-catalog.md); [实证论文、作者原辩论与反例摘录](../../raw/software-fundamentals-reading/2026-12-20-empirical-papers-and-debates.md); [架构约束的表达、执行与裁决：一手原文摘录与会话质疑记录](../../raw/software-architecture/2026-12-31-architecture-constraints-execution-boundaries.md)
+> Updated: 2026-12-31
 
 ## Overview
 
@@ -49,7 +49,7 @@
 | 19 | *The Mythical Man-Month* | 《人月神话》 | Frederick P. Brooks, Jr. | 1975 / 20周年版 1995-08-02 | Martin Fowler（2026-05 重读）、Grady Booch、Matt Pocock、Titus Winters、Will Larson | 多 AI 并行写代码最易拼出缝合产物，书中的「概念完整性」反而更稀缺；旧项目管理细节可跳过。 |
 | 20 | *Building Resilient Distributed Systems* | 《构建弹性分布式系统》 | Sam Newman | 2026-10-07 | Sam Newman（2026-10 新书） | 把分布式难题凝练为延迟、失联、资源耗尽三条现实约束与幂等回弹设计，面向现代云与 AI 系统。 |
 | 21 | *Modern Software Engineering* | 《现代软件工程》 | David Farley | 2021-12 | Dave Farley | 现代总纲，把小步实验、低耦合与快速反馈串成一体，没空啃多本老书时优先看这本。 |
-| 22 | *Architecture as Code* | 《架构即代码》（暂无主流简体译名） | Neal Ford, Mark Richards | 2026（O'Reilly 文章与培训主题，成书日待核） | Neal Ford（2026-04） | 把架构规则写成可执行校验代码，避免写在 Markdown 里的约束很快失效。 |
+| 22 | *Architecture as Code: Specifying Architecture for Humans and Agents* | 《架构即代码》（暂无主流简体译名） | Neal Ford, Mark Richards, Jonathan Johnson | Early Release（计划 2027-03，未正式出版） | Neal Ford（2026-04） | 用代码化架构描述与确定性结构反馈约束人与代理；需区分确定性检查器执行与 LLM 解释的边界。 |
 | 23 | *Site Reliability Engineering* | 《SRE：Google 运维解密》 | Betsy Beyer, Chris Jones, Jennifer Petoff, Niall Richard Murphy | 2016 | Titus Winters、Will Larson | 错误预算、无指责复盘与自动化运维，帮助团队接住 AI 提速后随之增加的线上风险。 |
 | 24 | *Learning Domain-Driven Design* | 《领域驱动设计入门与实践》 | Vlad Khononov | 2021-10-08 | Sam Newman 节目 References 列及 | 比 Eric Evans 原版蓝书轻快得多、少了老面向对象包袱，想快速上手业务建模更省力。 |
 | 25 | *Just Enough Software Architecture* | 《恰如其分的软件架构》 | George Fairbanks | 2010 | Sam Newman 节目 References 列及（正文明推作者 2010 论文） | 按风险投入架构设计、让代码结构直接显露架构意图，既防过度设计也便于 AI 读懂分层。 |
@@ -160,6 +160,7 @@
 - [读书选材分类方案：浅目录、分面与按需视图](reading-list-classification-scheme.md) — 四象限、雷达与分面的对照
 - [System Design 与 Software Architecture 的界线及代表流派](../software-architecture/system-design-vs-software-architecture.md) — 架构边界及本仓既有对 APOSD、DDIA、Fundamentals 2e、Team Topologies、The Architect Elevator、Clean Architecture 的引用
 - [交付提速的组织上限：认知债、3X 错配与文化天花板](../software-architecture/delivery-velocity-vs-cognitive-debt-and-culture.md) — Fowler & Beck 认知债与 3X 模型、DX 企业遥测与组织文化天花板
+- [架构约束的表达、执行与裁决：LLM、确定性程序与人的分工](../software-architecture/architecture-constraints-and-execution-boundaries.md) — `#22` 相关的自然语言、DSL、可执行规则与人工裁决分工边界
 - [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](../software-factory/software-factory-slop-and-verification-limits.md) — SlopCodeBench、CodeScene 健康度门槛与大厂工程防线
 - [用控制论评估 Agent 系统](../harness-engineering/evaluating-agent-systems-with-cybernetics.md) — Ashby 必需变异度定律与规约下界
 - [中文社区转述的 poteto 提示词与 pstack 技能映射](../ai-coding-agents/poteto-prompt-plays-and-pstack-mapping.md) — 本仓另一处提及的非工程畅销书 *10x Is Easier Than 2x*（未并入主书单）

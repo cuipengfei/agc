@@ -1,8 +1,8 @@
 # 基本功重排的实证依据、核心矛盾与边界
 
 > Sources: arXiv 8 篇软件工程实证论文（2024–2026）；John Ousterhout & Robert C. Martin（GitHub 书面辩论，2024–2025）；Justin Holt（2026-09-24）；Casey Muratori（2026-08-26）；Matt Pocock（aihero.dev，2026）；本机 15 轮受控对照记录（2026-12-19）
-> Raw: [实证论文、作者原辩论与反例摘录](../../raw/software-fundamentals-reading/2026-12-20-empirical-papers-and-debates.md); [本机 15 轮小样本对照实验记录与方法论复盘](../../raw/software-fundamentals-reading/2026-12-20-local-benchmark-and-limits.md); [业界人物一手出处与 95 本书目核验记录](../../raw/software-fundamentals-reading/2026-12-20-industry-figures-and-95-books-catalog.md); [AI 时代新锐人物全量书目与非书学习载体核验摘录](../../raw/software-fundamentals-reading/2026-12-20-new-era-books-and-nonbook-catalog.md)
-> Updated: 2026-12-20
+> Raw: [实证论文、作者原辩论与反例摘录](../../raw/software-fundamentals-reading/2026-12-20-empirical-papers-and-debates.md); [本机 15 轮小样本对照实验记录与方法论复盘](../../raw/software-fundamentals-reading/2026-12-20-local-benchmark-and-limits.md); [业界人物一手出处与 95 本书目核验记录](../../raw/software-fundamentals-reading/2026-12-20-industry-figures-and-95-books-catalog.md); [AI 时代新锐人物全量书目与非书学习载体核验摘录](../../raw/software-fundamentals-reading/2026-12-20-new-era-books-and-nonbook-catalog.md); [架构约束的表达、执行与裁决：一手原文摘录与会话质疑记录](../../raw/software-architecture/2026-12-31-architecture-constraints-execution-boundaries.md)
+> Updated: 2026-12-31
 
 ## Overview
 
@@ -57,9 +57,13 @@ AI 编码工具把初稿代码生产成本压低后，行业人物纷纷呼吁�
 - 3 段 YouTube 视频（Matt Pocock 演讲、Uncle Bob 直播等）因无登录态触发反机器人拦截，未拉取原始逐字字幕，相关书目与观点均已回退至第一方博客、官网、播客文字稿与 GitHub 原文核对。
 - Neal Ford 与 Mark Richards 的 *Architecture as Code* 目前仅核到 2026 O'Reilly 文章与培训主题，正式成书出版日待后续补核。
 
+> **Status: Outdated** (2026-12-31)
+> 已核实该书由 Neal Ford、Mark Richards、Jonathan Johnson 合著，完整书名为 *Architecture as Code: Specifying Architecture for Humans and Agents*，O'Reilly Media 现已上线 Early Release（计划 2027-03，在线预览版 ISBN `979-8341640368`，平装预售 ISBN `979-8-3416-4038-2`）。另需区分规则表达形式与执行机制：把 Markdown 里的架构依赖规则改写成 DSL 交给 LLM 阅读，不会自动带来确定性校验保证，真正提供确定性反馈的是独立于模型的计算型检查程序；书内 ADL 由确定性工具执行与由 Agent 解释的具体比例仍待正式定稿后核验。详见 [架构约束的表达、执行与裁决：LLM、确定性程序与人的分工](../software-architecture/architecture-constraints-and-execution-boundaries.md)。
+
 ## See Also
 
 - [《A Philosophy of Software Design》精读：深模块、设计取舍与事实核查](../software-architecture/aposd-critical-synthesis-and-fact-checks.md)
+- [架构约束的表达、执行与裁决：LLM、确定性程序与人的分工](../software-architecture/architecture-constraints-and-execution-boundaries.md) — 自然语言、DSL、可执行规则与人工裁决的边界拆解
 - [AI 时代软件工程基本功书单（全量 95 本重排）](ai-era-fundamentals-book-list.md) — 完整 95 本选书池与出版社核验日期
 - [AI 时代新锐人物全量书单与非书学习载体清单](new-era-builders-reading-and-learning-catalog.md) — 新时代全量书目差集、跨界读物与四类 18 项非书学习载体
 - [AI 时代新锐人物的基本功立场：63 位样本双轴对照、反方实证与归因纠正](new-era-builders-fundamentals-stances-and-counterevidence.md) — 63 位新时代人物双轴 MECE 定位、无人审码与 vibe coding 复盘及数据源纠正

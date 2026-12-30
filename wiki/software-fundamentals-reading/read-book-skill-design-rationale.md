@@ -1,8 +1,8 @@
 # `read-book` 技能的设计依据与验证边界
 
-> Sources: 2026-12-20 用户批注 `pn-db48b1` 与 Q1–Q12 确认记录、`git show --stat dd92e39 83b3077 6c8c889 bd64046`；2026-12-21 选书书架分支实现、`local-diagram-skill-spectrum.md`、`.agents/skills/read-book/` 源码与实测结果（14 项单元测试与 Chromium CDP 回归）；2026-12-27 首本整书（《A Philosophy of Software Design》23 节）端到端精读实测与技能演化记录；2026-12-28/29 34 篇网页系列实战、CI 修复与跨压缩双语断档排查
-> Raw: [`.agents/skills/read-book/` 设计决策、用户反馈与验证记录](../../raw/software-fundamentals-reading/2026-12-20-read-book-skill-design-decisions.md); [`.agents/skills/read-book/` 选书书架分支、结构化校验与浏览器回归记录](../../raw/software-fundamentals-reading/2026-12-21-read-book-shelf-skill-and-browser-verification.md); [`read-book` 技能首本整书端到端实测与流程演化记录](../../raw/software-fundamentals-reading/2026-12-27-read-book-aposd-end-to-end-run.md); [`read-book` 技能 34 篇网页系列实战记录：CI 无头浏览器超时修复与跨压缩双语断档排查](../../raw/software-fundamentals-reading/2026-12-29-read-book-ci-cdp-timeout-and-compaction-bilingual-gap.md)
-> Updated: 2026-12-29
+> Sources: 2026-12-20 用户批注 `pn-db48b1` 与 Q1–Q12 确认记录、`git show --stat dd92e39 83b3077 6c8c889 bd64046`；2026-12-21 选书书架分支实现、`local-diagram-skill-spectrum.md`、`.agents/skills/read-book/` 源码与实测结果（14 项单元测试与 Chromium CDP 回归）；2026-12-27 首本整书（《A Philosophy of Software Design》23 节）端到端精读实测与技能演化记录；2026-12-28/29 34 篇网页系列实战、CI 修复与跨压缩双语断档排查；2026-12-30/31 读前轻量知识诊断复盘与书架测试去硬编码
+> Raw: [`.agents/skills/read-book/` 设计决策、用户反馈与验证记录](../../raw/software-fundamentals-reading/2026-12-20-read-book-skill-design-decisions.md); [`.agents/skills/read-book/` 选书书架分支、结构化校验与浏览器回归记录](../../raw/software-fundamentals-reading/2026-12-21-read-book-shelf-skill-and-browser-verification.md); [`read-book` 技能首本整书端到端实测与流程演化记录](../../raw/software-fundamentals-reading/2026-12-27-read-book-aposd-end-to-end-run.md); [`read-book` 技能 34 篇网页系列实战记录：CI 无头浏览器超时修复与跨压缩双语断档排查](../../raw/software-fundamentals-reading/2026-12-29-read-book-ci-cdp-timeout-and-compaction-bilingual-gap.md); [读前轻量知识诊断与阅读时间分配：会话原始摘录与设计核验](../../raw/software-fundamentals-reading/2026-12-31-lightweight-reading-priority-diagnosis.md)
+> Updated: 2026-12-31
 
 ## Overview
 
@@ -110,6 +110,35 @@
 
 1. **CI 无头 Chromium CDP 5 秒轮询超时修复**：`Skill behavior checks` Run `52219304621` 中 `35` 项测试挂了 `1` 项（无头浏览器约 `5` 秒／`50` 次轮询未等到 `shelf.html` 页面 target）。提交 `07c99394b6` 切至 `CHROME_BIN=/usr/bin/google-chrome` 并保留 stderr 后，Run `52220919075` 证实 DevTools 已监听且进程未崩溃（`returncode=None`），排除崩溃假说；随后提交 `12f2ae508b` 改为 `20` 秒单调时钟期限（进程退出即提前终止），CI Run `52221208949` 与本地 `/usr/bin/chromium` 均 `35` 项通过、`0` 跳过。遗留边界：`.github/workflows/skills.yml` 的 `paths` 未涵盖 `wiki/software-fundamentals-reading/classified-master-reading-index.md`，且 `ubuntu-latest` 未固定版本。
 2. **长会话跨压缩漏翻双语的结构断档（已排除外部上下文污染）**：第 32–34 篇推进时曾误以纯英文原稿打开 Plannotator。复盘确认为三项结构断档叠加：`render_shelf.py status <slug>` 未透传 `map.md` 第 4–12 行的 `Reader Ruler` 与中英上下对照约定；`SKILL.md` 入口路由未要求续读回读 `map.md` 头部，且阶段 1 写着「原版原文跳过」而缺少按约定先转双语的前置分支；上下文压缩摘要未保留前批翻译动作。待修方向为让 `status` 输出携带格式约定，并在 `SKILL.md` 显式区分纯原版直读与按约定先双语化。
+
+## 七、读前知识诊断：以阅读时间分配为目标（2026-12-30 至 2026-12-31）
+
+2026-12-30 至 2026-12-31 的六本专著与多篇长短文排期会话中，暴露了选书阶段与正式教学模式的根本差异，并据此在 `.agents/skills/read-book/SKILL.md` 的「选书分支（Shelf）」新增「按知识缺口安排阅读（可选）」，同时修复了书架测试对可变书目计数的硬编码依赖。
+
+### 为什么轻量诊断不同于知识掌握教学
+
+该会话最初误加载了外部仓库 `janestreet/agent_skills` 维护的 `socratic-tutor`（路径 `socratic-tutor/SKILL.md`，commit `45a7e47ad18b692e0df94df5619bc38b482f3d51`）。苏格拉底式教学以「让学习者逐步达到知识掌握水平」为目标，遇到不知道时会持续引导、遇到知道时会继续深挖验证；而选书诊断的真实目标是「分配人类有限的阅读时间」（用户原话：`purpose is to decide order and priority of contents of these books`、`purpose is for time allocations of me, the human`）。两者优化目标不同，因此保持外部教学技能原样，把轻量诊断归入本仓自维护的 `read-book` 选书分支。
+
+| 维度 | 教学模式（`socratic-tutor`） | 选书诊断（`read-book` 选书分支） |
+|---|---|---|
+| 目标 | 掌握知识 | 分配阅读时间与先后顺序 |
+| 关系 | 教师与学生 | 两位同行荐书交流 |
+| 遇到不熟悉 | 继续引导作答 | 直接成为有效的排序依据 |
+| 遇到已熟悉 | 继续检验掌握深度 | 判断继续投入时间的边际收益 |
+| 结束条件 | 达到掌握标准 | 剩余提问不再改变阅读顺序或重点 |
+
+### 四项核心设计依据
+
+1. **按预计阅读成本分流，并引入中间档轻量调研**：诊断本身有沟通成本，因此判断依据是预计投入时间，而非出版载体。短篇材料直接安排阅读；高投入专著与篇幅长、附带完整 TLA+ 规约的博客长文（如 Can Bölük 于 2026-09-02 发布的 *The Harness Playbook*）进入诊断。调研粒度补入中间档：只查官方目录、作者文章、公开样章与核心争议即可掌握知识骨架，无需等待获取完整电子书。
+2. **区分工程直觉与可表达原则，只降优先级不淘汰**：用户明确纠正「not skip, de prioritize, not skip」。在耦合平衡讨论中，读者能针对具体案例作出合理判断，但坦言事前难以给出通用原则（`i may know it when i see it, but i can not say it up front before i see it`）。因此诊断需区分「能实际操作」「能解释机制」与「能抽象成可复用原则」，即使具备直觉也不直接删除候选，只调整材料与章节的先后和投入深度。
+3. **把题目缺陷、前提否决与知识缺口分开**：两起会话失误确立了证据区分边界。在优惠券属性测试案例中，原题约定「使用优惠券后最终应付金额小于或等于未使用时」，模型却借「忽略优惠券返回原价也满足小于等于」把未声明的业务规则与措辞陷阱误判为读者缺口；在跨模型推测执行案例中，用户因破坏 Prompt Cache 与违背所选模型契约直接否决该需求，不能据此推断并发验证能力不足。后续改用「Coding Agent 取消机制」后，用户坦诚在单线程事件循环跨 `await` 边界的顺序竞争验证上缺乏经验，迅速得到清晰排序信号。由此约定：题意不清、前提被拒或未测领域保持未知，不作负面能力推断；讨论坚持朋友荐书式定性交流，不做文字陷阱、猜谜或定量算术题。
+4. **复用 `reading/goal.md` 并设定明确停止条件**：`reading/goal.md` 已写明的缺口直接作为排序依据，不重复追问。每次准备提出新问题前先判断是否会实质改变阅读顺序或重点；一旦用户明确表示不熟悉某领域或结论已足够排序，立即收口交付排序与理由。
+
+### 书架测试去硬编码与 Skills CI 路径收口（2026-12-31）
+
+2026-12-30 增补个人书目 `W17` 后，`classified-master-reading-index.md` 升至 `241` 条主记录（中层 `58`、纸书 `192`、2015–2022 为 `82`），暴露 `.agents/skills/read-book/tests/test_render_shelf.py` 中有三处测试对真实索引写死了旧常量（总条数与分类分布 `240` / `57` / `191` / `81` / `14`，以及 CLI 与浏览器过滤计数 `76` / `75` / `199` / `16` / `35`）。
+
+由于真实书单会持续增补，写死快照数字只会制造维护噪音。已将三处测试改为校验解析不变式（主题声明条数与实际行数之和相等、ID 唯一、枚举与标签非空）以及对比当次 `parse_index(REAL_INDEX_PATH)` 动态算出的期望集合，移除全部可变书目计数常量；同时在 `.github/workflows/skills.yml` 的 `push.paths` 与 `pull_request.paths` 补入 `wiki/software-fundamentals-reading/classified-master-reading-index.md`，收口第六节记录的 CI 触发路径遗留边界（`ubuntu-latest` 未固定版本一项仍留待后续）。
 
 ## See Also
 

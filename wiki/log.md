@@ -5440,3 +5440,14 @@
 - Disposition: New
 - Raw: raw/harness-engineering/2026-12-30-harness-patterns-book-and-pagination-experiment.md
 - Created: wiki/harness-engineering/harness-patterns-book-and-pagination-trap.md
+
+## [2026-12-31] ingest | read-book 技能的设计依据与验证边界（读前轻量知识诊断与书架测试去硬编码）
+- Disposition: Update
+- Raw: raw/software-fundamentals-reading/2026-12-31-lightweight-reading-priority-diagnosis.md
+- Updated: wiki/software-fundamentals-reading/read-book-skill-design-rationale.md
+
+## [2026-12-31] ingest | 架构约束的表达、执行与裁决：LLM、确定性程序与人的分工
+- Disposition: New; Update
+- Raw: raw/software-architecture/2026-12-31-architecture-constraints-execution-boundaries.md
+- Created: wiki/software-architecture/architecture-constraints-and-execution-boundaries.md
+- Updated: wiki/software-fundamentals-reading/evidence-contradictions-and-limits.md; wiki/software-fundamentals-reading/ai-era-fundamentals-book-list.md
