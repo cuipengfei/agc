@@ -5391,3 +5391,15 @@
 - Raw: raw/oh-my-openagent-omo/2026-12-30-senpi-look-at-routing-and-vision-smoke.md
 - Created: wiki/ai-coding-agents/senpi-look-at-routing-and-diagnostics.md
 - Updated: OMO 5.0：独立版（omo-ai）与插件版（oh-my-openagent）
+
+## [2026-12-30] ingest | 软件工程基本功选材全量分类索引（个人增补 W17：Software Architecture Metrics）
+- Disposition: Update
+- Raw: raw/software-fundamentals-reading/2026-12-30-software-architecture-metrics-and-aac-isbn-bibliography.md
+- Updated: wiki/software-fundamentals-reading/classified-master-reading-index.md; wiki/software-fundamentals-reading/reading-list-classification-scheme.md
+- 要点：核验 O'Reilly《Software Architecture Metrics: Case Studies to Improve the Quality of Your Architecture》（2022-05-18，10 位作者，中译《软件架构指标：度量软件系统的性能和架构质量》机械工业出版社 2024-12-01）一手书目元数据，编入目录 4 编号 `W17`（全量主索引 240 → 241 条主记录，覆盖 239 项），同步更新分类方案计数与索引并重渲染 `local/reading/shelf.html`；同时在 raw 留档 `#22` *Architecture as Code* 的 `9798341640368`（O'Reilly 在线预览）与 `9798341640382`（平装纸书）载体差异。
+
+## [2026-12-30] ingest | 补录 #22 Architecture as Code 完整副标题与 ISBN 载体差异对照
+- Disposition: Update
+- Raw: raw/software-fundamentals-reading/2026-12-30-software-architecture-metrics-and-aac-isbn-bibliography.md
+- Updated: wiki/software-fundamentals-reading/cn-native-and-thoughtworks-book-catalog.md; wiki/software-fundamentals-reading/classified-master-reading-index.md
+- 要点：在 `cn-native-and-thoughtworks-book-catalog.md` 第五节补齐 `#22` 副标题及 `979-8-3416-4036-8`（O'Reilly 在线 Early Release）与 `979-8-3416-4038-2`（平装纸书预售）、Amazon ASIN `B0GTYK6FRT` 载体对照；同步补全 `classified-master-reading-index.md` 中 `#22` 完整副标题并重渲染 `local/reading/shelf.html`。

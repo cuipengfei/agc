@@ -1,8 +1,8 @@
 # 中文原创技术书与 Thoughtworks 相关书目全量清单（新增 55 项，含作者、出版社、出版日期）
 
-> Sources: 本会话 3 组只读核验报告（中文原创书初查、年份冲突与新版核查、Thoughtworks 中国作者与雷达点名书目出版社核查）；各出版社、图书馆、书目站与作者页（核验日期 2026-12-21）
-> Raw: [中文原创技术书与 Thoughtworks 中国社区作者书目核验记录](../../raw/software-fundamentals-reading/2026-12-21-cn-native-tech-books-bibliography.md); [Thoughtworks 中国《读书雷达》各期结构、点名书目与 Thoughtworks 全球书籍核验记录](../../raw/software-fundamentals-reading/2026-12-21-thoughtworks-reading-radar-and-global-books.md); [读书选材分类方案、非书学习载体与 Thoughtworks 社区 AI 时代观点核验记录](../../raw/software-fundamentals-reading/2026-12-21-reading-taxonomy-design-and-ai-era-commentary.md)
-> Updated: 2026-12-21
+> Sources: 本会话 3 组只读核验报告（中文原创书初查、年份冲突与新版核查、Thoughtworks 中国作者与雷达点名书目出版社核查）；各出版社、图书馆、书目站与作者页（核验日期 2026-12-21）；2026-12-30 `#22` 载体与 ISBN 核验补充（O'Reilly、Neal Ford、Jonathan Johnson 及 Ingram/Waterstones/Donner）
+> Raw: [中文原创技术书与 Thoughtworks 中国社区作者书目核验记录](../../raw/software-fundamentals-reading/2026-12-21-cn-native-tech-books-bibliography.md); [Thoughtworks 中国《读书雷达》各期结构、点名书目与 Thoughtworks 全球书籍核验记录](../../raw/software-fundamentals-reading/2026-12-21-thoughtworks-reading-radar-and-global-books.md); [读书选材分类方案、非书学习载体与 Thoughtworks 社区 AI 时代观点核验记录](../../raw/software-fundamentals-reading/2026-12-21-reading-taxonomy-design-and-ai-era-commentary.md); [Software Architecture Metrics（W17）书目核验与 Architecture as Code ISBN 载体对照](../../raw/software-fundamentals-reading/2026-12-30-software-architecture-metrics-and-aac-isbn-bibliography.md)
+> Updated: 2026-12-30
 
 ## Overview
 
@@ -168,10 +168,12 @@ Martin Fowler 的 Signature Series 选书标准是面向实践技术领导者、
 | *xUnit Test Patterns* | 同上 #54 | 出版社日期 2007-05-21 |
 | *Patterns of Distributed Systems* | 同上 #43 | 出版社日期 2023-11-14，本库原有 2023-09-25，版权年 2024；两个日期来自不同书目来源，原因未查证 |
 | *Head First Software Architecture* | 同上 B4 | 出版社日期 2024-03，本库原有 2024-03-28 |
-| *Architecture as Code* | 同上 #22 | Early Release，计划 2027-03；见下方状态说明 |
+| *Architecture as Code: Specifying Architecture for Humans and Agents* | 同上 #22 | Early Release，计划 2027-03（550 页）；O'Reilly 在线版 ISBN `979-8-3416-4036-8`，平装纸书预售 ISBN `979-8-3416-4038-2`；见下方状态说明 |
 
 > **Status: Outdated** (2026-12-21)
 > 书单 #22 原写"2026（成书日待核）"。出版社与作者页当前明确为 Early Release、正式出版计划 2027-03；旧目录曾标 2026，不能因此算作 2026 正式出版。计划日期可能变化，不能当作正式出版日。
+
+**2026-12-30 载体分号补充（`#22`）**：同一本书按发行载体分配独立 ISBN——`979-8-3416-4036-8`（`9798341640368`）为 O'Reilly Online Learning 在线预览版专用，目前已上线第 1–16 章未定稿草稿，页面元数据预计 `March 2027`（`2027-03-25`）；`979-8-3416-4038-2`（`9798341640382`）为平装纸书（Paperback）零售预售编号，同样标为 550 页、目前无现货，各书店同步的预计发售日略有差异（Donner/Ryefield `2027-02-28`、Ingram Academic `2027-04-06`、澳洲 Readings `2027-05-04`），部分书店旧目录尚未补齐第三位作者 Jonathan Johnson（Amazon 与 Target 已同步齐 3 人）；Neal Ford 个人书目页另附 Amazon 链接（ASIN `B0GTYK6FRT`）。
 
 ## 六、核验边界
 
