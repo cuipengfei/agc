@@ -5392,6 +5392,16 @@
 - Created: wiki/ai-coding-agents/senpi-look-at-routing-and-diagnostics.md
 - Updated: OMO 5.0：独立版（omo-ai）与插件版（oh-my-openagent）
 
+## [2026-12-30] ingest | Gemini 4 测试环境事件：代码、权重与公开泄露的证据边界
+- Disposition: New
+- Raw: raw/agent-tooling/2026-12-29-google-gemini-testing-environment-disclosure.md
+- Created: wiki/agent-tooling/gemini-4-disclosure-code-vs-weights.md
+
+## [2026-12-30] ingest | 安洵信息相关案件：境外起诉、引渡与制裁
+- Disposition: New
+- Raw: raw/agent-tooling/2025-03-05-doj-isoon-related-charges.md; raw/agent-tooling/us-extradition-and-sanctions-source-excerpts.md
+- Created: wiki/agent-tooling/isoon-charges-extradition-and-sanctions.md
+
 ## [2026-12-30] ingest | 软件工程基本功选材全量分类索引（个人增补 W17：Software Architecture Metrics）
 - Disposition: Update
 - Raw: raw/software-fundamentals-reading/2026-12-30-software-architecture-metrics-and-aac-isbn-bibliography.md
