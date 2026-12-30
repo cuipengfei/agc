@@ -5451,3 +5451,9 @@
 - Raw: raw/software-architecture/2026-12-31-architecture-constraints-execution-boundaries.md
 - Created: wiki/software-architecture/architecture-constraints-and-execution-boundaries.md
 - Updated: wiki/software-fundamentals-reading/evidence-contradictions-and-limits.md; wiki/software-fundamentals-reading/ai-era-fundamentals-book-list.md
+
+## [2026-12-31] ingest | 四层 Harness 防线：2026 年一线工程实践与行业数据
+- Disposition: New; Update
+- Raw: raw/harness-engineering/2026-12-30-inspire-ai-coding-trustworthy-delivery-defense-lines.md
+- Created: wiki/harness-engineering/four-layer-harness-defense-2026-industry-survey.md
+- Updated: wiki/software-factory/verification-engineering-levels-of-done.md; wiki/agent-tooling/alibaba-open-code-review.md; wiki/harness-engineering/long-running-agent-review-strategies.md; wiki/software-factory/claude-code-team-verification.md

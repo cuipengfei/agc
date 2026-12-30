@@ -1,8 +1,8 @@
 # 长时间自主编码后的审查策略
 
-> Sources: Faros AI, 2026; Anthropic, 2025-11-26/2026-03-24; Cursor, 2026-02-05; Addy Osmani, 2026; Simon Willison, 2025-10-05/2025-12-18; Jesse Vincent, 2025-10-05; Birgitta Böckeler, 2026-04-02; 微软研究院等, 2026-11-23; Lauren Tan 访谈与本机 pstack, 2026-12-12; Gergely Orosz (How Codex is built, 2026-02-17; What is happening with code reviews?, 2026-09-08)
-> Raw: [长时间自主编码后如何审查：一手来源摘录](../../raw/harness-engineering/2026-12-11-long-running-agent-review-primary-sources.md); [大 AI Diff 审查工具、导览界面与可视化实测摘录](../../raw/harness-engineering/2026-12-11-guided-review-tools-and-diff-ux.md); [轨迹审计、证据包、奖励作弊与理解债：论文与实证摘录](../../raw/harness-engineering/2026-12-11-trajectory-evidence-and-comprehension-debt.md); [Lauren Tan、Matt Pocock 与 Nightshift：长跑和过夜审查工作流摘录](../../raw/ai-coding-agents/2026-12-12-poteto-matt-nightshift-review-workflows.md); [2026-12-23-pragmatic-engineer-2026-roundup-and-11-picks](../../raw/software-factory/2026-12-23-pragmatic-engineer-2026-roundup-and-11-picks.md); [WSL 浏览器代码审阅与文件查看工具选型（2026-12-24）](../../raw/agent-tooling/2026-12-24-wsl-browser-code-review-and-file-viewers.md)
-> Updated: 2026-12-24
+> Sources: Faros AI, 2026; Anthropic, 2025-11-26/2026-03-24; Cursor, 2026-02-05; Addy Osmani, 2026; Simon Willison, 2025-10-05/2025-12-18; Jesse Vincent, 2025-10-05; Birgitta Böckeler, 2026-04-02; 微软研究院等, 2026-11-23; Lauren Tan 访谈与本机 pstack, 2026-12-12; Gergely Orosz (How Codex is built, 2026-02-17; What is happening with code reviews?, 2026-09-08); 韩荣（英湃科技 Inspire）, 2026-12-30
+> Raw: [长时间自主编码后如何审查：一手来源摘录](../../raw/harness-engineering/2026-12-11-long-running-agent-review-primary-sources.md); [大 AI Diff 审查工具、导览界面与可视化实测摘录](../../raw/harness-engineering/2026-12-11-guided-review-tools-and-diff-ux.md); [轨迹审计、证据包、奖励作弊与理解债：论文与实证摘录](../../raw/harness-engineering/2026-12-11-trajectory-evidence-and-comprehension-debt.md); [Lauren Tan、Matt Pocock 与 Nightshift：长跑和过夜审查工作流摘录](../../raw/ai-coding-agents/2026-12-12-poteto-matt-nightshift-review-workflows.md); [2026-12-23-pragmatic-engineer-2026-roundup-and-11-picks](../../raw/software-factory/2026-12-23-pragmatic-engineer-2026-roundup-and-11-picks.md); [WSL 浏览器代码审阅与文件查看工具选型（2026-12-24）](../../raw/agent-tooling/2026-12-24-wsl-browser-code-review-and-file-viewers.md); [AI Coding 时代的可信交付防线](../../raw/harness-engineering/2026-12-30-inspire-ai-coding-trustworthy-delivery-defense-lines.md)
+> Updated: 2026-12-31
 
 ## Overview
 
@@ -10,7 +10,7 @@ Coding agent 连续自主运行十小时后，代码产量增长让审查队列�
 
 ## 瓶颈落在人的判断上
 
-Faros AI 的 2026 年遥测覆盖 22,000 名开发者、4,000 个团队：AI 编码让代码产量涨超 3 倍后，审查队列随之拉长，深采纳阶段有超过 76% 的 PR 未经任何人工审查直接合并。该报告是厂商遥测，销售工程度量平台。
+Faros AI 的 2026 年遥测覆盖 22,000 名开发者、4,000 个团队：AI 编码让代码产量涨超 3 倍后，审查队列随之拉长，深采纳阶段有超过 76% 的 PR 未经任何人工审查直接合并。英湃科技（Inspire）2026-12-30 综述引用同一份报告的另一组增幅切面——高 AI 采纳阶段任务吞吐 `+33.7%`、首次评审前中位等待 `+156.6%`、评审阶段中位时长 `+441.5%`、未审直接合入比例 `+31.3%`、生产事故数/合入 PR 数比值 `+242.7%`，与前述 `76%` 未审合并比例互补。该报告是厂商遥测，销售工程度量平台。
 
 *Breaking the Alphabet* 调查 1,355 名开发者，只有 10.2% 觉得按文件字母顺序看 diff 最合适，66% 希望按依赖分组和自定义顺序阅读。按文件字母顺序平铺几十个文件，对长跑产出不构成可用入口。
 
@@ -92,3 +92,4 @@ Matt Pocock 走「先人盯一轮 → 再放手挂机」：开工前 `/grill-me`
 - [专家级 AI 协作、介入规律与问题专用 Harness](expert-ai-collaboration-and-intervention-patterns.md)
 - [Plannotator OMP 长审查实战手册](../herdr-plannotator/plannotator-long-review-playbook.md)
 - [WSL 浏览器代码审阅与文件查看工具选型（2026-12-24）](../agent-tooling/wsl-browser-code-review-viewers.md)
+- [四层 Harness 防线：2026 年一线工程实践与行业数据](four-layer-harness-defense-2026-industry-survey.md) — Faros AI 2026 报告另一组增幅切面及九个一线 Harness 防线案例

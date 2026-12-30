@@ -1,8 +1,8 @@
 # Verification Engineering：六级完成度与 maker/checker 工作流
 
-> Sources: distort (@distortgeekin), 2026-11-12; Matt Van Horn, Unknown; The New Stack, Unknown; tenten, Unknown; Lauren Tan × Matt Pocock 访谈, 2026-10-10; poteto.fyi 演讲纪要（2026-11-14）与 AI Heartland（2026-11-18）
-> Raw: [Verification Engineering 全文](../../raw/software-factory/2026-11-12-verification-engineering-distort.md); [Lauren Tan 每月 PR 数量核对摘录](../../raw/software-factory/2026-11-15-lauren-tan-monthly-pr-counts.md); [长时间自主编码后如何审查：一手来源摘录](../../raw/harness-engineering/2026-12-11-long-running-agent-review-primary-sources.md); [轨迹审计、证据包、奖励作弊与理解债：论文与实证摘录](../../raw/harness-engineering/2026-12-11-trajectory-evidence-and-comprehension-debt.md); [大 AI Diff 审查工具、导览界面与可视化实测摘录](../../raw/harness-engineering/2026-12-11-guided-review-tools-and-diff-ux.md); [Poteto Pyramid 早期版本与第三方同名仓库核查](../../raw/software-factory/2026-11-14-poteto-pyramid-v1-and-all-code-is-slop.md)
-> Updated: 2026-12-20
+> Sources: distort (@distortgeekin), 2026-11-12; Matt Van Horn, Unknown; The New Stack, Unknown; tenten, Unknown; Lauren Tan × Matt Pocock 访谈, 2026-10-10; poteto.fyi 演讲纪要（2026-11-14）与 AI Heartland（2026-11-18）; 韩荣（英湃科技 Inspire）, 2026-12-30
+> Raw: [Verification Engineering 全文](../../raw/software-factory/2026-11-12-verification-engineering-distort.md); [Lauren Tan 每月 PR 数量核对摘录](../../raw/software-factory/2026-11-15-lauren-tan-monthly-pr-counts.md); [长时间自主编码后如何审查：一手来源摘录](../../raw/harness-engineering/2026-12-11-long-running-agent-review-primary-sources.md); [轨迹审计、证据包、奖励作弊与理解债：论文与实证摘录](../../raw/harness-engineering/2026-12-11-trajectory-evidence-and-comprehension-debt.md); [大 AI Diff 审查工具、导览界面与可视化实测摘录](../../raw/harness-engineering/2026-12-11-guided-review-tools-and-diff-ux.md); [Poteto Pyramid 早期版本与第三方同名仓库核查](../../raw/software-factory/2026-11-14-poteto-pyramid-v1-and-all-code-is-slop.md); [AI Coding 时代的可信交付防线](../../raw/harness-engineering/2026-12-30-inspire-ai-coding-trustworthy-delivery-defense-lines.md)
+> Updated: 2026-12-31
 
 ## Overview
 
@@ -107,6 +107,8 @@ distort 的《Verification Engineering》把 agent 产出的验收组织成一�
 
 **2026-12-20 补注**：在 2026-11-14 整理的演讲《All Code Is Slop (Except Mine)》中，出现了另一组时间更晚的数字：本人上月 `3,000` 个 PR、团队上月 `11,000` 个 PR、`relative revert rate` 约 `0.5%`（`ai-heartland.com/agent/code-is-slop/` 注明该比例仅统计 revert，不含后续 PR 修复的 bug）。上述数字来自社区整理页，无外部原始统计后台，且个人/团队统计口径与 7–10 月记录不同，原有 `Status: Disputed` 判定维持不变；演讲与倒金字塔背景见 [Poteto Pyramid（v1→v2）与软件工厂高信任循环](poteto-pyramid-and-software-factory-loop.md)。
 
+**2026-12-30 来源补注**：英湃科技（Inspire）2026-12-30 文章《AI Coding 时代的可信交付防线》复述了同一组数字——Lauren Tan 在 AI Engineer Code Summit 2026 自报演讲前一个月个人向生产交付约 `3,000` 个 PR、团队交付约 `11,000` 个 PR、团队回滚率约 `0.5%`，归因于约 6 个月持续投入开发环境、框架约束与验证工具；这与前两个社区整理页（poteto.fyi 与 `ai-heartland.com`）构成对 3,000/11,000/0.5% 口径的第三个独立公开来源（仍属演讲方自报，非外部审计，原有针对 809→10,926 的 `Status: Disputed` 维持不变）。该文同时补充了 Grok Bot 桌面端框架 Dune 的具体架构边界手段：将 `electron-main` 与 `electron-renderer` 拆成两个顶层目录，用依赖图分析与 Lint 规则禁止双向互导（连类型定义也不许直接引用），并将 `useEffect` 限制在框架少数内部 API 中，为业务层提供安全替代入口；详见 [四层 Harness 防线：2026 年一线工程实践与行业数据](../harness-engineering/four-layer-harness-defense-2026-industry-survey.md)。
+
 文章开篇还引 Boris Cherny 的话：「给模型一个验证自己工作的方式，结果质量提升 2-3 倍」。这一说法以文章引用为准，本次未找到其测试条件。
 
 ## 与 Factory Gate 参照标准的关系
@@ -143,3 +145,4 @@ distort 的《Verification Engineering》把 agent 产出的验收组织成一�
 - [Mutation testing、test oracle 与 invariant](../software-testing/mutation-testing-oracles-and-invariants.md) — oracle 概念谱系，本体系「从源头重新计算」的机械 oracle 归属
 - [Claude Code 团队验证体系与 39 项可靠性核对表边界](claude-code-team-verification.md)
 - [Poteto Pyramid（v1→v2）与软件工厂高信任循环](poteto-pyramid-and-software-factory-loop.md) — 倒金字塔五层结构、成本论证与 11 月演讲 PR 口径对照
+- [四层 Harness 防线：2026 年一线工程实践与行业数据](../harness-engineering/four-layer-harness-defense-2026-industry-survey.md) — Lauren Tan 3,000/11,000/0.5% 第三独立公开来源及 Dune 架构边界细节

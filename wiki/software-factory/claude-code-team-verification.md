@@ -49,3 +49,4 @@ Anthropic 的 Claude Code 团队由 Claude 编写并审查约 90% 的代码。�
 - [Verification Engineering：六级完成度与 maker/checker 工作流](verification-engineering-levels-of-done.md)
 - [Factory Gate 参照标准](factory-gate-reference.md)
 - [PBT、差异测试与 Golden Fixture 工程实践](../software-testing/pbt-differential-testing-and-golden-fixtures.md)
+- [四层 Harness 防线：2026 年一线工程实践与行业数据](../harness-engineering/four-layer-harness-defense-2026-industry-survey.md) — 面向外部用户的 GitHub PR 套件 Claude Ship 对照（与本文内部研发体系属不同产品）
