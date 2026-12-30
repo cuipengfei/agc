@@ -2,7 +2,7 @@
 
 > Sources: Lauren Tan × Matt Palmer YouTube 直播（2026-12-10，经 Wayne Chiu 双 Whisper 模型交叉转录与截帧、PJFP、AI Heartland 整理）；poteto.fyi 非官方社区快照（2026-10-16 原帖与 2026-11-14 演讲纪要，快照 2026-12-06）；AI Heartland 演讲与门禁评述（2026-11-18、2026-12-14）；GitHub 第三方同名仓库检索（2026-12-20）
 > Raw: [Poteto Pyramid v2 与软件工厂直播摘录](../../raw/software-factory/2026-12-10-poteto-pyramid-v2-software-factory-stream.md); [Poteto Pyramid 早期版本与第三方同名仓库核查](../../raw/software-factory/2026-11-14-poteto-pyramid-v1-and-all-code-is-slop.md)
-> Updated: 2026-12-20
+> Updated: 2026-12-30
 
 ## Overview
 
@@ -77,3 +77,4 @@ Lauren 在直播中表示自己反对的是 `"software factory"` 这个模糊营
 - [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](software-factory-slop-and-verification-limits.md) — Dex Horthy、Armin & Mario 与 Steve Yegge 的验证边界与失控教训
 - [中文社区转述的 poteto 提示词与 pstack 技能映射](../ai-coding-agents/poteto-prompt-plays-and-pstack-mapping.md) — 社区提示词与 `pstack` 具体技能对照
 - [PBT、差异测试与 Golden Fixture 工程实践](../software-testing/pbt-differential-testing-and-golden-fixtures.md) — 属性测试通用框架与实践边界
+- [Poteto 三个 Elemental Skills：上游发布核查与本机缺口对照](../ai-coding-agents/poteto-three-elemental-skills-status-and-local-gap.md) — 2026-12-28/29 三个新基础 skill 的上游核验与本机缺口
