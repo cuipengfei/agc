@@ -26,7 +26,7 @@
   },
   "animations": true,
   "tabs": {
-    "mode": "on",
+    "mode": "auto",
     "layout": "horizontal",
     "indicators": "status",
     "scope": "cwd"

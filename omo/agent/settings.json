@@ -2,6 +2,10 @@
   "defaultProvider": "copilot-api",
   "defaultModel": "gpt-6.1-sol",
   "defaultThinkingLevel": "high",
+  "lookAt": {
+    "enabled": true,
+    "models": ["gemini-web-local/gemini-4-neon"]
+  },
   "enabledModels": [
     "copilot-api/*",
     "copilot-api-chat/*",
