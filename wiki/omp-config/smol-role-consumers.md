@@ -1,8 +1,8 @@
 # OMP @smol 角色：直接使用、后级回退与本机模型
 
-> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与配置, 2026-11-23; 本机 OMP 19.8.14 源码、cfg:// 与 vibe_spawn 冒烟取证, 2026-12-27; 本会话 Magic Edit 7 档候选（含 Terra 与 Luna）两阶段对照实测, 2026-12-27; 本机 OMP 19.8.15 源码直读与本仓 omp/agent/config.yml 核对, 2026-12-28
-> Raw: [OMP @smol 角色消费方与本机 gpt-6.1-terra 配置](../../raw/omp-config/2026-11-23-smol-role-consumers-and-terra-config.md); [OMP 技能简介压缩、缓存与 Optimizing skills 进度显示取证](../../raw/omp-config/2026-11-24-skill-description-optimization.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md); [OMP Magic Edit 7 档候选模型两阶段基准对照与本地网关冒烟实测](../../raw/omp-tools/2026-12-27-magic-edit-7-variant-benchmark-and-gateway-smoke.md); [OMP Magic Edit 增补四档实测（SenseNova / aws-quick-local）、回退链源码审计与上游 #23630 反馈](../../raw/omp-tools/2026-12-28-magic-edit-sensenova-aws-quick-and-fallback-audit.md)
-> Updated: 2026-12-28
+> Sources: 本机 `@oh-my-pi/pi-coding-agent` 19.1.1 源码与配置, 2026-11-23; 本机 OMP 19.8.14 源码、cfg:// 与 vibe_spawn 冒烟取证, 2026-12-27; 本会话 Magic Edit 7 档候选（含 Terra 与 Luna）两阶段对照实测, 2026-12-27; 本机 OMP 19.8.15 源码直读与本仓 omp/agent/config.yml 核对, 2026-12-28; 本机 OMP 19.9.0 源码直读与本仓 omp/agent/config.yml、models.yml 核对, 2026-12-30
+> Raw: [OMP @smol 角色消费方与本机 gpt-6.1-terra 配置](../../raw/omp-config/2026-11-23-smol-role-consumers-and-terra-config.md); [OMP 技能简介压缩、缓存与 Optimizing skills 进度显示取证](../../raw/omp-config/2026-11-24-skill-description-optimization.md); [Vibe fast/good 解耦、sonic 覆盖边界与 good prewalk 继承（OMP 19.8.14）](../../raw/omp-modes/2026-12-27-vibe-fast-sonic-override-and-good-prewalk.md); [OMP Magic Edit 7 档候选模型两阶段基准对照与本地网关冒烟实测](../../raw/omp-tools/2026-12-27-magic-edit-7-variant-benchmark-and-gateway-smoke.md); [OMP Magic Edit 增补四档实测（SenseNova / aws-quick-local）、回退链源码审计与上游 #23630 反馈](../../raw/omp-tools/2026-12-28-magic-edit-sensenova-aws-quick-and-fallback-audit.md); [OMP 19.8.16 → 19.9.0 配置增量与 Yield to Ask / Media 机制源码摘录](../../raw/omp-config/2026-12-30-omp-19-9-0-config-delta-and-yield-to-ask-audit.md)
+> Updated: 2026-12-30
 
 ## Overview
 
@@ -31,6 +31,7 @@
 | 模型档位循环 | 默认顺序为 `smol`、`default`、`slow` |
 | eval `completion()` | `model="smol"` tier |
 | CLI / 环境变量 | `--smol` 或 `PI_SMOL_MODEL` 临时覆盖角色 |
+| Yield to Ask 表单抽取 | `judge` 判中后，用 `@smol` 把问题抽成结构化 `ask` 表单（`session/yield-to-ask.ts:459-560`） |
 
 ## 专用角色优先，smol 位于后级
 
@@ -44,6 +45,10 @@
 | 记忆提取 | memory 先 tiny，再 smol | `memory: sensenova/glm-5.3:max` |
 | 后台 widget | widget 未配置时按 smol 解析，再看 fallback | `widget: sensenova/glm-5.3:max` |
 | judge | 部分候选链可含 `@tiny`、`@smol`、`@default` | `judge: c8787/gpt-6-luna-decisions` |
+
+> **Status: Outdated** (2026-12-30)
+>
+> 表中 `judge` 一行是旧快照。本机配置首选现为 `copilot-api/microsoft-decision-1-1`。文本判断链剔除第一个原生判断候选之后的非原生项；配置中仍列出的 `@smol` 在这些条件下不参与分类。Yield to Ask 判中后另走 `@smol` 抽表单，与 `judge` 回退是两个步骤。
 
 ## thinkingLevel 的来源
 
@@ -76,3 +81,4 @@ Magic Edit 在未设置 `edit.magic.model` 时通过 `resolveRoleSelection(["smo
 - [OMP Prewalk：规划后切换模型](../omp-prewalk/prewalk.md)
 - [OMP 工作模式与 Magic Keywords](../omp-modes/modes-and-magic-keywords.md)
 - [OMP retry 预算与 fallback 链语义](retry-budget-and-fallback-chain-semantics.md)
+- [OMP 19.8.16 → 19.9.0 配置与交互面变化及 Yield to Ask 门控机制](release-config-changes-19-9-0.md)

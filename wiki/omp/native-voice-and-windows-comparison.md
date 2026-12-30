@@ -1,8 +1,8 @@
 # OMP 原生语音架构、模型评测与 Windows Voice Access 对照
 
-> Sources: `can1357/oh-my-pi@0bc4fde7` 源码与官方文档, 2026-12-14; 本机 `omp/19.6.1` CLI 与 `dist/cli.js` 核查, 2026-12-14; Open ASR Leaderboard / Cekura / Coval / Artificial Analysis / Gradium 模型卡与第三方评测, 2026-11 至 2026-12; Microsoft Support & Windows Insider 官方文档, 2025-03 至 2026-08; 本机 dist/cli.js 语音输出设置、Vocalizer 生命周期与 openai-speech 客户端核查, 2026-12-14; 本机源码 interactive-mode.ts stt.enabled 停用边界核查, 2026-12-15; 本机 omp/19.8.4 语音输出实用性核查, 2026-12-19
-> Raw: [omp-voice-architecture-and-benchmarks](../../raw/omp/2026-12-14-omp-voice-architecture-and-benchmarks.md); [fluid-speech-pro-github-install-and-docker-audio](../../raw/omp/2026-12-14-fluid-speech-pro-github-install-and-docker-audio.md); [omp-voice-output-local-chinese-tts](../../raw/omp/2026-12-14-omp-voice-output-local-chinese-tts.md); [OMP cfg:// 写入保存实测与 stt.enabled 停用源码摘录](../../raw/omp-config/2026-12-15-cfg-save-runtime-and-stt-disable.md); [omp-speech-output-practicality-check](../../raw/omp/2026-12-19-omp-speech-output-practicality-check.md)
-> Updated: 2026-12-19
+> Sources: `can1357/oh-my-pi@0bc4fde7` 源码与官方文档, 2026-12-14; 本机 `omp/19.6.1` CLI 与 `dist/cli.js` 核查, 2026-12-14; Open ASR Leaderboard / Cekura / Coval / Artificial Analysis / Gradium 模型卡与第三方评测, 2026-11 至 2026-12; Microsoft Support & Windows Insider 官方文档, 2025-03 至 2026-08; 本机 dist/cli.js 语音输出设置、Vocalizer 生命周期与 openai-speech 客户端核查, 2026-12-14; 本机源码 interactive-mode.ts stt.enabled 停用边界核查, 2026-12-15; 本机 omp/19.8.4 语音输出实用性核查, 2026-12-19; OMP 19.9.0 发布说明及本机源码核对, 2026-12-30
+> Raw: [omp-voice-architecture-and-benchmarks](../../raw/omp/2026-12-14-omp-voice-architecture-and-benchmarks.md); [fluid-speech-pro-github-install-and-docker-audio](../../raw/omp/2026-12-14-fluid-speech-pro-github-install-and-docker-audio.md); [omp-voice-output-local-chinese-tts](../../raw/omp/2026-12-14-omp-voice-output-local-chinese-tts.md); [OMP cfg:// 写入保存实测与 stt.enabled 停用源码摘录](../../raw/omp-config/2026-12-15-cfg-save-runtime-and-stt-disable.md); [omp-speech-output-practicality-check](../../raw/omp/2026-12-19-omp-speech-output-practicality-check.md); [OMP 19.9.0 发布说明](../../raw/omp/2026-12-30-omp-release-19-9-0.md); [OMP 19.9.0 配置对比与源码摘录](../../raw/omp-config/2026-12-30-omp-19-9-0-config-delta-and-yield-to-ask-audit.md)
+> Updated: 2026-12-30
 
 ## 概述
 
@@ -31,6 +31,10 @@
 | **功能开关** | `speech.enabled`（默认 `false`） | 无需开关 | `speechgen.enabled`（默认 `false`） |
 | **云端支持** | 默认仅本地；须开 `speech.cloud: true` 且显式排入支持 WAV 的云端模型（`tts/vocalizer.ts:101-113`） | 仅本地（调用 `resolveLocalSpeechModelId`，`commands/say.ts`） | 按 `modelRoles.speech` 链执行；请求 `.mp3` 时非显式链路自动将云端提到本地之前（本地无 MP3 编码器） |
 | **声线与语速键** | `speech.voice` / `speech.speed`（0.8–1.3，仅本地） | `tts.localVoice` / `tts.localSpeed`（可用 flag 覆盖） | 本地读 `tts.localVoice` / `tts.localSpeed`；云端可按次传 `voice_id` / `language` |
+
+> **Status: Outdated** (2026-12-30)
+>
+> 表中旧版 `tts` 工具及 `speechgen.enabled` 适用于当时的实现。OMP 19.9.0 移除了这两个入口。现在由 `eval` 的 `media.speech.speak` 生成音频文件，受整个 `media.enabled` 开关控制（默认 `true`）。自动朗读仍由 `speech.enabled` 单独控制，`omp say` 仍是手动命令。详见 [OMP 19.9.0 版本综述](release-19-9-0.md)。
 
 注：内嵌 shell 环境另有 `say` 内置命令（`packages/coding-agent/src/tts/shell-speech.ts`），供 agent 执行 shell 脚本时复用 `speech` 角色链并可回退系统语音合成器，与外部终端敲击的 `omp say` 是独立路径。
 

@@ -576,10 +576,10 @@
       ]
     },
     "paste.autoFileThreshold": {
-      "version": "19.8.6",
+      "version": "19.9.0",
       "paths": [
-        "modes/settings.ts:1734-1750",
-        "modes/controllers/input-controller.ts:3926-3929"
+        "modes/settings.ts:1751-1759",
+        "modes/controllers/input-controller.ts:4063-4067,4092-4098,4117-4119"
       ]
     },
     "providers.deltaTunnel": {
@@ -792,6 +792,60 @@
         "modes/settings.ts:756-767",
         "modes/interactive-mode.ts:2628,4045",
         "utils/title-generator.ts:1113-1128"
+      ]
+    },
+    "dev.perfPush.endpoint": {
+      "version": "19.9.0",
+      "paths": [
+        "perf/settings.ts:23-35",
+        "perf/digest.ts:29-30,56-64,70-95",
+        "perf/sampler.ts:170-173,190",
+        "daemon/modules/perf.ts:72-73"
+      ]
+    },
+    "dev.perfPush.token": {
+      "version": "19.9.0",
+      "paths": [
+        "perf/settings.ts:38-50",
+        "perf/digest.ts:56-64,70-95",
+        "perf/sampler.ts:170-173,190",
+        "daemon/modules/perf.ts:72-73"
+      ]
+    },
+    "features.yieldToAsk": {
+      "version": "19.9.0",
+      "paths": [
+        "session/settings.ts:1294-1310",
+        "judgment/index.ts:269-275,465-468,479-502",
+        "session/agent-session.ts:3256-3266,7079-7094",
+        "session/turn-recovery.ts:1846-1870,1889-1918,1956-1991",
+        "session/yield-to-ask.ts:38-42"
+      ]
+    },
+    "media.enabled": {
+      "version": "19.9.0",
+      "paths": [
+        "tools/settings.ts:954-964",
+        "sdk.ts:3351-3357,6601-6610",
+        "eval/mentionable-preludes.ts:48-58,76-85",
+        "autocomplete/mentions/sources/integrations.ts:51-55"
+      ]
+    },
+    "paste.largeMenuThreshold": {
+      "version": "19.9.0",
+      "paths": [
+        "modes/settings.ts:1731-1740",
+        "modes/controllers/input-controller.ts:520-522,535-539,4052-4061,4078-4122"
+      ]
+    },
+    "tts.localSpeed": {
+      "version": "19.9.0",
+      "paths": [
+        "tts/settings.ts:28-38",
+        "tts/models.ts:130-141,224-228,245-248",
+        "tools/media/speech.ts:2401-2405",
+        "commands/say.ts:56-58",
+        "tts/shell-speech.ts:223-225"
       ]
     }
   }

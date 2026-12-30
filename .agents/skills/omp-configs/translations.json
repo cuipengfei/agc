@@ -433,11 +433,11 @@
  },
  "paste.largeMenuThreshold": {
   "label": "大段粘贴菜单",
-  "desc": "当粘贴内容达到这个行数时，弹出一个菜单，可选择用代码块包裹、用 XML 标签包裹，或保存为文件。设为 0 关闭此菜单（大段粘贴仍会折叠为一个 [Paste] 标记）；超过 paste.autoFileThreshold 行的粘贴会跳过菜单并直接保存为 local:// 文件。"
+  "desc": "粘贴达到指定行数时显示菜单，可选包裹成附件、内联粘贴或插入可编辑文本。纯文本还可附为本地文件。设为 0 关闭菜单，大段粘贴仍折叠为标记。"
  },
  "paste.autoFileThreshold": {
-  "label": "大段粘贴自动存文件",
-  "desc": "粘贴行数超过此阈值时跳过大段粘贴菜单，直接保存为 local:// 文件；默认 2000 行，设为 0 则关闭自动保存。"
+  "label": "大段粘贴优先附为文件",
+  "desc": "粘贴的纯文本超过指定行数时，菜单将“附为本地文件”排在首位并预选，确认后才保存。默认 2000 行，设为 0 保持原排序。"
  },
  "startup.quiet": {
   "label": "静默启动",
@@ -775,6 +775,10 @@
   "label": "异常停止",
   "desc": "当助手在没有可见消息的情况下停止时自动恢复。Smart 还会用小模型对纯文本停止进行分类。"
  },
+ "features.yieldToAsk": {
+  "label": "将文字提问转为表单",
+  "desc": "交互式主会话中，助手以纯文字停下等待确认或选择时，尝试在本轮结束前弹出 ask 表单。auto 仅在首个可用的 judge 是原生判断模型时开启，on 始终尝试判断，off 关闭。"
+ },
  "providers.kimiApiFormat": {
   "label": "Kimi API 格式",
   "desc": "Kimi Code provider 的 API 格式（auto 跟随实时模型元数据）"
@@ -877,7 +881,7 @@
  },
  "tts.localSpeed": {
   "label": "本地 TTS 语速",
-  "desc": "本地 TTS backend（`tts` 工具、`omp say`）的朗读速度。1 表示正常速度，范围限制为 0.5–2.5。"
+  "desc": "本地语音合成（media.speech.speak 和 omp say）的语速。1 为正常语速，超出 0.8–1.3 的值会限制到相应边界。"
  },
  "speech.enabled": {
   "label": "语音朗读",
@@ -1739,13 +1743,9 @@
   "label": null,
   "desc": "控制新启动的命名服务是否在最后一个 OMP 项目客户端退出后继续运行；false 随最后客户端退出停止，true 保留服务。非交互启动会将此值临时覆盖为 true。"
  },
- "speechgen.enabled": {
-  "label": "语音生成",
-  "desc": "是否启用 tts 工具，用于设备端（Kokoro）或 xAI Grok Voice 的语音文件合成"
- },
- "generate_image.enabled": {
-  "label": "图像生成",
-  "desc": "是否启用 generate_image 工具（文生图和图像编辑）。tools.xdev 开启时以 xd:// 设备形式暴露。"
+ "media.enabled": {
+  "label": "媒体生成与处理",
+  "desc": "在 eval 中启用图片、语音合成与转写、音频、视频、3D 网格和托管任务。可用操作取决于本地模型和服务登录状态。"
  },
  "computer.enabled": {
   "label": "Computer",
@@ -2767,6 +2767,14 @@
   "label": "后台 CPU 采样",
   "desc": "是否在 agent 活跃运行期间按随机间隔（平均每 2 分钟）开启 5–20 秒窗口对全线程做 CPU 性能采样，默认 false（环境变量 PI_PERF_SAMPLING 可覆盖）；daemon 将热点与事件循环停顿汇总写入 agent 目录下的 perf/perf.db，供 /perf 查看。"
  },
+ "dev.perfPush.endpoint": {
+  "label": "CPU 采样摘要接收地址",
+  "desc": "接收 CPU 热点和事件循环停顿摘要的完整 URL。启用后台采样并设置接收地址和令牌后，每 12 小时向该地址发送一次摘要，内容限于 OMP 自身的函数、线程和耗时。"
+ },
+ "dev.perfPush.token": {
+  "label": "CPU 采样摘要令牌",
+  "desc": "向 CPU 采样摘要接收地址发送请求时使用的 Bearer 令牌。"
+ },
  "display.stepSummaries": {
   "label": "步骤摘要",
   "desc": "是否在每个调用了工具的步骤用量行上方显示一行英文步骤概括，默认 false，需开启 display.showTokenUsage（折叠到读文件组的步骤无独立用量行，不生成摘要）。每次请求发给 tiny 模型角色（15 秒超时，不带用户原提问与 thinking，只含脱敏并截断至 6000 字符的步骤文本与工具调用及结果）；未开启 models.offline 时可能跨 provider 发送。"
@@ -3593,6 +3601,10 @@
    "prelude:computer": {
     "label": "计算机操作",
     "desc": "在本机上进行截图、输入与无障碍操作"
+   },
+   "prelude:media": {
+    "label": "媒体生成",
+    "desc": "用 @media 指引助手处理图片、语音、视频、音乐和 3D 模型。可在支持 eval 的当前会话中临时启用，不改持久配置。"
    },
    "scope:chat": {
     "label": "对话",

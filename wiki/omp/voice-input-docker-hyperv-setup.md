@@ -1,8 +1,8 @@
 # OMP 本地英文语音输入部署手册（无 Hugging Face / Docker Desktop Hyper-V）
 
-> Sources: `can1357/oh-my-pi@0bc4fde7` 源码与官方文档, 2026-12-14; Hugging Face / npm / GitHub Releases 哈希核验与本机 `omp/19.6.1` 实测, 2026-12-14; PulseAudio 与 Docker Desktop 官方文档, 2026-12-14
-> Raw: [fluid-speech-pro-github-install-and-docker-audio](../../raw/omp/2026-12-14-fluid-speech-pro-github-install-and-docker-audio.md); [omp-voice-architecture-and-benchmarks](../../raw/omp/2026-12-14-omp-voice-architecture-and-benchmarks.md)
-> Updated: 2026-12-14
+> Sources: `can1357/oh-my-pi@0bc4fde7` 源码与官方文档, 2026-12-14; Hugging Face / npm / GitHub Releases 哈希核验与本机 `omp/19.6.1` 实测, 2026-12-14; PulseAudio 与 Docker Desktop 官方文档, 2026-12-14; OMP 19.9.0 发布说明及本机源码核对, 2026-12-30
+> Raw: [fluid-speech-pro-github-install-and-docker-audio](../../raw/omp/2026-12-14-fluid-speech-pro-github-install-and-docker-audio.md); [omp-voice-architecture-and-benchmarks](../../raw/omp/2026-12-14-omp-voice-architecture-and-benchmarks.md); [OMP 19.9.0 发布说明](../../raw/omp/2026-12-30-omp-release-19-9-0.md); [OMP 19.9.0 本机源码核对](../../raw/omp-config/2026-12-30-omp-19-9-0-config-delta-and-yield-to-ask-audit.md)
+> Updated: 2026-12-30
 
 ## 适用场景与前置条件
 
@@ -120,6 +120,10 @@ app.stt.toggle: Ctrl+Shift+S
 **Step 3 完成判据**：
 - `omp config get stt.enabled` 返回 `true`，`omp config get stt.submitTrigger` 返回 `never`（或用户选定值），`omp config get stt.language` 返回 `en`。
 - `omp config list --scope global --json` 正常解析无报错；`~/.omp/agent/config.yml` 的 `modelRoles.dictation` 为 `local/fluid-speech-pro`，`speech.enabled` 与 `speechgen.enabled` 均为 `false`。
+
+> **Status: Outdated** (2026-12-30)
+>
+> Step 3 及上述完成判据中对 `speechgen.enabled` 的检查适用于旧版本。OMP 19.9.0 中，检查 `speech.enabled: false` 以关闭自动朗读。若部署需要禁用全部 Eval 媒体功能（包括文件语音合成、图像和视频），检查 `media.enabled: false`；若要保留图像生成，则保持 `media.enabled: true`，且不要调用语音合成 action。详见 [OMP 19.9.0 版本综述](release-19-9-0.md)。
 
 ---
 

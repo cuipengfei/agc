@@ -5373,3 +5373,10 @@
 - Raw: raw/wsl-windows/2026-12-30-chrome-extensions-disk-audit.md
 - Created: wiki/wsl-windows/chrome-extensions-disk-audit-boundaries.md
 - Updated: wiki/index.md
+
+## [2026-12-30] ingest | OMP 19.9.0 发布与配置变化
+- Disposition: New; Update
+- Raw: raw/omp/2026-12-30-omp-release-19-9-0.md; raw/omp-config/2026-12-30-omp-19-9-0-config-delta-and-yield-to-ask-audit.md
+- Created: wiki/omp/release-19-9-0.md; wiki/omp-config/release-config-changes-19-9-0.md
+- Updated: wiki/omp-config/smol-role-consumers.md; wiki/omp/native-voice-and-windows-comparison.md; wiki/omp/voice-input-docker-hyperv-setup.md
+- 要点：区分媒体文件合成与回复朗读，记录自动表单的 judge 分类、smol 抽取及 auto / on 的候选条件；本机证据来自快照与源码，未发模型请求验证触发。
