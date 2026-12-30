@@ -883,6 +883,7 @@ WSL2 在 Windows 宿主侧的内存/swap 配置、内存回收工具行为、标
 | [Windows 宿主用户级字体排查、Maple Mono 版本对照与锁定升级](wsl-windows/windows-user-fonts-locking-and-maple-upgrade.md) | Windows 用户级字体目录（`%LOCALAPPDATA%\Microsoft\Windows\Fonts`）与 `HKCU` 重复安装残留（16 个同内容 `*_0.ttf` 占约 330 MB、7 组双份斜体键）；Maple Mono NF CN v7.900 与 NFM v8.004 的 TTF 指标、GSUB 特性与 advance width/bbox 口径区分；176651426 字节 Release 12 线程 Range 分片下载；Restart Manager 查锁（System/WindowsTerminal/Chrome/FontCache）与 `HKCU\...\RunOnce` 离线替换收尾（待重启验收） | 2026-12-16 |
 | [WSL2 互操作 order-7 内存碎片超时、本机缓解与缓冲区四档实测](wsl-windows/wsl2-interop-order7-fragmentation-and-mitigations.md) | binfmt 4 条 hv_sock 10s 超时与内核 order:7（512 KiB）连续环限制（#40795/#41690/#42537 区分）；03:47/03:52 两次 accept4 failed 110 与 Normal 阶对账；四档 rmem_default/wmem_default 实测否定全局调小（32768 对应 PR #41690 16384 且 2 MiB 双向 0/3 全超时）；wsl-open 替代 wslu、sysctl 防碎片、wsl-memory-guard 与 Herdr/OMP 归因边界；2026-12-30 补日常页缓存回收实测、日常与救急独立冷却验证 | 2026-12-30 |
 | [Windows 开机卡顿：USB 掉线、磁盘满载与自启取证](wsl-windows/windows-boot-usb-disk-triage.md) | Windows 宿主的 USB 意外移除与换口观察窗、DPS 累计读取与文件级 I/O 的区别、托盘和登录自启的独立验收；冷开机待验证 | 2026-12-30 |
+| [Windows Chrome 扩展离线磁盘盘点边界](wsl-windows/chrome-extensions-disk-audit-boundaries.md) | `Default/Extensions/` 混入仅含 `app.launch`/`app.urls` 的早期 Chrome Hosted Apps（不出现在 `chrome://extensions/`，UI 归属 `chrome://apps/` 待核实）；`Preferences` 为空且 `Secure Preferences` 缺少 `state` 字段，实时启用态须以浏览器页面为准 | 2026-12-30 |
 
 ## ubuntu-packaging
 

@@ -5367,3 +5367,9 @@
 - Raw: raw/wsl-windows/2026-12-30-windows-boot-usb-disk-and-startup.md
 - Created: wiki/wsl-windows/windows-boot-usb-disk-triage.md
 - Updated: wiki/index.md
+
+## [2026-12-30] ingest | Windows Chrome 扩展离线磁盘盘点边界
+- Disposition: New
+- Raw: raw/wsl-windows/2026-12-30-chrome-extensions-disk-audit.md
+- Created: wiki/wsl-windows/chrome-extensions-disk-audit-boundaries.md
+- Updated: wiki/index.md
