@@ -23,14 +23,14 @@
   ],
   "skills": {
     "agy-delegate": {
-      "commit": "b61f641b8a84a8be7659de9818cabefbb0e2eefb",
+      "commit": "262ac6f3a3311bc8f39e6da3c37d204774bf996b",
       "installedAt": "2026-12-03T12:36:47.422Z",
-      "skillFolderHash": "b5b5641f56455cd01dc4b6c9ec97d9bcc09e9fc0",
+      "skillFolderHash": "1ab4771774c283e235468895b4ca9d384356c093",
       "skillPath": "skills/agy-delegate/SKILL.md",
       "source": "amElnagdy/delegate-skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/amElnagdy/delegate-skills.git",
-      "updatedAt": "2026-12-10T12:44:57.626Z"
+      "updatedAt": "2026-12-30T03:06:24.886Z"
     },
     "archify": {
       "commit": "e34325a0509413d9e69b4c7a51ad7d79e6f28ab8",
