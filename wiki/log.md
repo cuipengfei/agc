@@ -5463,3 +5463,8 @@
 - Raw: raw/copilot-gateway/2026-12-31-4142-astra-vs-neon-7d-cost-decomposition.md; raw/prompt-caching/2026-12-31-4142-neon-vs-astra-cache-drops-and-forum-cases.md
 - Created: wiki/copilot-gateway/astra-vs-neon-usage-cost-decomposition.md
 - Updated: wiki/prompt-caching/gemini-4-implicit-caching-status-and-rules.md; wiki/ai-coding-agents/copilot-fusion.md
+
+## [2026-12-31] ingest | Agentic Coding 的认知耗竭、成瘾机制与工作流护栏
+- Disposition: New
+- Raw: raw/harness-engineering/2026-12-03-bonnet-agentic-coding-cognitive-drain.md; raw/harness-engineering/2026-12-31-agentic-coding-addiction-multisource-inquiry.md
+- Created: wiki/harness-engineering/agentic-coding-cognitive-drain-and-addiction.md
