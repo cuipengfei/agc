@@ -2,7 +2,7 @@
   "name": "pi-extensions",
   "private": true,
   "dependencies": {
-    "@plannotator/pi-extension": "^0.29.63",
+    "@plannotator/pi-extension": "^0.29.64",
     "pi-omplike-advisor": "^1.0.2"
   }
 }

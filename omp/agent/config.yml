@@ -95,7 +95,7 @@ modelRoles:
   vision: aistudio-local/gemini-4-hydrogen:medium
   tiny: aistudio-local/gemini-helium:high
   advisor: sensenova/deepseek-flash:max
-  default: sensenova/deepseek-flash:max
+  default: antigravity-cli/gemini-4-neon:high
   web: web/exa
   memory: sensenova/glm-5.3:max
   judge: copilot-api/microsoft-decision-1-1

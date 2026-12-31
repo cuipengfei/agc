@@ -84,14 +84,14 @@
       "updatedAt": "2026-09-06T09:52:31.187Z"
     },
     "asd-ste100": {
-      "commit": "d0840dcf1696a499e86b80a1f49af674b53f419c",
+      "commit": "5451321367cdf32dfaafb019bc26c911b0b11821",
       "installedAt": "2026-10-24T07:57:31.304Z",
-      "skillFolderHash": "d0840dcf1696a499e86b80a1f49af674b53f419c",
+      "skillFolderHash": "5451321367cdf32dfaafb019bc26c911b0b11821",
       "skillPath": "SKILL.md",
       "source": "danyuchn/asd-ste100-skill",
       "sourceType": "github",
       "sourceUrl": "https://github.com/danyuchn/asd-ste100-skill.git",
-      "updatedAt": "2026-12-20T03:37:06.841Z"
+      "updatedAt": "2026-12-31T04:43:35.785Z"
     },
     "ask-matt": {
       "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
@@ -310,14 +310,14 @@
       "updatedAt": "2026-12-21T09:54:53.581Z"
     },
     "diagram-design": {
-      "commit": "53c31583f133f4688563c1801725712152f3729f",
+      "commit": "faa9d4fdd6a57736fa5061c33e97e0e6ce86b16f",
       "installedAt": "2026-09-07T13:20:44.395Z",
-      "skillFolderHash": "75a3e9499a38c922ef7134d41603b2dba6f91f53",
+      "skillFolderHash": "28c5958b93da71e42a38e52e7848b6efe35a533c",
       "skillPath": "skills/diagram-design/SKILL.md",
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "updatedAt": "2026-12-30T07:14:34.360Z"
+      "updatedAt": "2026-12-31T04:43:35.867Z"
     },
     "domain-modeling": {
       "commit": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
