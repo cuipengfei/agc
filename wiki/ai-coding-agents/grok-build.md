@@ -1,12 +1,15 @@
 # Grok Build
 
-> Sources: `xai-org/grok-build` 源码与 `docs.x.ai/build/*`；多源研究（2026-09-03）
-> Raw: [Grok Build 机制](../../raw/ai-coding-agents/2026-09-03-grok-build-mechanisms.md)；[竞品循环与停滞检测调查](../../raw/ai-coding-agents/2026-09-03-loop-and-stall-detection-survey.md)
-> Updated: 2026-09-04
+> Sources: `xai-org/grok-build` 源码与 `docs.x.ai/build/*`；多源研究（2026-09-03）；SpaceX Form 10-Q、Reuters（2026-06-16）、Cursor 官方博客（2026-08-14）与 Grok 官方公告（2026-11-30）
+> Raw: [Grok Build 机制](../../raw/ai-coding-agents/2026-09-03-grok-build-mechanisms.md); [竞品循环与停滞检测调查](../../raw/ai-coding-agents/2026-09-03-loop-and-stall-detection-survey.md); [非代码仓常驻 Agent 全景与 SpaceX 收购 Cursor 更名 Grok Build 摘录](../../raw/agent-harness/2026-12-31-non-repo-always-on-agents-and-cursor-grok-build.md)
+> Updated: 2026-12-31
 
 ## 概述
 
 Grok Build 是 xAI 的终端 coding agent，Rust 编写，Apache-2.0 许可，约 844k 行代码。模型为 Grok 4.6（权重不在仓库内）。目前发现两个最强的独有候选机制；其余能力要么与已有 agent 等价，要么落后。
+
+> **Status: Outdated** (2026-12-31)
+> 上述「纯 xAI 终端 Rust 仓」定位对应 2026-09-03 源码快照。SpaceX（此前已于 2026 年 2 月收购 xAI）于 2026-06-16 签约并以 2026-08-14 交割完成对 Cursor（Anysphere）的收购（隐含估值 $60 billion，Form 10-Q 会计口径收购对价 $42.5 billion）；2026-11-30 官方宣布将 Cursor 桌面端与 SpaceXSI 编码产品统一并入 **Grok Build** 品牌（Cursor 变为 Grok Build desktop app，Grok Build TUI 底层换装 Cursor agent harness 并保留第三方模型，2026-12-07 起 `@Cursor` 改为 `@Build`）。需注意同一品牌矩阵中的 **Grok Bot** 是面向通用知识工作的 AI 队友产品，不是 Cursor 改名后的产品。下文机制审计仍针对 2026-09-03 原始终端仓快照保留。
 
 这个仓库是单向从内部闭源 monorepo 同步出来的；外部 PR 被明确拒绝。这不是附带性的许可证问题——它直接影响社区独立修复或审计的能力。
 

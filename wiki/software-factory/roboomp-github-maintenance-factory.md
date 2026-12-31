@@ -1,8 +1,8 @@
 # roboomp：自托管 GitHub 维护流程
 
-> Sources: can1357/oh-my-pi 源码快照 `6e374adc76`，2026-11-13；can1357/oh-my-pi Issue #19164，2026-11-13；本会话网络查询，2026-11-13
-> Raw: [roboomp 源码与会话证据](../../raw/software-factory/2026-11-13-roboomp-self-hosted-factory.md)
-> Updated: 2026-11-14
+> Sources: can1357/oh-my-pi 源码快照 `6e374adc76`，2026-11-13；can1357/oh-my-pi Issue #19164，2026-11-13；本会话网络查询，2026-11-13；`stencil-hq/roboomp` 独立仓库源码与示例配置（v0.1.0–v0.2.0、commit `6f57989` / `7ab1a9a`），2026-12-20 至 2026-12-27
+> Raw: [roboomp 源码与会话证据](../../raw/software-factory/2026-11-13-roboomp-self-hosted-factory.md); [roboomp 独立仓库架构与生产部署摘录](../../raw/software-factory/2026-12-31-roboomp-standalone-v0-2-architecture.md)
+> Updated: 2026-12-31
 
 ## 定位与运行过程
 
@@ -10,7 +10,13 @@
 
 GitHub Webhook 将事件发送给服务，服务验证签名并按照事件类型路由，SQLite 队列按 delivery ID 去重。Worker 按仓库和 Issue 或 PR 的条目编号串行处理任务，准备独立 Git worktree，在其中启动 `omp --mode rpc`；后续 Issue 评论或 PR Review 评论可以恢复已有 OMP 会话。服务重启时，进行中的事件会重新进入队列并恢复会话。
 
+> **Status: Outdated** (2026-12-31)
+> 上述为 2026-11-13 `can1357/oh-my-pi` 内置 `python/robomp/` 阶段的形态。2026-12-20 独立拆仓为 `stencil-hq/roboomp` 后，单个 `(owner, repo, number)` 仍保持串行，但后台演进为**双并发槽位工作池**（默认 `ROBOMP_MAX_CONCURRENCY=8` 常规槽 + `ROBOMP_LIGHT_CONCURRENCY=2` 轻量分拣/审查槽，每槽独立 Linux UID），见下文「独立仓库架构升级」节。
+
 推荐的 Compose 架构包括两个容器：`robomp` 负责事件、队列和 OMP 子进程；`gh-proxy` 保存 GitHub PAT，验证来自 `robomp` 的 HMAC 请求并执行 GitHub API 操作与 `git push`。Host tool 的调用参数和结果经凭据遮蔽后写入 `tool_calls` 审计表。此处描述的是仓库提供的部署设计。
+
+> **Status: Outdated** (2026-12-31)
+> `stencil-hq/roboomp` 的 `examples/oh-my-pi/compose.yml` 现推荐**三容器**零 Dockerfile 架构：在 `robomp` 与 `gh-proxy` 之外新增独立的 `compile-cache` 容器持续编译 `main` 写入只读共享 `kache` 卷，并支持预构建 GHCR 镜像与只读挂载 `./config:/config:ro`。
 
 ## Issue 工作流
 
@@ -22,6 +28,9 @@ GitHub Webhook 将事件发送给服务，服务验证签名并按照事件类�
 - `invalid` 与 `duplicate`：简短解释分类结果。
 
 工作区使用 `farm/<8hex>/<slug>` 分支。PR 正文要求 `Repro`、`Cause`、`Fix`、`Verification` 四个章节，以及关联当前 Issue 的关闭关键词。后续意见可以恢复会话，并更新同一分支。可选的 release sentinel 默认关闭；启用后可以处理 GitHub Actions 的 `workflow_run` 结果并修复发版失败。
+
+> **Status: Outdated** (2026-12-31)
+> 在 `stencil-hq/roboomp`（2026-12-20 拆仓）README 中，可选的 `[release] enabled = true` 语义已收敛为**只读跟踪** release tag 对应提交的 CI 状态（waiting / green / failed），明确不启动 agent、不执行 push。
 
 ## 分支与 PR 检查
 
@@ -52,8 +61,39 @@ GitHub Webhook 将事件发送给服务，服务验证签名并按照事件类�
 
 当日对 `https://robomp.omp.sh/webhook/github` 的无签名 POST 收到 `422`，带伪造签名头的 POST 收到 `401`，后者与 README 描述的验签失败响应一致。GitHub 实际 Webhook 配置、域名回源方式和服务所在机器位置尚未查证。本机 DNS 曾返回 `198.18.1.203`，该结果不用于判断源站地址。
 
+## 独立仓库架构升级（2026-12-20 起，`stencil-hq/roboomp`）
+
+2026-12-20，`roboomp` 从 `can1357/oh-my-pi` 的 `python/robomp/` 拆出为独立 MIT 仓库 `stencil-hq/roboomp`（支持 GitHub 与 Forgejo，发布预构建镜像 `ghcr.io/stencil-hq/roboomp:latest` / `:dev` 与 release wheel），新增 `robomp setup` 引导安装、多 manifest 单实例 lane 限流（`ROBOMP_CONFIG`）、崩溃/性能 Intake 与默认分支 `.omp/robo/` 受控 prompt 片段（跳过任何修改 `.omp/robo/` 的 PR 并回复 👎）。
+
+### 双槽位并发池与同会话升槽
+
+对外仍使用单一 GitHub 账号（如 `@roboomp`），后台已非单进程串行：
+
+- **常规构建槽（`ROBOMP_MAX_CONCURRENCY`，默认 8）**：承载复现、原生编译、全量测试与开 PR。
+- **轻量槽（`ROBOMP_LIGHT_CONCURRENCY`，默认 2，commit `6f57989`）**：独立于各 lane 配额，专门承担新 Issue 初次分拣与外部 PR 审查，经 `RUSTC_WRAPPER` 禁掉耗内存的 Cargo 原生编译。
+- **无损升槽与防早停**：一旦分拣命中 `auto_pr_types` 或 Agent 调用 `request_build_slot`，抛出 `WorkSlotNeeded` 排入常规槽并以 `--continue` 续用同一 `session_dir` 和同一模型（`keep_model`）；`worker.py` 另配提醒循环，Agent 未调终止工具或工作区仍有未提交/未推送改动时最多提醒 `task_completion_max_reminders` 次。启动时及每 900 秒会核对 GitHub 编号补录漏投 Webhook。
+
+### 三容器隔离与双用户 PR 沙箱
+
+`examples/oh-my-pi/compose.yml` 采用三容器零 Dockerfile 部署（刻意禁用 `env_file:`，只放行显式环境变量白名单）：
+
+| 容器 | 镜像 | 核心职责与安全边界 |
+|---|---|---|
+| `robomp` | `ghcr.io/stencil-hq/roboomp:dev` | 编排器 + `omp` 子进程池；**不持 `GITHUB_TOKEN`**；启动时用 `cap_add: [NET_ADMIN]` 设防火墙阻断 slot 用户访问编排器端口与私网地址后丢弃权限；每并发槽独立 Linux UID |
+| `gh-proxy` | `ghcr.io/stencil-hq/roboomp:latest` | 唯一持有 `GITHUB_TOKEN`，只挂在 `internal: true` 内部网络无宿主机端口；仅接受 HMAC 签名请求且只推 `<branch_prefix>/...`（默认 `farm`）分支 |
+| `compile-cache` | `ghcr.io/stencil-hq/roboomp:dev` | `cap_drop: [ALL]` + `no-new-privileges:true`；跑 `robomp cache follow can1357/oh-my-pi` 将主干 Bun/Rust 编译缓存写入只读 `kache-main` 卷（40 GiB）供所有槽复用 |
+
+针对陌生人提交的 PR，源码额外加了两道硬隔离：
+
+- **`--untrusted-project` 与只读空启动目录**：PR 审查在空目录 `/data/empty-cwd` 启动 `omp`（要求 `omp` > 19.8.14），强制 `--no-extensions` 与 `--untrusted-project`，阻止 PR 内的扩展、MCP、规则或上下文文件生效。
+- **双 Linux 用户与无私网 `run_code`**：审查会话无直接 shell，仅通过 `run_code` 切到每槽专属的第二无共享组 Linux 用户在 `/data/code` 副本中执行命令，阻断访问模型网关、Docker 宿主、`gh-proxy`、内网与云元数据，每条命令结束后清理进程并在任务结束删副本。
+- **模型网关凭证隔离（`[gateway]`）**：配置网关（如宿主机 `http://host.docker.internal:4000` 的 `omp-gateway`）时，Agent 经本机回环中继（默认端口 `8082`）使用仅活到本任务结束的临时 token，拿不到真实 `token_env` 凭据。
+
+`https://robomp.omp.sh/webhook/github` 背后的实际云厂商与物理机位置仍未公开。
+
 ## See Also
 
+- [dori-superagent 与仓库维护多会话编排对照](dori-superagent-and-repo-maintenance-orchestrators.md)
 - [AI Software Factory 概念与真工厂短名单](ai-software-factory-landscape.md)
 - [Factory Gate 参照标准](factory-gate-reference.md)
 - [Advisor 上下文标记](../omp-config/advisor-context-markers.md)

@@ -70,3 +70,5 @@ OMO 的主 agent 通过 `task` 工具派发：category 路由到对应 worker，
 - [AI Coding Agent 对比：真正独特优势（19 家）](4-agent-comparison.md) — 独有性裁定与更广的 harness 对比。
 - [OMO 独立版与插件版](omo-native-vs-plugin.md) — 两条产品线的能力边界。
 - [xQc AI 游戏栈与跨会话编排](xqc-ai-game-stack-and-orchestration.md) — 直播案例与桌面版/Codex thread 编排证据
+- [Anthropic Agent Ensembles：动态多 Agent 组织、物理边界、分工机制与同类舰队对照](../software-factory/anthropic-agent-ensembles-and-fleet-organizations.md) — 从单会话子代理到跨 VM 共享消息板组织层的边界
+- [dori-superagent 与仓库维护多会话编排对照](../software-factory/dori-superagent-and-repo-maintenance-orchestrators.md) — 建在 `omo` + `herdr`/`hc` 之上的常驻多会话机房编排

@@ -5483,3 +5483,25 @@
 - Disposition: Update
 - Raw: raw/tokscale/2026-12-31-v430-provider-attribution-opencode-norm-and-aws-quick.md
 - Updated: wiki/tokscale/custom-pricing-provider-overrides.md
+
+## [2026-12-31] ingest | Anthropic Agent Ensembles：动态多 Agent 组织、物理边界、分工机制与同类舰队对照
+- Disposition: New
+- Raw: raw/software-factory/2026-12-31-anthropic-ensembles-metr-scion-and-peer-fleets.md
+- Created: wiki/software-factory/anthropic-agent-ensembles-and-fleet-organizations.md
+- Updated: wiki/software-factory/ai-software-factory-landscape.md; wiki/ai-coding-agents/cross-harness-orchestration.md
+
+## [2026-12-31] ingest | dori-superagent 与仓库维护多会话编排对照
+- Disposition: New
+- Raw: raw/software-factory/2026-12-31-dori-superagent-and-coding-bot-orchestrators.md
+- Created: wiki/software-factory/dori-superagent-and-repo-maintenance-orchestrators.md
+- Updated: wiki/software-factory/ai-software-factory-landscape.md; wiki/ai-coding-agents/cross-harness-orchestration.md
+
+## [2026-12-31] ingest | roboomp：自托管 GitHub 维护流程
+- Disposition: Update
+- Raw: raw/software-factory/2026-12-31-roboomp-standalone-v0-2-architecture.md
+- Updated: wiki/software-factory/roboomp-github-maintenance-factory.md
+
+## [2026-12-31] ingest | 托管个人 Agent 与自托管 Agent
+- Disposition: Update
+- Raw: raw/agent-harness/2026-12-31-non-repo-always-on-agents-and-cursor-grok-build.md
+- Updated: wiki/agent-harness/hosted-agents-vs-self-hosted-agents.md; wiki/ai-coding-agents/grok-build.md
