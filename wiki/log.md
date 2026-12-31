@@ -5468,3 +5468,18 @@
 - Disposition: New
 - Raw: raw/harness-engineering/2026-12-03-bonnet-agentic-coding-cognitive-drain.md; raw/harness-engineering/2026-12-31-agentic-coding-addiction-multisource-inquiry.md
 - Created: wiki/harness-engineering/agentic-coding-cognitive-drain-and-addiction.md
+
+## [2026-12-31] ingest | uv-bun：工具更新、旧会话兼容与实装验收
+- Disposition: Update
+- Raw: raw/agent-tooling/2026-12-31-mise-release-age-and-uv-bun-calver-verification.md
+- Updated: wiki/agent-tooling/uv-bun-orchestration-and-verification.md
+
+## [2026-12-31] ingest | Go 与 sip 安装升级
+- Disposition: Update
+- Raw: raw/terminal-multiplexers/2026-12-31-go-mise-migration-and-sip-runtime-version.md
+- Updated: wiki/terminal-multiplexers/go-and-sip-install-upgrade.md
+
+## [2026-12-31] ingest | tokscale provider_overrides 补价与未上架模型口径
+- Disposition: Update
+- Raw: raw/tokscale/2026-12-31-v430-provider-attribution-opencode-norm-and-aws-quick.md
+- Updated: wiki/tokscale/custom-pricing-provider-overrides.md
