@@ -15,10 +15,32 @@ case "$name" in
     echo "mise:$*" >> "$EVENTS"
     case "$*" in
       '--version') echo 'mise 2026.12.18'; [ "$TEST_MISE_VERSION_FAIL" != yes ] ;;
-      'self-update -y') echo 'mise self-update complete'; [ "$TEST_MISE_SELF_FAIL" != yes ] ;;
-      'ls --global') printf 'yazi 26.9.1\\nrtk 1.4.0\\ntuios 0.13.3\\nsip 0.10.1\\n'; [ "$TEST_MISE_LIST_FAIL" != yes ] ;;
-      'outdated --global') echo 'mise All tools are up to date'; [ "$TEST_MISE_OUTDATED_FAIL" != yes ] ;;
-      'upgrade --global') echo 'mise global upgrade complete'; [ "$TEST_MISE_UPGRADE_FAIL" != yes ] ;;
+      'self-update -y') [ "$MISE_MINIMUM_RELEASE_AGE" = 0s ] && [ "$MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE" = 0s ] || exit 3; echo 'mise self-update complete'; [ "$TEST_MISE_SELF_FAIL" != yes ] ;;
+      'ls --global')
+        sip_version=0.10.1
+        if [ -f "$HOME/mise-upgraded" ]; then sip_version=\${TEST_MISE_SIP_AFTER:-0.10.1}; fi
+        printf 'yazi 26.9.1\\nrtk 1.4.0\\ntuios 0.13.3\\nsip %s\\n' "$sip_version"
+        if [ -n "$TEST_MISE_YTDLP_AFTER" ]; then
+          ytdlp_version=2025.01.31
+          if [ -f "$HOME/mise-upgraded" ]; then ytdlp_version=$TEST_MISE_YTDLP_AFTER; fi
+          printf 'github:yt-dlp/yt-dlp %s\\n' "$ytdlp_version"
+        fi
+        [ "$TEST_MISE_LIST_FAIL" != yes ] ;;
+      'outdated --global')
+        [ "$MISE_MINIMUM_RELEASE_AGE" = 0s ] && [ "$MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE" = 0s ] || exit 3
+        if [ -n "$TEST_MISE_SIP_AFTER" ]; then
+          echo 'go:github.com/Gaurav-Gosain/sip/cmd/sip  latest  0.10.1  0.10.4 /fixture/mise/config.toml'
+        elif [ -n "$TEST_MISE_YTDLP_AFTER" ]; then
+          echo 'github:yt-dlp/yt-dlp  latest  2025.01.31  2025.02.19 /fixture/mise/config.toml'
+        else
+          echo 'mise All tools are up to date'
+        fi
+        [ "$TEST_MISE_OUTDATED_FAIL" != yes ] ;;
+      'upgrade --global')
+        [ "$MISE_MINIMUM_RELEASE_AGE" = 0s ] && [ "$MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE" = 0s ] || exit 3
+        echo 'mise global upgrade complete'
+        if [ "$TEST_MISE_UPGRADE_FAIL" = yes ]; then exit 1; fi
+        : > "$HOME/mise-upgraded" ;;
       *) echo 'unexpected mise arguments' >&2; exit 2 ;;
     esac ;;
   bun)
@@ -162,12 +184,12 @@ test("upgrade skips empty trust queue and unavailable mise", () => {
 });
 
 test("mise check prints global tools and upgrade hints without upgrading", () => {
-  const result = runUpgrade({ TEST_MISE: "yes" }, "--check");
+  const result = runUpgrade({ TEST_MISE: "yes", MISE_MINIMUM_RELEASE_AGE: "7d", MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE: "7d" }, "--check");
   expect(result.status).toBe(0);
   const section = result.stdout.split("== [3/13]")[1]?.split("== [4/13]")[0];
   expect(section).toContain("current: mise 2026.12.18");
-  expect(section).toContain("upgrade: mise self-update -y");
-  expect(section).toContain("upgrade: mise upgrade --global");
+  expect(section).toContain("upgrade: MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE=0s mise self-update -y");
+  expect(section).toContain("upgrade: MISE_MINIMUM_RELEASE_AGE=0s mise upgrade --global");
   for (const tool of ["yazi 26.9.1", "rtk 1.4.0", "tuios 0.13.3", "sip 0.10.1"]) expect(section).toContain(tool);
   expect(section).toContain("mise All tools are up to date");
   expect(result.events.split("\n").filter((event) => event.startsWith("mise:"))).toEqual([
@@ -175,7 +197,7 @@ test("mise check prints global tools and upgrade hints without upgrading", () =>
   ]);
 });
 test("mise upgrade runs exact self-update and global upgrade arguments", () => {
-  const result = runUpgrade({ TEST_MISE: "yes" });
+  const result = runUpgrade({ TEST_MISE: "yes", MISE_MINIMUM_RELEASE_AGE: "7d", MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE: "7d" });
   expect(result.status).toBe(0);
   expect(result.events.split("\n").filter((event) => event.startsWith("mise:"))).toEqual([
     "mise:--version", "mise:self-update -y", "mise:--version", "mise:ls --global", "mise:outdated --global", "mise:upgrade --global", "mise:ls --global",
@@ -183,6 +205,52 @@ test("mise upgrade runs exact self-update and global upgrade arguments", () => {
   expect(result.stdout).toContain("mise self-update complete");
   expect(result.stdout).toContain("mise global upgrade complete");
   expect(result.stdout).toContain("== done (up) ==");
+});
+test.each([
+  ["0.10.1", 1],
+  ["0.10.3", 1],
+  ["0.10.4", 0],
+  ["0.10.5", 0],
+  ["0.10.5-rc.1", 1],
+])("mise upgrade verifies sip reached the advertised version (%s)", (installed, status) => {
+  const result = runUpgrade({ TEST_MISE: "yes", TEST_MISE_SIP_AFTER: installed });
+  expect(result.status).toBe(status);
+  const summary = result.stdout.split("== summary (up) ==")[1];
+  expect(summary).toBeDefined();
+  const row = summary.split("\n").find((line) => /\[mise\]\s+sip\s+0\.10\.1/.test(line));
+  expect(row).toBeDefined();
+  if (status !== 0) {
+    expect(row).toContain(`0.10.1 (target 0.10.4; installed ${installed})`);
+    expect(result.stdout).toContain("== completed with errors (up) ==");
+  } else {
+    expect(row).toContain(`0.10.1 -> ${installed}`);
+    expect(result.stdout).toContain("== done (up) ==");
+  }
+});
+test.each([
+  ["2024.12.31", 1],
+  ["2025.01.31", 1],
+  ["2025.02", 1],
+  ["2025.2.9", 1],
+  ["2025.2.19", 0],
+  ["2025.02.19", 0],
+  ["2025.02.19.1", 0],
+  ["2025.02.20", 0],
+  ["2025.03.01", 0],
+  ["2025.10.01", 0],
+  ["2026.01.01", 0],
+])("mise upgrade compares calendar versions numerically (%s)", (installed, status) => {
+  const result = runUpgrade({ TEST_MISE: "yes", TEST_MISE_YTDLP_AFTER: installed });
+  expect(result.status).toBe(status);
+  const summary = result.stdout.split("== summary (up) ==")[1];
+  expect(summary).toBeDefined();
+  const row = summary.split("\n").find((line) => /\[mise\]\s+yt-dlp\s+2025\.01\.31/.test(line));
+  expect(row).toBeDefined();
+  if (status === 0) {
+    expect(row).toContain(`2025.01.31 -> ${installed}`);
+  } else {
+    expect(row).toContain(`target 2025.02.19; installed ${installed}`);
+  }
 });
 test.each([
   ["TEST_MISE_SELF_FAIL", "mise self-update"],

@@ -89,8 +89,28 @@ function meetsTarget(actual, target) {
   return Bun.semver.order(installed, expected) >= 0;
 }
 
-export function recordVersionChange(section, name, before, after, allowUnversioned = false, target = undefined) {
-  if (target != null && (!after || !meetsTarget(after, target))) {
+const numericVersion = /^\d+(?:\.\d+)*$/;
+
+function meetsMiseTarget(actual, target) {
+  if (actual === target) return true;
+  if (!numericVersion.test(actual) || !numericVersion.test(target)) return meetsTarget(actual, target);
+  const installed = actual.split(".");
+  const expected = target.split(".");
+  const count = Math.max(installed.length, expected.length);
+  for (let i = 0; i < count; i++) {
+    const installedPart = BigInt(installed[i] ?? "0");
+    const targetPart = BigInt(expected[i] ?? "0");
+    if (installedPart !== targetPart) return installedPart > targetPart;
+  }
+  return true;
+}
+
+export function recordMiseUpgrade(name, before, after, target) {
+  return recordVersionChange("mise", name, before, after, undefined, target, meetsMiseTarget);
+}
+
+export function recordVersionChange(section, name, before, after, allowUnversioned = false, target = undefined, acceptsTarget = meetsTarget) {
+  if (target != null && (!after || !acceptsTarget(after, target))) {
     return record(section, name, "failed", { version: before, detail: `target ${target}; installed ${after || "unavailable"}` });
   }
   if (!after) {

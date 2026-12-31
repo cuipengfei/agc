@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { home, run, ghApi, available, lines, header, fail, status, ncu } from "./runtime.js";
-import { stripAnsi, record, parseNcuOutdated, extractShortError, recordFailure, cleanVersion, parseToolList, parseMiseOutdated, recordPackages, recordVersionChange, packageVersion, recordPackageUpgrade } from "./summary.js";
+import { stripAnsi, record, parseNcuOutdated, extractShortError, recordFailure, cleanVersion, parseToolList, parseMiseOutdated, recordPackages, recordVersionChange, packageVersion, recordPackageUpgrade, recordMiseUpgrade } from "./summary.js";
 
 function withLocalNoProxy(env) {
   return [...new Set([env.NO_PROXY, env.no_proxy, "127.0.0.1"].filter(Boolean).flatMap((value) => value.split(",")).map((entry) => entry.trim()).filter(Boolean))].join(",");
@@ -233,18 +233,23 @@ export function miseTools(upgrading) {
     record("mise", "mise global tools", "skipped", { detail: "mise not installed" });
     return;
   }
+  const env = {
+    ...process.env,
+    MISE_MINIMUM_RELEASE_AGE: "0s",
+    MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE: "0s",
+  };
   console.log("checking mise version...");
   const version = run("mise", ["--version"]);
   const before = cleanVersion(version.stdout);
   console.log(`  current: ${version.output}`);
-  console.log("  upgrade: mise self-update -y");
+  console.log(`  upgrade: MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE=${env.MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE} mise self-update -y`);
   if (version.code) {
     status(version, "mise --version");
     recordFailure("mise", "mise", version);
   } else if (!upgrading) record("mise", "mise", "checked", { version: before });
   else {
     console.log("  upgrading mise...");
-    const result = run("mise", ["self-update", "-y"], { timeout: 120_000 });
+    const result = run("mise", ["self-update", "-y"], { env, timeout: 120_000 });
     lines(result.output);
     status(result, "mise self-update");
     if (result.code) recordFailure("mise", "mise", result, { version: before });
@@ -264,21 +269,21 @@ export function miseTools(upgrading) {
     return recordFailure("mise", "mise global tools", list);
   }
   const beforeMap = parseToolList(list.stdout);
-  const outdated = run("mise", ["outdated", "--global"]);
+  const outdated = run("mise", ["outdated", "--global"], { env });
   lines(outdated.output);
   if (outdated.code) {
     status(outdated, "mise outdated --global");
     return recordFailure("mise", "mise global tools", outdated);
   }
   const updates = parseMiseOutdated(outdated.stdout);
-  console.log("  upgrade: mise upgrade --global");
+  console.log(`  upgrade: MISE_MINIMUM_RELEASE_AGE=${env.MISE_MINIMUM_RELEASE_AGE} mise upgrade --global`);
   if (!upgrading) {
     for (const [name, version] of beforeMap) record("mise", name, updates.has(name) ? "available" : "up-to-date", updates.get(name) ?? { version });
     if (!beforeMap.size) record("mise", "mise global tools", "up-to-date", { version: "0 tools" });
     return;
   }
   console.log("  upgrading mise global tools...");
-  const result = run("mise", ["upgrade", "--global"], { timeout: 300_000 });
+  const result = run("mise", ["upgrade", "--global"], { env, timeout: 300_000 });
   lines(result.output);
   status(result, "mise upgrade --global");
   if (result.code) return recordFailure("mise", "mise global tools", result);
@@ -290,7 +295,7 @@ export function miseTools(upgrading) {
   const afterMap = parseToolList(after.stdout);
   for (const [name, from] of beforeMap) {
     const to = afterMap.get(name);
-    if (to) recordVersionChange("mise", name, from, to);
+    if (to) recordMiseUpgrade(name, from, to, updates.get(name)?.to);
     else record("mise", name, "failed", { version: from, detail: "missing from post-upgrade tool list" });
   }
   if (!beforeMap.size) record("mise", "mise global tools", "up-to-date", { version: "0 tools" });

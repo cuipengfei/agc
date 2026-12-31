@@ -33,8 +33,8 @@ test("--check shows latest status and colorful layer banners in a real terminal"
   const mise = output.split("== [3/13]")[1]?.split("== [4/13]")[0];
   expect(mise).toContain("mise (self + tools)");
   expect(mise).toContain("current:");
-  expect(mise).toContain("upgrade: mise self-update -y");
-  expect(mise).toContain("upgrade: mise upgrade --global");
+  expect(mise).toContain("upgrade: MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE=0s mise self-update -y");
+  expect(mise).toContain("upgrade: MISE_MINIMUM_RELEASE_AGE=0s mise upgrade --global");
   for (const tool of ["yazi", "rtk", "tuios", "sip"]) {
     expect(mise).toContain(tool);
   }
