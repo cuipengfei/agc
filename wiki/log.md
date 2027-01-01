@@ -5517,3 +5517,15 @@
 - Raw: raw/internet-infrastructure/2026-12-31-bytebytego-hidden-infrastructure-of-the-internet.md
 - Created: wiki/internet-infrastructure/internet-hidden-infrastructure-and-diagnostics.md
 - 边界与脱敏：原始 Substack 邮件跳转参数（含个人 `token`）未入库，仅记录规范文章 URL；原文 7 张静态配图无 `alt`/`caption` 且未下载识图，已标明第 7 节 `regions`/`zone` 笔误；`traceroute` 视野与 7 环节诊断命令映射为协议机制归纳，未在本机实跑。
+
+## [2027-01-01] ingest | Moral Mazes（W18）增补入书架主分类索引
+- Disposition: Update
+- Raw: raw/software-fundamentals-reading/2027-01-01-moral-mazes-bibliography.md
+- Updated: wiki/software-fundamentals-reading/classified-master-reading-index.md; wiki/software-fundamentals-reading/reading-list-classification-scheme.md; wiki/index.md
+
+## [2027-01-01] ingest | Moral Mazes 组织动力学与学界评价
+- Disposition: New
+- Raw: raw/software-fundamentals-reading/2027-01-01-moral-mazes-tech-dynamics-and-reception.md
+- Created: wiki/software-fundamentals-reading/moral-mazes-big-tech-dynamics-and-reception.md
+- Updated: wiki/index.md
+- 边界与脱敏：仅收录《道德迷宫》组织动力学、科技大厂适用边界与学界评价；本次会话中涉及的人物个人生平与时政/司法调查讨论已按 `only useful info and no pii` 边界排除，未写入 `raw/` 或 `wiki/`。

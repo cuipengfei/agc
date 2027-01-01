@@ -1,12 +1,12 @@
 # 读书选材分类方案：浅目录、分面与按需视图
 
-> Sources: Glushko（*The Discipline of Organizing*，第四专业版）；Nielsen Norman Group（*Taxonomy 101*）；Usman 等（2017）；Diátaxis 官方；Thoughtworks Technology Radar FAQ 与第 34 期；Raspberry Pi Foundation；Adler、Van Doren；Bergman 等；Civan 等；Toby Ord；Christian Tietze（核验日期 2026-12-21）；个人待读池毕业增补核验记录（2026-12-27）；Software Architecture Metrics（W17）书目核验记录（2026-12-30）
-> Raw: [读书选材分类方案、非书学习载体与 Thoughtworks 社区 AI 时代观点核验记录](../../raw/software-fundamentals-reading/2026-12-21-reading-taxonomy-design-and-ai-era-commentary.md); [个人待读池（wishlist）16 本专著毕业入主书架核验记录（W1–W16）](../../raw/software-fundamentals-reading/2026-12-27-wishlist-books-graduation-bibliography.md); [Software Architecture Metrics（W17）书目核验与 Architecture as Code ISBN 载体对照](../../raw/software-fundamentals-reading/2026-12-30-software-architecture-metrics-and-aac-isbn-bibliography.md)
-> Updated: 2026-12-30
+> Sources: Glushko（*The Discipline of Organizing*，第四专业版）；Nielsen Norman Group（*Taxonomy 101*）；Usman 等（2017）；Diátaxis 官方；Thoughtworks Technology Radar FAQ 与第 34 期；Raspberry Pi Foundation；Adler、Van Doren；Bergman 等；Civan 等；Toby Ord；Christian Tietze（核验日期 2026-12-21）；个人待读池毕业增补核验记录（2026-12-27）；Software Architecture Metrics（W17）书目核验记录（2026-12-30）；Moral Mazes（W18）书目核验记录（2027-01-01）
+> Raw: [读书选材分类方案、非书学习载体与 Thoughtworks 社区 AI 时代观点核验记录](../../raw/software-fundamentals-reading/2026-12-21-reading-taxonomy-design-and-ai-era-commentary.md); [个人待读池（wishlist）16 本专著毕业入主书架核验记录（W1–W16）](../../raw/software-fundamentals-reading/2026-12-27-wishlist-books-graduation-bibliography.md); [Software Architecture Metrics（W17）书目核验与 Architecture as Code ISBN 载体对照](../../raw/software-fundamentals-reading/2026-12-30-software-architecture-metrics-and-aac-isbn-bibliography.md); [Moral Mazes（W18）书目核验记录](../../raw/software-fundamentals-reading/2027-01-01-moral-mazes-bibliography.md)
+> Updated: 2027-01-01
 
 ## Overview
 
-选书池现涵盖英文老派、AI 时代新锐、中文原创、Thoughtworks 社区以及个人增补书目（共 205 个书目编目项与 34 个非书学习载体，合计 239 项；按一作品一主记录展开 `C5` 与 `C28` 后共 241 条主记录），混着纸书、在线书、专栏、文章和源码仓库。本库采纳 **8 个浅主题目录 + 5 个分面标签 + 年份元数据 + 按需视图** 方案，并以 **出版／发布时间（旧 ↔ 新） × 技术层次（底层 ↔ 上层）** 作为挑书四象限的默认坐标轴；四象限与雷达仅作候选选书视图，不当作全量目录。分面增加检索入口的同时也增加维护成本，各项上限均为试用设定，未在本库实测。[likely] 推断。
+选书池现涵盖英文老派、AI 时代新锐、中文原创、Thoughtworks 社区以及个人增补书目（共 206 个书目编目项与 34 个非书学习载体，合计 240 项；按一作品一主记录展开 `C5` 与 `C28` 后共 242 条主记录），混着纸书、在线书、专栏、文章和源码仓库。本库采纳 **8 个浅主题目录 + 5 个分面标签 + 年份元数据 + 按需视图** 方案，并以 **出版／发布时间（旧 ↔ 新） × 技术层次（底层 ↔ 上层）** 作为挑书四象限的默认坐标轴；四象限与雷达仅作候选选书视图，不当作全量目录。分面增加检索入口的同时也增加维护成本，各项上限均为试用设定，未在本库实测。[likely] 推断。
 
 ## 为什么不只用四象限或雷达
 
@@ -51,7 +51,7 @@
 
 ## 主书架 8 大主题与代表样例
 
-全部 239 个编目项（按独立作品展开 `C5` 与 `C28` 后共 241 条主记录，含个人增补 `W1`–`W17`）的逐项清单见 [软件工程基本功选材全量分类索引](classified-master-reading-index.md)。以下列出 8 个主目录的定位与少量代表样例（每行一条完整作品名）：
+全部 240 个编目项（按独立作品展开 `C5` 与 `C28` 后共 242 条主记录，含个人增补 `W1`–`W18`）的逐项清单见 [软件工程基本功选材全量分类索引](classified-master-reading-index.md)。以下列出 8 个主目录的定位与少量代表样例（每行一条完整作品名）：
 
 ### 1. 系统底层、硬件与操作系统（13 条，常见技术层次：底层）
 
@@ -141,7 +141,7 @@
 
 ## 在本库里的对应
 
-- **全量分类索引已建成并扩展**：全部 239 个编目项（含原三批 222 项与个人增补 `W1`–`W17` 共 17 本专著）已逐项归入 [软件工程基本功选材全量分类索引](classified-master-reading-index.md)（按一作品一主记录将 `C5` 与 `C28` 各展开为 2 条后共 241 条主记录，其中书目 207 条、非书 34 条），逐条标注主主题目录、辅助主题、技术层次（含 `不适用`）、载体形式、出版／发布年份（含 14 条未知／待核／未正式出版标记）及原清单位置。
+- **全量分类索引已建成并扩展**：全部 240 个编目项（含原三批 222 项与个人增补 `W1`–`W18` 共 18 本专著）已逐项归入 [软件工程基本功选材全量分类索引](classified-master-reading-index.md)（按一作品一主记录将 `C5` 与 `C28` 各展开为 2 条后共 242 条主记录，其中书目 208 条、非书 34 条），逐条标注主主题目录、辅助主题、技术层次（含 `不适用`）、载体形式、出版／发布年份（含 14 条未知／待核／未正式出版标记）及原清单位置。
 - **交互筛选与队列已接入**：上述索引与个人队列 `reading/queue.md`（并合并 `reading/*/map.md` 进度）已由 `.agents/skills/read-book/scripts/render_shelf.py` 接入，设计与验证见 [read-book 技能的设计依据与验证边界](read-book-skill-design-rationale.md)。
 - 原四份按批次存放的明细清单继续保留为核验与归因档案（`ai-era-fundamentals-book-list.md`、`new-era-builders-reading-and-learning-catalog.md`、`cn-native-and-thoughtworks-book-catalog.md`、`non-book-materials-and-thoughtworks-ai-era-stances.md`），跨清单重合条目只补充信息、不重复计数。
 
@@ -151,7 +151,7 @@
 
 ## See Also
 
-- [软件工程基本功选材全量分类索引（241 条主记录，覆盖全部 239 项）](classified-master-reading-index.md)
+- [软件工程基本功选材全量分类索引（242 条主记录，覆盖全部 240 项）](classified-master-reading-index.md)
 - [Thoughtworks 中国《读书雷达》历史、点名书目与全球书籍](thoughtworks-reading-radar-history-and-books.md)
 - [中文原创技术书与 Thoughtworks 相关书目全量清单](cn-native-and-thoughtworks-book-catalog.md)
 - [read-book 技能的设计依据与验证边界](read-book-skill-design-rationale.md)

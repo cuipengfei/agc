@@ -28,3 +28,4 @@
 | `W14` | *The Timeless Way of Building* / 《建筑的永恒之道》 | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
 | `W15` | *The Evolution of New Markets*（暂无主流简体译名） | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
 | `W16` | *The Nature of Order: An Essay on the Art of Building and the Nature of the Universe*（Volumes I–IV） / 《秩序的本质：建造的艺术与宇宙的本质》（中译 2025 起出第 1 卷） | 想读 |  | 来自 wishlist：模式语言脉络补齐 | 2026-12-27 |
+| `W18` | *Moral Mazes: The World of Corporate Managers* / 《道德迷宫》（已出简体版译作《道德困境》） | 想读 |  | 读 Sean Goedecke 书评后加入：组织社会学、大公司官僚制激励与职场伦理 | 2027-01-01 |

@@ -1,21 +1,21 @@
-# 软件工程基本功选材全量分类索引（241 条主记录，覆盖全部 239 项）
+# 软件工程基本功选材全量分类索引（242 条主记录，覆盖全部 240 项）
 
-> Sources: 本库全部三批书单与非书学习载体核验记录、本仓采纳的分类体系口径及个人增补书目核验记录（核验日期 2026-12-20 至 2026-12-30）
-> Raw: [业界人物一手出处与 95 本书目核验记录](../../raw/software-fundamentals-reading/2026-12-20-industry-figures-and-95-books-catalog.md); [AI 时代新锐人物全量书目与非书学习载体核验摘录](../../raw/software-fundamentals-reading/2026-12-20-new-era-books-and-nonbook-catalog.md); [中文原创技术书与 Thoughtworks 中国社区作者书目核验记录](../../raw/software-fundamentals-reading/2026-12-21-cn-native-tech-books-bibliography.md); [Thoughtworks 中国《读书雷达》各期结构、点名书目与 Thoughtworks 全球书籍核验记录](../../raw/software-fundamentals-reading/2026-12-21-thoughtworks-reading-radar-and-global-books.md); [读书选材分类方案、非书学习载体与 Thoughtworks 社区 AI 时代观点核验记录](../../raw/software-fundamentals-reading/2026-12-21-reading-taxonomy-design-and-ai-era-commentary.md); [分类索引可读性整改与全量归类核对记录](../../raw/software-fundamentals-reading/2026-12-21-classification-landing-and-readability-rule.md); [黑板模式（Blackboard Pattern）历史溯源与 POSA 丛书五卷书目核验](../../raw/software-architecture/2026-12-26-blackboard-pattern-and-posa-series-bibliography.md); [个人待读池（wishlist）16 本专著毕业入主书架核验记录（W1–W16）](../../raw/software-fundamentals-reading/2026-12-27-wishlist-books-graduation-bibliography.md); [Software Architecture Metrics（W17）书目核验与 Architecture as Code ISBN 载体对照](../../raw/software-fundamentals-reading/2026-12-30-software-architecture-metrics-and-aac-isbn-bibliography.md)
-> Updated: 2026-12-30
+> Sources: 本库全部三批书单与非书学习载体核验记录、本仓采纳的分类体系口径及个人增补书目核验记录（核验日期 2026-12-20 至 2027-01-01）
+> Raw: [业界人物一手出处与 95 本书目核验记录](../../raw/software-fundamentals-reading/2026-12-20-industry-figures-and-95-books-catalog.md); [AI 时代新锐人物全量书目与非书学习载体核验摘录](../../raw/software-fundamentals-reading/2026-12-20-new-era-books-and-nonbook-catalog.md); [中文原创技术书与 Thoughtworks 中国社区作者书目核验记录](../../raw/software-fundamentals-reading/2026-12-21-cn-native-tech-books-bibliography.md); [Thoughtworks 中国《读书雷达》各期结构、点名书目与 Thoughtworks 全球书籍核验记录](../../raw/software-fundamentals-reading/2026-12-21-thoughtworks-reading-radar-and-global-books.md); [读书选材分类方案、非书学习载体与 Thoughtworks 社区 AI 时代观点核验记录](../../raw/software-fundamentals-reading/2026-12-21-reading-taxonomy-design-and-ai-era-commentary.md); [分类索引可读性整改与全量归类核对记录](../../raw/software-fundamentals-reading/2026-12-21-classification-landing-and-readability-rule.md); [黑板模式（Blackboard Pattern）历史溯源与 POSA 丛书五卷书目核验](../../raw/software-architecture/2026-12-26-blackboard-pattern-and-posa-series-bibliography.md); [个人待读池（wishlist）16 本专著毕业入主书架核验记录（W1–W16）](../../raw/software-fundamentals-reading/2026-12-27-wishlist-books-graduation-bibliography.md); [Software Architecture Metrics（W17）书目核验与 Architecture as Code ISBN 载体对照](../../raw/software-fundamentals-reading/2026-12-30-software-architecture-metrics-and-aac-isbn-bibliography.md); [Moral Mazes（W18）书目核验记录](../../raw/software-fundamentals-reading/2027-01-01-moral-mazes-bibliography.md)
+> Updated: 2027-01-01
 
 ## Overview
 
-本文按 [读书选材分类方案](reading-list-classification-scheme.md) 的规则，把本库三批来源清单中的全部 **222 个原编目项**（188 个书目条目 + 34 个非书学习载体）以及个人增补的 **17 本专著**（2026-12-27 个人待读池毕业 `W1`–`W16` 与 2026-12-30 个人增补 `W17`），合计 **239 个编目项**，一次性归入 **8 个浅主题目录**，逐项标注辅助主题、技术层次、载体形式、出版／发布年份与原清单位置，全部使用完整书名与完整来源名称，不使用自造简称。
+本文按 [读书选材分类方案](reading-list-classification-scheme.md) 的规则，把本库三批来源清单中的全部 **222 个原编目项**（188 个书目条目 + 34 个非书学习载体）以及个人增补的 **18 本专著**（2026-12-27 个人待读池毕业 `W1`–`W16`、2026-12-30 个人增补 `W17` 与 2027-01-01 个人增补 `W18`），合计 **240 个编目项**，一次性归入 **8 个浅主题目录**，逐项标注辅助主题、技术层次、载体形式、出版／发布年份与原清单位置，全部使用完整书名与完整来源名称，不使用自造简称。
 
-- **覆盖与展开口径**：遵循一作品一主记录、版本下挂原则，原中文清单中合并计项的 `C5`（赵炯 Linux 内核系列）展开为 `C5a/b`（0.11 内核注释）与 `C5c/d/e`（0.12 内核剖析）两条主记录，`C28`（李航系列）展开为 `C28a`（《统计学习方法》）与 `C28b/c`（《机器学习方法》）两条主记录。2026-12-27 由 `reading/wishlist.md` 毕业增补 `W1`–`W16` （16 条）及 2026-12-30 个人增补 `W17`（1 条）后，全表共 **241 条主记录**（207 条书目主记录 + 34 条非书记录），与全部 **239 个编目项** 逐项完全对应，零遗漏、零重复。
+- **覆盖与展开口径**：遵循一作品一主记录、版本下挂原则，原中文清单中合并计项的 `C5`（赵炯 Linux 内核系列）展开为 `C5a/b`（0.11 内核注释）与 `C5c/d/e`（0.12 内核剖析）两条主记录，`C28`（李航系列）展开为 `C28a`（《统计学习方法》）与 `C28b/c`（《机器学习方法》）两条主记录。2026-12-27 由 `reading/wishlist.md` 毕业增补 `W1`–`W16`（16 条）、2026-12-30 个人增补 `W17`（1 条）及 2027-01-01 个人增补 `W18`（1 条）后，全表共 **242 条主记录**（208 条书目主记录 + 34 条非书记录），与全部 **240 个编目项** 逐项完全对应，零遗漏、零重复。
 - **重合条目处理**：新时代书单 2E 的 11 项重合对照与中文与 Thoughtworks 书目清单第五节的 15 项重合补充均保留在原 95 本主记录上，不重复建行；`#22` *Architecture as Code* 已按更正后的 Early Release（计划 2027-03）状态记录。
-- **技术层次口径**：`底层`、`中层`、`上层` 只表示内容在计算机与软件系统中的抽象层次，不表示讲解难易；非软件工程或非计算系统层次的跨界读物（心理、历史、系统论通识、管理通识、科幻、纪实、机械手册、建筑哲学与产业经济学，共 37 条）如实标为 `不适用`。
+- **技术层次口径**：`底层`、`中层`、`上层` 只表示内容在计算机与软件系统中的抽象层次，不表示讲解难易；非软件工程或非计算系统层次的跨界读物（心理、历史、系统论通识、管理通识、组织社会学、科幻、纪实、机械手册、建筑哲学与产业经济学，共 38 条）如实标为 `不适用`。
 - **时间与未知标记**：年份列保留首版与最新版（或最近更新／提交年）；含未知、待核、未单列、进行中或未正式出版状态的 14 条均在对应行如实写明，不作补全猜测。
 
 ## 全量分布统计
 
-### 按主主题目录（合计 241 条主记录）
+### 按主主题目录（合计 242 条主记录）
 
 | 主主题目录 | 条数 | 定位说明 |
 |---|---:|---|
@@ -26,9 +26,9 @@
 | 5. 测试、调试、交付与生产可靠 | 18 | 测试与验收、排障、CI/CD、可观测性、SRE、网络安全与形式化逻辑 |
 | 6. AI 原理、机器学习与推理系统 | 39 | 机器学习与深度学习、LLM 原理、GPU 训推系统、AI 应用工程与评测 |
 | 7. AI 时代研发流程、代理 Harness 与工程组织 | 46 | 代理循环与 harness、软件工程方法、研发度量、团队拓扑与工程管理 |
-| 8. 思维模型、复杂系统与跨界读物 | 37 | 系统论、风险不对称、认知心理、科技史、跨界管理、科幻与建筑／产业演化心智模型（技术层次均为不适用） |
+| 8. 思维模型、复杂系统与跨界读物 | 38 | 系统论、风险不对称、认知心理、科技史、跨界管理、组织社会学、科幻与建筑／产业演化心智模型（技术层次均为不适用） |
 
-### 按技术层次与载体（合计 241 条主记录）
+### 按技术层次与载体（合计 242 条主记录）
 
 | 维度 | 分类 | 条数 |
 |---|---|---:|
@@ -37,8 +37,8 @@
 | 技术层次 | 中层 | 58 |
 | 技术层次 | 中层 / 上层 | 25 |
 | 技术层次 | 上层 | 45 |
-| 技术层次 | 不适用 | 37 |
-| 载体形式 | 纸书 | 192 |
+| 技术层次 | 不适用 | 38 |
+| 载体形式 | 纸书 | 193 |
 | 载体形式 | 纸书 / 在线书 | 8 |
 | 载体形式 | 在线书 | 8 |
 | 载体形式 | 预览书 | 1 |
@@ -46,11 +46,11 @@
 | 载体形式 | 文章 | 24 |
 | 载体形式 | 源码与仓库 | 4 |
 
-### 按最新已核实参考年份区间（合计 241 条主记录）
+### 按最新已核实参考年份区间（合计 242 条主记录）
 
 | 参考年份区间（按最新版／中译／更新或提交年） | 条数 | 备注 |
 |---|---:|---|
-| 2014 及以前 | 91 | 老经典与历史基础教材（含 2000–2014 年版次） |
+| 2014 及以前 | 92 | 老经典与历史基础教材（含 2000–2014 年版次） |
 | 2015–2022 | 82 | 近十年主流工程、架构与系统书目（含 `R6`、`R11`、`C12`、`C29`、`P6` 等含部分待核／未知字段条目） |
 | 2023–2026 | 66 | AI 时代近作与 2023–2026 年新版（含 `C31`、`P1`、`P5` 等在线或进行中条目） |
 | 未正式出版（Early Release） | 1 | `#22` *Architecture as Code*（计划 2027-03，未正式出版） |
@@ -299,7 +299,7 @@
 | `P15` | *AI killed the Agile Manifesto* | 敏捷宣言反思、代理上下文边界 | 上层 | 文章 | 2026 | 中文与 Thoughtworks 非书清单 P15 |
 | `P9` | *Harness engineering for coding agent users* | 代理 harness 事前指引与反馈传感器 | 上层 | 文章 | 2026 | 中文与 Thoughtworks 非书清单 P9 |
 
-## 8. 思维模型、复杂系统与跨界读物（37 条）
+## 8. 思维模型、复杂系统与跨界读物（38 条）
 
 | 原编号 | 完整作品名称 | 辅助主题 | 技术层次 | 载体 | 出版／发布年份 | 原清单位置 |
 |---|---|---|---|---|---|---|
@@ -325,6 +325,7 @@
 | `新时代跨界 #4` | *Complex Adaptive Systems: An Introduction to Computational Models of Social Life* / 《复杂适应系统：社会生活计算模型导论》 | 复杂系统建模 | 不适用 | 纸书 | 2007 | 新时代书单 2D 第 4 项 |
 | `#36` | *Thinking in Systems* / 《系统之美》 | 系统论、反馈回路 | 不适用 | 纸书 | 2008 | 老派 95 本书单 #36 |
 | `#89` | *The Annotated Turing* / 《图灵的秘密》 | 计算理论科普导读 | 不适用 | 纸书 | 2008 | 老派 95 本书单 #89 |
+| `W18` | *Moral Mazes: The World of Corporate Managers* / 《道德迷宫》（已出简体版译作《道德困境》） | 组织社会学、官僚制激励与职场伦理 | 不适用 | 纸书 | 1988 / 20周年版 2009 | 个人增补 W18 |
 | `新时代跨界 #1` | *The Black Swan: The Impact of the Highly Improbable* / 《黑天鹅：如何应对不可预知的未来》 | 风险与复杂系统 | 不适用 | 纸书 | 2007 / 2版 2010 | 新时代书单 2D 第 1 项 |
 | `#39` | *Thinking, Fast and Slow* / 《思考，快与慢》 | 认知心理、概率判断 | 不适用 | 纸书 | 2011 | 老派 95 本书单 #39 |
 | `新时代跨界 #6` | *The Idea Factory: Bell Labs and the Great Age of American Innovation* / 《创意工厂：贝尔实验室与美国创新的伟大时代》 | 科技研发史 | 不适用 | 纸书 | 2012 | 新时代书单 2D 第 6 项 |
