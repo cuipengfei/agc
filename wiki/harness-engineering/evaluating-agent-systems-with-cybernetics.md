@@ -126,3 +126,4 @@ OpenAI 原文（Ryan Lopopolo，2026-02-11）的数据：从空 git 仓库开始
 ## See Also
 
 - [双层循环操控模型](dual-loop-steering-model.md) — 徐昊课程框架与 Böckeler harness engineering 的术语对应
+- [Agent 循环中的幻觉转化：外部报错反馈、思想谱系与验证边界](agent-loop-hallucination-and-verifier-pushback.md) — 外部报错驱动的幻觉拦截、运行期 progressive disclosure 与无反驳盲区

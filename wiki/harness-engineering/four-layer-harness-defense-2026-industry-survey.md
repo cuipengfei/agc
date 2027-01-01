@@ -123,3 +123,4 @@ Faros AI 这两份报告与 [长时间自主编码后的审查策略](long-runni
 - [Verification Engineering：六级完成度与 maker/checker 工作流](../software-factory/verification-engineering-levels-of-done.md) — Lauren Tan PR 数量的交叉信源与争议口径对照
 - [Alibaba Open Code Review（ocr）：六阶段审查管线、双模式边界与本机接入](../agent-tooling/alibaba-open-code-review.md) — `REVIEW_FILTER_TASK` 源码级实测
 - [Claude Code 团队验证体系与 39 项可靠性核对表边界](../software-factory/claude-code-team-verification.md) — Anthropic 内部验证体系对照
+- [Agent 循环中的幻觉转化：外部报错反馈、思想谱系与验证边界](agent-loop-hallucination-and-verifier-pushback.md) — 外部报错反馈、黑盒逆向探测与静默盲区边界

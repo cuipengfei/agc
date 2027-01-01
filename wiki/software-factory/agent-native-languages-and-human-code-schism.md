@@ -59,3 +59,4 @@ Armin Ronacher 于 `2026-12-27` 发表年终文《[Endings and Beginnings](https
 - [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](software-factory-slop-and-verification-limits.md)
 - [OpenCode V2 迁移：发布、破坏变更与本机兼容性](../opencode/opencode-v2-migration.md)
 - [2026 年 12 月前沿编码模型三维度多源对比（Gemini 4 / GPT Astra / GPT Sol）](../ai-coding-agents/frontier-coding-models-2026-12-comparison.md)
+- [Agent 循环中的幻觉转化：外部报错反馈、思想谱系与验证边界](../harness-engineering/agent-loop-hallucination-and-verifier-pushback.md)

@@ -43,3 +43,4 @@ Sean Goedecke 的推演聚焦“攻击成本坍塌后的灾备需求”；2026 �
 
 - [软件工厂应该低产出：Goedecke 的判断力优先论](low-output-volume-software-factory.md)
 - [Software Factory 防 Slop、验证边界与 Trash Mountain 教训](software-factory-slop-and-verification-limits.md)
+- [Agent 循环中的幻觉转化：外部报错反馈、思想谱系与验证边界](../harness-engineering/agent-loop-hallucination-and-verifier-pushback.md)

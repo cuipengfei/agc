@@ -5506,6 +5506,12 @@
 - Raw: raw/agent-harness/2026-12-31-non-repo-always-on-agents-and-cursor-grok-build.md
 - Updated: wiki/agent-harness/hosted-agents-vs-self-hosted-agents.md; wiki/ai-coding-agents/grok-build.md
 
+## [2027-01-01] ingest | Agent 循环中的幻觉转化：外部报错反馈、思想谱系与验证边界
+- Disposition: New
+- Raw: raw/harness-engineering/2027-01-01-ronacher-agents-dont-hallucinate.md; raw/harness-engineering/2027-01-01-hallucination-verifier-loop-prior-sources.md
+- Created: wiki/harness-engineering/agent-loop-hallucination-and-verifier-pushback.md
+- Updated: wiki/harness-engineering/evaluating-agent-systems-with-cybernetics.md; wiki/harness-engineering/four-layer-harness-defense-2026-industry-survey.md; wiki/software-factory/software-factory-slop-and-verification-limits.md; wiki/software-factory/agent-native-languages-and-human-code-schism.md; wiki/software-factory/ai-cyberattacks-and-disaster-recovery-moat.md
+
 ## [2027-01-01] ingest | 互联网隐藏基础设施：物理与逻辑分界、七个环节及排障视野
 - Disposition: New
 - Raw: raw/internet-infrastructure/2026-12-31-bytebytego-hidden-infrastructure-of-the-internet.md

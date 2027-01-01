@@ -83,3 +83,4 @@ Steve Yegge 在 AI Engineer CODE 2026 以自建工厂 Gas Town 与 Wheelhouse（
 - [Atlassian Living Factory、Teamwork Graph 与 AMP 多人协作框架](atlassian-living-factory-amp-and-teamwork-graph.md) — Mike Cannon-Brookes 反对 Dark Factory 的工程判断与企业上下文实践
 - [Coding Agent 三层刹车、测试反作弊与 Leading Words](../harness-engineering/three-brakes-and-leading-words-for-coding-agents.md) — Matt Pocock 的确定性检查、评审子 Agent 分离与术语引导
 - [Ghostty AI 贡献治理与 Vouch 确定性信任机制](../agent-tooling/ghostty-ai-policy-and-vouch-trust-gate.md) — 宣言延伸资源中的开源仓库治理与零 LLM 白名单机制
+- [Agent 循环中的幻觉转化：外部报错反馈、思想谱系与验证边界](../harness-engineering/agent-loop-hallucination-and-verifier-pushback.md) — Armin Ronacher `mlang` 黑盒逆向实验、Lean 反馈语境对照与无反驳盲区
