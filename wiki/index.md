@@ -1127,3 +1127,11 @@ Apache 基金会（ASF）在 Rust 基础设施与 Agentic 时代的新项目、�
 | [编程语言、运行时与生态演进史（2014 起）：总控、追踪清单与游标](pl-runtime-history/overview-and-cursor.md) | 固定 18 个追踪对象、4 条观察维度与轻量化候选队列规则（3–5 条限读不限检索、一手来源即落 raw、限定范围异厂复核）；2014 全年已收官，暂停游标 2014-12-24（原 3 站 15 条 + 补录 3 站 14 条主线与 17 条侧记），2014 队列清空、暂未跨入 2015 | 2026-12-29 |
 | [2014 编年史（2014-03-18 至 2014-12-24）：完整年度主线、起点背景与收官格局](pl-runtime-history/timeline-2014.md) | 完整覆盖 2014 原第 1–3 站（15 主线 + 6 侧记）、起点前背景 Python 3.4.0，及补录第 1–3 站（CompletableFuture、Spring Boot 1.0、RyuJIT SIMD、Scalaz Stream 0.4、WebKit FTL、Spark 1.0/1.2、Haxl、V8 TurboFan、Kotlin M9/M10、RxJava 1.0、Rust crates.io 与 1.0 列车排期，另附 11 条窗内侧记含 Python 2.7.9、GHC 7.10.1 RC1、SML/NJ 110.78） | 2026-12-29 |
 | [JVM 响应式栈的兴起与收缩（2014–2026）：从宣言标准到虚拟线程边界](pl-runtime-history/jvm-reactive-rise-and-contraction.md) | 梳理 2014 三条并行路线（RxJava 1.0.0、Akka Streams 0.2/1.0-M2 与 Reactive Streams 04-16/17 亮相、Scalaz Stream 0.4 → FS2）、2015 Reactive Streams 1.0.0 与 Java 9 Flow、2022 Akka 切 BSL v1.1（$25M / 3 年 / 2.6.x EOL 2023-10-19）催生 Pekko/Play 3.0 与向 Cats Effect/ZIO 迁移，以及 Java 21 Virtual Threads 后的收缩边界 | 2026-12-29 |
+
+## internet-infrastructure
+
+公网基础设施的物理与逻辑分层、DNS/AS/IXP/BGP/海底光缆/Anycast/CDN/云可用区复制机制及排障视野。
+
+| Article | Summary | Updated |
+|---------|---------|---------|
+| [互联网隐藏基础设施：物理与逻辑分界、七个环节及排障视野](internet-infrastructure/internet-hidden-infrastructure-and-diagnostics.md) | ByteByteGo（2026-12-31，7 图未识图）端到端拆解与本会话排障机制梳理：物理实体（光纤 ~200 km/ms、路由交换机、机房硬盘）与逻辑规则二分；请求流转 7 个环节（DNS/TTL 9:55→10:25 迁移坑、AS/Transit/Peering/IXP、BGP 商业策略优先与控制/数据面收敛、6,000 km 海缆 60 ms RTT 与 3 次串行 180 ms、Anycast 多地共享 IP 与长连接重连风险、CDN PoP 多级缓存、Cloud Region/AZ 异步丢单 vs 同步断链挡单及第 7 节 regions/zone 笔误）；traceroute 公网三层视野边界与各环节诊断命令映射 | 2027-01-01 |

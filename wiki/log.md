@@ -5505,3 +5505,9 @@
 - Disposition: Update
 - Raw: raw/agent-harness/2026-12-31-non-repo-always-on-agents-and-cursor-grok-build.md
 - Updated: wiki/agent-harness/hosted-agents-vs-self-hosted-agents.md; wiki/ai-coding-agents/grok-build.md
+
+## [2027-01-01] ingest | 互联网隐藏基础设施：物理与逻辑分界、七个环节及排障视野
+- Disposition: New
+- Raw: raw/internet-infrastructure/2026-12-31-bytebytego-hidden-infrastructure-of-the-internet.md
+- Created: wiki/internet-infrastructure/internet-hidden-infrastructure-and-diagnostics.md
+- 边界与脱敏：原始 Substack 邮件跳转参数（含个人 `token`）未入库，仅记录规范文章 URL；原文 7 张静态配图无 `alt`/`caption` 且未下载识图，已标明第 7 节 `regions`/`zone` 笔误；`traceroute` 视野与 7 环节诊断命令映射为协议机制归纳，未在本机实跑。
